@@ -527,8 +527,14 @@ function vDimanche(){const t=T();const dflt=[1,2].includes(pd(t).getDay())?-1:0;
  const contacts=S.people.filter(p=>p.log.some(l=>inW(l.date))).length;const prayers=Object.entries(S.days).filter(([d,v])=>inW(d)&&v.prayer).length;
  const done=S.actions.filter(a=>a.done&&inW(a.doneAt)).length;const rdv=S.rdv.filter(r=>inW(r.date)&&r.status!=='annulé').length;
  const ser=S.sermons.filter(s=>inW(s.date)).sort((a,b)=>a.date.localeCompare(b.date))[0]||S.sermons.filter(s=>s.preached).sort((a,b)=>b.date.localeCompare(a.date))[0];
- return `<p class="reminder">Le temps du recul : célébrer, faire le bilan et préparer la semaine qui vient. Votre jour de bilan : le ${BDAYS.find(b=>b[0]===bDay())[1]} (modifiable dans Réglages).</p>
- <div class="seg light" role="group" aria-label="Semaine"><button data-a="wkOff" data-k="-1" class="${off===-1?'on':''}">Semaine passée</button><button data-a="wkOff" data-k="0" class="${off===0?'on':''}">Cette semaine</button></div>
+ const rel=diff(wkStart(t),ws)/7;const wl=rel===0?'Cette semaine':rel===-1?'Semaine passée':rel===1?'Semaine prochaine':rel<0?'Il y a '+(-rel)+' semaines':'Dans '+rel+' semaines';
+ const nav=`<section class="card" style="padding:10px 12px"><div class="row2" style="justify-content:space-between;flex-wrap:nowrap"><button class="btn2" data-a="wkOff" data-k="${off-1}" aria-label="Semaine précédente" style="min-width:48px">‹</button><div style="text-align:center"><b>${wl}</b><div class="small">${fmtS(ws)} – ${fmtS(we)}</div></div><button class="btn2" data-a="wkOff" data-k="${off+1}" aria-label="Semaine suivante" style="min-width:48px">›</button></div>
+  <div class="row2" style="justify-content:center;margin-top:6px">${off!==dflt?`<button class="btn3" data-a="wkOff" data-k="${dflt}">Revenir à ${dflt===0?'cette semaine':'la semaine passée'}</button>`:''}<button class="btn3" data-a="calGo" data-k="${ws}" data-m="mois">Voir le mois</button><button class="btn3" data-a="calGo" data-k="${ws}" data-m="annee">Voir l'année</button></div></section>`;
+ if(ws>t){const pk=addD(key,-7);const PW=S.sundays[pk]||(S.sundays[pk]={gratitude:'',best:'',spi:'',min:'',rel:'',bien:'',retour:''});const L=calItems(ws,we);
+  return `<p class="reminder">Préparer une semaine à venir : ce qui est déjà prévu, et vos objectifs. Le bilan se fera une fois la semaine passée.</p>${nav}
+  <section class="card"><h2>Déjà prévu <span class="small">${L.length}</span></h2>${[...Array(7)].map((_,i)=>{const dd=addD(ws,i);const I=L.filter(x=>x.d===dd);return I.length?`<h3 style="text-transform:capitalize">${esc(fmtL(dd))}</h3>${I.map(calRow).join('')}`:''}).join('')||'<div class="muted">Rien de prévu pour l\'instant.</div>'}<div class="row2" style="margin-top:10px"><button data-a="calAdd" data-k="${ws}">+ Prévoir quelque chose</button></div></section>
+  <section class="card"><h2>Objectifs de cette semaine</h2>${[['spi','Spirituel'],['min','Ministère'],['rel','Relations'],['bien','Bien-être']].map(([k,l])=>`<label class="f">${l}</label><input data-f="sun:${pk}:${k}" value="${esc(PW[k])}">`).join('')}</section>`}
+ return `<p class="reminder">Le temps du recul : célébrer, faire le bilan et préparer la semaine qui vient. Votre jour de bilan : le ${BDAYS.find(b=>b[0]===bDay())[1]} (modifiable dans Réglages).</p>${nav}
  <section class="card"><h2>Bilan de la semaine ${qm('bilan')}<span class="small">${fmtS(ws)} – ${fmtS(we)}</span></h2>
   <div class="stats"><div><div class="big">${contacts}</div><span>personnes suivies</span></div><div><div class="big">${rdv}</div><span>rendez-vous</span></div><div><div class="big">${prayers}</div><span>jours de prière</span></div><div><div class="big">${done}</div><span>actions faites</span></div></div>
  </section>
@@ -958,7 +964,7 @@ const A={
  calAdd:el=>{ui.modal={type:'calAdd',d:el.dataset.k};modal()},
  calSave:()=>{const ti=val('ca_t'),d=val('ca_d'),tm=val('ca_h'),k=val('ca_k'),rec=val('ca_r')||'none';if(!ti||!d){toast('Titre et date requis');return}
   if(k==='rdv'){S.rdv.push({id:uid(),date:d,time:tm||'09:00',title:ti,avec:'',lieu:'',note:'',status:'prévu'})}else S.events.push({id:'e'+Date.now(),title:ti,date:d,time:tm,kind:k,rec,owner:k==='perso'?ui.role:''});
-  jlog('Calendrier','Ajouté : '+ti+' le '+fmtS(d)+(rec!=='none'&&k!=='rdv'?' ('+RECL[rec].toLowerCase()+')':''));save();ui.modal=null;modal();ui.cal.d=d;render();toast('Ajouté au calendrier')},
+  jlog('Calendrier','Ajouté : '+ti+' le '+fmtS(d)+(rec!=='none'&&k!=='rdv'?' ('+RECL[rec].toLowerCase()+')':''));save();ui.modal=null;modal();(ui.cal||(ui.cal={mode:'mois',d})).d=d;render();toast('Ajouté au calendrier')},
  calEv:el=>{ui.modal={type:'calEv',id:el.dataset.id,d:el.dataset.k};modal()},
  calDel:el=>{const e=S.events.find(x=>x.id===el.dataset.id);S.events=S.events.filter(x=>x.id!==e.id);jlog('Calendrier','Supprimé : '+e.title+(e.rec!=='none'?' (toute la série)':''));save();ui.modal=null;modal();render()},
  slAdd:el=>{const id=val('sl_s');if(!id){toast('Choisissez un chant');return}(S.setlists[el.dataset.k]||(S.setlists[el.dataset.k]=[])).push({songId:id,lead:val('sl_l')});save();render()},
