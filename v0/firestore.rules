@@ -1,0 +1,133 @@
+rules_version = '2';
+// BIGGER MINISTRY — V0. Une église = churches/{cid}. Chacun ne lit que ce que son rôle permet.
+// Rôles : pasteur (fondateur ou non), assistant, tresorier, chant, membre. Double casquette : champ roles[].
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function me(cid) { return get(/databases/$(database)/documents/churches/$(cid)/members/$(request.auth.uid)).data; }
+    function isMember(cid) { return signedIn() && exists(/databases/$(database)/documents/churches/$(cid)/members/$(request.auth.uid)); }
+    function has(cid, r) { return isMember(cid) && (me(cid).role == r || r in me(cid).get('roles', [])); }
+    function pasteur(cid) { return has(cid, 'pasteur'); }
+    function fondateur(cid) { return pasteur(cid) && me(cid).get('fondateur', false) == true; }
+    function staff(cid) { return pasteur(cid) || has(cid, 'assistant'); }
+    function onlyChanges(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+
+    match /churches/{cid} {
+      allow read: if isMember(cid);
+      allow create: if signedIn() && request.resource.data.createdBy == request.auth.uid;
+      allow update: if fondateur(cid);
+      allow delete: if false;
+
+      // Membres et rôles
+      match /members/{uid} {
+        allow read: if isMember(cid);
+        // Le créateur de l'église devient pasteur fondateur
+        allow create: if signedIn() && uid == request.auth.uid && (
+          (get(/databases/$(database)/documents/churches/$(cid)).data.createdBy == request.auth.uid
+            && request.resource.data.role == 'pasteur' && request.resource.data.fondateur == true)
+          // ou rejoint avec une invitation valide, au rôle prévu par l'invitation
+          || (exists(/databases/$(database)/documents/churches/$(cid)/invites/$(request.resource.data.invite))
+            && get(/databases/$(database)/documents/churches/$(cid)/invites/$(request.resource.data.invite)).data.role == request.resource.data.role
+            && request.resource.data.get('fondateur', false) == false));
+        allow update: if fondateur(cid) || (uid == request.auth.uid && onlyChanges(['titre', 'prenom', 'nom', 'prefs']));
+        allow delete: if fondateur(cid);
+      }
+      match /invites/{code} {
+        allow read: if signedIn();
+        allow create, delete: if pasteur(cid) && (request.resource == null || request.resource.data.role != 'pasteur' || fondateur(cid));
+      }
+
+      // Carnet du berger : pasteur et assistant(e)
+      match /people/{pid} {
+        allow read, create, update: if staff(cid);
+        allow delete: if pasteur(cid);
+        // Notes confidentielles : pasteur seul (contenu chiffré sur le téléphone)
+        match /confidential/{nid} { allow read, write: if pasteur(cid); }
+      }
+
+      // Missions confiées
+      match /tasks/{tid} {
+        allow read: if staff(cid);
+        allow create, delete: if pasteur(cid);
+        allow update: if pasteur(cid) || (has(cid, 'assistant') && onlyChanges(['status', 'retour', 'doneAt']));
+      }
+
+      // Rendez-vous du pasteur : l'assistant(e) les lit
+      match /rdv/{id} {
+        allow read: if staff(cid);
+        allow write: if pasteur(cid);
+      }
+
+      // Sermons : le titre, la date et les références sont lisibles par l'équipe ; le plan reste au pasteur
+      match /sermons/{sid} {
+        allow read: if staff(cid) || has(cid, 'chant') || (isMember(cid) && resource.data.shared == true);
+        allow write: if pasteur(cid);
+        match /private/{doc} { allow read, write: if pasteur(cid); }
+        // Dimanche partagé : un fidèle répond sans compte, seule l'équipe lit
+        match /responses/{rid} {
+          allow create: if get(/databases/$(database)/documents/churches/$(cid)/sermons/$(sid)).data.shared == true
+            && request.resource.data.type in ['touche', 'priere', 'parler']
+            && request.resource.data.keys().hasOnly(['type', 'name', 'msg', 'at'])
+            && request.resource.data.get('msg', '').size() < 2000;
+          allow read, update: if staff(cid);
+          allow delete: if false;
+        }
+      }
+
+      // Calendrier et annonces
+      match /events/{eid} {
+        allow read: if isMember(cid);
+        allow create, update, delete: if staff(cid)
+          || (has(cid, 'chant') && (request.resource == null ? resource.data.kind == 'repet' : request.resource.data.kind == 'repet'));
+      }
+      match /annonces/{aid} {
+        allow read: if isMember(cid);
+        allow write: if staff(cid);
+      }
+
+      // Louange
+      match /songs/{id} { allow read: if staff(cid) || has(cid, 'chant'); allow write: if has(cid, 'chant') || pasteur(cid); }
+      match /setlists/{d} { allow read: if staff(cid) || has(cid, 'chant'); allow write: if has(cid, 'chant') || pasteur(cid); }
+      match /team/{id} { allow read: if staff(cid) || has(cid, 'chant'); allow write: if has(cid, 'chant'); }
+      match /conducteurs/{d} { allow read, write: if staff(cid) || has(cid, 'chant'); }
+
+      // Trésorerie : séparation des pouvoirs, rien ne s'efface
+      match /fin/{id} {
+        function seuil() { return get(/databases/$(database)/documents/churches/$(cid)).data.get('seuil', 500); }
+        allow read: if has(cid, 'tresorier') || pasteur(cid);
+        allow create: if has(cid, 'tresorier')
+          && request.resource.data.by == request.auth.uid
+          && request.resource.data.amount is number && request.resource.data.amount > 0
+          && (request.resource.data.type == 'recette'
+                ? (request.resource.data.cat in ['Offrandes', 'Dîmes', 'Dons spéciaux'] ? request.resource.data.witness.size() > 1 : true)
+                  && request.resource.data.status == 'validé'
+                : request.resource.data.status == (request.resource.data.amount > seuil() ? 'en attente' : 'validé'));
+        allow update: if
+          // le pasteur valide ou refuse une dépense en attente
+          (pasteur(cid) && resource.data.status == 'en attente' && request.resource.data.status in ['validé', 'refusé'] && onlyChanges(['status', 'validBy', 'validAt']) && request.resource.data.validBy == request.auth.uid)
+          // le trésorier annule avec un motif
+          || (has(cid, 'tresorier') && resource.data.status != 'annulé' && request.resource.data.status == 'annulé' && request.resource.data.motif.size() > 2 && onlyChanges(['status', 'motif', 'cancelBy', 'cancelAt']));
+        allow delete: if false;
+      }
+
+      // Journal d'activité : on ajoute, on ne modifie jamais
+      match /journal/{id} {
+        allow read: if pasteur(cid);
+        allow create: if isMember(cid) && request.resource.data.by == request.auth.uid;
+        allow update, delete: if false;
+      }
+
+      // Demandes de prière des membres
+      match /prayers/{id} {
+        allow create: if isMember(cid) && request.resource.data.by == request.auth.uid;
+        allow read: if staff(cid) || (isMember(cid) && resource.data.by == request.auth.uid);
+        allow update: if staff(cid) && onlyChanges(['handled', 'handledBy']);
+        allow delete: if false;
+      }
+    }
+
+    // Espace personnel : rappels, favoris, révélations, avis
+    match /users/{uid}/{document=**} { allow read, write: if signedIn() && request.auth.uid == uid; }
+  }
+}
