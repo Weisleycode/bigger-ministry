@@ -1,0 +1,60 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signed() { return request.auth != null; }
+    function church(c) { return get(/databases/$(db)/documents/churches/$(c)).data; }
+    function isStaff(c) {
+      return signed()
+        && exists(/databases/$(db)/documents/churches/$(c))
+        && (church(c).owner == request.auth.uid
+            || (request.auth.token.email_verified == true
+                && request.auth.token.email in church(c).staff));
+    }
+    function validPub() {
+      return request.resource.data.keys().hasOnly(['json', 'at'])
+        && request.resource.data.json is string
+        && request.resource.data.json.size() < 20000
+        && request.resource.data.at is int;
+    }
+
+    // Espace personnel : seule la personne connectée lit et écrit ses données.
+    match /users/{uid}/{doc=**} {
+      allow read, write: if signed() && request.auth.uid == uid;
+    }
+
+    // Église : le responsable (owner) et l'équipe (e-mails) la gèrent.
+    match /churches/{c} {
+      allow read: if isStaff(c);
+      allow create: if signed()
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.staff is list
+        && request.resource.data.staff.size() <= 50;
+      allow update: if signed()
+        && resource.data.owner == request.auth.uid
+        && request.resource.data.owner == resource.data.owner
+        && request.resource.data.staff.size() <= 50;
+      allow delete: if false;
+    }
+
+    // Fiches de bienvenue (QR) et inscriptions : tout le monde peut déposer,
+    // seule l'équipe de l'église peut lire.
+    match /pub/{c}/inbox/{id} {
+      allow create: if validPub();
+      allow read, delete: if isStaff(c);
+    }
+    match /pub/{c}/evreg/{id} {
+      allow create: if validPub();
+      allow read, delete: if isStaff(c);
+    }
+    // Événements publics : tout le monde lit, seule l'équipe publie.
+    match /pub/{c}/events/{id} {
+      allow read: if true;
+      allow write: if isStaff(c);
+    }
+
+    // Tout le reste est fermé.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
