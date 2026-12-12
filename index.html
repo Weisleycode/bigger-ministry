@@ -246,6 +246,10 @@ section.card.cz>h2{margin:0}
 .t-imp{color:#8f4a17}.t-ok{color:#24603d}
 :root[data-theme=dark] .t-imp{color:var(--acc)}:root[data-theme=dark] .t-ok{color:var(--ok)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .t-imp{color:var(--acc)}:root:not([data-theme=light]) .t-ok{color:var(--ok)}}
+section.card.cclip{max-height:520px;overflow:hidden;position:relative}
+section.card.cclip::after{content:"";position:absolute;left:0;right:0;bottom:0;height:110px;background:linear-gradient(rgba(255,255,255,0),var(--card));pointer-events:none}
+.clampBtn{display:block;margin:-4px auto 14px;background:var(--soft);color:var(--blue);border:1px solid var(--line);border-radius:99px;min-height:44px;padding:8px 22px;font-weight:700;font-size:15px}
+.toast{pointer-events:none}
 .mgrp{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:16px 0 2px}
 </style>
 </head>
@@ -3416,7 +3420,7 @@ function pPredic(){const L=(S.myPreach||[]).slice().sort((a,b)=>b.date.localeCom
 const TRUSTCATS=[['deuil','Deuil, décès'],['sante','Santé d’un membre'],['finances','Finances, collectes'],['discipline','Discipline, départ'],['position','Prise de position publique'],['externe','Partenaires extérieurs, médias'],['programme','Changement de programme du culte']];
 const trust=()=>{const T2=S.trust||(S.trust={});T2.mode=T2.mode||'sensible';T2.cats=T2.cats||TRUSTCATS.slice(0,5).map(c=>c[0]);T2.who=T2.who||'pasteur';return T2};
 const whoLbl=()=>({pasteur:'le pasteur',assistant:'l’assistant(e)',les2:'le pasteur ou l’assistant(e)'})[trust().who];
-function trustCard(){const T2=trust();return `<section class="card"><h2>Confiance à la communication ${qm('trust')}</h2><div class="small">Choisissez ce que le responsable communication publie librement et ce qui passe d'abord par une validation.</div>
+function trustCard(){const T2=trust();return `<section class="card" data-cfg="1"><h2>Confiance à la communication ${qm('trust')}</h2><div class="small">Choisissez ce que le responsable communication publie librement et ce qui passe d'abord par une validation.</div>
  <div class="seg light" role="group" style="margin-top:8px;flex-wrap:wrap">${[['tout','Tout est validé'],['sensible','Libre sauf sujets sensibles'],['libre','Totalement libre']].map(([k,l])=>`<button data-a="trustMode" data-k="${k}" class="${T2.mode===k?'on':''}">${l}</button>`).join('')}</div>
  ${T2.mode==='sensible'?`<label class="f">Sujets sensibles (toujours validés)</label><div class="row2">${TRUSTCATS.map(([k,l])=>`<button class="chip ${T2.cats.includes(k)?'on':''}" data-a="trustCat" data-k="${k}">${T2.cats.includes(k)?'✓ ':''}${l}</button>`).join('')}</div>`:''}
  <label class="f">Qui valide</label><div class="seg light" role="group">${[['pasteur','Le pasteur'],['assistant','L’assistant(e)'],['les2','L’un ou l’autre']].map(([k,l])=>`<button data-a="trustWho" data-k="${k}" class="${T2.who===k?'on':''}">${l}</button>`).join('')}</div>
@@ -4196,7 +4200,12 @@ function modal0(){const m=ui.modal,el=document.getElementById('modal');if(!m){el
 
 /* ---------- rendu ---------- */
 function a11yFix(root){if(!root)return;root.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea').forEach(el=>{if(el.getAttribute('aria-label')||el.closest('label'))return;if(el.id&&document.querySelector('label[for="'+el.id+'"]'))return;let l=el.getAttribute('placeholder')||'';let pv=el.previousElementSibling;if(!l&&pv&&pv.tagName==='LABEL')l=pv.textContent;if(!l&&el.dataset.f){const z=el.dataset.f.split(':');l=z[z.length-1]}if(!l){const par=el.parentElement;const lb=par&&par.querySelector('label.f');if(lb)l=lb.textContent}if(l)el.setAttribute('aria-label',l.trim().slice(0,80))});root.querySelectorAll('input[type=checkbox]').forEach(el=>{if(el.getAttribute('aria-label')||el.closest('label'))return;const t=(el.parentElement&&el.parentElement.textContent||'').trim();if(t)el.setAttribute('aria-label',t.slice(0,80))})}
-function autoFold(){const main=document.getElementById('main');if(!main||ui.view||ui.tab!=='jour'||FICHE||INSCR||isMem()||main.querySelector('[data-mod]'))return;const cs=[...main.querySelectorAll(':scope > section.card')].filter(c=>c.querySelector(':scope > h2')&&c.id!=='reglages');if(cs.length<4)return;const fo=ui.fo||(ui.fo={});cs.forEach((c,i)=>{if(i<2)return;const k=ui.role+':'+c.querySelector(':scope > h2').textContent.trim().slice(0,40);c.dataset.fz=k;if(!fo[k])c.classList.add('cz')})}
+function autoFold(){const main=document.getElementById('main');if(!main||FICHE||INSCR)return;const fo=ui.fo||(ui.fo={});const vh=innerHeight||844;const home=!ui.view&&ui.tab==='jour';
+ if(home){if(isMem()||main.querySelector('[data-mod]'))return;const cs=[...main.querySelectorAll(':scope > section.card')].filter(c=>c.querySelector(':scope > h2')&&c.id!=='reglages');if(cs.length<4)return;cs.forEach((c,i)=>{if(i<2)return;const k=ui.role+':'+c.querySelector(':scope > h2').textContent.trim().slice(0,40);c.dataset.fz=k;if(!fo[k])c.classList.add('cz')});return}
+ const vk=ui.role+':'+(ui.view?(ui.view.type+'/'+(ui.view.k||ui.view.id||'')):ui.tab)+':';
+ const cs=[...main.querySelectorAll(':scope > section.card, :scope > div > section.card')].filter(c=>c.offsetParent!==null);
+ const feed=ui.view&&['eglise','mv'].includes(ui.view.type);cs.forEach(c=>{if(c.dataset.cfg!=='1')return;const h2=c.querySelector(':scope > h2');if(!h2)return;const k=vk+h2.textContent.trim().slice(0,40);c.dataset.fz=k;if(!fo[k])c.classList.add('cz')});if(!feed&&document.documentElement.scrollHeight>vh*1.6&&cs.length>=3){let acc=0;cs.forEach((c,i)=>{const h2=c.querySelector(':scope > h2');const keep=i===0||c.id==='reglages'||(acc+c.offsetHeight<vh*1.1&&i<2);acc+=c.offsetHeight;if(keep||!h2)return;const k=vk+h2.textContent.trim().slice(0,40);c.dataset.fz=k;if(!fo[k])c.classList.add('cz')})}
+ cs.forEach((c,i)=>{if(c.classList.contains("cz")||c.offsetHeight<vh*1.0)return;const h2=c.querySelector('h2');const k=vk+'#'+(h2?h2.textContent.trim().slice(0,40):i);if(fo[k])return;c.classList.add('cclip');const b=document.createElement('button');b.className='clampBtn';b.textContent='Voir la suite ▾';b.addEventListener('click',()=>{fo[k]=1;c.classList.remove('cclip');b.remove()});c.after(b)})}
 function postRender(){autoFold();a11yFix(document.getElementById('main'));a11yFix(document.getElementById('modal'));a11yFix(document.getElementById('top'))}
 function render(){render0();postRender()}
 function render0(){tabs();const main=document.getElementById('main');let h='';
