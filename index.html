@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="BIGGER">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:wght@500;600&family=Playfair+Display:wght@400;500&family=Manrope:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calme, pastoral, sobre — un carnet de berger, pas un tableau de bord.
    IDEA: le carnet relié du pasteur : une page par jour, un onglet par usage.
@@ -23,6 +23,28 @@
 :root{color-scheme:light;--bg:#F0F4F8;--card:#fff;--ink:#14263a;--mute:#5b6b7d;--navy:#1A3A5C;--blue:#2C5F8A;--line:#dbe3ec;--soft:#e6eef6;--acc:#b0632a;--ok:#2f7a4f;--warn:#a1452f;--shadow:0 1px 2px rgba(20,38,58,.06);--btn:#1A3A5C;--x1:#fff4e8;--x2:#6b3d12;--x3:#f7f9fb;--x4:#fbe3dc;--x5:#fff0d9;--x6:#dff1e6;--x7:#dce9f5;--x8:#fbfcfe}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0E1824;--card:#16243a;--ink:#e6edf5;--mute:#9fb0c3;--blue:#7fb0dc;--line:#24364f;--soft:#1c2d45;--acc:#e0a070;--ok:#7fcf9f;--warn:#f0a08a;--shadow:0 1px 2px rgba(0,0,0,.3);--btn:#2C5F8A;--x1:#3a2a1a;--x2:#f3d2b0;--x3:#0f1c2e;--x4:#4a2219;--x5:#3d2c12;--x6:#173a27;--x7:#1d3554;--x8:#13213a}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#0E1824;--card:#16243a;--ink:#e6edf5;--mute:#9fb0c3;--blue:#7fb0dc;--line:#24364f;--soft:#1c2d45;--acc:#e0a070;--ok:#7fcf9f;--warn:#f0a08a;--shadow:0 1px 2px rgba(0,0,0,.3);--btn:#2C5F8A;--x1:#3a2a1a;--x2:#f3d2b0;--x3:#0f1c2e;--x4:#4a2219;--x5:#3d2c12;--x6:#173a27;--x7:#1d3554;--x8:#13213a}
+
+/* v38 : apparences A Lumineux / B Nuit et or / C Doux (html[data-look]) */
+:root[data-look=a]{color-scheme:light;--bg:#FBFAF7;--card:#fff;--ink:#1C2430;--mute:#5B6573;--navy:#1A3A5C;--blue:#1A3A5C;--line:#ECE7DC;--soft:#F3EFE6;--shadow:none;--btn:#1A3A5C;--btnfg:#fff;--hbg:#FBFAF7;--hfg:#1A3A5C;--x3:#FFFFFF}
+:root[data-look=c]{color-scheme:light;--bg:#F3F5F8;--card:#fff;--ink:#16202C;--mute:#5A6574;--navy:#1A3A5C;--blue:#24507A;--line:#EDF0F4;--soft:#EEF2F7;--shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.05);--btn:#1A3A5C;--btnfg:#fff;--hbg:#F3F5F8;--hfg:#1A3A5C;--x3:#F7F9FB}
+:root[data-look=b],:root[data-look=a][data-theme=dark],:root[data-look=c][data-theme=dark]{color-scheme:dark;--bg:#0E1B2C;--card:#14263B;--ink:#EEF1F5;--mute:#9AA7B8;--navy:#E6C766;--blue:#E6C766;--line:#22344B;--soft:#1C2D42;--acc:#E6C766;--ok:#7fcf9f;--warn:#f0a08a;--shadow:none;--btn:#C9A227;--btnfg:#0E1B2C;--hbg:#0E1B2C;--hfg:#EEF1F5;--x1:#2a2412;--x2:#F2DA8C;--x3:#101F33;--x4:#4a2219;--x5:#3d2c12;--x6:#173a27;--x7:#1d3554;--x8:#13213a}
+@media (prefers-color-scheme:dark){:root[data-look=a]:not([data-theme=light]),:root[data-look=c]:not([data-theme=light]){color-scheme:dark;--bg:#0E1B2C;--card:#14263B;--ink:#EEF1F5;--mute:#9AA7B8;--navy:#E6C766;--blue:#E6C766;--line:#22344B;--soft:#1C2D42;--acc:#E6C766;--ok:#7fcf9f;--warn:#f0a08a;--shadow:none;--btn:#C9A227;--btnfg:#0E1B2C;--hbg:#0E1B2C;--hfg:#EEF1F5;--x1:#2a2412;--x2:#F2DA8C;--x3:#101F33;--x4:#4a2219;--x5:#3d2c12;--x6:#173a27;--x7:#1d3554;--x8:#13213a}}
+:root[data-look] header.top{background:var(--hbg);color:var(--hfg);padding:20px 18px 18px}
+:root[data-look] .top .sub{opacity:1;color:var(--mute);font-size:13px}
+:root[data-look] .bell,:root[data-look] .top .hb{background:transparent;color:var(--hfg)}
+:root[data-look] .top .seg{background:var(--soft)}:root[data-look] .top .seg button{color:var(--ink)}:root[data-look] .top .seg button.on{background:var(--btn);color:var(--btnfg)}
+:root[data-look]{--bw:500}
+:root[data-look] nav.tabs{background:var(--bg)}:root[data-look] nav.tabs button{font-weight:500}:root[data-look] nav.tabs button.on{color:var(--navy)!important}:root[data-look] nav.tabs svg{stroke-width:1.5}
+:root[data-look] .seg.light button{color:var(--ink)}:root[data-look] .seg.light button.on{background:var(--btn);color:var(--btnfg)}
+:root[data-look] .tag{font-weight:500}:root[data-look] .bell .n{background:var(--acc,#C9A227);color:#0E1B2C}
+:root[data-look=a] .top h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:31px;line-height:1.08}
+:root[data-look=a] .card{border-radius:16px;box-shadow:none}:root[data-look=a] .card h2{font-family:'Cormorant Garamond',Georgia,serif;font-size:22px;font-weight:600;color:var(--navy)}
+:root[data-look=a]{--brad:22px}:root[data-look=a] .tile{box-shadow:none;font-weight:500}
+:root[data-look=b] .top h1,:root[data-look=a][data-theme=dark] .top h1{font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:30px}
+:root[data-look=b] .card h2{font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:20px;color:var(--navy)}
+:root[data-look=b]{--brad:22px}
+:root[data-look=c] body{font-family:Manrope,Inter,system-ui,sans-serif}:root[data-look=c] .top h1{font-weight:700;font-size:28px;letter-spacing:-.02em}
+:root[data-look=c] .card,:root[data-look=c] .tile{border:0;border-radius:20px}:root[data-look=c] .card h2{font-weight:700;letter-spacing:-.01em}:root[data-look=c]{--brad:14px;--bw:600}
 
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -47,7 +69,7 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:va
 textarea{min-height:76px;resize:vertical}
 input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
 label.f{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:10px 0 4px}
-button,.btn{font:inherit;font-size:15px;font-weight:600;border:0;border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer;background:var(--btn);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button,.btn{font:inherit;font-size:15px;font-weight:var(--bw,600);border:0;border-radius:var(--brad,10px);padding:10px 14px;min-height:44px;cursor:pointer;background:var(--btn);color:var(--btnfg,#fff);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .btn2{background:var(--soft);color:var(--ink)}
 .btn3{background:transparent;color:var(--blue);padding:8px 6px;min-height:36px}
 .wa{background:#1f7a4d;color:#fff}
@@ -69,7 +91,7 @@ button,.btn{font:inherit;font-size:15px;font-weight:600;border:0;border-radius:1
 .seg{display:flex;background:rgba(255,255,255,.14);border-radius:10px;padding:3px;gap:3px}
 .seg button{background:transparent;color:#fff;min-height:36px;padding:6px 12px;font-size:14px}
 .seg button.on{background:#fff;color:var(--navy)}
-.seg.light{background:var(--soft)}.seg.light button{color:var(--ink)}.seg.light button.on{background:var(--btn);color:#fff}
+.seg.light{background:var(--soft)}.seg.light button{color:var(--ink)}.seg.light button.on{background:var(--btn);color:var(--btnfg,#fff)}
 .pn{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:var(--x8)}
 .pn .who{font-weight:600}
 .pn .why{font-size:14px;color:var(--mute);margin-top:2px}
@@ -114,7 +136,7 @@ nav.tabs svg{width:24px;height:24px}
 .bell svg{width:22px;height:22px}
 .bell .n{position:absolute;top:3px;right:2px;background:#f3c9a0;color:#1A3A5C;border-radius:99px;font-size:11px;min-width:18px;height:18px;line-height:18px;padding:0 4px}
 .chip{background:var(--soft);color:var(--ink);border-radius:99px;min-height:40px;padding:6px 14px;font-size:14px;flex:none}
-.chip.on{background:var(--btn);color:#fff}
+.chip.on{background:var(--btn);color:var(--btnfg,#fff)}
 .rrow{display:flex;gap:6px;align-items:center;border-top:1px solid var(--line)}
 .rrow:first-of-type{border-top:0}
 .rdv{display:flex;gap:10px;align-items:center;flex:1;background:transparent;color:var(--ink);font-weight:400;padding:10px 0;border-radius:6px;text-align:left;min-height:52px}
@@ -2881,7 +2903,7 @@ if(S.profile.bdayTpl===undefined)S.profile.bdayTpl='Joyeux anniversaire {prénom
 const ORIGT=document.documentElement.getAttribute('data-theme');
 function nightNow(){const h=new Date().getHours(),a=+(S.profile.nightFrom??20),b=+(S.profile.nightTo??7);return a>b?(h>=a||h<b):(h>=a&&h<b)}
 const isDark=()=>{const t=S.profile.theme||'auto';if(t==='sombre')return true;if(t==='clair')return false;if(t==='heure')return nightNow();const a=document.documentElement.getAttribute('data-theme');return a?a==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
-function applyTheme(){const t=S.profile.theme||'auto',el=document.documentElement;const tx=(S.profile&&S.profile.tx)||'n';if(tx==='p')el.removeAttribute('data-tx');else el.setAttribute('data-tx',tx);const want=t==='clair'?'light':t==='sombre'?'dark':t==='heure'?(nightNow()?'dark':'light'):ORIGT;if(want){if(el.getAttribute('data-theme')!==want)el.setAttribute('data-theme',want)}else if(el.hasAttribute('data-theme'))el.removeAttribute('data-theme')}
+function applyTheme(){const t=S.profile.theme||'auto',el=document.documentElement;const lk=(S.profile&&S.profile.look)||'a';if(lk==='o')el.removeAttribute('data-look');else el.setAttribute('data-look',lk);const tx=(S.profile&&S.profile.tx)||'n';if(tx==='p')el.removeAttribute('data-tx');else el.setAttribute('data-tx',tx);const want=t==='clair'?'light':t==='sombre'?'dark':t==='heure'?(nightNow()?'dark':'light'):ORIGT;if(want){if(el.getAttribute('data-theme')!==want)el.setAttribute('data-theme',want)}else if(el.hasAttribute('data-theme'))el.removeAttribute('data-theme')}
 new MutationObserver(()=>{if((S.profile.theme||'auto')!=='auto')applyTheme()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});applyTheme();setInterval(()=>{if(S.profile.theme==='heure'){applyTheme();const b=document.querySelector('.moon');if(b)render()}},60000);
 let saveT;const save=()=>{if(S)S._at=Date.now();try{cloudPushSoon()}catch(e){}clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}},250)};const flush=()=>{clearTimeout(saveT);try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
 notesSeed();
@@ -4059,7 +4081,7 @@ async function handleEmailLink(){const q=new URLSearchParams(location.search);co
 function askEmail(){return new Promise(res=>{ui.modal={type:'askEmail'};modal();window.__askEmail=res})}
 
 const TXS=[['p','Petit'],['n','Moyen'],['g','Grand'],['tg','Très grand']];
-function txSeg(){const t=S.profile.tx||'n';return `<label class="f">Taille du texte</label><div class="seg light" role="group" aria-label="Taille du texte">${TXS.map(([k,l])=>`<button data-a="txSize" data-k="${k}" class="${t===k?'on':''}" style="font-size:${k==='p'?13:k==='n'?15:k==='g'?17:19}px">${l}</button>`).join('')}</div><div class="small" style="margin-top:4px">Pour lire sans effort, à tout âge. Agrandit tout l’écran.</div>`}
+function txSeg(){const t=S.profile.tx||'n';return lookSeg()+`<label class="f">Taille du texte</label><div class="seg light" role="group" aria-label="Taille du texte">${TXS.map(([k,l])=>`<button data-a="txSize" data-k="${k}" class="${t===k?'on':''}" style="font-size:${k==='p'?13:k==='n'?15:k==='g'?17:19}px">${l}</button>`).join('')}</div><div class="small" style="margin-top:4px">Pour lire sans effort, à tout âge. Agrandit tout l’écran.</div>`}
 function vMoi(){let set='';if(isMem())set=memSettings();else{const tmp=document.createElement('div');const keepTop=document.getElementById('top').innerHTML;const t0=ui.tab;ui.tab='jour';try{let h='';if(inPerso())h=vPerso();if(!/id="reglages"/.test(h))h=isGen()?vGen():isEco()?vEcodim():isAcc()?vAccueil():isComm()?vComm():isTres()?vTres():isChant()?vChant():vMembre();tmp.innerHTML=h}catch(e){}ui.tab=t0;document.getElementById('top').innerHTML=keepTop;const r=tmp.querySelector('#reglages'),c=tmp.querySelector('#cloud');set=(c?c.outerHTML:cloudCard())+(r?r.outerHTML:'')}
  const L=[['cal','Mon calendrier'],['search','Rechercher'],['night',isDark()?'Mode jour':'Mode nuit'],['faq','Aide et questions'],['avis','Donner mon avis']];
  return `${set}<section class="card todo"><h2>Raccourcis</h2>${L.map(([k,l])=>`<button class="trow" data-a="${k}"><span class="grow">${l}</span><span>›</span></button>`).join('')}</section>`}
@@ -4914,7 +4936,12 @@ A.prayNewOk=()=>{const tx=val('pr_t').trim();if(!tx){toast('Écrivez le sujet');
  if(u){const w=window.open('https://wa.me/?text='+encodeURIComponent('🙏 Alerte prière — '+S.profile.eglise+'\n'+tx+'\n\nPrions maintenant, chacun là où il est. Merci de répondre « Je prie » quand vous priez.'),'_blank');toast(w?'Alerte prête à envoyer sur WhatsApp':'Alerte enregistrée')}else toast('Sujet ajouté')};
 A.prayAns=el=>{const x=praySeed().find(y=>y.id===el.dataset.id);if(!x)return;x.ans=T();jlog('Intercession','Prière exaucée : '+x.text);save();render();toast('Gloire à Dieu !')};
 
+
+const LOOKS=[['a','Lumineux','#FBFAF7','#1A3A5C'],['b','Nuit et or','#0E1B2C','#C9A227'],['c','Doux','#F3F5F8','#1A3A5C'],['o','Classique','#1A3A5C','#ffffff']];
+function lookSeg(){const l=S.profile.look||'a';return `<label class="f">Apparence</label><div class="grid2" role="group" aria-label="Apparence">${LOOKS.map(([k,n,bg,fg])=>`<button data-a="lookSet" data-k="${k}" aria-pressed="${l===k}" style="background:${bg};color:${fg};border:2px solid ${l===k?'#C9A227':'transparent'};outline:1px solid rgba(0,0,0,.08);justify-content:flex-start;gap:8px">${l===k?'✓ ':''}${n}</button>`).join('')}</div><div class="small" style="margin-top:4px">« Lumineux » et « Doux » passent en « Nuit et or » le soir si le mode nuit est actif.</div>`}
+A.lookSet=el=>{S.profile.look=el.dataset.k;applyTheme();save();render();toast('Apparence : '+LOOKS.find(x=>x[0]===el.dataset.k)[1])};
 try{applyDepts()}catch(e){}
+try{applyTheme()}catch(e){}
 window.__bm={get S(){return S},A,pv,dbg:()=>({f:isFond(),s:isSiege(),nc:netCard().length})};
 A.shareSync=()=>{toast('Actualisation…');cloud.shareAt=Date.now();feedPull()};
 A.shareLogin=()=>{A.settings();setTimeout(()=>{const c=document.getElementById('cloud');if(c)c.scrollIntoView({block:'start'})},150)};
