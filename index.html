@@ -4276,7 +4276,10 @@ const LOGO_SVG=`<svg id="lgSvg" viewBox="0 0 64 64" style="width:min(60vw,220px)
 let lgRaf=0,lgAc=null;
 function lgTone(ac,out,f,t,dur,vol,type){const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0006,t+dur);o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.05)}
 function lgBell(ac,out,f,t,vol,dur){[[1,1],[2,.45],[2.76,.3],[5.4,.12],[.5,.25]].forEach(([r,v])=>lgTone(ac,out,f*r,t,dur*(r>2?.45:1),vol*v))}
-function lgChime(){try{lgAc=lgAc||new (window.AudioContext||window.webkitAudioContext)();if(lgAc.state==='suspended')lgAc.resume();const ac=lgAc,t0=ac.currentTime,m=ac.createGain();m.gain.value=.22;m.connect(ac.destination);const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;lp.connect(m);[261.6,329.6,392,523.3].forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.16,t0+.28);g.gain.exponentialRampToValueAtTime(.0006,t0+2.1);o.connect(g);g.connect(lp);o.start(t0);o.stop(t0+2.2)});lgBell(ac,m,784,t0+.05,.32,1.6);lgBell(ac,m,1046.5,t0+.32,.4,2.2)}catch(e){}}
+function lgSon(ac,out,t,vol,f){[[1,1,.55],[1.53,.6,.4],[2.31,.45,.3],[3.08,.3,.22],[4.17,.18,.15]].forEach(([r,v,d])=>lgTone(ac,out,f*r,t,d,vol*v,r===1?'triangle':'sine'));const n=ac.createBufferSource(),b=ac.createBuffer(1,ac.sampleRate*.03,ac.sampleRate),dt=b.getChannelData(0);for(let i=0;i<dt.length;i++)dt[i]=(Math.random()*2-1)*Math.pow(1-i/dt.length,3);const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f*2.4;bp.Q.value=3;const g=ac.createGain();g.gain.value=vol*.9;n.buffer=b;n.connect(bp);bp.connect(g);g.connect(out);n.start(t)}
+function lgCtx(){lgAc=lgAc||new (window.AudioContext||window.webkitAudioContext)();if(lgAc.state==='suspended')lgAc.resume();return lgAc}
+function lgWalk(){try{const ac=lgCtx(),m=ac.createGain();m.gain.value=.25;m.connect(ac.destination);const t0=ac.currentTime;[[0,.5,820],[.3,.35,812],[.62,.42,826]].forEach(([d,v,f])=>lgSon(ac,m,t0+d,v,f))}catch(e){}}
+function lgChime(){try{const ac=lgCtx(),t0=ac.currentTime,m=ac.createGain();m.gain.value=.22;m.connect(ac.destination);lgSon(ac,m,t0,.45,820);const t1=t0+.05,lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;lp.connect(m);[261.6,329.6,392,523.3].forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t1);g.gain.linearRampToValueAtTime(.16,t1+.28);g.gain.exponentialRampToValueAtTime(.0006,t1+2.1);o.connect(g);g.connect(lp);o.start(t1);o.stop(t1+2.2)});lgBell(ac,m,784,t1+.05,.32,1.6);lgBell(ac,m,1046.5,t1+.32,.4,2.2)}catch(e){}}
 function logoPlayAnim(sound){
   const $=id=>document.getElementById(id);if(!$('lgSvg'))return;
   const crook=$('lgCrook'),path=$('lgPath'),sheep=$('lgSheep'),ring=$('lgRing'),ins=$('lgIns'),neon=$('lgNeonL');
@@ -4284,7 +4287,7 @@ function logoPlayAnim(sound){
   const rot=(p,a)=>{const r=a*Math.PI/180,c=Math.cos(r),s=Math.sin(r),x=p[0]-B[0],y=p[1]-B[1];return[B[0]+x*c-y*s,B[1]+x*s+y*c]};
   const ESC=rot(S0,ANG),cl=v=>Math.max(0,Math.min(1,v)),sg=(t,a,b)=>cl((t-a)/(b-a)),io=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,mx=(a,b,k)=>a+(b-a)*k;
   const W=[255,255,255],R=[163,18,40],col=k=>'rgb('+W.map((w,i)=>Math.round(mx(w,R[i],k))).join(',')+')';
-  let st=performance.now(),ch=false;cancelAnimationFrame(lgRaf);
+  let st=performance.now(),ch=false,wk=false;cancelAnimationFrame(lgRaf);
   const fr=now=>{if(!$('lgSvg'))return;const t=now-st;let sp=S0.slice(),a=0,red=0;
     if(t<1000){const w=sg(t,400,1000);sp=[S0[0]+Math.sin(t/38)*.7*w,S0[1]+Math.cos(t/51)*.4*w]}
     else if(t<1700){const k=Math.pow(sg(t,1000,1700),2);sp=[mx(S0[0],ESC[0],k),mx(S0[1],ESC[1],k)-Math.abs(Math.sin(k*Math.PI*3))*1.4]}
@@ -4294,6 +4297,7 @@ function logoPlayAnim(sound){
     if(t>=2450){const k=io(sg(t,2450,3300));a=mx(ANG,0,k);sp=rot(S0,a);red=1-sg(t,2900,3400)}
     crook.setAttribute('transform',`rotate(${a.toFixed(2)} ${B[0]} ${B[1]})`);path.setAttribute('stroke',col(red));
     sheep.setAttribute('cx',sp[0].toFixed(2));sheep.setAttribute('cy',sp[1].toFixed(2));
+    if(t>=2450&&!wk){wk=true;if(sound)lgWalk()}
     if(t>=3300&&!ch){ch=true;if(sound)lgChime()}
     let g=0;if(t>=3300){if(t<3360)g=.55;else if(t<3430)g=.12;else if(t<3520)g=sg(t,3430,3520);else if(t<3900)g=1;else g=1-io(sg(t,3900,4600))}
     neon.setAttribute('opacity',g.toFixed(3));ins.setAttribute('opacity',(g*g).toFixed(3));
