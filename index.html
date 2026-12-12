@@ -5063,7 +5063,7 @@ A.cnOut=el=>{ui.modal={type:'cnOut',k:el.dataset.k,i:+el.dataset.v};modal()};
 A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le motif est demandé : il reste au registre');return}const L=cnList(k);const x=L.splice(i,1)[0];if(!x)return;const t=x.name+' quitte le '+cnName(k)+' · '+why+' · par '+actorName();S.cn.past.unshift({d:T(),t});(S.adminLog=S.adminLog||[]).unshift({d:T(),t});jlog('Conseils',t);ui.modal=null;save();render();pagePublish();toast('Retiré. C’est inscrit au registre.')};
 
 // ===== v47 : mise à jour automatique (vérifie la version publiée toutes les 30 s) =====
-const APPV='v66';
+const APPV='v67';
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}
 function updGo(nv){try{try{sessionStorage.setItem('bm-upd-try',nv+'|'+Date.now())}catch(e){}if(!/github\.io$/.test(location.hostname)){location.reload();return}const u=new URL(location.href);u.searchParams.set('_v',nv+'-'+Math.random().toString(36).slice(2,6));const go=()=>location.replace(u.toString());if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(R=>Promise.all(R.map(r=>r.update().catch(()=>0)))).catch(()=>0).finally(()=>{if(window.caches)caches.keys().then(K=>Promise.all(K.map(k=>caches.delete(k)))).catch(()=>0).finally(go);else go()});else go()}catch(e){location.reload()}}
 async function updLatest(){if(location.protocol==='file:')return null;if(/github\.io$/.test(location.hostname)){const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const j=await r.json();return j&&j.v}const r=await fetch(location.href.split('#')[0],{cache:'no-store'});if(!r.ok)return null;const m=(await r.text()).match(/const APPV='([^']+)'/);return m&&m[1]}
@@ -5423,7 +5423,7 @@ function realInit(){if(!ME||!ME.real||S.realInit)return;S.realInit=1;let B={};tr
  S.cn={past:[],convoc:[]};
  S.admins={general:R.includes('admin')?[meF]:[],conseil:[],dept:{},poles:[],reseau:[]};
  S.org={siege:pr.eglise,fond:/fondateur/i.test(P.fonction||'')?meF:'',me:'siege',eglises:[{id:'siege',code:P.code||'',name:pr.eglise,ville:(B.reg&&B.reg.ville)||'',pasteur:P.pasteur||me}],exSeed:1,reg:{},attReqs:[],secNom:{},myNomLog:[],lc:{},gconseil:[]};
- S.realProf=P;S.loginDone=0;try{slotsSet([])}catch(e){}
+ if(B.acc&&(B.acc.roles||[]).some(k=>['principal','copasteur','fondateur','cofondateur'].includes(k))){S.profile.look='d';try{localStorage.setItem('bm-look','d')}catch(e){}}S.realProf=P;S.loginDone=0;try{slotsSet([])}catch(e){}
  if(B.acc){try{localStorage.removeItem('bm-real-boot')}catch(e){}ui.modal={type:'login',i:2};setTimeout(()=>{try{modal()}catch(e){}},0)}
  save()}
 async function realSync(){if(!ME||!ME.real||!CLOUD_OK)return;const code=S.churchCode;if(!code)return;const r=await regGet(code);if(!r)return;let ch=0;const mine=S.account&&S.account.creator;
