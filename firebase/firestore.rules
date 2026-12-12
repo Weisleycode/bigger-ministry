@@ -17,8 +17,10 @@ service cloud.firestore {
       return exists(/databases/$(db)/documents/pub/$(c)/events/$('join_' + request.auth.uid))
         && get(/databases/$(db)/documents/pub/$(c)/events/$('join_' + request.auth.uid)).data.json.matches('.*"ok":1[,}].*');
     }
+    // Membre = a sa place ET n'est pas suspendu (validation toujours active), sauf équipe et église d'exemple.
     function isMember(c) {
-      return signed() && exists(/databases/$(db)/documents/pub/$(c)/members/$(request.auth.uid));
+      return signed() && exists(/databases/$(db)/documents/pub/$(c)/members/$(request.auth.uid))
+        && (c == 'SHNO-7341' || approved(c) || isStaff(c));
     }
     function validPub() {
       return request.resource.data.keys().hasOnly(['json', 'at'])
