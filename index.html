@@ -2593,7 +2593,7 @@ const WHO={
  'docteur-firmine':{label:'Docteur Firmine — ministre, adjointe restauration',titre:'Docteur',prenom:'Firmine',role:'restauration',roles:['restauration','pasteur'],lbl:{restauration:'Restauration (adjointe)'},eglise:'Shekinah Nord'},
  'diaconesse-steph':{label:'Diaconesse Steph — responsable entretien et ménage',titre:'Diaconesse',prenom:'Steph',role:'entretien',eglise:'Shekinah Nord'},
  'prophetesse-berthy':{label:'Prophétesse Berthy — assistante de l’Apôtre Franck',titre:'Prophétesse',prenom:'Berthy',fonction:'Assistante de l’Apôtre Franck et prophétesse',role:'assistant',double:true,eglise:'Shekinah Nord'},
- 'responsable-accueil':{label:'Responsable protocole et accueil',role:'accueil',eglise:'Shekinah Nord'},
+ 'prophete-wesley':{label:'Prophète Wesley Costa — ministre, responsable protocole et accueil, administrateur',titre:'Prophète',prenom:'Wesley',nom:'Costa',role:'accueil',roles:['pasteur','accueil'],lbl:{accueil:'Protocole et accueil'},eglise:'Shekinah Nord'},'responsable-accueil':{label:'Responsable protocole et accueil',role:'accueil',eglise:'Shekinah Nord'},
  'responsable-chant':{label:'Responsable louange (Marc)',role:'chant',eglise:'Shekinah Nord'},
  'membre':{label:'Un fidèle déjà inscrit',role:'membre',eglise:'Shekinah Nord'},
  'brebis':{label:'Une brebis (nom libre : testez l’inscription de A à Z)',role:'membre',free:true,eglise:'Shekinah Nord'}};
@@ -3872,7 +3872,7 @@ function deptBdays(){const k=ui.role;if(!DEPTS[k])return '';const t=T();const L=
 
 
 /* ---------- v18 : trois niveaux d'administration ---------- */
-function adminSeed(){S.admins={general:['Apôtre Franck Ibara','Pasteur Thierry'],conseil:['Pasteur Soraya','Apôtre Thierry','Bishop Shirley'],dept:{chant:['Marc (responsable louange)','Évangéliste Jessy (adjoint)'],comm:['Évangéliste Jessy'],logistique:['Apôtre Thierry'],restauration:['Diaconesse Meredith','Docteur Firmine (adjointe)'],ecodim:['Diaconesse Meredith'],entretien:['Diaconesse Steph'],accueil:['Responsable protocole et accueil'],finances:['Bishop Shirley'],media:['Grace']}};S.adminLog=[]}
+function adminSeed(){S.admins={general:['Apôtre Franck Ibara','Pasteur Thierry','Prophète Wesley Costa'],conseil:['Pasteur Soraya','Apôtre Thierry','Bishop Shirley'],dept:{chant:['Marc (responsable louange)','Évangéliste Jessy (adjoint)'],comm:['Évangéliste Jessy'],logistique:['Apôtre Thierry'],restauration:['Diaconesse Meredith','Docteur Firmine (adjointe)'],ecodim:['Diaconesse Meredith'],entretien:['Diaconesse Steph'],accueil:['Responsable protocole et accueil'],finances:['Bishop Shirley'],media:['Grace']}};S.adminLog=[]}
 function myLevel(){if(ui.role==='pasteur'&&!isAsst())return 'general';if(isMem())return 'membre';if(isAsst())return 'delegue';return 'dept'}
 const LVL={general:'Administrateur général',dept:'Administrateur de département',membre:'Membre',delegue:'Assistant(e) : selon la délégation du pasteur'};
 function vAdmin(){header('Droits et administrateurs','Mon équipe');const A0=S.admins||(adminSeed(),S.admins);const ed=myLevel()==='general';const DL={...PDEPT(),finances:'Trésorerie et comptabilité'};
