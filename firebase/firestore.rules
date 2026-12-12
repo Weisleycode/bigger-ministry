@@ -10,10 +10,22 @@ service cloud.firestore {
             || (request.auth.token.email_verified == true
                 && request.auth.token.email in church(c).staff));
     }
+    function isMember(c) {
+      return signed() && exists(/databases/$(db)/documents/pub/$(c)/members/$(request.auth.uid));
+    }
     function validPub() {
       return request.resource.data.keys().hasOnly(['json', 'at'])
         && request.resource.data.json is string
         && request.resource.data.json.size() < 20000
+        && request.resource.data.at is int;
+    }
+    function validFeed() {
+      return request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'kind'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.json is string
+        && request.resource.data.json.size() < 20000
+        && request.resource.data.kind is string
+        && request.resource.data.kind.size() < 20
         && request.resource.data.at is int;
     }
 
@@ -50,6 +62,24 @@ service cloud.firestore {
     match /pub/{c}/events/{id} {
       allow read: if true;
       allow write: if isStaff(c);
+    }
+
+    // Version d'essai : les testeurs connectés rejoignent l'église avec son code.
+    match /pub/{c}/members/{uid} {
+      allow read: if signed() && (request.auth.uid == uid || isMember(c));
+      allow create, update: if signed() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'at'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() < 120
+        && request.resource.data.at is int;
+      allow delete: if signed() && request.auth.uid == uid;
+    }
+    // Fil partagé de « Mon église » : lu par les membres, chacun ne modifie que ce qu'il a écrit.
+    match /pub/{c}/feed/{id} {
+      allow read: if isMember(c);
+      allow create: if isMember(c) && validFeed();
+      allow update: if isMember(c) && resource.data.uid == request.auth.uid && validFeed();
+      allow delete: if isMember(c) && resource.data.uid == request.auth.uid;
     }
 
     // Tout le reste est fermé.
