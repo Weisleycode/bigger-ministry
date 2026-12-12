@@ -11,6 +11,12 @@ service cloud.firestore {
             || (request.auth.token.email_verified == true
                 && request.auth.token.email in church(c).staff));
     }
+    // Une place n'est accordée que si l'équipe l'a validée (events/join_{uid} avec "ok":1),
+    // ou pour l'équipe elle-même, ou dans l'église d'exemple des testeurs.
+    function approved(c) {
+      return exists(/databases/$(db)/documents/pub/$(c)/events/$('join_' + request.auth.uid))
+        && get(/databases/$(db)/documents/pub/$(c)/events/$('join_' + request.auth.uid)).data.json.matches('.*"ok":1[,}].*');
+    }
     function isMember(c) {
       return signed() && exists(/databases/$(db)/documents/pub/$(c)/members/$(request.auth.uid));
     }
@@ -67,10 +73,11 @@ service cloud.firestore {
       allow write: if isStaff(c);
     }
 
-    // Version d'essai : les testeurs connectés rejoignent l'église avec son code.
+    // Membres : on n'entre qu'après validation par l'équipe (sauf l'église d'exemple des testeurs).
     match /pub/{c}/members/{uid} {
       allow read: if signed() && (request.auth.uid == uid || isMember(c));
       allow create, update: if signed() && request.auth.uid == uid
+        && (c == 'SHNO-7341' || isStaff(c) || approved(c))
         && request.resource.data.keys().hasOnly(['name', 'at'])
         && request.resource.data.name is string
         && request.resource.data.name.size() < 120
