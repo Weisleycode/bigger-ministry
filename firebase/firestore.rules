@@ -7,6 +7,7 @@ service cloud.firestore {
       return signed()
         && exists(/databases/$(db)/documents/churches/$(c))
         && (church(c).owner == request.auth.uid
+            || request.auth.uid in church(c).get('staffUids', [])
             || (request.auth.token.email_verified == true
                 && request.auth.token.email in church(c).staff));
     }
@@ -40,11 +41,13 @@ service cloud.firestore {
       allow create: if signed()
         && request.resource.data.owner == request.auth.uid
         && request.resource.data.staff is list
-        && request.resource.data.staff.size() <= 50;
+        && request.resource.data.staff.size() <= 50
+        && request.resource.data.get('staffUids', []).size() <= 50;
       allow update: if signed()
         && resource.data.owner == request.auth.uid
         && request.resource.data.owner == resource.data.owner
-        && request.resource.data.staff.size() <= 50;
+        && request.resource.data.staff.size() <= 50
+        && request.resource.data.get('staffUids', []).size() <= 50;
       allow delete: if false;
     }
 
