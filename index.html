@@ -3878,7 +3878,7 @@ function canPlan(){return !isMem()&&!isTres()}
 function myPlans(){const L=S.plannings||[];if(ui.role==='pasteur'||ui.role==='assistant')return L;return L.filter(pl=>pl.dept===ui.role||(ui.role==='comm'&&pl.dept==='media'))}
 function vPlanning(){header('Planning des équipes',S.profile.eglise);const t=ui.pltab||'permanent';const L=myPlans().filter(pl=>pl.type===t);const nd=T();
  return `<div class="seg light" role="group" style="margin-bottom:12px"><button data-a="pltab" data-k="permanent" class="${t==='permanent'?'on':''}">Permanents</button><button data-a="pltab" data-k="ponctuel" class="${t==='ponctuel'?'on':''}">Ponctuels</button>${ui.role==='pasteur'||ui.role==='assistant'?`<button data-a="pltab" data-k="slots" class="${t==='slots'?'on':''}">Créneaux de rdv</button>`:''}</div>`+
- (t==='slots'?slotsAdmin():`<div class="row2" style="margin-bottom:12px"><button data-a="plNew">Créer un planning</button></div>`+L.map(pl=>{const d=occ(pl,1)[0];const cf=pl.postes.reduce((a,x)=>a+x.who.filter(w=>busyElsewhere(w,d,pl.id).length).length,0);const dn=Object.values((pl.done||{})[d]||{}).filter(Boolean).length;
+ (t==='slots'?slotsAdmin():`<div class="small" style="margin:-4px 2px 10px">${shareOn()?'✓ Partagé avec les responsables de l’église : les doublons sont vérifiés entre tous les téléphones.':'Sur ce téléphone seulement. Pour partager avec les autres responsables : Réglages › Compte, connectez-vous et rejoignez l’église.'}</div><div class="row2" style="margin-bottom:12px"><button data-a="plNew">Créer un planning</button></div>`+L.map(pl=>{const d=occ(pl,1)[0];const cf=pl.postes.reduce((a,x)=>a+x.who.filter(w=>busyElsewhere(w,d,pl.id).length).length,0);const dn=Object.values((pl.done||{})[d]||{}).filter(Boolean).length;
   return `<button class="tile" style="width:100%;min-height:0;margin-bottom:10px" data-a="plOpen" data-id="${pl.id}"><span class="bar"></span>${cf?`<span class="tb" style="background:var(--warn)">${cf}</span>`:''}<span>${esc(pl.name)}</span><span class="ts">${esc(PDEPT()[pl.dept]||'')} · ${pl.type==='permanent'?'chaque '+['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'][pl.dow]:'le '+fmtS(d)} · prochain : ${fmtS(d)} · check-list ${dn}/${pl.check.length}${cf?' · '+cf+' doublon(s)':''}</span></button>`}).join('')+(L.length?'':'<div class="muted card">Aucun planning.</div>'))}
 function vPlan(pl){const D=occ(pl,4);const d=ui.pld&&D.includes(ui.pld)?ui.pld:D[0];header(pl.name,(PDEPT()[pl.dept]||'')+' · '+plH(pl).join('–')+' · '+(pl.type==='permanent'?'chaque semaine':'ponctuel'));const done=(pl.done[d]=pl.done[d]||{});const pres=(pl.pres[d]=pl.pres[d]||{});const ppl=[...new Set([...S.people.map(p=>pfirst(p.name)).filter(Boolean),...(S.plannings||[]).flatMap(x=>x.postes.flatMap(y=>y.who))])].sort();
  const stats={};Object.values(pl.pres).forEach(o=>Object.entries(o).forEach(([n,v])=>{const s0=stats[n]=stats[n]||{p:0,r:0,a:0};s0[v==='présent'?'p':v==='retard'?'r':'a']++}));
@@ -5068,7 +5068,7 @@ A.cnOut=el=>{ui.modal={type:'cnOut',k:el.dataset.k,i:+el.dataset.v};modal()};
 A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le motif est demandé : il reste au registre');return}const L=cnList(k);const x=L.splice(i,1)[0];if(!x)return;const t=x.name+' quitte le '+cnName(k)+' · '+why+' · par '+actorName();S.cn.past.unshift({d:T(),t});(S.adminLog=S.adminLog||[]).unshift({d:T(),t});jlog('Conseils',t);ui.modal=null;save();render();pagePublish();toast('Retiré. C’est inscrit au registre.')};
 
 // ===== v47 : mise à jour automatique (vérifie la version publiée toutes les 30 s) =====
-const APPV='v53';
+const APPV='v54';
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}
 function updGo(nv){try{try{sessionStorage.setItem('bm-upd-try',nv+'|'+Date.now())}catch(e){}if(!/github\.io$/.test(location.hostname)){location.reload();return}const u=new URL(location.href);u.searchParams.set('_v',nv+'-'+Math.random().toString(36).slice(2,6));const go=()=>location.replace(u.toString());if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(R=>Promise.all(R.map(r=>r.update().catch(()=>0)))).catch(()=>0).finally(()=>{if(window.caches)caches.keys().then(K=>Promise.all(K.map(k=>caches.delete(k)))).catch(()=>0).finally(go);else go()});else go()}catch(e){location.reload()}}
 async function updLatest(){if(location.protocol==='file:')return null;if(/github\.io$/.test(location.hostname)){const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const j=await r.json();return j&&j.v}const r=await fetch(location.href.split('#')[0],{cache:'no-store'});if(!r.ok)return null;const m=(await r.text()).match(/const APPV='([^']+)'/);return m&&m[1]}
@@ -5211,15 +5211,19 @@ Object.assign(A,{
  barUp:el=>{const b=S.profile.bar;const i=b.L.indexOf(el.dataset.k);if(i>0){[b.L[i-1],b.L[i]]=[b.L[i],b.L[i-1]]}save();render()}
 });
 /* ---------- v53 : plannings partagés entre responsables (fil de l'église) ---------- */
-const PL_DEMO=['pl1','pl2','pl3','pl4'];
+const PL_DEMO=['pl1','pl2','pl3','pl4','plL'];
 function plMine(pl){return !pl._sh}
 function planPush(pl){if(!shareOn()||!pl||pl._sh||PL_DEMO.includes(pl.id))return;clearTimeout(planPush['t'+pl.id]);planPush['t'+pl.id]=setTimeout(()=>{const o={...pl,by:actorName()};delete o.pres;feedPut('plan','plan_'+pl.id,{pl:o})},800)}
 function planAnsPush(pl,d,w,v){if(!shareOn()||PL_DEMO.includes(pl.id))return;feedPut('plansw','pa_'+pl.id+'_'+d+'_'+norm(w).slice(0,30)+'_'+myUid().slice(0,8),{pl:pl.id,d,w,v})}
 function planApply(L){const me=myUid();S.plannings=S.plannings||[];let ch=0;const seen=new Set();
  L.filter(x=>x.kind==='plan').forEach(x=>{const o=(x.o||{}).pl;if(!o||!o.id)return;seen.add(o.id);if(x.uid===me)return;const i=S.plannings.findIndex(p=>p.id===o.id);const loc=i>=0?S.plannings[i]:null;if(loc&&!loc._sh)return;const nw={...o,_sh:1,pres:(loc&&loc.pres)||{},done:o.done||{}};if(JSON.stringify(loc)!==JSON.stringify(nw)){if(i>=0)S.plannings[i]=nw;else S.plannings.push(nw);ch=1}});
- S.plannings=S.plannings.filter(p=>!p._sh||seen.has(p.id)||(ch=1,false));
+ S.plannings=S.plannings.filter(p=>!p._sh||p.demo||seen.has(p.id)||(ch=1,false));
  L.filter(x=>x.kind==='plansw').sort((a,b)=>a.at-b.at).forEach(x=>{const o=x.o||{};const pl=S.plannings.find(p=>p.id===o.pl);if(!pl)return;pl.st=pl.st||{};const c=(pl.st[o.d]=pl.st[o.d]||{});if(c[o.w]!==o.v){c[o.w]=o.v;ch=1}});
  if(ch){save();if(['planning','plan'].includes(ui.view?.type)||ui.tab==='moi')render()}}
+
+function plSeedL(){if(!S||S.v54seed||!S.plannings)return;S.v54seed=1;let d=addD(T(),7);while(pd(d).getDay()!==6)d=addD(d,1);
+ if(!S.plannings.some(p=>p.id==='plL'))S.plannings.push({id:'plL',dept:'logistique',name:'Logistique : préparation de la salle',type:'ponctuel',dates:[d],from:d,until:d,h1:'14:00',h2:'18:00',postes:[{p:'Préparation de la salle',who:['Patrick','Lys']}],check:['Clés récupérées','Chaises et tables installées','Sono branchée'],done:{},pres:{},st:{},_sh:1,demo:1,by:'Frère Lys'});save()}
+try{plSeedL()}catch(e){}
 try{applyDepts()}catch(e){}
 try{applyTheme()}catch(e){}
 window.__bm={get S(){return S},A,pv,planApply,dbg:()=>({f:isFond(),s:isSiege(),nc:netCard().length})};
