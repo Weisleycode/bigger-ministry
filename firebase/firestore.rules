@@ -22,6 +22,10 @@ service cloud.firestore {
       return signed() && exists(/databases/$(db)/documents/pub/$(c)/members/$(request.auth.uid))
         && (c == 'SHNO-7341' || approved(c) || isStaff(c));
     }
+    // Messages privés : une conversation « a_b » ne concerne que les deux personnes a et b.
+    function inConv(cid) {
+      return signed() && cid.split('_').size() == 2 && request.auth.uid in cid.split('_');
+    }
     function validPub() {
       return request.resource.data.keys().hasOnly(['json', 'at'])
         && request.resource.data.json is string
@@ -92,6 +96,30 @@ service cloud.firestore {
       allow create: if isMember(c) && validFeed();
       allow update: if isMember(c) && resource.data.uid == request.auth.uid && validFeed();
       allow delete: if isMember(c) && resource.data.uid == request.auth.uid;
+    }
+
+    // Messages privés (v90) : seuls les deux membres de la conversation lisent et écrivent.
+    // Un message envoyé ne peut être ni modifié ni effacé.
+    match /pub/{c}/dm/{cid}/m/{mid} {
+      allow read: if isMember(c) && inConv(cid);
+      allow create: if isMember(c) && inConv(cid)
+        && request.resource.data.keys().hasOnly(['json', 'at', 'uid'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.json is string
+        && request.resource.data.json.size() < 8000
+        && request.resource.data.at is int;
+      allow update, delete: if false;
+    }
+    // Liste des conversations de chacun : lue seulement par son propriétaire,
+    // mise à jour par l'un des deux membres de la conversation.
+    match /pub/{c}/dmi/{uid}/c/{cid} {
+      allow read: if isMember(c) && request.auth.uid == uid;
+      allow create, update: if isMember(c) && inConv(cid) && uid in cid.split('_')
+        && request.resource.data.keys().hasOnly(['json', 'at'])
+        && request.resource.data.json is string
+        && request.resource.data.json.size() < 2000
+        && request.resource.data.at is int;
+      allow delete: if false;
     }
 
     // Tout le reste est fermé.
