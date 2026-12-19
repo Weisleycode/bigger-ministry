@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BIGGER MINISTRY — prototype</title>
+<meta name="claude:search" content="Prototype d'application mobile pour pasteurs : journée du pasteur, bilan du dimanche, carnet de sermons avec versets bibliques, carnet du berger pour suivre les fidèles, et liste hebdomadaire des personnes à recontacter. Interface bleu marine sur fond clair, avec barre d'onglets en bas comme une application de téléphone. Données de démonstration gardées dans le navigateur.">
+<meta name="theme-color" content="#1A3A5C">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BIGGER">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:wght@500;600&family=Playfair+Display:wght@400;500&family=Manrope:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<script>/* Copie séparée : ses données locales sont rangées à part (préfixe essai:), pour ne jamais toucher celles de l'application en service. */
+(function(){var P='essai:',S=window.localStorage;function ks(){var a=[];for(var i=0;i<S.length;i++){var k=S.key(i);if(k&&k.indexOf(P)===0)a.push(k.slice(P.length))}return a}var api={getItem:function(k){return S.getItem(P+k)},setItem:function(k,v){S.setItem(P+k,String(v))},removeItem:function(k){S.removeItem(P+k)},clear:function(){ks().forEach(function(k){S.removeItem(P+k)})},key:function(i){return ks()[i]||null}};var px=new Proxy({},{get:function(t,n){if(n==='length')return ks().length;if(api.hasOwnProperty(n))return api[n];if(typeof n!=='string')return undefined;var v=S.getItem(P+n);return v===null?undefined:v},set:function(t,n,v){S.setItem(P+n,String(v));return true},deleteProperty:function(t,n){S.removeItem(P+n);return true},has:function(t,n){return api.hasOwnProperty(n)||n==='length'||S.getItem(P+n)!==null},ownKeys:function(){return ks()},getOwnPropertyDescriptor:function(t,n){var v=S.getItem(P+n);return v===null?undefined:{value:v,enumerable:true,configurable:true,writable:true}}});try{Object.defineProperty(window,'localStorage',{value:px,configurable:true})}catch(e){}try{var o=indexedDB.open.bind(indexedDB);indexedDB.open=function(n,v){return v===undefined?o(P+n):o(P+n,v)}}catch(e){}})();</script>
+<link rel="stylesheet" href="style.css">
+
+
+</head>
+<body>
+<div class="app">
+  <header class="top" id="top"><div class="sub">BIGGER MINISTRY</div><h1>Chargement…</h1></header>
+  <div class="proto" id="proto"><span style="flex:1"><b>Version d’essai</b> : rien de confidentiel ici.</span><button class="px" id="protoX" aria-label="Masquer ce bandeau">OK</button></div>
+  <main id="main"></main>
+</div>
+<nav class="tabs"><div class="in" id="tabs"></div></nav>
+<div id="modal"></div>
+<script src="qrcode.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
