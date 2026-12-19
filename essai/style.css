@@ -74,6 +74,7 @@ button,.btn{font:inherit;font-size:15px;font-weight:var(--bw,600);border:0;borde
 .seg{display:flex;background:rgba(255,255,255,.14);border-radius:10px;padding:3px;gap:3px}
 .seg button{background:transparent;color:#fff;min-height:36px;padding:6px 12px;font-size:14px}
 .seg button.on{background:#fff;color:var(--navy)}
+:root[data-look=b] .seg button.on,:root[data-theme=dark] .seg button.on{background:var(--btn);color:var(--btnfg)}
 .seg.light{background:var(--soft)}.seg.light button{color:var(--ink)}.seg.light button.on{background:var(--btn);color:var(--btnfg,#fff)}
 .pn{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:var(--x8)}
 .pn .who{font-weight:600}
@@ -168,11 +169,11 @@ details.fq p{margin:8px 0 0;color:var(--ink)}
 @media(max-width:380px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.top h1{font-size:22px}}
 .calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}.calg .h{font-size:11px;color:var(--mute);font-weight:600;padding:2px 0}
 .calg button.c{all:unset;box-sizing:border-box;cursor:pointer;min-height:46px;border-radius:9px;padding:4px 1px;background:var(--soft);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:14px;color:var(--ink)}
-.calg button.c.o{opacity:.35}.calg button.c.t{outline:2px solid var(--blue)}.calg button.c.s{background:var(--navy);color:#fff}
+.calg button.c.o{opacity:.35}.calg button.c.t{outline:2px solid var(--blue)}.calg button.c.s{background:var(--navy);color:var(--btnfg,#fff)}
 .dots{display:flex;gap:2px;justify-content:center;flex-wrap:wrap;max-width:30px}.dots i{width:6px;height:6px;border-radius:50%;display:block}
 .kd{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none;margin-right:6px}
 .yg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.yg button{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 8px;min-height:84px}.yg button.t{border-color:var(--blue);border-width:2px}.yg b{display:block;text-transform:capitalize}.yg span{font-size:12px;color:var(--mute);display:block;line-height:1.3;margin-top:3px}
-.calnav{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px}.calnav b{color:#fff;font-size:16px;text-transform:capitalize;text-align:center;flex:1}.calnav button{min-height:36px}
+.calnav{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px}.calnav b{color:inherit;font-size:16px;text-transform:capitalize;text-align:center;flex:1}.calnav button{min-height:36px}
 .sl{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding:6px 0}.sl:first-of-type{border-top:0}.sl .n{width:22px;font-weight:700;color:var(--blue)}
 .pp{position:fixed;inset:0;z-index:200;background:#0b1420;color:#f3f6fa;display:flex;flex-direction:column}
 .pp .sc{flex:1;min-height:0;overflow-y:auto;padding:0 22px;line-height:1.5;font-family:Charter,'Iowan Old Style',Georgia,serif;-webkit-overflow-scrolling:touch}
@@ -250,13 +251,14 @@ section.card.cz>h2::after{content:"Voir ▾"}
 section.card.cz{padding-top:12px;padding-bottom:12px}
 section.card.cz>h2{margin:0}
 .t-imp{color:#8f4a17}.t-ok{color:#24603d}
-:root[data-theme=dark] .t-imp{color:var(--acc)}:root[data-theme=dark] .t-ok{color:var(--ok)}
+:root[data-theme=dark] .t-imp,:root[data-look=b] .t-imp{color:var(--acc)}:root[data-theme=dark] .t-ok,:root[data-look=b] .t-ok{color:var(--ok)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .t-imp{color:var(--acc)}:root:not([data-theme=light]) .t-ok{color:var(--ok)}}
 section.card.cclip{max-height:520px;overflow:hidden;position:relative}
 section.card.cclip::after{content:"";position:absolute;left:0;right:0;bottom:0;height:110px;background:linear-gradient(rgba(255,255,255,0),var(--card));pointer-events:none}
 .clampBtn{display:block;margin:-4px auto 14px;background:var(--soft);color:var(--blue);border:1px solid var(--line);border-radius:99px;min-height:44px;padding:8px 22px;font-weight:700;font-size:15px}
 .toast{pointer-events:none}
-.todo .trow{display:flex;align-items:center;gap:10px;width:100%;background:transparent;color:var(--ink);border:0;border-top:1px solid var(--line);border-radius:0;min-height:48px;padding:8px 2px;text-align:left;font-weight:500;font-size:16px}
+button.trow{display:flex;align-items:center;gap:10px;width:100%;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:14px;min-height:48px;padding:10px 12px;text-align:left;font-weight:500;margin-top:8px;box-shadow:none}button.trow .grow{flex:1}
+.todo .trow{margin-top:0;display:flex;align-items:center;gap:10px;width:100%;background:transparent;color:var(--ink);border:0;border-top:1px solid var(--line);border-radius:0;min-height:48px;padding:8px 2px;text-align:left;font-weight:500;font-size:16px}
 .todo .trow:first-of-type{border-top:0}.todo .trow .grow{flex:1}.todo .tn{display:inline-flex;min-width:30px;height:30px;border-radius:99px;background:var(--soft);color:var(--blue);align-items:center;justify-content:center;font-size:15px}
 .mgrp{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:16px 0 2px}
 
@@ -290,7 +292,7 @@ html[data-tx=n] .app,html[data-tx=n] #modal,html[data-tx=n] nav.tabs{zoom:1.06}
 .rivers{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 0 2px}
 .rivers::-webkit-scrollbar{display:none}
 main .rivers button{flex:none;min-height:36px;padding:4px 14px;border-radius:999px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:14px;font-weight:600;box-shadow:none}
-main .rivers button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+main .rivers button.on{background:var(--blue);color:var(--btnfg,#fff);border-color:var(--blue)}
 #guideB{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:min(560px,calc(100% - 20px));background:var(--card);color:var(--ink);border:2px solid #C9A227;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.28);z-index:60}
 @media(min-width:1000px){
  nav.tabs{top:0;bottom:0;right:auto;width:224px;border-top:0;border-right:1px solid var(--line);flex-direction:column;justify-content:flex-start;padding:86px 12px 20px}
