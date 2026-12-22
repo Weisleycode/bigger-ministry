@@ -1,0 +1,450 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signed() { return request.auth != null; }
+    function church(c) { return get(/databases/$(db)/documents/churches/$(c)).data; }
+    function isStaff(c) {
+      return signed()
+        && exists(/databases/$(db)/documents/churches/$(c))
+        && (church(c).owner == request.auth.uid
+            || request.auth.uid in church(c).get('staffUids', [])
+            || (request.auth.token.email_verified == true
+                && request.auth.token.email in church(c).staff));
+    }
+    // Une place n'est accordée que si l'équipe l'a validée (events/join_{uid} avec "ok":1),
+    // ou pour l'équipe elle-même, ou dans l'église d'exemple des testeurs.
+    function approved(c) {
+      return exists(/databases/$(db)/documents/pub/$(c)/events/$('join_' + request.auth.uid))
+        && get(/databases/$(db)/documents/pub/$(c)/events/$('join_' + request.auth.uid)).data.json.matches('.*"ok":1[,}].*');
+    }
+    // Membre = a sa place ET n'est pas suspendu (validation toujours active), sauf équipe et église d'exemple.
+    function isMember(c) {
+      return signed() && exists(/databases/$(db)/documents/pub/$(c)/members/$(request.auth.uid))
+        && (c == 'SHNO-7341' || approved(c) || isStaff(c));
+    }
+    // Messages privés : une conversation « a_b » ne concerne que les deux personnes a et b.
+    function inConv(cid) {
+      return signed() && cid.split('_').size() == 2 && request.auth.uid in cid.split('_');
+    }
+    function validPub() {
+      return request.resource.data.keys().hasOnly(['json', 'at'])
+        && request.resource.data.json is string
+        && request.resource.data.json.size() < 20000
+        && request.resource.data.at is int;
+    }
+    function validFeed() {
+      return request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'kind'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.json is string
+        && request.resource.data.json.size() < 20000
+        && request.resource.data.kind is string
+        && request.resource.data.kind.size() < 20
+        && request.resource.data.at is int;
+    }
+
+    // v114 : listes des annonces réservées (pub/{c}/acl/aud : min = ministres, mr = responsables, mp = ministres principaux).
+    function aclDoc(c) { return get(/databases/$(db)/documents/pub/$(c)/acl/aud).data; }
+    function hasAcl(c) { return exists(/databases/$(db)/documents/pub/$(c)/acl/aud); }
+    function inMin(c) { return isMember(c) && hasAcl(c) && request.auth.uid in aclDoc(c).get('min', []); }
+    function inMr(c) { return isMember(c) && hasAcl(c)
+      && (request.auth.uid in aclDoc(c).get('min', []) || request.auth.uid in aclDoc(c).get('mr', [])); }
+    function validAcl() {
+      return request.resource.data.keys().hasOnly(['min', 'mr', 'mp', 'by', 'at'])
+        && request.resource.data.min is list && request.resource.data.min.size() <= 300
+        && request.resource.data.mr is list && request.resource.data.mr.size() <= 600
+        && request.resource.data.mp is list && request.resource.data.mp.size() <= 10
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.at is int;
+    }
+
+    // Espace personnel : seule la personne connectée lit et écrit ses données.
+    match /users/{uid}/{doc=**} {
+      allow read, write: if signed() && request.auth.uid == uid;
+    }
+
+    // Église : le responsable (owner) et l'équipe (e-mails) la gèrent.
+    match /churches/{c} {
+      allow read: if isStaff(c);
+      allow create: if signed()
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.staff is list
+        && request.resource.data.staff.size() <= 50
+        && request.resource.data.get('staffUids', []).size() <= 50;
+      allow update: if signed()
+        && resource.data.owner == request.auth.uid
+        && request.resource.data.owner == resource.data.owner
+        && request.resource.data.staff.size() <= 50
+        && request.resource.data.get('staffUids', []).size() <= 50;
+      allow delete: if false;
+    }
+
+    // Fiches de bienvenue (QR) et inscriptions : tout le monde peut déposer,
+    // seule l'équipe de l'église peut lire.
+    match /pub/{c}/inbox/{id} {
+      allow create: if validPub();
+      allow read, delete: if isStaff(c);
+    }
+    match /pub/{c}/evreg/{id} {
+      allow create: if validPub();
+      allow read, delete: if isStaff(c);
+    }
+    // Événements publics : tout le monde lit, seule l'équipe publie.
+    match /pub/{c}/events/{id} {
+      allow read: if true;
+      allow write: if isStaff(c);
+    }
+
+    // Membres : on n'entre qu'après validation par l'équipe (sauf l'église d'exemple des testeurs).
+    match /pub/{c}/members/{uid} {
+      allow read: if signed() && (request.auth.uid == uid || isMember(c));
+      allow create, update: if signed() && request.auth.uid == uid
+        && (c == 'SHNO-7341' || isStaff(c) || approved(c))
+        && request.resource.data.keys().hasOnly(['name', 'at'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() < 120
+        && request.resource.data.at is int;
+      allow delete: if signed() && request.auth.uid == uid;
+    }
+    // Fil partagé de « Mon église » : lu par les membres, chacun ne modifie que ce qu'il a écrit.
+    match /pub/{c}/feed/{id} {
+      allow read: if isMember(c);
+      allow create: if isMember(c) && validFeed();
+      allow update: if isMember(c) && resource.data.uid == request.auth.uid && validFeed();
+      allow delete: if isMember(c) && resource.data.uid == request.auth.uid;
+    }
+
+    // v114 : annonces « Ministres seulement » : seuls les ministres de la liste les reçoivent.
+    match /pub/{c}/annmin/{id} {
+      allow read: if inMin(c);
+      allow create: if inMin(c) && validFeed();
+      allow update: if inMin(c) && resource.data.uid == request.auth.uid && validFeed();
+      allow delete: if inMin(c) && resource.data.uid == request.auth.uid;
+    }
+    // v114 : annonces « Ministres et responsables ».
+    match /pub/{c}/annmr/{id} {
+      allow read: if inMr(c);
+      allow create: if inMr(c) && validFeed();
+      allow update: if inMr(c) && resource.data.uid == request.auth.uid && validFeed();
+      allow delete: if inMr(c) && resource.data.uid == request.auth.uid;
+    }
+    // v114 : les listes. Lues par les membres (chacun sait s'il y est). Écrites par l'équipe de
+    // l'église (admin, sur instruction) ou par un ministre principal déjà inscrit dans la liste mp.
+    match /pub/{c}/acl/aud {
+      allow read: if isMember(c);
+      allow create: if isStaff(c) && validAcl();
+      allow update: if (isStaff(c) || (isMember(c) && request.auth.uid in resource.data.get('mp', []))) && validAcl();
+      allow delete: if false;
+    }
+
+    // Messages privés (v90) : seuls les deux membres de la conversation lisent et écrivent.
+    // Un message envoyé ne peut être ni modifié ni effacé.
+    match /pub/{c}/dm/{cid}/m/{mid} {
+      allow read: if isMember(c) && inConv(cid);
+      allow create: if isMember(c) && inConv(cid)
+        && request.resource.data.keys().hasOnly(['json', 'at', 'uid'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.json is string
+        && request.resource.data.json.size() < 8000
+        && request.resource.data.at is int;
+      allow update, delete: if false;
+    }
+    // Liste des conversations de chacun : lue seulement par son propriétaire,
+    // mise à jour par l'un des deux membres de la conversation.
+    match /pub/{c}/dmi/{uid}/c/{cid} {
+      allow read: if isMember(c) && request.auth.uid == uid;
+      allow create, update: if isMember(c) && inConv(cid) && uid in cid.split('_')
+        && request.resource.data.keys().hasOnly(['json', 'at'])
+        && request.resource.data.json is string
+        && request.resource.data.json.size() < 2000
+        && request.resource.data.at is int;
+      allow delete: if false;
+    }
+
+
+    // ================================================================
+    // FONDATION (partie 3, DRO §56 à §63) — préparé le 15 déc. 2026,
+    // à publier APRÈS le test. N'enlève rien aux règles ci-dessus.
+    // ================================================================
+    function org(s) { return get(/databases/$(db)/documents/org/$(s)).data; }
+    function orgOk(s) { return exists(/databases/$(db)/documents/org/$(s)); }
+    // Le Père de la vision (ou fondateur) d'une structure.
+    function isFather(s) { return signed() && orgOk(s) && org(s).get('father', '') == request.auth.uid; }
+    function rolesOf(s, u) { return get(/databases/$(db)/documents/org/$(s)/roles/$(u)).data; }
+    function hasRolesDoc(s, u) { return exists(/databases/$(db)/documents/org/$(s)/roles/$(u)); }
+    // Fonctions actives de la personne connectée (une fonction retirée = droits retirés tout de suite).
+    function myF(s) {
+      return signed() && hasRolesDoc(s, request.auth.uid) && rolesOf(s, request.auth.uid).get('state', '') == 'active'
+        ? rolesOf(s, request.auth.uid).get('f', []) : [];
+    }
+    function has(s, r) { return r in myF(s); }
+    function hasAny(s, rs) { return myF(s).hasAny(rs); }
+    function inOrg(s) { return isFather(s) || myF(s).size() > 0; }
+    function uidHas(s, u, rs) {
+      return hasRolesDoc(s, u) && rolesOf(s, u).get('state', '') == 'active' && rolesOf(s, u).get('f', []).hasAny(rs);
+    }
+    // Délégation : document deleg/{aidé}_{assistant}, encore valable, domaine coché.
+    function deleg(s, from) { return get(/databases/$(db)/documents/org/$(s)/deleg/$(from + '_' + request.auth.uid)).data; }
+    function delegOk(s, from, dom, lvls) {
+      return signed() && exists(/databases/$(db)/documents/org/$(s)/deleg/$(from + '_' + request.auth.uid))
+        && request.time < deleg(s, from).until
+        && deleg(s, from).dom.get(dom, '') in lvls;
+    }
+    function stamp() { return request.resource.data.by == request.auth.uid && request.resource.data.at is int; }
+
+    // Structure (réseau, église, implantation, cellule).
+    match /org/{s} {
+      allow read: if inOrg(s);
+      // Étape 2B : seul le propriétaire de l'église (churches/{s}) crée sa structure.
+      allow create: if signed() && request.resource.data.owner == request.auth.uid
+        && request.resource.data.model in ['A', 'B', 'C']
+        && exists(/databases/$(db)/documents/churches/$(s))
+        && church(s).owner == request.auth.uid;
+      // Le Père, le ministre principal ou l'administrateur modifient ; seul le Père change le Père.
+      allow update: if (isFather(s) || hasAny(s, ['mp', 'admin']))
+        && request.resource.data.owner == resource.data.owner
+        && (isFather(s) || request.resource.data.get('father', '') == resource.data.get('father', ''));
+      allow delete: if false;
+    }
+
+    // Fonctions d'une personne dans la structure (lues par toutes les règles ci-dessous).
+    match /org/{s}/roles/{u} {
+      allow read: if request.auth.uid == u || isFather(s) || hasAny(s, ['mp', 'admin']);
+      // Démarrage : le créateur de la structure se déclare ministre principal et/ou administrateur (« à confirmer »).
+      allow create: if signed() && request.auth.uid == u && org(s).owner == u
+        && request.resource.data.f.hasOnly(['mp', 'admin']) && request.resource.data.state == 'active';
+      // Nommer / retirer : le Père, le ministre principal, l'administrateur (qui applique).
+      // Seul le Père donne « fondateur », « envoi » (missions) ou « mp » à un autre.
+      // L'administrateur ne fait que préparer (état « pending ») : le ministre principal ou le Père rend la fonction effective.
+      allow create, update: if (isFather(s) || has(s, 'mp') || (has(s, 'admin') && request.resource.data.state != 'active' && u != request.auth.uid))
+        && request.resource.data.f is list && request.resource.data.f.size() <= 20
+        && request.resource.data.state in ['active', 'ended', 'pending']
+        && (isFather(s) || !request.resource.data.f.hasAny(['fond', 'envoi']))
+        && (isFather(s) || has(s, 'mp') || !request.resource.data.f.hasAny(['mp']))
+        && (isFather(s) || has(s, 'mp') || resource == null || !resource.data.get('f', []).hasAny(['mp', 'fond', 'envoi']))
+        // Personne ne s'ajoute une fonction à soi-même (on peut seulement en quitter une).
+        && (isFather(s) || u != request.auth.uid || (resource != null && resource.data.get('f', []).hasAll(request.resource.data.f)));
+      allow delete: if false;
+    }
+
+    // Demande de fonction : la personne demande, le ministre principal ou le Père accepte ou refuse.
+    // On ne devient pas responsable juste parce qu'on en a envie (Jessy, 15 déc.).
+    match /org/{s}/freq/{id} {
+      allow read: if signed() && (resource.data.who == request.auth.uid || isFather(s) || hasAny(s, ['mp', 'admin']));
+      allow create: if signed() && stamp() && request.resource.data.step == 'demande'
+        && (request.resource.data.who == request.auth.uid || has(s, 'admin'));
+      allow update: if (isFather(s) || has(s, 'mp')) && request.resource.data.step in ['acceptee', 'refusee']
+        && request.resource.data.who == resource.data.who;
+      allow delete: if false;
+    }
+
+    // Historique : ajout seul, jamais modifié ni effacé.
+    match /org/{s}/hist/{id} {
+      allow read: if isFather(s) || hasAny(s, ['mp', 'admin']) || resource.data.get('who', '') == request.auth.uid;
+      allow create: if (inOrg(s) || isMember(s)) && stamp() && request.resource.data.nature is string;
+      allow update, delete: if false;
+    }
+
+    // Consécrations : seulement le compte du Père (modèles A, B) ; modèle C : mention déclarative du ministre principal.
+    match /org/{s}/consec/{id} {
+      allow read: if inOrg(s);
+      allow create: if stamp() && (isFather(s) || (org(s).model == 'C' && has(s, 'mp')));
+      allow update, delete: if false;
+    }
+
+    // Fiche du ministre : la personne, le Père, ceux qu'il autorise. Jamais l'administrateur.
+    match /people/{u}/ministry/{d} {
+      allow read: if signed() && (request.auth.uid == u || request.auth.uid == resource.data.father
+        || request.auth.uid in resource.data.get('allow', []));
+      allow create: if signed() && request.resource.data.father == request.auth.uid;
+      allow update: if signed() && resource.data.father == request.auth.uid
+        && request.resource.data.father == resource.data.father;
+      allow delete: if false;
+    }
+    // Appartenances et rattachement : la personne elle-même (au plus 2 églises : principale + secondaire).
+    match /people/{u}/member/{d} {
+      allow read, delete: if signed() && request.auth.uid == u;
+      allow create, update: if signed() && request.auth.uid == u
+        && request.resource.data.get('churches', []).size() <= 2;
+    }
+
+    // Délégations : posées par la personne aidée, lues par elle et par l'assistant.
+    // Id = {aidé}_{assistant} ; champs : from, to, dom {domaine: voir|preparer|modifier}, until (date).
+    match /org/{s}/deleg/{id} {
+      allow read: if signed() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow create, update: if inOrg(s) && request.resource.data.from == request.auth.uid
+        && id == request.auth.uid + '_' + request.resource.data.to
+        && request.resource.data.until is timestamp && request.resource.data.dom is map
+        && !request.resource.data.dom.keys().hasAny(['pastoral', 'counseling', 'kids', 'dm']);
+      allow delete: if signed() && resource.data.from == request.auth.uid;
+    }
+
+    // Agenda personnel : la personne ; l'assistant selon sa délégation ; un élément « privé » reste à la personne.
+    match /org/{s}/agenda/{o}/items/{id} {
+      allow read: if signed() && (request.auth.uid == o
+        || (resource.data.get('priv', false) != true && delegOk(s, o, 'agenda', ['voir', 'preparer', 'modifier'])));
+      allow create: if request.auth.uid == o
+        || (request.resource.data.get('priv', false) != true && request.resource.data.status == 'brouillon'
+            && delegOk(s, o, 'agenda', ['preparer', 'modifier']))
+        || (request.resource.data.get('priv', false) != true && delegOk(s, o, 'agenda', ['modifier']));
+      allow update: if request.auth.uid == o
+        || (resource.data.get('priv', false) != true && request.resource.data.get('priv', false) != true
+            && delegOk(s, o, 'agenda', ['modifier']));
+      allow delete: if request.auth.uid == o;
+    }
+
+    // Finances : détail = trésorier et ministre principal (+ assistant délégué « budget » d'un des deux, en lecture).
+    match /org/{s}/fin/{id} {
+      allow read: if hasAny(s, ['tres', 'mp'])
+        || (delegOk(s, resource.data.get('for', ''), 'budget', ['voir', 'preparer', 'modifier'])
+            && uidHas(s, resource.data.get('for', ''), ['tres', 'mp']));
+      // Demander / préparer : statut « demande », jamais « validé » d'emblée,
+      // sauf la dépense du ministre principal en modèle A avec le visa du témoin.
+      allow create: if inOrg(s) && stamp()
+        && (request.resource.data.status == 'demande'
+            || (request.resource.data.status == 'validé' && hasAny(s, ['tres', 'mp'])
+                && request.resource.data.get('benef', '') != request.auth.uid
+                && (request.resource.data.get('benef', '') != 'mp' || request.resource.data.get('witness', '') != '')));
+      // Valider : trésorier ou ministre principal, jamais sur sa propre demande ni à son profit.
+      allow update: if hasAny(s, ['tres', 'mp'])
+        && resource.data.by != request.auth.uid
+        && resource.data.get('benefUid', '') != request.auth.uid
+        && request.resource.data.by == resource.data.by
+        && request.resource.data.get('benefUid', '') == resource.data.get('benefUid', '')
+        && (resource.data.get('benef', '') != 'mp' || request.resource.data.get('witness', '') != '');
+      allow delete: if false;
+    }
+    // Totaux du mois : + administrateur en lecture ; écrits par le trésorier.
+    match /org/{s}/fintot/{m} {
+      allow read: if hasAny(s, ['tres', 'mp', 'admin']);
+      allow write: if has(s, 'tres');
+    }
+    // Dons nominatifs : trésorier seul.
+    match /org/{s}/dons/{id} {
+      allow read, write: if has(s, 'tres');
+    }
+
+    // Enfants : ÉCODIM (responsable, assistants) et parents concernés.
+    match /org/{s}/kids/{id} {
+      allow read: if hasAny(s, ['ecodim', 'ecodim_asst'])
+        || (signed() && request.auth.uid in resource.data.get('parents', []));
+      allow write: if hasAny(s, ['ecodim', 'ecodim_asst']);
+    }
+
+    // Brebis confiées (ancien, berger) : le ministre principal et celui à qui la brebis est confiée.
+    match /org/{s}/sheep/{p} {
+      allow read: if has(s, 'mp') || (hasAny(s, ['ancien', 'berger']) && resource.data.keeper == request.auth.uid);
+      allow write: if has(s, 'mp');
+    }
+    // Notes de suivi : propres à celui qui les écrit.
+    match /org/{s}/sheep/{p}/notes/{id} {
+      allow read: if signed() && resource.data.by == request.auth.uid;
+      allow create: if stamp() && (has(s, 'mp') || (hasAny(s, ['ancien', 'berger'])
+        && get(/databases/$(db)/documents/org/$(s)/sheep/$(p)).data.keeper == request.auth.uid));
+      allow update, delete: if signed() && resource.data.by == request.auth.uid;
+    }
+
+    // Missions : créées par le Père ou un délégué exprès (fonction « envoi ») ; lues par la structure et les participants.
+    match /org/{s}/missions/{code} {
+      allow read: if inOrg(s) || (signed() && request.auth.uid in resource.data.get('who', []));
+      allow create, update: if (isFather(s) || has(s, 'envoi')) && stamp();
+      allow delete: if false;
+    }
+
+    // Demandes d'informations extérieures : types exclus refusés par le serveur.
+    match /org/{s}/inforeq/{id} {
+      allow read: if hasAny(s, ['mp', 'admin']) || (signed() && resource.data.by == request.auth.uid);
+      allow create: if signed() && stamp() && request.resource.data.step == 'demande'
+        && !(request.resource.data.type in ['pastoral', 'counseling', 'enfants', 'dm']);
+      allow update: if (has(s, 'mp') && request.resource.data.step in ['accord', 'refus'])
+        || (has(s, 'admin') && resource.data.step == 'accord' && request.resource.data.step == 'envoi');
+      allow delete: if false;
+    }
+
+    // ================================================================
+    // ÉTAPE 2B (23 déc. 2026) : les places dans un service.
+    // Une place = org/{s}/place/{k}__{u}  { k, u, l (equipe | adj | resp), st (active | ended),
+    //   by, at, src, n, why, motif, prop }.
+    // - Équipier et adjoint : accordés par le RESPONSABLE du service (jamais pour lui-même).
+    // - Responsable : accordé par le ministre principal ou le Père.
+    // - Le ministre principal peut se nommer lui-même (l'application l'inscrit à l'historique).
+    // - Une demande, une formation ou une attestation n'ouvrent aucune place : seul ce document le fait.
+    // - Fin d'une place : jamais effacée ; motif + justification écrite obligatoires.
+    // ================================================================
+    function isMpS(s) { return isFather(s) || has(s, 'mp'); }
+    function placeOf(s, k, u) { return get(/databases/$(db)/documents/org/$(s)/place/$(k + '__' + u)).data; }
+    function hasPlace(s, k, u) { return exists(/databases/$(db)/documents/org/$(s)/place/$(k + '__' + u)); }
+    function isResp(s, k) {
+      return signed() && hasPlace(s, k, request.auth.uid)
+        && placeOf(s, k, request.auth.uid).st == 'active' && placeOf(s, k, request.auth.uid).l == 'resp';
+    }
+    function propDoc(s, p) { return get(/databases/$(db)/documents/org/$(s)/prop/$(p)).data; }
+    // Proposition du ministre principal : acceptée par la personne, avec l'accord du responsable (sauf pour une place de responsable).
+    function propOk(s, p, u, k, l) {
+      return p is string && exists(/databases/$(db)/documents/org/$(s)/prop/$(p))
+        && propDoc(s, p).u == u && propDoc(s, p).k == k && propDoc(s, p).l == l
+        && propDoc(s, p).get('rep', '') == 'oui'
+        && (l == 'resp' || propDoc(s, p).get('ok', {}).get('st', '') == 'oui');
+    }
+    match /org/{s}/place/{id} {
+      allow read: if isMember(s) || inOrg(s);
+      allow create, update: if signed()
+        && request.resource.data.keys().hasOnly(['k', 'u', 'l', 'st', 'by', 'at', 'src', 'n', 'why', 'motif', 'prop'])
+        && id == request.resource.data.k + '__' + request.resource.data.u
+        && request.resource.data.by == request.auth.uid && request.resource.data.at is int
+        && request.resource.data.l in ['equipe', 'adj', 'resp']
+        && request.resource.data.st in ['active', 'ended']
+        && request.resource.data.get('n', '') is string && request.resource.data.get('n', '').size() < 120
+        && (resource == null || (resource.data.k == request.resource.data.k && resource.data.u == request.resource.data.u))
+        && (
+          // Ouvrir (ou changer) une place
+          (request.resource.data.st == 'active' && (
+            isMpS(s)
+            || (isResp(s, request.resource.data.k) && request.resource.data.u != request.auth.uid
+                && request.resource.data.l in ['equipe', 'adj']
+                && (resource == null || resource.data.st == 'ended' || resource.data.l in ['equipe', 'adj']))
+            || (request.resource.data.u == request.auth.uid && request.resource.data.get('src', '') == 'proposition'
+                && propOk(s, request.resource.data.get('prop', ''), request.auth.uid, request.resource.data.k, request.resource.data.l))
+          ))
+          // Fermer une place : motif + justification écrite, jamais effacée
+          || (request.resource.data.st == 'ended' && resource != null && resource.data.st == 'active'
+            && request.resource.data.l == resource.data.l
+            && request.resource.data.get('why', '') is string && request.resource.data.get('why', '').size() >= 10
+            && (
+              (request.resource.data.u == request.auth.uid && request.resource.data.get('motif', '') in ['depart', 'changement'])
+              || (request.resource.data.u != request.auth.uid && resource.data.l in ['equipe', 'adj']
+                  && isResp(s, request.resource.data.k) && request.resource.data.get('motif', '') in ['faute', 'nom', 'depart'])
+              || (request.resource.data.u != request.auth.uid && resource.data.l == 'resp'
+                  && isMpS(s) && request.resource.data.get('motif', '') in ['faute', 'nom', 'depart', 'fin'])
+            ))
+        );
+      allow delete: if false;
+    }
+    // Proposition d'une place par le ministre principal (ou le Père).
+    match /org/{s}/prop/{id} {
+      allow read: if signed() && (resource.data.u == request.auth.uid || isMpS(s) || isResp(s, resource.data.k));
+      allow create: if isMpS(s) && request.resource.data.by == request.auth.uid && request.resource.data.at is int
+        && request.resource.data.keys().hasOnly(['u', 'k', 'l', 'n', 'mot', 'by', 'at', 'ok'])
+        && request.resource.data.l in ['equipe', 'adj', 'resp'] && request.resource.data.u != request.auth.uid
+        && request.resource.data.mot is string && request.resource.data.mot.size() < 2000
+        && (request.resource.data.get('ok', null) == null
+            || (isResp(s, request.resource.data.k) && request.resource.data.ok.by == request.auth.uid && request.resource.data.ok.st == 'oui'));
+      allow update: if signed() && (
+          // L'accord du responsable du service : il ajoute seulement « ok »
+          (isResp(s, resource.data.k) && resource.data.get('ok', null) == null
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok'])
+            && request.resource.data.ok.by == request.auth.uid && request.resource.data.ok.st in ['oui', 'non'])
+          // La réponse de la personne, après l'accord du responsable (sauf place de responsable)
+          || (resource.data.u == request.auth.uid
+            && (resource.data.l == 'resp' || resource.data.get('ok', {}).get('st', '') == 'oui')
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rep', 'repAt'])
+            && request.resource.data.rep in ['oui', 'prier', 'non'] && request.resource.data.repAt is int)
+        );
+      allow delete: if false;
+    }
+
+    // Tout le reste est fermé.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
