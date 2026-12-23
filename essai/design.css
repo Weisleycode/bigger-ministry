@@ -1,0 +1,152 @@
+/* ==========================================================================
+   BIGGER MINISTRY — Direction visuelle (essai, 23 décembre 2026)
+   Une seule grammaire pour toute l'application.
+
+   COULEURS : crème (fond), blanc (cartes), marine #1A3A5C (titres, actions),
+              or #C9A227 (accent rare : ce qui demande votre attention, l'étoile),
+              encre #14212f (texte). La nuit : marine profond et or.
+   LETTRES  : Fraunces pour les titres (la voix éditoriale, « un livre ») ;
+              Inter pour tout le reste (lisible) ; Source Serif pour l'Écriture.
+   FORMES   : trois familles, jamais mélangées
+              1. grandes surfaces (cartes, feuilles)          → 18 px
+              2. éléments posés dessus (boutons, champs,
+                 tuiles, onglets, segments)                   → 14 px
+                 (un élément dans un élément : 14 − marge)
+              3. pastilles (étiquettes, raccourcis, filtres,
+                 compteurs)                                   → tout rond
+              photos de personnes                             → cercle
+   MOUVEMENT: 200-300 ms, un effet = un sens, jamais bloquant,
+              « réduire les animations » du téléphone respecté.
+   ========================================================================== */
+
+@font-face{font-family:Fraunces;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/fraunces-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Fraunces;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/fraunces-latin-600-normal.woff2) format('woff2')}
+html[data-ds]{
+  --r-surface:18px;--r-ctl:14px;--r-pill:999px;
+  --ds-gold:#C9A227;--ds-gold-ink:#7d6210;--ds-cream:#F6F2EA;--ds-sand:#EFE8DA;
+  --ds-serif:Fraunces,'Source Serif 4',Georgia,serif;
+  --brad:var(--r-ctl);
+}
+/* Clair (Lumineux = la direction éditoriale) */
+html[data-ds][data-look=a]:not([data-theme=dark]),html[data-ds][data-look=d]:not([data-theme=dark]){
+  color-scheme:light;--bg:#F6F2EA;--card:#FFFFFF;--ink:#14212F;--mute:#5B6672;--navy:#1A3A5C;--blue:#1A3A5C;
+  --line:#E6DECD;--soft:#EFE8DA;--shadow:none;--btn:#1A3A5C;--btnfg:#fff;--hbg:#F6F2EA;--hfg:#14212F;--x3:#FFFFFF;--acc:#7d6210}
+/* Doux : même grammaire, fond plus frais */
+html[data-ds][data-look=c]:not([data-theme=dark]){
+  color-scheme:light;--bg:#F1F4F7;--card:#FFFFFF;--ink:#14212F;--mute:#56626F;--navy:#1A3A5C;--blue:#1A3A5C;
+  --line:#E1E7EE;--soft:#E9EEF4;--shadow:none;--btn:#1A3A5C;--btnfg:#fff;--hbg:#F1F4F7;--hfg:#14212F;--x3:#FFFFFF;--acc:#7d6210}
+/* Nuit et or : un seul mode nuit (choisi, ou celui du téléphone) */
+html[data-ds][data-look=b],html[data-ds][data-theme=dark]:not([data-look=o]){
+  color-scheme:dark;--bg:#0E1B2C;--card:#14263B;--ink:#EEF1F5;--mute:#A3B0C0;--navy:#E6C766;--blue:#E6C766;
+  --line:#22344B;--soft:#1C2D42;--shadow:none;--btn:#C9A227;--btnfg:#0E1B2C;--hbg:#0E1B2C;--hfg:#EEF1F5;--x3:#101F33;
+  --ds-gold-ink:#E6C766;--acc:#E6C766}
+@media (prefers-color-scheme:dark){
+  html[data-ds]:not([data-theme=light]):not([data-look=o]){
+  color-scheme:dark;--bg:#0E1B2C;--card:#14263B;--ink:#EEF1F5;--mute:#A3B0C0;--navy:#E6C766;--blue:#E6C766;
+  --line:#22344B;--soft:#1C2D42;--shadow:none;--btn:#C9A227;--btnfg:#0E1B2C;--hbg:#0E1B2C;--hfg:#EEF1F5;--x3:#101F33;
+  --ds-gold-ink:#E6C766;--acc:#E6C766}}
+
+html[data-ds] body{background:var(--bg);color:var(--ink);transition:background-color .3s ease,color .3s ease}
+
+/* ---------- En-tête éditorial ---------- */
+html[data-ds][data-ds] header.top{background:var(--bg);color:var(--ink);padding:14px 18px 10px;position:relative}
+html[data-ds][data-ds] .top .dsb{display:flex;align-items:center;gap:8px;min-height:40px;margin:0 0 10px;padding-right:150px}
+html[data-ds][data-ds] .top .dslogo{font-family:var(--ds-serif);font-weight:600;font-size:17px;letter-spacing:.03em;color:var(--navy);white-space:nowrap}
+html[data-ds][data-ds] .top .dslogo i{font-style:normal;color:var(--ds-gold)}
+html[data-ds][data-ds] .top .sub{opacity:1;color:var(--ds-gold-ink);font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;line-height:1.5}
+html[data-ds][data-ds] .top h1{font-family:var(--ds-serif);font-weight:600;font-size:29px;line-height:1.08;letter-spacing:-.01em;color:var(--ink);margin:4px 0 2px;text-wrap:balance}
+html[data-ds][data-ds] .top .row{align-items:flex-end}
+html[data-ds][data-ds] .top .row>.row2{position:absolute;top:14px;right:16px;gap:6px}
+html[data-ds][data-ds] .top .bell{width:40px;height:40px;min-height:40px;border-radius:50%;background:var(--card);color:var(--navy);border:1px solid var(--line);margin:0!important}
+html[data-ds][data-ds] .top .bell[data-lb]::after{display:none}
+html[data-ds][data-ds] .top .bell svg{width:20px;height:20px}
+html[data-ds][data-ds] .top .txb{display:none}
+html[data-ds][data-ds] .top .bell .n{background:var(--ds-gold);color:#14212F;top:-3px;right:-3px}
+html[data-ds][data-ds] .top .dsav{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#C9A227,#8a6d12);color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;flex:none;border:0}
+html[data-ds][data-ds] .top .dsav img{width:40px;height:40px;object-fit:cover;border-radius:50%}
+html[data-ds][data-ds] .top .hb{color:var(--navy);background:var(--card);border:1px solid var(--line);border-radius:var(--r-pill);min-height:40px;padding:4px 14px 4px 10px;margin:0 0 10px;font-weight:600;font-size:14px;opacity:1}
+html[data-ds][data-ds] .top:has(.hb) .dsb{display:none}
+html[data-ds][data-ds] .top:has(.hb){padding-top:14px}
+html[data-ds][data-ds] .top:has(.hb) .hb{margin-right:150px}
+html[data-ds][data-ds] .top .eglchip{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-pill)}
+html[data-ds][data-ds] .top .seg{background:var(--soft);border-radius:var(--r-ctl);padding:4px;gap:4px;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}
+html[data-ds][data-ds] .top .seg::-webkit-scrollbar{display:none}
+html[data-ds][data-ds] .top .seg button{flex:none;white-space:nowrap}
+html[data-ds][data-ds] .top .seg button{color:var(--ink);border-radius:calc(var(--r-ctl) - 4px);min-height:38px;font-weight:600}
+html[data-ds][data-ds] .top .seg button.on{background:var(--btn);color:var(--btnfg)}
+
+/* Bandeau « Version d'essai » : une ligne discrète */
+html[data-ds][data-ds] .proto{background:var(--soft);color:var(--mute);font-size:12.5px;padding:3px 10px 3px 18px;border:0;min-height:0}
+html[data-ds][data-ds] .proto b{color:var(--ds-gold-ink)}
+html[data-ds][data-ds] .proto .px{min-height:28px;min-width:28px;font-size:12px;border-color:var(--line);color:var(--mute)}
+
+/* ---------- Surfaces ---------- */
+html[data-ds][data-ds] .card{border-radius:var(--r-surface);border:1px solid var(--line);box-shadow:none;background:var(--card)}
+html[data-ds][data-ds] .card h2{font-family:var(--ds-serif);font-weight:600;font-size:20px;line-height:1.2;color:var(--ink);letter-spacing:-.005em}
+html[data-ds][data-ds] .card h3{font-weight:600;color:var(--ink)}
+html[data-ds][data-ds] .sheet{border-radius:var(--r-surface) var(--r-surface) 0 0;background:var(--bg)}
+html[data-ds][data-ds] .sheet .hd b{font-family:var(--ds-serif);font-weight:600;font-size:21px}
+@media (min-width:1000px){html[data-ds][data-ds] .sheet{border-radius:var(--r-surface)}}
+
+/* ---------- Éléments posés dessus ---------- */
+html[data-ds][data-ds] button,html[data-ds][data-ds] .btn{border-radius:var(--r-ctl)}
+html[data-ds][data-ds] .btn2{background:var(--soft);color:var(--ink)}
+html[data-ds][data-ds] .btn3{color:var(--navy);background:transparent}
+html[data-ds][data-ds] input,html[data-ds][data-ds] textarea,html[data-ds][data-ds] select{border-radius:var(--r-ctl);background:var(--x3);border-color:var(--line)}
+html[data-ds][data-ds] .tile,html[data-ds][data-ds] #modal .mtile,html[data-ds][data-ds] .p5m .mtile,html[data-ds][data-ds] .p5t .mtile{border-radius:var(--r-ctl);border-color:var(--line);box-shadow:none}
+html[data-ds][data-ds] #modal .msearch{border-radius:var(--r-ctl)}
+html[data-ds][data-ds] .seg{border-radius:var(--r-ctl)}
+html[data-ds][data-ds] .seg button{border-radius:calc(var(--r-ctl) - 3px)}
+html[data-ds][data-ds] .seg.light button.on{background:var(--btn);color:var(--btnfg)}
+html[data-ds][data-ds] .pn{border-radius:var(--r-ctl)}
+
+/* ---------- Pastilles ---------- */
+html[data-ds][data-ds] .tag,html[data-ds][data-ds] .chip,html[data-ds][data-ds] .pins button,html[data-ds][data-ds] main .rivers button{border-radius:var(--r-pill)}
+html[data-ds][data-ds] .pins button{background:var(--card);border:1px solid var(--line);box-shadow:none;font-weight:600;min-height:36px;padding:5px 13px}
+html[data-ds][data-ds] .pins button:not(.pine)::before{content:"☆";color:var(--ds-gold);margin-right:6px;font-weight:400}
+html[data-ds][data-ds] main .rivers button.on,html[data-ds][data-ds] .chip.on{background:var(--btn);color:var(--btnfg);border-color:var(--btn)}
+html[data-ds][data-ds] .tile .tb{background:var(--ds-gold);color:#14212F}
+
+/* ---------- Barre du bas ---------- */
+html[data-ds][data-ds] nav.tabs{background:var(--card);border-top:1px solid var(--line)}
+html[data-ds][data-ds] nav.tabs button{color:var(--mute);font-weight:500}
+html[data-ds][data-ds] nav.tabs button.on{color:var(--navy);font-weight:700}
+html[data-ds][data-ds] nav.tabs .in>button{position:relative}
+html[data-ds][data-ds] nav.tabs .in>button.on::after{content:"";position:absolute;bottom:6px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--ds-gold)}
+html[data-ds][data-ds] nav.tabs svg{width:22px;height:22px}
+@media (min-width:1000px){html[data-ds][data-ds] nav.tabs::before{content:'BIGGER·MINISTRY';font-family:var(--ds-serif);font-weight:600;letter-spacing:.03em;font-size:17px;color:var(--navy)}
+ html[data-ds][data-ds] nav.tabs .in>button{border-radius:var(--r-ctl)}html[data-ds][data-ds] nav.tabs .in>button.on::after{display:none}}
+
+/* ---------- « Pour vous aujourd'hui » ---------- */
+html[data-ds] #dsToday{padding:14px 16px 6px}
+html[data-ds] #dsToday h2{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px}
+html[data-ds] #dsToday h2 .dsn{font-family:Inter,system-ui,sans-serif;font-size:12px;font-weight:700;background:var(--ds-gold);color:#14212F;border-radius:var(--r-pill);min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;padding:0 7px}
+html[data-ds] #dsToday .dsl{display:flex;align-items:flex-start;gap:10px;width:100%;background:transparent;color:var(--ink);text-align:left;padding:10px 0;min-height:44px;border-radius:0;border-top:1px solid var(--line);font-weight:500;font-size:15px}
+html[data-ds] #dsToday .dsl:first-of-type{border-top:0}
+html[data-ds] #dsToday .dsl .d{flex:none;width:8px;height:8px;border-radius:50%;background:var(--ds-gold);margin-top:7px}
+html[data-ds] #dsToday .dsl .d.u{background:#b3261e}
+html[data-ds] #dsToday .dsl .t{flex:1}
+html[data-ds] #dsToday .dsl .go{flex:none;color:var(--navy);font-weight:700;font-size:13.5px;margin-top:1px}
+html[data-ds] #dsToday .dsmore{color:var(--mute);font-size:13px;padding:2px 0 8px}
+
+/* ---------- Effets : un effet = un sens ---------- */
+/* « C'est ici » : lumière dorée douce sur la carte qu'on vient d'ouvrir */
+@keyframes dsGlow{0%{box-shadow:0 0 0 0 rgba(201,162,39,0)}30%{box-shadow:0 0 0 4px rgba(201,162,39,.45),0 0 28px 4px rgba(201,162,39,.25)}100%{box-shadow:0 0 0 0 rgba(201,162,39,0)}}
+html[data-ds] .ds-here{animation:dsGlow 1.4s ease-out 1}
+/* « C'est fait » : la coche se dessine dans le message de confirmation */
+@keyframes dsDraw{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+html[data-ds] .toast .dsck{display:inline-block;width:18px;height:18px;vertical-align:-3px;margin-right:8px}
+html[data-ds] .toast .dsck path{fill:none;stroke:var(--ds-gold);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;animation:dsDraw .35s .08s ease-out forwards}
+/* « Ça répond » : le bouton s'enfonce légèrement sous le doigt */
+html[data-ds] button:not(:disabled):active,html[data-ds] .btn:active{transform:scale(.97);transition:transform .08s}
+html[data-ds] button,html[data-ds] .btn{transition:transform .15s,background-color .2s,color .2s}
+/* « Ça s'ouvre » : la feuille monte, le fond s'assombrit en douceur */
+@keyframes dsFade{from{opacity:0}to{opacity:1}}
+html[data-ds] #modal .ov{animation:dsFade .2s ease-out}
+/* « Ça charge » : ombre douce qui respire au lieu d'une roue */
+@keyframes dsBreath{0%,100%{opacity:.55}50%{opacity:1}}
+html[data-ds] .ds-loading{animation:dsBreath 1.6s ease-in-out infinite}
+
+/* Réduire les animations : tout devient immédiat */
+@media (prefers-reduced-motion:reduce){html[data-ds] *,html[data-ds] *::before,html[data-ds] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+html[data-ds][data-anim=off] *,html[data-ds][data-anim=off] *::before,html[data-ds][data-anim=off] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
