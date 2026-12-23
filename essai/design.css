@@ -257,3 +257,13 @@ html[data-ds] .dstk-b button:not(.btn2){background:#C9A227!important;color:#1421
 html[data-ds] .dstk .qrbox svg{width:132px!important;height:132px!important;display:block;margin:0 auto}
 html[data-ds] .dstk .dsb{font-family:Fraunces,Georgia,serif;font-weight:600;color:#1A3A5C;letter-spacing:.02em}
 html[data-ds] .dsev-page .qrbox svg{width:120px!important;height:120px!important}
+html[data-ds] .dsday{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+html[data-ds] .dsday .dd{width:50px;flex:none;text-align:center;border-radius:14px;background:var(--soft);padding:5px 0;font-size:12px;color:var(--mute)}
+html[data-ds] .dsday .dd b{display:block;font-size:19px;color:var(--ink)}
+html[data-ds] .dsday .tx{flex:1;min-width:0}html[data-ds] .dsday .tx b{display:block;font-size:16px}html[data-ds] .dsday .tx span{font-size:13.5px;color:var(--mute)}
+html[data-ds] .dsday .th{width:70px;height:52px;border-radius:12px;flex:none}
+html[data-ds] .dsdesc{margin:12px 0 4px;line-height:1.5}
+html[data-ds] .dskv{margin:10px 0 0}html[data-ds] .dskv div{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}html[data-ds] .dskv span{color:var(--mute)}
+html[data-ds] #top.dsevtop{position:absolute;left:0;right:0;z-index:6;background:transparent!important;border:0!important;box-shadow:none!important}
+html[data-ds] #top.dsevtop .bell,html[data-ds] #top.dsevtop .hb{background:rgba(255,255,255,.92)!important;color:#14212F!important}
+html[data-ds] .dsev-page{margin-top:calc(-1 * var(--dsmt,16px))}
