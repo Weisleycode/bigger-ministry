@@ -1024,7 +1024,7 @@ function vCal(){const c=ui.cal||(ui.cal={mode:'mois',d:T()});const t=T();const d
   <section class="card"><h2>Légende</h2><div class="small">${Object.entries(KINDS).filter(([k])=>calItems(gs,ge).some(i=>i.kind===k)||canAddKinds().includes(k)).map(([k,[l]])=>`<span style="display:inline-flex;align-items:center;margin:0 10px 4px 0">${kdot(k)}${l}</span>`).join('')}</div></section>`}
  else{const y=d.slice(0,4);label='Année '+y;const L=calItems(y+'-01-01',y+'-12-31').filter(i=>!['culte','reunion','repet'].includes(i.kind)||!(S.events.find(e=>e.id===i.id)||{}).rec||(S.events.find(e=>e.id===i.id)||{}).rec==='none'||(S.events.find(e=>e.id===i.id)||{}).rec==='year');
   body=`<div class="small" style="margin-bottom:8px">Les temps forts de l'année (sans les rendez-vous qui reviennent chaque semaine). Touchez un mois pour le voir en détail.</div><div class="yg">${[...Array(12)].map((_,i)=>{const m=y+'-'+pad(i+1);const I=L.filter(x=>x.d.startsWith(m));const imp=I.filter(x=>['evt','culte','reunion','rdv','perso','repet'].includes(x.kind)).slice(0,2);return `<button class="${t.startsWith(m)?'t':''}" data-a="calGo" data-k="${m}-01" data-m="mois"><b>${pd(m+'-01').toLocaleDateString('fr-FR',{month:'long'})}</b><span>${I.length?I.length+' élément'+(I.length>1?'s':''):'—'}</span>${imp.map(x=>`<span>${+x.d.slice(8)} · ${esc(x.title)}</span>`).join('')}</button>`}).join('')}</div>${addBtn(d)}`}
- body=hl+body;header('Calendrier',label,'',seg+`<div class="calnav"><button class="btn2" data-a="calStep" data-k="-1" aria-label="Période précédente">‹</button><b>${esc(label)}</b><button class="btn2" data-a="calStep" data-k="1" aria-label="Période suivante">›</button></div>`);
+ body=hl+body;header('Planning',label,'',seg+`<div class="calnav"><button class="btn2" data-a="calStep" data-k="-1" aria-label="Période précédente">‹</button><b>${esc(label)}</b><button class="btn2" data-a="calStep" data-k="1" aria-label="Période suivante">›</button></div>`);
  return body}
 function nextSunday(){const t=T();return pd(t).getDay()===0?t:addD(wkStart(t),6)}
 function nextRepet(){const t=T();const L=calItems(t,addD(t,60)).filter(x=>x.kind==='repet');return L[0]}
@@ -4541,11 +4541,17 @@ function dsToday(){const m=document.getElementById('main');if(!m||FICHE||INSCR||
  const L=[];const seen=new Set();
  for(const [id,lb,w] of DS_TODAY){const el=m.querySelector('#'+id);if(el&&!seen.has(el)){seen.add(el);L.push({k:id,lb,w})}}
  m.querySelectorAll('section.card>h2').forEach((h,i)=>{const sec=h.parentElement;if(seen.has(sec))return;const tx=(h.textContent||'').trim();for(const [re,lb,w] of DS_H2){if(re.test(tx)){seen.add(sec);let k=sec.id;if(!k){k='ds'+i;sec.setAttribute('data-dsk',k)}L.push({k,lb,w});break}}});
- if(!L.length)return;if(L.length===1){const el=document.getElementById(L[0].k)||m.querySelector(`[data-dsk="${L[0].k}"]`);const first=[...m.children].find(c=>c.matches('section.card')&&!c.querySelector('.pins'));if(el&&el===first)return}L.sort((a,b)=>b.w-a.w);const V=L.slice(0,3);
+ ui._dsAtt=seen;if(!L.length)return;if(L.length===1){const el=document.getElementById(L[0].k)||m.querySelector(`[data-dsk="${L[0].k}"]`);const first=[...m.children].find(c=>c.matches('section.card')&&!c.querySelector('.pins'));if(el&&el===first)return}L.sort((a,b)=>b.w-a.w);const V=L.slice(0,3);
  const html=`<section class="card" id="dsToday"><h2><span>Pour vous aujourd’hui</span><span class="dsn" aria-label="${L.length} à regarder">${L.length}</span></h2>${V.map(x=>`<button class="dsl" data-a="dsGo" data-k="${esc(x.k)}"><span class="d${x.w>1?' u':''}"></span><span class="t">${esc(x.lb)}</span><span class="go">Voir →</span></button>`).join('')}${L.length>3?`<div class="dsmore">et ${L.length-3} autre${L.length-3>1?'s':''} plus bas</div>`:''}</section>`;
  const pins=m.querySelector('#p5pins,.pins');const anchor=pins?(pins.closest('section')||pins):null;
  if(anchor&&anchor.parentElement===m)anchor.insertAdjacentHTML('afterend',html);else m.insertAdjacentHTML('afterbegin',html)}
-{const f=postRender;postRender=function(){f();try{dsToday()}catch(e){}}}
+/* Accueil rangé : ce qui demande votre attention reste ouvert ; le reste se replie en une ligne (« Voir ▾ »), rien n'est caché */
+function dsFoldHome(){const m=document.getElementById('main');if(!m||FICHE||INSCR||ui.view||ui.tab!=='jour')return;const vh=innerHeight||844;if(document.documentElement.scrollHeight<vh*1.6)return;
+ const att=ui._dsAtt||new Set();const fo=ui.fo||(ui.fo={});let kept=0;
+ [...m.querySelectorAll(':scope > section.card')].forEach(c=>{const h2=c.querySelector(':scope > h2');if(!h2||c.id==='dsToday'||c.id==='reglages'||c.dataset.keep==='1'||c.querySelector('.pins'))return;
+  if(att.has(c))return;if(/^Verset du jour/.test(h2.textContent.trim())&&kept<1){kept++;return}
+  const k=ui.role+':'+h2.textContent.trim().slice(0,40);c.dataset.fz=k;if(!fo[k])c.classList.add('cz')})}
+{const f=postRender;postRender=function(){f();ui._dsAtt=null;try{dsToday()}catch(e){}try{dsFoldHome()}catch(e){}}}
 /* « C'est fait » : une coche dorée se dessine dans les messages de réussite */
 {const t0=toast;toast=function(msg){t0(msg);try{if(/refus|erreur|impossible|illisible|introuvable|échou|manque|invalide|d’abord|d'abord|choisissez|écrivez|indiquez|trop court|attention|pas encore|aucun/i.test(String(msg)))return;const ts=document.querySelectorAll('.toast');const t=ts[ts.length-1];if(t&&!t.querySelector('.dsck'))t.insertAdjacentHTML('afterbegin','<svg class="dsck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>')}catch(e){}}}
 
