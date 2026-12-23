@@ -4746,6 +4746,7 @@ A.dsBarUp=el=>{const L=dsBarL();const i=L.indexOf(el.dataset.k);if(i>0){[L[i-1],
 A.dsBarReset=()=>{S.profile.bar={m:'cinq'};save();render();toast('Barre de départ')};
 {const f=render0;render0=function(){if(ui.view?.type==='dsBarre'){tabs();header('Ma barre','');document.getElementById('main').innerHTML=dsBarre();modal();return}f()}}
 barSeg=function(){return `<label class="f">Ma barre du bas</label><button class="dsrow" data-a="dsBarre"><span class="dsimg green"></span><span><b>Choisir mes raccourcis</b><small>De 4 à 6 entrées, Accueil et Plus fixes</small></span></button>`};
+document.addEventListener('click',e=>{const sm=e.target.closest('#main section.card>h2+.small');if(sm&&!e.target.closest('a,button,input'))sm.classList.toggle('dsopen')});
 function dsEvPost(){const top=document.getElementById('top');if(!top)return;top.classList.toggle('dsevtop',ui.view?.type==='ev');const m=document.getElementById('main');const pg=m&&m.querySelector('.dsev-page');if(!pg)return;const b=pg.querySelector('.dsevb');const p=b&&b.querySelector('.poster,img[alt="Affiche"]');if(p&&pg.querySelector('.dsevh'))p.remove()}
 setTimeout(()=>{try{render()}catch(e){}},0);
 }

@@ -330,3 +330,15 @@ html[data-ds] #top .bell.moon[data-a="cal"]{display:none!important}
 html[data-ds] #top .seg[aria-label="Mes espaces"]{background:transparent!important;padding:0!important;gap:8px!important;margin-top:4px}
 html[data-ds] #top .seg[aria-label="Mes espaces"] button{flex:none!important;border:1px solid var(--line)!important;border-radius:999px!important;background:transparent!important;padding:6px 14px!important;min-height:34px!important;font-size:14px!important;color:var(--ink)!important;box-shadow:none!important}
 html[data-ds] #top .seg[aria-label="Mes espaces"] button.on{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}
+/* ===== Allègement des autres pages (même grammaire que les écrans refaits) ===== */
+/* boîtes dans les cartes : plus de double cadre */
+html[data-ds] .card .pn,html[data-ds] .card .card,html[data-ds] .card .item{border:0!important;background:var(--soft)!important;box-shadow:none!important}
+/* explication sous un titre : deux lignes, la suite au toucher */
+html[data-ds] #main section.card>h2+.small:not(.dsopen),html[data-ds] #main section.card>h2+p.small:not(.dsopen){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+/* actions secondaires : pastilles fines */
+html[data-ds] #main .post .row2 button,html[data-ds] #main .feed .row2 button,html[data-ds] #main .btn2.mini,html[data-ds] #main button.mini{min-height:36px!important;padding:6px 14px!important;font-size:14px!important;border-radius:999px!important}
+html[data-ds] #main .btn2{background:transparent!important;border:1px solid var(--line)!important;color:var(--navy)!important;box-shadow:none!important}
+/* cartes : un peu plus d'air, titres plus nets */
+html[data-ds] #main section.card{padding:18px 18px!important}
+html[data-ds] #main section.card>h2{margin-bottom:8px}
+html[data-ds] #top.dsevtop .dsvz,html[data-ds] #top.dsevtop .dsb,html[data-ds] #top.dsevtop .seg{display:none!important}
