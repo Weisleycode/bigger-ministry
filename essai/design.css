@@ -150,3 +150,7 @@ html[data-ds] .ds-loading{animation:dsBreath 1.6s ease-in-out infinite}
 /* Réduire les animations : tout devient immédiat */
 @media (prefers-reduced-motion:reduce){html[data-ds] *,html[data-ds] *::before,html[data-ds] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 html[data-ds][data-anim=off] *,html[data-ds][data-anim=off] *::before,html[data-ds][data-anim=off] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+
+/* Icônes : une seule famille, traits fins */
+html[data-ds] svg.dsi{width:1.1em;height:1.1em;vertical-align:-.17em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin:0 .12em;flex:none}
+html[data-ds] .card h2 svg.dsi{color:var(--ds-gold-ink)}

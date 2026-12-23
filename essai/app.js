@@ -2358,7 +2358,7 @@ function vAdmHome(){admSeed();header('Administration',S.profile.eglise);const me
  <section class="card"><h2>À confirmer par un deuxième administrateur</h2>${P.length?P.map(p=>`<div class="pn" style="margin-top:8px"><div><b>${esc(p.what)}</b></div>${p.why?`<div class="small">${esc(p.why)}</div>`:''}<div class="small">Proposé par ${esc(p.by)} · ${esc(fmtAt(p.at))}</div><div class="row2" style="margin-top:8px">${p.by===me?'<span class="small">En attente d’un autre administrateur.</span>':`<button class="mini" data-a="admConf" data-id="${p.id}">Confirmer</button><button class="btn2 mini" data-a="admRef" data-id="${p.id}">Refuser</button>`}</div></div>`).join(''):'<div class="muted">Rien en attente.</div>'}${done.length?`<div class="small" style="margin-top:8px">${done.map(p=>esc(p.what)+' : '+esc(p.status)+(p.confBy?' par '+esc(p.confBy):'')).join('<br>')}</div>`:''}
  <div class="row2" style="margin-top:10px"><button class="btn2" data-a="admProp">Proposer une action</button></div><div class="small" style="margin-top:6px">Retirer un pasteur, transférer l’église, supprimer un compte, changer de trésorier : il faut toujours deux administrateurs.</div></section>
  ${avisInCard()}${vAdmPlus()}
- <section class="card"><h2>Modération de « Mon église »</h2><div class="small">Masquer, jamais effacer : l’auteur est prévenu, le motif reste visible, et un administrateur peut rétablir.</div>${IT.map(x=>{const h=modOf(x.id);return `<div class="sl" style="align-items:flex-start"><span style="flex:1"><span class="small">${esc(x.k)} · ${esc(x.by)}</span><span style="display:block">${h?'<i>Masqué : '+esc(h.why)+'</i>':esc(String(x.text||'').slice(0,90))}</span></span>${h?`<button class="btn3 mini" data-a="modUndo" data-id="${esc(x.id)}">Rétablir</button>`:`<button class="btn2 mini" data-a="modHide" data-id="${esc(x.id)}">Masquer</button>`}</div>`}).join('')||'<div class="muted">Rien de publié.</div>'}${items.length>5?`<button class="more" data-a="fold" data-k="admmod">${ui.open.admmod?'Réduire':'Voir tout ('+items.length+')'}</button>`:''}</section>
+ <section class="card"><h2>Veille des publications</h2><div class="small">Masquer, jamais effacer : l’auteur est prévenu, le motif reste visible, et un administrateur peut rétablir.</div>${IT.map(x=>{const h=modOf(x.id);return `<div class="sl" style="align-items:flex-start"><span style="flex:1"><span class="small">${esc(x.k)} · ${esc(x.by)}</span><span style="display:block">${h?'<i>Masqué : '+esc(h.why)+'</i>':esc(String(x.text||'').slice(0,90))}</span></span>${h?`<button class="btn3 mini" data-a="modUndo" data-id="${esc(x.id)}">Rétablir</button>`:`<button class="btn2 mini" data-a="modHide" data-id="${esc(x.id)}">Masquer</button>`}</div>`}).join('')||'<div class="muted">Rien de publié.</div>'}${items.length>5?`<button class="more" data-a="fold" data-k="admmod">${ui.open.admmod?'Réduire':'Voir tout ('+items.length+')'}</button>`:''}</section>
  <section class="card"><h2>Journal d’activité</h2><div class="small">Lecture seule. Ni vous, ni le pasteur, ni personne ne peut l’effacer.</div>${S.journal.slice(0,6).map(j=>`<div class="sl"><span style="flex:1"><span class="small">${esc(j.at)} · ${esc(j.who||'')}</span><span style="display:block">${esc(j.kind)} : ${esc(String(j.text).slice(0,80))}</span></span></div>`).join('')}<div class="row2" style="margin-top:8px"><button class="btn2 mini" data-a="journal">Tout le journal</button></div></section>
  ${fold('adm_lim','Ce que l’administrateur ne peut pas faire','Notes confidentielles, dons de chacun, effacer des traces',`<ul style="margin:0;padding-left:18px"><li>Lire les notes confidentielles et les notes d’accompagnement : elles restent au pasteur.</li><li>Voir le détail des dons de chaque personne : cela reste au trésorier.</li><li>Effacer le journal ou agir sans laisser de trace.</li><li>Faire seul une action grave : un deuxième administrateur doit confirmer.</li><li>Nommer ou destituer : c’est l’autorité spirituelle (pasteur, fondateur, conseil).</li></ul>`)}`}
 A.admProp=el=>{ui.modal={type:'admProp',t:(el&&el.dataset&&el.dataset.k)||''};modal()};
@@ -2366,8 +2366,8 @@ A.admPropOk=()=>{const ty=val('ap_t'),nm=val('ap_n').trim(),why=val('ap_w').trim
 function admDecide(el,st){const p=S.admPend.find(x=>x.id===el.dataset.id);if(!p)return;if(p.by===actorName()){toast('Un autre administrateur doit confirmer');return}p.status=st;p.confBy=actorName();if(st==='confirmée')admApply(p);jlog('Administration',(st==='confirmée'?'Confirmé':'Refusé')+' : '+p.what+' (proposé par '+p.by+')');save();render();feedPut('admc','c_'+p.id+'_'+(myUid()||'loc'),{p:p.id,status:st,by:actorName()});toast(st==='confirmée'?'Confirmé et inscrit au journal':'Refusé et inscrit au journal')}
 A.admConf=el=>admDecide(el,'confirmée');A.admRef=el=>admDecide(el,'refusée');
 A.modHide=el=>{ui.modal={type:'modHide',id:el.dataset.id};modal()};
-A.modHideOk=()=>{const id=ui.modal.id;const why=val('mh_w')+(val('mh_t').trim()?' : '+val('mh_t').trim():'');admSeed();S.modH[id]={by:actorName(),why,at:nowAt()};jlog('Modération','Message masqué ('+why+')');ui.modal=null;save();render();feedPut('mod','m_'+id.replace(/[^\w-]/g,'_')+'_'+(myUid()||'loc'),{t:id,why,by:actorName(),at:nowAt()});toast('Masqué. L’auteur sera prévenu.')};
-A.modUndo=el=>{const id=el.dataset.id;admSeed();const h=S.modH[id];if(!h)return;h.undo=true;jlog('Modération','Message rétabli');save();render();feedPut('mod','m_'+id.replace(/[^\w-]/g,'_')+'_'+(myUid()||'loc'),{t:id,why:h.why,by:actorName(),at:nowAt(),undo:true});toast('Rétabli')};
+A.modHideOk=()=>{const id=ui.modal.id;const why=val('mh_w')+(val('mh_t').trim()?' : '+val('mh_t').trim():'');admSeed();S.modH[id]={by:actorName(),why,at:nowAt()};jlog('Veille des publications','Message masqué ('+why+')');ui.modal=null;save();render();feedPut('mod','m_'+id.replace(/[^\w-]/g,'_')+'_'+(myUid()||'loc'),{t:id,why,by:actorName(),at:nowAt()});toast('Masqué. L’auteur sera prévenu.')};
+A.modUndo=el=>{const id=el.dataset.id;admSeed();const h=S.modH[id];if(!h)return;h.undo=true;jlog('Veille des publications','Message rétabli');save();render();feedPut('mod','m_'+id.replace(/[^\w-]/g,'_')+'_'+(myUid()||'loc'),{t:id,why:h.why,by:actorName(),at:nowAt(),undo:true});toast('Rétabli')};
 
 // ===== v35 : espace Administration complet (accès, église, départements, données, accompagner) =====
 function churchCfg(){if(!S.church)S.church={logo:'',cultes:[{j:'Dimanche',h:'10:00',n:'Culte de célébration'},{j:'Mercredi',h:'19:30',n:'Étude biblique et prière'}]};if(!S.church.cultes)S.church.cultes=[];return S.church}
@@ -4548,6 +4548,42 @@ function dsToday(){const m=document.getElementById('main');if(!m||FICHE||INSCR||
 {const f=postRender;postRender=function(){f();try{dsToday()}catch(e){}}}
 /* « C'est fait » : une coche dorée se dessine dans les messages de réussite */
 {const t0=toast;toast=function(msg){t0(msg);try{if(/refus|erreur|impossible|illisible|introuvable|échou|manque|invalide|d’abord|d'abord|choisissez|écrivez|indiquez|trop court|attention|pas encore|aucun/i.test(String(msg)))return;const ts=document.querySelectorAll('.toast');const t=ts[ts.length-1];if(t&&!t.querySelector('.dsck'))t.insertAdjacentHTML('afterbegin','<svg class="dsck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>')}catch(e){}}}
+
+/* Icônes : une seule famille (traits fins, 1,8 px, coins arrondis), à la place des émojis dans l'interface.
+   Les visages de « Mon avis » restent des émojis : ils expriment un ressenti. */
+const DSI={
+ '🙏':'<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/>',
+ '🔒':'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+ '📅':'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+ '🛠':'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',
+ '🕊':'<path d="M16 7h.01M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.3-2.3L2 20M20 7l2 .5-2 .5M10 18v3M14 17.8V21M7 18a6 6 0 0 0 3.8-10.6"/>',
+ '📧':'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-9 5.7a2 2 0 0 1-2 0L2 7"/>',
+ '💬':'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+ '🤝':'<path d="m11 17 2 2a1 1 0 1 0 3-3m-2-2 2.5 2.5a1 1 0 1 0 3-3l-3.9-3.9a3 3 0 0 0-4.2 0l-.9.9a1 1 0 1 1-3-3l2.8-2.8a5.8 5.8 0 0 1 7.1-.9l.5.3a2 2 0 0 0 1.4.3L21 4M21 3l1 11h-2M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3M3 4h8"/>',
+ '👥':'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+ '📣':'<path d="m3 11 18-5v12L3 14v-3zM11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+ '🔑':'<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
+ '🏠':'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10"/>',
+ '🏘':'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10"/>',
+ '💶':'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
+ '🧭':'<circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3z"/>',
+ '📄':'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7ZM14 2v4a2 2 0 0 0 2 2h4"/>',
+ '🏛':'<path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l8 5H4z"/>',
+ '💡':'<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4"/>',
+ '📍':'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+ '🌱':'<path d="M7 20h10M10 20c5.5-2.5.8-6.4 3-10M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8zM14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>',
+ '📷':'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+ '🎬':'<rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4V8Z"/>',
+ '🐞':'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+ '🆘':'<path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3ZM12 9v4M12 17h.01"/>',
+ '⏳':'<path d="M5 22h14M5 2h14M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4a2 2 0 0 0 .6-1.4V2"/>',
+ '✎':'<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>'
+};
+const DSI_RE=new RegExp('('+Object.keys(DSI).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\\uFE0F?','gu');
+function dsIcons(root){if(!root)return;try{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;if(!p||p.closest('textarea,input,select,script,style,[contenteditable],.dsnoi'))return NodeFilter.FILTER_REJECT;DSI_RE.lastIndex=0;return DSI_RE.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP}});const L=[];while(w.nextNode())L.push(w.currentNode);
+ for(const n of L){const sp=document.createElement('span');sp.className='dsic-wrap';sp.innerHTML=esc(n.nodeValue).replace(DSI_RE,(m,k)=>`<svg class="dsi" viewBox="0 0 24 24" aria-hidden="true">${DSI[k]}</svg>`);n.replaceWith(...sp.childNodes)}}catch(e){}}
+{const f=postRender;postRender=function(){f();try{dsIcons(document.getElementById('main'));dsIcons(document.getElementById('top'))}catch(e){}}}
+{const f=modal0;modal0=function(){f();try{dsIcons(document.getElementById('modal'))}catch(e){}}}
 
 setTimeout(()=>{try{render()}catch(e){}},0);
 }
