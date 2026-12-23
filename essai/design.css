@@ -154,3 +154,6 @@ html[data-ds][data-anim=off] *,html[data-ds][data-anim=off] *::before,html[data-
 /* Icônes : une seule famille, traits fins */
 html[data-ds] svg.dsi{width:1.1em;height:1.1em;vertical-align:-.17em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin:0 .12em;flex:none}
 html[data-ds] .card h2 svg.dsi{color:var(--ds-gold-ink)}
+/* Petits téléphones et ordinateur */
+@media (max-width:360px){html[data-ds][data-ds] .top .dslogo{font-size:14px}html[data-ds][data-ds] .top .dsb{padding-right:138px}html[data-ds][data-ds] .top .row>.row2{right:10px;gap:4px}html[data-ds][data-ds] .top .bell,html[data-ds][data-ds] .top .dsav{width:38px;height:38px;min-height:38px}html[data-ds][data-ds] .top h1{font-size:26px}}
+@media (min-width:1000px){html[data-ds][data-ds] .top .dsb{visibility:hidden}}
