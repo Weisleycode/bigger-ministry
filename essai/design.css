@@ -324,3 +324,9 @@ html[data-ds] #tabs:has(button:nth-child(6)) button{font-size:10.5px!important;l
  html[data-ds] .dsgrid{grid-template-columns:repeat(4,1fr)}
  html[data-ds] #top .dsvz{font-size:17px}
 }
+/* En-tête allégé : l'agenda est dans la barre du bas */
+html[data-ds] #top .bell.moon[data-a="cal"]{display:none!important}
+/* Casquettes : pastilles fines au lieu d'un gros bandeau */
+html[data-ds] #top .seg[aria-label="Mes espaces"]{background:transparent!important;padding:0!important;gap:8px!important;margin-top:4px}
+html[data-ds] #top .seg[aria-label="Mes espaces"] button{flex:none!important;border:1px solid var(--line)!important;border-radius:999px!important;background:transparent!important;padding:6px 14px!important;min-height:34px!important;font-size:14px!important;color:var(--ink)!important;box-shadow:none!important}
+html[data-ds] #top .seg[aria-label="Mes espaces"] button.on{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}

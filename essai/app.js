@@ -4533,7 +4533,7 @@ function dsAvatar(){const ph=(S.profile||{}).photo;const n=dsMe();const gen=/^(U
  try{h+=`<section class="card" style="margin-top:12px"><h2>Mon affichage</h2>${txSeg()}<div style="margin-top:10px">${lookSeg()}</div><div class="small" style="margin-top:8px">Le mode nuit suit votre téléphone. Vous pouvez aussi le choisir dans Réglages.</div></section>`}catch(e){}
  el.innerHTML=`<div class="ov" data-a="ovClose"><div class="sheet" role="dialog" aria-modal="true">${h}</div></div>`}}
 Object.assign(A,{dsMoi:()=>{ui.modal={type:'dsMoi'};modal()},
- dsGo:b=>{const id=b.dataset.k;const el=document.getElementById(id)||document.querySelector(`[data-dsk="${id}"]`);if(!el)return;try{el.classList.remove('cz')}catch(e){}el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});el.classList.remove('ds-here');void el.offsetWidth;el.classList.add('ds-here');setTimeout(()=>el.classList.remove('ds-here'),1600)}});
+ dsGo:b=>{const id=b.dataset.k;const el=document.getElementById(id)||document.querySelector(`[data-dsk="${id}"]`);if(!el)return;const rb=el.closest('#dsRest');if(rb&&rb.hidden){rb.hidden=false;ui.fo=ui.fo||{};ui.fo['dsRest:'+ui.role]=true;const bt=document.querySelector('.dsmorebtn');if(bt)bt.firstChild.textContent='Replier '}try{el.classList.remove('cz')}catch(e){}el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});el.classList.remove('ds-here');void el.offsetWidth;el.classList.add('ds-here');setTimeout(()=>el.classList.remove('ds-here'),1600)}});
 /* « Pour vous aujourd'hui » : ce qui attend la personne, en un regard (3 lignes au plus) */
 const DS_TODAY=[['propMe','Une place vous est proposée',1],['fnRet','Un message sur votre place',1],['propResp','Une proposition attend votre accord',1],['fnReqs','Des demandes de place attendent',1],['plMig','Des places sont à confirmer',0],['condDayHome','Vous conduisez le culte',1],['finfo','Des nouvelles de vos équipes',0],['propMp','Vos propositions ont avancé',0]];
 const DS_H2=[[/^⏳\s*Votre accord est demandé/,'Votre accord est demandé',1],[/^Urgences reçues/,'Une urgence a été reçue',2],[/^🆘/,'Urgence pastorale',2],[/^Vous conduisez le culte/,'Vous conduisez le culte',1],[/^À visiter/,'Des personnes à visiter',0],[/^À faire cette semaine/,'À faire cette semaine',0],[/^📧 Confirmez/,'Confirmez votre adresse e-mail',0]];
@@ -4615,7 +4615,7 @@ function dsForm(){const T4=[['sea','Prière','menuGo','alerts'],['hall','Bible',
 function dsJournal(){const m=document.getElementById('main');if(!m||FICHE||INSCR||ui.view||ui.tab!=='jour'||m.querySelector('#dsJr'))return;
  if(ui.mode==='dim')return;const vseg=document.querySelector('#top .seg[aria-label="Vue"],#main .seg[aria-label="Vue"]');if(vseg)vseg.classList.add('dshide');
  const top=document.getElementById('top');const h1=top&&top.querySelector('h1');
- if(h1&&!top.querySelector('.dsvz')){let vr,vt;const c=cverse();if(c){vr=c.ref;vt=c.text}else{[vr,vt]=verseOfDay()}const sh=String(vt||'').length>110?String(vt).slice(0,105).replace(/\s+\S*$/,'')+'…':vt;h1.insertAdjacentHTML('afterend',`<div class="dsvz">« ${esc(sh)} » <span>${esc(vr)}</span></div>`)}
+ if(h1&&!top.querySelector('.dsvz')){try{const g=greetW();let tx=h1.textContent.trim();if(tx==='Bienvenue')tx=g+'.';else{const m2=tx.match(/^(Bonjour|Bonsoir)\s+(.+?)\.?$/);if(m2)tx=m2[1]+', '+m2[2]+'.'}h1.textContent=tx}catch(e){}let vr,vt;const c=cverse();if(c){vr=c.ref;vt=c.text}else{[vr,vt]=verseOfDay()}const sh=String(vt||'').length>110?String(vt).slice(0,105).replace(/\s+\S*$/,'')+'…':vt;h1.insertAdjacentHTML('afterend',`<div class="dsvz">« ${esc(sh)} » <span>${esc(vr)}</span></div>`)}
  const today=m.querySelector('#dsToday');const pins=m.querySelector('#p5pins,.pins');const pinBox=pins?(pins.closest('section')||pins):null;
  const rest=[...m.children].filter(c=>c!==today&&c!==pinBox&&!c.matches('.gfoot,footer'));
  const att=ui._dsAtt||new Set();
@@ -4623,7 +4623,7 @@ function dsJournal(){const m=document.getElementById('main');if(!m||FICHE||INSCR
  m.insertBefore(jr,m.firstChild);if(today)m.insertBefore(today,jr);
  if(pinBox){pinBox.classList.add('dspins');jr.appendChild(pinBox)}
  /* le reste de l'accueil : une seule porte, ouverte si on l'a ouverte */
- const keep=rest.filter(c=>att.has(c));const fold=rest.filter(c=>!att.has(c)&&!/^Verset du jour|^Le verset de votre pasteur/.test((c.querySelector('h2')||{}).textContent||''));
+ const fold=rest.filter(c=>!/^Verset du jour|^Le verset de votre pasteur/.test((c.querySelector('h2')||{}).textContent||''));
  rest.filter(c=>/^Verset du jour|^Le verset de votre pasteur/.test((c.querySelector('h2')||{}).textContent||'')).forEach(c=>c.remove());
  if(!fold.length)return;const open=!!(ui.fo&&ui.fo['dsRest:'+ui.role]);
  const box=document.createElement('div');box.id='dsRest';box.hidden=!open;fold.forEach(c=>box.appendChild(c));
@@ -4745,6 +4745,7 @@ A.dsBarRm=el=>{const L=dsBarL().filter(k=>k!==el.dataset.k);if(L.length<2){toast
 A.dsBarUp=el=>{const L=dsBarL();const i=L.indexOf(el.dataset.k);if(i>0){[L[i-1],L[i]]=[L[i],L[i-1]];dsBarSet(L)}};
 A.dsBarReset=()=>{S.profile.bar={m:'cinq'};save();render();toast('Barre de départ')};
 {const f=render0;render0=function(){if(ui.view?.type==='dsBarre'){tabs();header('Ma barre','');document.getElementById('main').innerHTML=dsBarre();modal();return}f()}}
+barSeg=function(){return `<label class="f">Ma barre du bas</label><button class="dsrow" data-a="dsBarre"><span class="dsimg green"></span><span><b>Choisir mes raccourcis</b><small>De 4 à 6 entrées, Accueil et Plus fixes</small></span></button>`};
 function dsEvPost(){const top=document.getElementById('top');if(!top)return;top.classList.toggle('dsevtop',ui.view?.type==='ev');const m=document.getElementById('main');const pg=m&&m.querySelector('.dsev-page');if(!pg)return;const b=pg.querySelector('.dsevb');const p=b&&b.querySelector('.poster,img[alt="Affiche"]');if(p&&pg.querySelector('.dsevh'))p.remove()}
 setTimeout(()=>{try{render()}catch(e){}},0);
 }
