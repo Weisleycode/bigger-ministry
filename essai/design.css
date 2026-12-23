@@ -308,3 +308,19 @@ html[data-ds] .dsopt .b svg{width:20px;height:20px}
 html[data-ds] .dsopt .grow{flex:1}
 html[data-ds] .dsopt .add{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--navy);display:grid;place-items:center;color:var(--navy);font-weight:700}
 html[data-ds] #tabs:has(button:nth-child(6)) button{font-size:10.5px!important;letter-spacing:-.01em}
+/* ===== Ordinateur : mise en page éditoriale ===== */
+@media(min-width:1000px){
+ html[data-ds] #main>#dsJr,html[data-ds] #main>#dsToday,html[data-ds] #main>.dsmorebtn,html[data-ds] #main>#dsEvL,html[data-ds] #main>.dspwrap,html[data-ds] #main>.dsslots,html[data-ds] #main>.dsweek,html[data-ds] #main>.dsdayh,html[data-ds] #main>.dslinks,html[data-ds] #main>.dsev-page{column-span:all}
+ html[data-ds] #dsJr{display:grid;grid-template-columns:1.35fr 1fr;column-gap:40px;align-items:start}
+ html[data-ds] #dsJr .dsune{height:340px}
+ html[data-ds] #dsJr .dsune .dstt{font-size:34px}
+ html[data-ds] #dsJr>.dspins{grid-column:1/-1}
+ html[data-ds] #main>#dsToday{max-width:none}
+ html[data-ds] .dsev-page{margin:0;border-radius:24px;overflow:hidden}
+ html[data-ds] .dsevh{height:340px}
+ html[data-ds] .dsevh .dstt{font-size:40px}
+ html[data-ds] .dsevb{padding:20px 28px}
+ html[data-ds] .dspwrap{max-width:760px}
+ html[data-ds] .dsgrid{grid-template-columns:repeat(4,1fr)}
+ html[data-ds] #top .dsvz{font-size:17px}
+}

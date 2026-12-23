@@ -4619,7 +4619,7 @@ function dsJournal(){const m=document.getElementById('main');if(!m||FICHE||INSCR
  const today=m.querySelector('#dsToday');const pins=m.querySelector('#p5pins,.pins');const pinBox=pins?(pins.closest('section')||pins):null;
  const rest=[...m.children].filter(c=>c!==today&&c!==pinBox&&!c.matches('.gfoot,footer'));
  const att=ui._dsAtt||new Set();
- const jr=document.createElement('div');jr.id='dsJr';jr.innerHTML=dsUne()+dsWeek()+dsForm();
+ const jr=document.createElement('div');jr.id='dsJr';jr.innerHTML=`<div class="dsc1">${dsUne()}</div><div class="dsc2">${dsWeek()+dsForm()}</div>`;
  m.insertBefore(jr,m.firstChild);if(today)m.insertBefore(today,jr);
  if(pinBox){pinBox.classList.add('dspins');jr.appendChild(pinBox)}
  /* le reste de l'accueil : une seule porte, ouverte si on l'a ouverte */
