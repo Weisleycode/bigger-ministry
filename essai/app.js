@@ -4522,7 +4522,7 @@ Object.assign(A,{
 document.documentElement.setAttribute('data-ds','2');
 function dsInitials(n){return String(n||'').split(/\s+/).filter(w=>/^[A-ZÉÈÀÂÎÔÛ]/.test(w)).slice(-2).map(w=>w[0]).join('')||'·'}
 function dsMe(){let n='';try{n=meFull()}catch(e){}return n||((S.profile||{}).nom)||'Moi'}
-function dsAvatar(){const ph=(S.profile||{}).photo;const n=dsMe();const gen=/^(Un |Une |Le\/la |Le |La |Moi$)/.test(n);return `<button class="dsav" data-a="dsMoi" aria-label="Ma photo et mon affichage">${ph?`<img src="${ph}" alt="">`:gen?'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c1.2-3.6 4-5.2 7-5.2s5.8 1.6 7 5.2"/></svg>':esc(dsInitials(n))}</button>`}
+function dsAvatar(){const ph=(S.profile||{}).photo;const n=dsMe();const gen=/^(Un |Une |Le\/la |Le |La |Moi$)/.test(n);return `<button class="dsav" data-a="dsProfil" aria-label="Mon profil">${ph?`<img src="${ph}" alt="">`:gen?'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c1.2-3.6 4-5.2 7-5.2s5.8 1.6 7 5.2"/></svg>':esc(dsInitials(n))}</button>`}
 {const h0=header;header=function(){h0.apply(this,arguments);try{const t=document.getElementById('top');if(!t)return;
  if(!t.querySelector('.dsb'))t.insertAdjacentHTML('afterbegin','<div class="dsb"><span class="dslogo">BIGGER<i>·</i>MINISTRY</span></div>');
  const r2=t.querySelector('.row>.row2');if(r2&&!r2.querySelector('.dsav'))r2.insertAdjacentHTML('beforeend',dsAvatar());const pr=document.getElementById('proto');if(pr&&pr.nextElementSibling!==t)t.parentElement.insertBefore(pr,t)}catch(e){}}}
@@ -4700,6 +4700,24 @@ function dsMaSemaine(){const c=ui.cal;const t=T();const d=c.d;const ws=wkStart(d
  try{const top=document.getElementById('top');const sg=top&&top.querySelector('.seg[aria-label="Échelle"]');if(sg){sg.querySelectorAll('.on').forEach(b=>b.classList.remove('on'));if(!sg.querySelector('[data-k="ma"]'))sg.insertAdjacentHTML('afterbegin','<button data-a="calMode" data-k="ma" class="on">Ma semaine</button>')}
   const nav=top&&top.querySelector('.calnav b');if(nav)nav.textContent='Semaine du '+fmtS(wkStart(c.d))+' au '+fmtS(addD(wkStart(c.d),6));const h1=top&&top.querySelector('h1');if(h1)h1.textContent='Ma semaine';const kk=top&&top.querySelector('.sub');if(kk)kk.textContent=monLbl(c.d);if(sg)sg.classList.add('dshide');const cn=top&&top.querySelector('.calnav');if(cn)cn.classList.add('dshide');}catch(e){}
  return dsMaSemaine()}}
+
+/* ===== Mon profil (maquette écran 9) : qui je suis, sans rien compter ===== */
+function dsProfil(){const ph=(S.profile||{}).photo;const n=dsMe();const gen=/^(Un |Une |Le\/la |Le |La |Moi$)/.test(n);
+ let H=[];try{H=hats()}catch(e){}let SV=[];try{SV=mySvc()}catch(e){}let C=[];try{C=cellsS().filter(cellIsIn)}catch(e){}
+ const lv={resp:'Responsable',adj:'Adjoint(e)',equipe:'Équipier(ère)'};
+ const av=ph?`<img src="${ph}" alt="">`:gen?'<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c1.2-3.6 4-5.2 7-5.2s5.8 1.6 7 5.2"/></svg>':esc(dsInitials(n));
+ return `<div class="dspwrap"><div class="dsprof"><button class="dsav dsavl" data-a="dsMoi" aria-label="Changer ma photo">${av}</button><div><div class="nm">${esc(n)}</div><div class="small">${esc(S.profile.eglise||'')}</div></div></div>
+ ${H.length?`<div class="dshats">${H.map(h=>`<span>${esc(h.t)}</span>`).join('')}</div>`:''}
+ <div class="dssec"><b>Où je sers</b><button class="dslk" data-a="hats">Mes espaces →</button></div>
+ ${SV.length?`<div class="dsgrid">${SV.map(x=>`<button class="dsev" data-a="mdept" data-k="${esc(x.k)}"><span class="dsimg ${dsGrad(x.k)}" style="height:74px"></span><span class="m"><b>${esc(deptLbl(x.k))}</b>${lv[x.l]||''}</span></button>`).join('')}</div>`:H.length>1||ui.role==='pasteur'?'<div class="muted" style="padding:4px 2px">Vos responsabilités sont dans Mes espaces.</div>':`<button class="dsempty" data-a="hats"><b>Servir</b>Demander une place dans un service.</button>`}
+ <div class="dssec"><b>Mes groupes</b><button class="dslk" data-a="menuGo" data-k="cells">Tout →</button></div>
+ ${C.length?C.map(c=>`<button class="dsrow" data-a="cellOpen" data-id="${c.id}"><span class="dsimg ${dsGrad(c.id)}"></span><span><b>${esc(c.name)}</b><small>Responsable : ${esc(c.resp||'')}</small></span></button>`).join(''):`<button class="dsrow" data-a="menuGo" data-k="cells"><span class="dsimg sea"></span><span><b>Trouver une cellule</b><small>Prier et grandir près de chez soi</small></span></button>`}
+ <div class="dssec"><b>Mon compte</b></div>
+ <button class="dsrow" data-a="dsMoi"><span class="dsimg hall"></span><span><b>Ma photo et mon affichage</b><small>Taille du texte, apparence, nuit</small></span></button>
+ ${typeof vMoi==='function'?`<button class="dsrow" data-a="dsMoiAll"><span class="dsimg night"></span><span><b>Réglages et raccourcis</b><small>Compte, sauvegarde, aide</small></span></button>`:''}</div>`}
+A.dsProfil=()=>{ui.view={type:'dsProfil'};render();scrollTo(0,0)};
+A.dsMoiAll=()=>{ui.view=null;ui.tab='moi';if(!simpleRole()){ui.modal={type:'dsMoi'};render();modal();return}render();scrollTo(0,0)};
+{const f=render0;render0=function(){if(ui.view?.type==='dsProfil'){tabs();header('Mon profil','');document.getElementById('main').innerHTML=dsProfil();modal();try{hydrate()}catch(e){}return}f()}}
 function dsEvPost(){const top=document.getElementById('top');if(!top)return;top.classList.toggle('dsevtop',ui.view?.type==='ev');const m=document.getElementById('main');const pg=m&&m.querySelector('.dsev-page');if(!pg)return;const b=pg.querySelector('.dsevb');const p=b&&b.querySelector('.poster,img[alt="Affiche"]');if(p&&pg.querySelector('.dsevh'))p.remove()}
 setTimeout(()=>{try{render()}catch(e){}},0);
 }
