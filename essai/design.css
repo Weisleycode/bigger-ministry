@@ -199,3 +199,61 @@ html[data-theme=dark][data-ds] .dsmorebtn,html[data-theme=dark][data-ds] .dsmore
 @media (prefers-color-scheme:dark){html[data-ds]:not([data-theme=light]) .dsweek button b{color:#EEF1F5}html[data-ds]:not([data-theme=light]) .dsweek button.on{background:#E6C766;color:#14263B}html[data-ds]:not([data-theme=light]) .dsweek button.on b{color:#0E1B2C}html[data-ds]:not([data-theme=light]) .dsmorebtn,html[data-ds]:not([data-theme=light]) .dsmorebtn:after{color:#E6C766}}
 html[data-ds] .top h1+.dsvz{margin-bottom:0}
 html[data-ds] .dshide{display:none!important}
+html[data-ds] #main>#dsToday:first-child{margin-top:6px}
+html[data-ds] #dsJr>.dssec:first-child{margin-top:14px}
+/* ===== Événements (écrans 2 à 5) ===== */
+html[data-ds] .dsital{font-family:Fraunces,Georgia,serif;font-style:italic;color:var(--mute);font-size:15px;margin:-2px 2px 12px}
+html[data-ds] .dschips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 0 14px;padding:2px}
+html[data-ds] .dschips button{all:unset;cursor:pointer;flex:none;border:1px solid var(--line);border-radius:999px;padding:7px 15px;font-size:14px;color:var(--ink)}
+html[data-ds] .dschips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+html[data-ds] .dsgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(min-width:700px){html[data-ds] .dsgrid{grid-template-columns:repeat(3,1fr)}}
+html[data-ds] .dsev{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border-radius:18px;border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column}
+html[data-ds] .dsev .dsimg{height:112px}
+html[data-ds] .dsev .dsimg img{width:100%;height:100%;object-fit:cover;display:block}
+html[data-ds] .dsev .m{padding:9px 12px 12px;font-size:13.5px;color:var(--mute);line-height:1.35}
+html[data-ds] .dsev .m b{display:block;color:var(--ink);font-family:Fraunces,Georgia,serif;font-weight:600;font-size:16px;margin-bottom:2px}
+html[data-ds] .dsst.ok{color:#2f7d55;font-weight:600}html[data-ds] .dsst.g{color:var(--ds-gold-ink,#7d6210);font-weight:600}
+html[data-ds] .dsempty{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;text-align:center;border:1.5px dashed #c9bb95;border-radius:18px;padding:16px;margin-top:14px;color:var(--mute);font-size:14px}
+html[data-ds] .dsempty b{display:block;color:var(--navy);font-size:16px;margin-bottom:2px}
+html[data-ds] #top.dsevtop h1,html[data-ds] #top.dsevtop .sub,html[data-ds] #top.dsevtop .dsk{display:none}
+html[data-ds] .dsev-page{margin:-6px -16px 0}
+html[data-ds] .dsevh{height:260px;color:#fff;position:relative;border-radius:0 0 0 0}
+html[data-ds] .dsevh img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+html[data-ds] .dsevh .dsin{bottom:36px;left:20px;right:20px}
+html[data-ds] .dsevh .dstt{font-size:28px;margin-top:8px}
+html[data-ds] .dsevh .dspill{display:inline-flex}
+html[data-ds] .dsevb{background:var(--bg);border-radius:24px 24px 0 0;margin-top:-22px;position:relative;padding:16px 16px 8px}
+html[data-ds] .dsevtabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 0 16px}
+html[data-ds] .dsevtabs button{all:unset;cursor:pointer;flex:1 0 auto;text-align:center;border-radius:14px;padding:9px 14px;font-size:14px;background:var(--card);border:1px solid var(--line);color:var(--ink)}
+html[data-ds] .dsevtabs button.on{background:var(--navy);color:var(--bg);border-color:var(--navy)}
+html[data-ds] .dscta{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;text-align:center;background:var(--navy);color:var(--bg);border-radius:18px;padding:15px;font-weight:600;font-size:16px;margin:16px 0 8px}
+html[data-ds] .dscta.g{background:#C9A227;color:#14212F}
+html[data-ds] .dstl{position:relative;padding-left:26px}
+html[data-ds] .dstl:before{content:"";position:absolute;left:7px;top:8px;bottom:0;border-left:2px dashed #d8c89c}
+html[data-ds] .dstl-i{position:relative;margin-bottom:22px}
+html[data-ds] .dstl-i .pt{position:absolute;left:-26px;top:3px;width:16px;height:16px;border-radius:50%;border:2.5px solid #C9A227;background:var(--bg)}
+html[data-ds] .dstl-i b{font-size:16px}
+html[data-ds] .dstl-img{display:block;width:100%;height:150px;border-radius:18px;margin:8px 0;object-fit:cover}
+html[data-ds] .dstl-i p{margin:0}
+html[data-ds] .dsph{display:grid;grid-template-columns:1fr 1fr;gap:8px}html[data-ds] .dsph img{width:100%;height:140px;object-fit:cover;border-radius:16px}
+html[data-ds] .dstk-ov .dstk-sheet{background:#1A3A5C;color:#fff}
+html[data-ds] .dstk-wrap{text-align:center;padding:6px 2px}
+html[data-ds] .dstk-ok{width:60px;height:60px;border-radius:50%;border:2px solid #C9A227;display:grid;place-items:center;margin:4px auto 0;color:#C9A227;font-size:26px}
+html[data-ds] .dstk-h{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:24px;margin-top:8px}
+html[data-ds] .dstk-s{font-size:14px;color:#cfd9e4}
+html[data-ds] .dstk{background:#fff;color:#14212F;border-radius:20px;padding:16px;margin-top:14px;text-align:left}
+html[data-ds] .dstk .dsb i{color:#C9A227;font-style:normal}
+html[data-ds] .dstt2{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:19px;margin-top:8px}
+html[data-ds] .dstk .cut{border-top:2px dashed #e1d8c3;margin:14px -16px;position:relative}
+html[data-ds] .dstk .cut:before,html[data-ds] .dstk .cut:after{content:"";position:absolute;top:-10px;width:18px;height:18px;border-radius:50%;background:#1A3A5C}
+html[data-ds] .dstk .cut:before{left:-9px}html[data-ds] .dstk .cut:after{right:-9px}
+html[data-ds] .dstk .kv{display:flex;justify-content:space-between;padding:6px 0;font-size:14px;border-bottom:1px solid #f0ead9}html[data-ds] .dstk .kv span{color:#5B6672}
+html[data-ds] .dstk .qrbox{max-width:140px;margin:10px auto 2px}
+html[data-ds] .dstk-b{margin-top:14px}html[data-ds] .dstk-b button{flex:1}
+html[data-ds] .dstk-b .btn2{background:transparent!important;color:#fff!important;border:1.5px solid #fff!important}
+html[data-ds] .dstk-b button:not(.btn2){background:#C9A227!important;color:#14212F!important}
+@media print{body *{visibility:hidden}.dstk,.dstk *{visibility:visible}.dstk{position:fixed;inset:20px}}
+html[data-ds] .dstk .qrbox svg{width:132px!important;height:132px!important;display:block;margin:0 auto}
+html[data-ds] .dstk .dsb{font-family:Fraunces,Georgia,serif;font-weight:600;color:#1A3A5C;letter-spacing:.02em}
+html[data-ds] .dsev-page .qrbox svg{width:120px!important;height:120px!important}
