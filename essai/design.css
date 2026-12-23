@@ -157,3 +157,45 @@ html[data-ds] .card h2 svg.dsi{color:var(--ds-gold-ink)}
 /* Petits téléphones et ordinateur */
 @media (max-width:360px){html[data-ds][data-ds] .top .dslogo{font-size:14px}html[data-ds][data-ds] .top .dsb{padding-right:138px}html[data-ds][data-ds] .top .row>.row2{right:10px;gap:4px}html[data-ds][data-ds] .top .bell,html[data-ds][data-ds] .top .dsav{width:38px;height:38px;min-height:38px}html[data-ds][data-ds] .top h1{font-size:26px}}
 @media (min-width:1000px){html[data-ds][data-ds] .top .dsb{visibility:hidden}}
+/* ===== Accueil « journal » (maquette écran 1) ===== */
+html[data-ds] .dsvz{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:400;color:var(--mute);font-size:15px;line-height:1.4;margin:4px 0 2px;max-width:36em}
+html[data-ds] .dsvz span{white-space:nowrap}
+html[data-ds] #dsJr{margin:0 0 6px}
+html[data-ds] .dssec{display:flex;justify-content:space-between;align-items:baseline;margin:22px 2px 10px}
+html[data-ds] .dssec b{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:20px;letter-spacing:-.01em}
+html[data-ds] .dslk{all:unset;cursor:pointer;font-size:13.5px;color:var(--mute);padding:6px 0}
+html[data-ds] .dsimg{position:relative;overflow:hidden;display:block}
+html[data-ds] .dsimg.dawn{background:linear-gradient(180deg,#f4c98a 0%,#e79a6b 35%,#7f6a8f 70%,#2c3f5e 100%)}
+html[data-ds] .dsimg.sea{background:linear-gradient(180deg,#9cc6dd 0%,#d9e9ef 45%,#3f7a96 100%)}
+html[data-ds] .dsimg.night{background:linear-gradient(180deg,#0f2440,#1A3A5C 60%,#7b5b2a)}
+html[data-ds] .dsimg.hall{background:linear-gradient(160deg,#e9dcc0,#b99a62 60%,#6b522c)}
+html[data-ds] .dsimg.green{background:linear-gradient(180deg,#cfe0c3,#8fb27d 55%,#3d5e3a)}
+html[data-ds] .dshl{position:absolute;left:0;right:0;bottom:0;width:100%;height:60%}
+html[data-ds] .dsune{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;height:200px;border-radius:22px;color:#fff;position:relative;overflow:hidden}
+html[data-ds] .dsune img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+html[data-ds] .dsov{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(10,20,35,.72))}
+html[data-ds] .dspill{position:absolute;top:12px;left:12px;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.93);color:#14212F;border-radius:999px;padding:5px 11px;font-size:13px;font-weight:600}
+html[data-ds] .dspill .dot{width:8px;height:8px;border-radius:50%;background:#C9A227}
+html[data-ds] .dsin{position:absolute;left:18px;right:18px;bottom:16px;display:block}
+html[data-ds] .dstt{display:block;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:25px;line-height:1.1}
+html[data-ds] .dsst{display:block;font-size:14px;opacity:.92;margin-top:3px}
+html[data-ds] .dsweek{display:flex;justify-content:space-between;gap:4px}
+html[data-ds] .dsweek button{all:unset;box-sizing:border-box;cursor:pointer;flex:1;text-align:center;border-radius:16px;padding:8px 0 6px;font-size:13px;color:var(--mute)}
+html[data-ds] .dsweek button b{display:block;font-size:19px;font-weight:600;color:var(--ink);margin-top:1px}
+html[data-ds] .dsweek button.on{background:#1A3A5C;color:#cfd9e4}html[data-ds] .dsweek button.on b{color:#fff}
+html[data-ds] .dsweek i{display:block;width:6px;height:6px;border-radius:50%;background:#C9A227;margin:4px auto 0}html[data-ds] .dsweek i.no{background:transparent}
+html[data-ds] .dscats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+html[data-ds] .dscats button{all:unset;cursor:pointer;text-align:center;font-family:Fraunces,Georgia,serif;font-weight:500;font-size:14px;color:var(--ink)}
+html[data-ds] .dscats .dsimg{height:76px;border-radius:16px;margin-bottom:6px}
+html[data-ds] #dsJr .dspins{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:20px 0 0!important}
+html[data-ds] .dsmorebtn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;width:100%;margin:26px 0 10px;padding:14px 18px;border-radius:18px;border:1px solid var(--line);background:transparent;font-weight:600;color:#1A3A5C}
+html[data-ds] .dsmorebtn span{font-weight:400;color:var(--mute);font-size:14px}
+html[data-ds] .dsmorebtn:after{content:"›";font-size:22px;color:#1A3A5C;margin-left:8px}
+html[data-ds] #dsToday{margin-bottom:4px}
+html[data-theme=dark][data-ds] .dsweek button b,html[data-ds][data-look=b] .dsweek button b{color:#EEF1F5}
+html[data-theme=dark][data-ds] .dsweek button.on,html[data-ds][data-look=b] .dsweek button.on{background:#E6C766;color:#14263B}
+html[data-theme=dark][data-ds] .dsweek button.on b,html[data-ds][data-look=b] .dsweek button.on b{color:#0E1B2C}
+html[data-theme=dark][data-ds] .dsmorebtn,html[data-theme=dark][data-ds] .dsmorebtn:after,html[data-ds][data-look=b] .dsmorebtn{color:#E6C766}
+@media (prefers-color-scheme:dark){html[data-ds]:not([data-theme=light]) .dsweek button b{color:#EEF1F5}html[data-ds]:not([data-theme=light]) .dsweek button.on{background:#E6C766;color:#14263B}html[data-ds]:not([data-theme=light]) .dsweek button.on b{color:#0E1B2C}html[data-ds]:not([data-theme=light]) .dsmorebtn,html[data-ds]:not([data-theme=light]) .dsmorebtn:after{color:#E6C766}}
+html[data-ds] .top h1+.dsvz{margin-bottom:0}
+html[data-ds] .dshide{display:none!important}

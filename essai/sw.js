@@ -1,7 +1,7 @@
 // BIGGER MINISTRY (copie bm-essai-) : ne supprime que ses propres caches.
 // BIGGER MINISTRY : fonctionne hors connexion. Réseau d'abord pour la page (mises à jour), cache en secours.
 // Les Bibles sont gardées dans leur propre cache : chacune n'est téléchargée qu'une fois, même après une mise à jour.
-const C='bm-essai-v115b';const CB='bm-bibles-1';
+const C='bm-essai-v116';const CB='bm-bibles-1';
 const FILES=["./", "index.html", "style.css", "design.css", "fonts/fraunces-latin-500-normal.woff2", "fonts/fraunces-latin-600-normal.woff2", "qrcode.js", "app.js", "manifest.webmanifest", "../icons/icon-192.png", "../icons/icon-512.png", "../icons/icon-180.png"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x.startsWith('bm-essai-')).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

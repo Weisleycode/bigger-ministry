@@ -4535,13 +4535,13 @@ function dsAvatar(){const ph=(S.profile||{}).photo;const n=dsMe();const gen=/^(U
 Object.assign(A,{dsMoi:()=>{ui.modal={type:'dsMoi'};modal()},
  dsGo:b=>{const id=b.dataset.k;const el=document.getElementById(id)||document.querySelector(`[data-dsk="${id}"]`);if(!el)return;try{el.classList.remove('cz')}catch(e){}el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});el.classList.remove('ds-here');void el.offsetWidth;el.classList.add('ds-here');setTimeout(()=>el.classList.remove('ds-here'),1600)}});
 /* « Pour vous aujourd'hui » : ce qui attend la personne, en un regard (3 lignes au plus) */
-const DS_TODAY=[['propMe','Une place vous est proposée',1],['fnRet','Un message sur votre place',1],['propResp','Une proposition attend votre accord',1],['fnReqs','Des demandes de fonction attendent',1],['plMig','Des places sont à confirmer',0],['condDayHome','Vous conduisez le culte',1],['finfo','Des nouvelles de vos équipes',0],['propMp','Vos propositions ont avancé',0]];
+const DS_TODAY=[['propMe','Une place vous est proposée',1],['fnRet','Un message sur votre place',1],['propResp','Une proposition attend votre accord',1],['fnReqs','Des demandes de place attendent',1],['plMig','Des places sont à confirmer',0],['condDayHome','Vous conduisez le culte',1],['finfo','Des nouvelles de vos équipes',0],['propMp','Vos propositions ont avancé',0]];
 const DS_H2=[[/^⏳\s*Votre accord est demandé/,'Votre accord est demandé',1],[/^Urgences reçues/,'Une urgence a été reçue',2],[/^🆘/,'Urgence pastorale',2],[/^Vous conduisez le culte/,'Vous conduisez le culte',1],[/^À visiter/,'Des personnes à visiter',0],[/^À faire cette semaine/,'À faire cette semaine',0],[/^📧 Confirmez/,'Confirmez votre adresse e-mail',0]];
 function dsToday(){const m=document.getElementById('main');if(!m||FICHE||INSCR||ui.view||ui.tab!=='jour'||m.querySelector('#dsToday'))return;
  const L=[];const seen=new Set();
  for(const [id,lb,w] of DS_TODAY){const el=m.querySelector('#'+id);if(el&&!seen.has(el)){seen.add(el);L.push({k:id,lb,w})}}
  m.querySelectorAll('section.card>h2').forEach((h,i)=>{const sec=h.parentElement;if(seen.has(sec))return;const tx=(h.textContent||'').trim();for(const [re,lb,w] of DS_H2){if(re.test(tx)){seen.add(sec);let k=sec.id;if(!k){k='ds'+i;sec.setAttribute('data-dsk',k)}L.push({k,lb,w});break}}});
- ui._dsAtt=seen;if(!L.length)return;if(L.length===1){const el=document.getElementById(L[0].k)||m.querySelector(`[data-dsk="${L[0].k}"]`);const first=[...m.children].find(c=>c.matches('section.card')&&!c.querySelector('.pins'));if(el&&el===first)return}L.sort((a,b)=>b.w-a.w);const V=L.slice(0,3);
+ ui._dsAtt=seen;if(!L.length)return;L.sort((a,b)=>b.w-a.w);const V=L.slice(0,3);
  const html=`<section class="card" id="dsToday"><h2><span>Pour vous aujourd’hui</span><span class="dsn" aria-label="${L.length} à regarder">${L.length}</span></h2>${V.map(x=>`<button class="dsl" data-a="dsGo" data-k="${esc(x.k)}"><span class="d${x.w>1?' u':''}"></span><span class="t">${esc(x.lb)}</span><span class="go">Voir →</span></button>`).join('')}${L.length>3?`<div class="dsmore">et ${L.length-3} autre${L.length-3>1?'s':''} plus bas</div>`:''}</section>`;
  const pins=m.querySelector('#p5pins,.pins');const anchor=pins?(pins.closest('section')||pins):null;
  if(anchor&&anchor.parentElement===m)anchor.insertAdjacentHTML('afterend',html);else m.insertAdjacentHTML('afterbegin',html)}
@@ -4591,5 +4591,45 @@ function dsIcons(root){if(!root)return;try{const w=document.createTreeWalker(roo
 {const f=postRender;postRender=function(){f();try{dsIcons(document.getElementById('main'));dsIcons(document.getElementById('top'))}catch(e){}}}
 {const f=modal0;modal0=function(){f();try{dsIcons(document.getElementById('modal'))}catch(e){}}}
 
+
+/* ===== Accueil « journal » (maquette écran 1) : construit, pas habillé ===== */
+const DSG=['dawn','night','hall','green','sea'];
+function dsGrad(id){let h=0;for(const c of String(id||''))h=(h*31+c.charCodeAt(0))>>>0;return DSG[h%DSG.length]}
+const DSHILLS='<svg class="dshl" viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 Q60 30 120 60 T240 45 T300 55 V120 H0Z" fill="rgba(30,40,60,.35)"/><path d="M0 90 Q80 60 160 85 T300 80 V120 H0Z" fill="rgba(20,30,45,.55)"/></svg>';
+function dsDays(a,b){return Math.round((pd(b)-pd(a))/864e5)}
+function dsWhen(d){const n=dsDays(T(),d);return n<=0?'Aujourd’hui':n===1?'Demain':'Dans '+n+' jours'}
+function dsUne(){const L=(S.progs||[]).filter(e=>e.date&&(e.end_date||e.date)>=T()).sort((a,b)=>a.date.localeCompare(b.date));const e=L[0];if(!e)return '';
+ const mine=(S.myRegs||[]).some(x=>x.ev===e.id&&x.status!=='annulée');
+ return `<div class="dssec"><b>À la une</b><button class="dslk" data-a="menuGo" data-k="prog">Tout voir →</button></div>
+ <button class="dsune dsimg ${dsGrad(e.id)}" data-a="evOpen" data-id="${e.id}" aria-label="${esc(e.name)}">${e.img?`<img data-img="${e.img}" alt="">`:DSHILLS}<span class="dsov"></span>
+ <span class="dspill"><span class="dot g"></span>${esc(dsWhen(e.date))}${mine?' · inscrit(e)':''}</span>
+ <span class="dsin"><span class="dstt">${esc(e.name)}</span><span class="dsst">${esc(fmtL(e.date))}${e.lieu?' · '+esc(e.lieu):''}</span></span></button>`}
+function dsWeek(){const t=pd(T());const dow=(t.getDay()+6)%7;const mon=new Date(t);mon.setDate(t.getDate()-dow);const D=[];for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);D.push(d)}
+ const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ let it=[];try{it=calItems(iso(D[0]),iso(D[6]))}catch(e){}(S.progs||[]).forEach(e=>{if(e.date>=iso(D[0])&&e.date<=iso(D[6]))it.push({d:e.date})});
+ const has=new Set(it.map(x=>x.d));const N=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+ return `<div class="dssec"><b>Ma semaine</b>${document.querySelector('.seg[aria-label="Vue"]')?'<button class="dslk" data-a="mode" data-k="dim">Bilan de la semaine →</button>':'<button class="dslk" data-a="menuGo" data-k="cal">Planning →</button>'}</div>
+ <div class="dsweek">${D.map((d,i)=>`<button data-a="calGo" data-m="jour" data-k="${iso(d)}" class="${iso(d)===T()?'on':''}" aria-label="${N[i]} ${d.getDate()}">${N[i]}<b>${d.getDate()}</b>${has.has(iso(d))?'<i></i>':'<i class="no"></i>'}</button>`).join('')}</div>`}
+function dsForm(){const T4=[['sea','Prière','menuGo','alerts'],['hall','Bible','tab','bible'],['green','Servir','hats',''],['night','Ma cellule','menuGo','cells']];
+ return `<div class="dssec"><b>Grandir</b></div><div class="dscats">${T4.map(([g,l,a,k])=>`<button data-a="${a}" data-k="${k}"><span class="dsimg ${g}"></span>${l}</button>`).join('')}</div>`}
+function dsJournal(){const m=document.getElementById('main');if(!m||FICHE||INSCR||ui.view||ui.tab!=='jour'||m.querySelector('#dsJr'))return;
+ if(ui.mode==='dim')return;const vseg=document.querySelector('#top .seg[aria-label="Vue"],#main .seg[aria-label="Vue"]');if(vseg)vseg.classList.add('dshide');
+ const top=document.getElementById('top');const h1=top&&top.querySelector('h1');
+ if(h1&&!top.querySelector('.dsvz')){let vr,vt;const c=cverse();if(c){vr=c.ref;vt=c.text}else{[vr,vt]=verseOfDay()}const sh=String(vt||'').length>110?String(vt).slice(0,105).replace(/\s+\S*$/,'')+'…':vt;h1.insertAdjacentHTML('afterend',`<div class="dsvz">« ${esc(sh)} » <span>${esc(vr)}</span></div>`)}
+ const today=m.querySelector('#dsToday');const pins=m.querySelector('#p5pins,.pins');const pinBox=pins?(pins.closest('section')||pins):null;
+ const rest=[...m.children].filter(c=>c!==today&&c!==pinBox&&!c.matches('.gfoot,footer'));
+ const att=ui._dsAtt||new Set();
+ const jr=document.createElement('div');jr.id='dsJr';jr.innerHTML=dsUne()+dsWeek()+dsForm();
+ m.insertBefore(jr,m.firstChild);if(today)m.insertBefore(today,jr);
+ if(pinBox){pinBox.classList.add('dspins');jr.appendChild(pinBox)}
+ /* le reste de l'accueil : une seule porte, ouverte si on l'a ouverte */
+ const keep=rest.filter(c=>att.has(c));const fold=rest.filter(c=>!att.has(c)&&!/^Verset du jour|^Le verset de votre pasteur/.test((c.querySelector('h2')||{}).textContent||''));
+ rest.filter(c=>/^Verset du jour|^Le verset de votre pasteur/.test((c.querySelector('h2')||{}).textContent||'')).forEach(c=>c.remove());
+ if(!fold.length)return;const open=!!(ui.fo&&ui.fo['dsRest:'+ui.role]);
+ const box=document.createElement('div');box.id='dsRest';box.hidden=!open;fold.forEach(c=>box.appendChild(c));
+ const bt=document.createElement('button');bt.className='dsmorebtn';bt.dataset.a='dsRest';bt.innerHTML=(open?'Replier':'Tout mon accueil')+` <span>${fold.length} rubrique${fold.length>1?'s':''}</span>`;
+ const gf=m.querySelector(':scope > .gfoot');m.insertBefore(bt,gf);m.insertBefore(box,gf)}
+A.dsRest=()=>{ui.fo=ui.fo||{};const k='dsRest:'+ui.role;ui.fo[k]=!ui.fo[k];const b=document.getElementById('dsRest'),bt=document.querySelector('.dsmorebtn');if(b){b.hidden=!ui.fo[k];if(bt)bt.firstChild.textContent=ui.fo[k]?'Replier ':'Tout mon accueil ';if(!b.hidden)b.scrollIntoView({behavior:'smooth',block:'start'})}};
+dsFoldHome=function(){try{dsJournal()}catch(e){console.warn(e)}};
 setTimeout(()=>{try{render()}catch(e){}},0);
 }
