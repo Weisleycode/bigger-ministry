@@ -4713,11 +4713,38 @@ function dsProfil(){const ph=(S.profile||{}).photo;const n=dsMe();const gen=/^(U
  <div class="dssec"><b>Mes groupes</b><button class="dslk" data-a="menuGo" data-k="cells">Tout →</button></div>
  ${C.length?C.map(c=>`<button class="dsrow" data-a="cellOpen" data-id="${c.id}"><span class="dsimg ${dsGrad(c.id)}"></span><span><b>${esc(c.name)}</b><small>Responsable : ${esc(c.resp||'')}</small></span></button>`).join(''):`<button class="dsrow" data-a="menuGo" data-k="cells"><span class="dsimg sea"></span><span><b>Trouver une cellule</b><small>Prier et grandir près de chez soi</small></span></button>`}
  <div class="dssec"><b>Mon compte</b></div>
- <button class="dsrow" data-a="dsMoi"><span class="dsimg hall"></span><span><b>Ma photo et mon affichage</b><small>Taille du texte, apparence, nuit</small></span></button>
+ <button class="dsrow" data-a="dsBarre"><span class="dsimg green"></span><span><b>Ma barre du bas</b><small>Mes raccourcis, de 4 à 6</small></span></button><button class="dsrow" data-a="dsMoi"><span class="dsimg hall"></span><span><b>Ma photo et mon affichage</b><small>Taille du texte, apparence, nuit</small></span></button>
  ${typeof vMoi==='function'?`<button class="dsrow" data-a="dsMoiAll"><span class="dsimg night"></span><span><b>Réglages et raccourcis</b><small>Compte, sauvegarde, aide</small></span></button>`:''}</div>`}
 A.dsProfil=()=>{ui.view={type:'dsProfil'};render();scrollTo(0,0)};
 A.dsMoiAll=()=>{ui.view=null;ui.tab='moi';if(!simpleRole()){ui.modal={type:'dsMoi'};render();modal();return}render();scrollTo(0,0)};
 {const f=render0;render0=function(){if(ui.view?.type==='dsProfil'){tabs();header('Mon profil','');document.getElementById('main').innerHTML=dsProfil();modal();try{hydrate()}catch(e){}return}f()}}
+
+/* ===== Ma barre (maquette écran 7) : 4 à 6 entrées, Accueil et Plus fixes ===== */
+ICON.evts='<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>';
+ICON.priere='<path d="M12 3c-1 3-4 6-4 10v6h8v-6c0-4-3-7-4-10z"/>';
+{const fP=barPool;barPool=function(){const P=fP();[{k:'evts',l:'Événements',a:'prog',fam:['prog','ev']},{k:'priere',l:'Prière',a:'alerts',fam:['alerts']}].forEach(x=>{if(!P.some(y=>y.k===x.k))P.push(x)});return P}}
+{const fI=barItems;barItems=function(){const b=S.profile.bar||{};if(b.m!=='perso')return fI();const P=barPool();let L=(b.L||[]).filter((k,i,a)=>a.indexOf(k)===i&&P.some(x=>x.k===k)&&k!=='jour'&&k!=='plus').slice(0,4);return ['jour',...L,'plus'].map(k=>P.find(x=>x.k===k)).filter(Boolean)}}
+ICON.agenda='<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>';
+{const fT=tabs;tabs=function(){fT();try{const T=document.getElementById('tabs');const ev=T.querySelector('[data-k="evts"]');const cur=ui.view&&ui.view.type;if(ev){const o=['prog','ev'].includes(cur);ev.classList.toggle('on',o);if(o)T.querySelectorAll('.on').forEach(b=>{if(b!==ev)b.classList.remove('on')})}const pr=T.querySelector('[data-k="priere"]');if(pr&&cur==='alerts'){T.querySelectorAll('.on').forEach(b=>b.classList.remove('on'));pr.classList.add('on')}}catch(e){}}}
+function dsBarL(){const b=S.profile.bar||{};if(b.m==='perso')return (b.L||[]).filter(k=>k!=='jour'&&k!=='plus');return barItems().map(x=>x.k).filter(k=>k!=='jour'&&k!=='plus')}
+function dsBarre(){const P=barPool();const L=dsBarL();const cur=['jour',...L,'plus'].map(k=>P.find(x=>x.k===k)).filter(Boolean);
+ const ic=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]||ICON.jour}</svg>`;
+ const avail=P.filter(x=>!['jour','plus'].includes(x.k)&&!L.includes(x.k)&&x.k!==barLock());
+ return `<div class="dspwrap"><div class="dsital" style="margin-top:-6px">Gardez à portée de main ce qui vous sert le plus.</div>
+ <div class="dscap">Aperçu · ${cur.length} sur 6</div>
+ <div class="dsdock">${cur.map(x=>`<div class="${['jour','plus'].includes(x.k)?'lock':''}"><span class="b">${ic(x.k)}</span>${esc(x.l)}${['jour','plus'].includes(x.k)?'':`<button class="rm" data-a="dsBarRm" data-k="${x.k}" aria-label="Retirer ${esc(x.l)}">−</button>`}</div>`).join('')}</div>
+ <div class="small" style="margin:8px 2px 0">Accueil et Plus restent fixes. Touchez − pour retirer, + pour ajouter.${L.length>1?' Les flèches changent l’ordre.':''}</div>
+ ${L.length>1?`<div class="dschips" style="margin-top:10px">${L.map((k,i)=>i?`<button data-a="dsBarUp" data-k="${k}">↑ ${esc((P.find(x=>x.k===k)||{}).l||k)}</button>`:'').join('')}</div>`:''}
+ <div class="dscap" style="margin-top:18px">Ajouter</div>
+ ${avail.map(x=>`<button class="dsopt" data-a="dsBarAdd" data-k="${x.k}"><span class="b">${ic(x.k)}</span><span class="grow">${esc(x.l)}</span><span class="add">+</span></button>`).join('')}
+ <button class="dsmorebtn" data-a="dsBarReset" style="margin-top:18px">Revenir à la barre de départ <span></span></button></div>`}
+function dsBarSet(L){const b=S.profile.bar=S.profile.bar||{};b.m='perso';b.L=['jour',...L.slice(0,4),'plus'];save();render()}
+A.dsBarre=()=>{ui.view={type:'dsBarre'};render();scrollTo(0,0)};
+A.dsBarAdd=el=>{const L=dsBarL();if(L.length>=4){toast('6 entrées au plus : retirez-en une d’abord');return}dsBarSet([...L,el.dataset.k])};
+A.dsBarRm=el=>{const L=dsBarL().filter(k=>k!==el.dataset.k);if(L.length<2){toast('Gardez au moins 4 entrées');return}dsBarSet(L)};
+A.dsBarUp=el=>{const L=dsBarL();const i=L.indexOf(el.dataset.k);if(i>0){[L[i-1],L[i]]=[L[i],L[i-1]];dsBarSet(L)}};
+A.dsBarReset=()=>{S.profile.bar={m:'cinq'};save();render();toast('Barre de départ')};
+{const f=render0;render0=function(){if(ui.view?.type==='dsBarre'){tabs();header('Ma barre','');document.getElementById('main').innerHTML=dsBarre();modal();return}f()}}
 function dsEvPost(){const top=document.getElementById('top');if(!top)return;top.classList.toggle('dsevtop',ui.view?.type==='ev');const m=document.getElementById('main');const pg=m&&m.querySelector('.dsev-page');if(!pg)return;const b=pg.querySelector('.dsevb');const p=b&&b.querySelector('.poster,img[alt="Affiche"]');if(p&&pg.querySelector('.dsevh'))p.remove()}
 setTimeout(()=>{try{render()}catch(e){}},0);
 }
