@@ -83,7 +83,7 @@ vPlus=function(){header('Plus','');const q=ui.q.p5||'',n=norm(q);const h=documen
  const T0=barBase().filter(([k])=>k!=='jour').map(([k,l])=>({a:'tab',k,l:e5ToolLbl(k,l),ic:N2(ICON[k]||ICON.jour,24)}));const g=Math.min(ui.n2pt||0,G.length-1);
  const grid=L=>`<div class="n2rac">${L.map(x=>`<button data-a="${x.a}" data-k="${esc(x.k)}"><span>${x.ic}${x.dot?'<i class="n2d"></i>':''}</span>${esc(x.l)}</button>`).join('')}</div>`;
  return `<div class="n2full n2plusp" data-keep="1">${find}${T0.length?`<div class="dssec"><b>Mes outils</b></div>${grid(T0)}`:''}
- <div class="n2tabs n2cp n2pt" role="tablist">${G.map((x,i)=>`<button role="tab" aria-selected="${i===g}" class="${i===g?'on':''}" data-a="n2pt" data-k="${i}">${esc(x[0].replace('L’église ensemble','L’église'))}${x[1].some(y=>y.dot)?'<i class="n2d2"></i>':''}</button>`).join('')}</div>${G[g]?grid(G[g][1]):''}
+ ${innerWidth>=1000?`<div class="csplus">${G.map(x=>`<section class="cs"><div class="csh"><b>${esc(x[0])}</b></div>${grid(x[1])}</section>`).join('')}</div>`:''}<div class="n2tabs n2cp n2pt" role="tablist">${G.map((x,i)=>`<button role="tab" aria-selected="${i===g}" class="${i===g?'on':''}" data-a="n2pt" data-k="${i}">${esc(x[0].replace('L’église ensemble','L’église'))}${x[1].some(y=>y.dot)?'<i class="n2d2"></i>':''}</button>`).join('')}</div>${G[g]?grid(G[g][1]).replace('n2rac','n2rac n2ptg'):''}
  <div class="n2grp">${n2Row('data-a="dsRang" data-k="rac"','Mes raccourcis','ce que je garde sur mon Accueil')}${n2Row('data-a="dsBarre"','Ma barre du bas','de 4 à 6 entrées')}</div>
  <div class="n2foot"><button data-a="wnOpen">Quoi de neuf ?</button><button data-a="updMan">Version ${APPV}</button></div></div>`};
 
