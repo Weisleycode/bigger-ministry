@@ -1,6 +1,6 @@
 # La charpente de la copie d'essai
 
-Le code de l'application d'essai n'est plus un seul fichier à modifier : il est rangé en 18 morceaux dans `src/essai/`, du socle (`01-socle.js`) aux écrans des maquettes (`18-ecrans-maquettes.js`).
+Le code de l'application d'essai n'est plus un seul fichier à modifier : il est rangé en 21 morceaux dans `src/essai/`, du socle (`01-socle.js`) aux écrans des maquettes (`18-ecrans-maquettes.js`, `19-accueil-espaces-maison.js`, `20-communaute.js`), puis `99-fin.js` qui ferme le tout et reste toujours en dernier.
 
 ## Modifier l'application
 1. Modifier le bon morceau dans `src/essai/`.

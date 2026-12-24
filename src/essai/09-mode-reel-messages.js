@@ -102,7 +102,7 @@ async function accDelete(pw){const a=authGet();if(!a)throw new Error('Non connec
   try{await fsReq('DELETE','pub/'+c+'/members/'+u)}catch(e){}}
  try{const r=await fsReq('GET','users/'+u+'/states?pageSize=50');for(const d of ((r&&r.documents)||[])){try{await fsReq('DELETE',d.name.split('/documents/')[1])}catch(e){}}}catch(e){}
  await fbPost('https://identitytoolkit.googleapis.com/v1/accounts:delete?key='+FB.apiKey,{idToken:j.idToken});
- Object.keys(localStorage).filter(k=>/^bm-(real|auth|mem-|synced-|last-email|join-|proto-v2-reel|errs)/.test(k)||k===K).forEach(k=>localStorage.removeItem(k));
+ Object.keys(localStorage).filter(k=>/^bm-(real|auth|mem-|synced-|last-email|join-|proto-v2-reel|prive-reel|errs)/.test(k)||k===K).forEach(k=>localStorage.removeItem(k));
  ui.modal=null;modal();toast('Compte supprimé. Que Dieu vous garde.');setTimeout(()=>{location.href=location.pathname+'?bienvenue'},1800)}
 function privHtml(){const P=(t,x)=>`<h3>${t}</h3><div class="small">${x}</div>`;return `<div class="hd"><b>Confidentialité et conditions</b><button class="btn3" data-a="close">Fermer</button></div><div class="small" style="padding:8px 10px;border-radius:10px;background:rgba(201,162,39,.14)">Version d’essai du ${esc('13 décembre 2026')}. Ce texte sera relu par un juriste avant l’ouverture au public.</div>
  ${P('Qui est responsable','Chaque église est responsable des données de ses membres. BIGGER MINISTRY fournit l’outil et héberge les données pour elle.')}
