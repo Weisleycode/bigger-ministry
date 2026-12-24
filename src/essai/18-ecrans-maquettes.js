@@ -276,5 +276,3 @@ A.cpHelp=()=>{ui.modal={type:'cpHelp'};modal()};
  if(M&&M.type==='cpHelp'){box('Aide Communauté',`<h2 class="dsh2">Communauté</h2><p><b>Mon église :</b> la vie de l’église. Chacun peut partager ce que Dieu a fait, un sujet de prière, un merci, un moment, une entraide, selon le choix de l’église.</p><p><b>Réseau :</b> les églises et les ministres du réseau. Ton église peut y relayer ton témoignage, avec ton accord.</p><p><b>BIGGER :</b> les nouvelles de BIGGER, l’entraide vérifiée et des témoignages choisis avec accord.</p><p class="small">Pas de compteur de « j’aime », pas d’abonnés, pas de publicité. Les veilleurs peuvent masquer une publication, jamais la réécrire.</p><div class="row2"><button data-a="close">Compris</button></div>`);return}
  f()}}
 function dsEvPost(){const top=document.getElementById('top');if(!top)return;top.classList.toggle('dsevtop',ui.view?.type==='ev');const m=document.getElementById('main');const pg=m&&m.querySelector('.dsev-page');if(!pg)return;const b=pg.querySelector('.dsevb');const p=b&&b.querySelector('.poster,img[alt="Affiche"]');if(p&&pg.querySelector('.dsevh'))p.remove()}
-setTimeout(()=>{try{render()}catch(e){}},0);
-}
