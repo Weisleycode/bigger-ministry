@@ -1,0 +1,22 @@
+name: Vérifier la copie d'essai
+on:
+  push:
+    paths: ['essai/**', 'src/**', 'outils/**', '.github/workflows/verifier-essai.yml']
+  pull_request:
+  workflow_dispatch:
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Les morceaux de src/essai donnent bien essai/app.js
+        run: node outils/assembler.js --verifier
+      - name: Le code se lit sans erreur de syntaxe
+        run: node --check essai/app.js
+      - name: Installer le navigateur de test
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Test de fumée (téléphone et ordinateur)
+        run: node outils/essai-fumee.js
