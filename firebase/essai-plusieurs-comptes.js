@@ -46,6 +46,10 @@ srv.listen(0,async()=>{
  t('Marie voit le moment',inc('Préparer dimanche'),await txt(marie));t('Marie voit la consigne',inc('Tenue sombre'),await txt(marie));
  await tap(marie,'[data-a=n2rsvp][data-k=oui]');await shot(marie,'2-equipe-telephone');t('le moment entre dans son agenda',1,await D(marie,"dsAgenda(T(),addD(T(),1)).filter(x=>x.src==='n2m').length"));
  await sync(sam);t('Samuel voit qui vient',inc('Viennent : Marie Dubois'),await txt(sam));
+ // La consigne d'une équipe attend à l'Accueil tant qu'elle n'est pas lue
+ const home=async pg=>{await D(pg,"ui.modal=null;ui.view=null;ui.tab='jour';render();1");await sync(pg)};await home(marie);t('rien de nouveau à l’Accueil de Marie',not('Tenue sombre'),await txt(marie));
+ await marie.waitForTimeout(50);await tap(sam,'[data-a=n2pin]');await sam.fill('#n2p_t','Répétition avancée à 17 h');await tap(sam,'[data-a=n2pinOk]');await home(marie);t('la consigne arrive à l’Accueil',inc('Protocole : Répétition avancée à 17 h'),await txt(marie));t('sans doublon « Un message pour vous »',not('Un message pour vous'),await txt(marie));
+ await home(sam);t('pas chez celui qui l’a écrite',not('Répétition avancée'),await txt(sam));await tap(marie,'#dsToday .dsl:has-text("Répétition avancée")');t('elle ouvre la conversation',inc('Répétition avancée à 17 h'),await txt(marie));await home(marie);t('une fois lue, elle disparaît',not('Répétition avancée'),await txt(marie));
  await msgs(ruth);t('Ruth ne voit pas l’équipe',not('Équipe protocole'),await txt(ruth));await msgs(mp);t('le ministre principal non plus',not('Équipe protocole'),await txt(mp));t('il voit celle des ministres',inc('Ministres de l’église'),await txt(mp));
  // Groupe
  await msgs(marie);await tap(marie,'[data-a=n2grp]');await marie.fill('#n2g_t','La marche du samedi');await marie.fill('#gmF','ruth');await marie.locator('#gmP label:visible').click();await shot(marie,'3-creer-un-groupe');await tap(marie,'[data-a=n2grpOk]');await marie.waitForTimeout(500);
