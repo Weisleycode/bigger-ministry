@@ -9,7 +9,7 @@ const dsPic=(g,img,inner,cls='',attr='')=>`<${attr?'button '+attr:'div'} class="
 const dsH=(t,l,a)=>`<div class="dssec"><b>${t}</b>${l?`<button class="dslk" ${a}>${l} →</button>`:''}</div>`;
 const dsRow=(d,t,s,a='',x='')=>`<${a?'button '+a:'div'} class="dsday n2row"><span class="dd">${d.length===10?`${esc(pd(d).toLocaleDateString('fr-FR',{month:'short'}).replace('.',''))}<b>${+d.slice(8)}</b>`:`<b>${esc(d)}</b>`}</span><span class="tx"><b>${esc(t)}</b><span>${esc(s)}</span></span>${x}</${a?'button':'div'}>`;
 function dsTitle(k,t,it){header(t,k||'');const top=document.getElementById('top');const h=top.querySelector('h1');if(it&&h)h.insertAdjacentHTML('afterend',`<div class="dsvz">${esc(it)}</div>`);return top}
-const hm=x=>String(x||'').replace(/^0?(\d+):00$/,'$1 h').replace(/^0?(\d+):(\d\d)$/,'$1 h $2');
+const hm=x=>String(x||'').replace(/^0?(\d+):00$/,'$1\u00a0h').replace(/^0?(\d+):(\d\d)$/,'$1\u00a0h\u00a0$2');
 
 /* ---------- Ce qui est privé sur ce téléphone (Maison, photos des espaces) ----------
    Rangé à part de S : rien de la Maison ne part dans la synchronisation de l'église. */
