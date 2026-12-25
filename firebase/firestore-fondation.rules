@@ -442,6 +442,148 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // ================================================================
+    // MESSAGES ET COMMUNAUTÉ PARTAGÉS (25 déc. 2026)
+    // ================================================================
+    // Une heure trop en avance est refusée (elle cacherait les messages suivants).
+    function okAt() { return request.resource.data.at is int && request.resource.data.at < request.time.toMillis() + 3600000; }
+    function validMsg() {
+      return request.resource.data.keys().hasOnly(['json', 'at', 'uid'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.json is string && request.resource.data.json.size() < 8000
+        && okAt();
+    }
+    // Conversations créées par la structure : « min » (ministres) et « s_{service} » (équipe d'un service).
+    // Elles suivent le groupe réel : une place terminée ferme la conversation tout de suite.
+    // Le ministre principal et l'administrateur n'y entrent pas s'ils ne font pas partie du groupe.
+    function inGm(c, gid) {
+      return isMember(c) && (gid == 'min' ? inMin(c)
+        : (gid.matches('s_.+') && hasPlace(c, gid.replace('^s_', ''), request.auth.uid)
+            && placeOf(c, gid.replace('^s_', ''), request.auth.uid).st == 'active'));
+    }
+    match /pub/{c}/gm/{gid}/m/{mid} {
+      allow read: if inGm(c, gid);
+      allow create: if inGm(c, gid) && validMsg();
+      allow update, delete: if false;
+    }
+    // Groupes libres et cellules : { ti, k (grp | cell), cell, by, mem (dedans), inv (invités), at }.
+    // On n'entre jamais sans l'avoir accepté : un membre invite, la personne accepte ou refuse.
+    function grpDoc(c, g) { return get(/databases/$(db)/documents/pub/$(c)/grp/$(g)).data; }
+    function inGrp(c, g) { return isMember(c) && request.auth.uid in grpDoc(c, g).mem; }
+    match /pub/{c}/grp/{gid} {
+      allow read: if isMember(c) && (request.auth.uid in resource.data.mem || request.auth.uid in resource.data.inv);
+      allow create: if isMember(c)
+        && request.resource.data.keys().hasOnly(['ti', 'k', 'cell', 'by', 'mem', 'inv', 'at'])
+        && request.resource.data.ti is string && request.resource.data.ti.size() > 0 && request.resource.data.ti.size() <= 60
+        && request.resource.data.k in ['grp', 'cell']
+        && request.resource.data.get('cell', '') is string && request.resource.data.get('cell', '').size() < 80
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.mem == [request.auth.uid]
+        && request.resource.data.inv is list && request.resource.data.inv.size() <= 100
+        && okAt();
+      allow update: if isMember(c) && okAt()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ti', 'mem', 'inv', 'at'])
+        && request.resource.data.mem is list && request.resource.data.inv is list
+        && request.resource.data.mem.size() <= 100 && request.resource.data.inv.size() <= 100
+        && request.resource.data.ti is string && request.resource.data.ti.size() > 0 && request.resource.data.ti.size() <= 60
+        && (
+          // J'accepte l'invitation
+          (request.auth.uid in resource.data.inv && !(request.auth.uid in resource.data.mem)
+            && request.resource.data.ti == resource.data.ti
+            && request.resource.data.mem == resource.data.mem.concat([request.auth.uid])
+            && request.resource.data.inv == resource.data.inv.removeAll([request.auth.uid]))
+          // Je refuse l'invitation, ou je quitte le groupe
+          || ((request.auth.uid in resource.data.inv || request.auth.uid in resource.data.mem)
+            && request.resource.data.ti == resource.data.ti
+            && request.resource.data.mem == resource.data.mem.removeAll([request.auth.uid])
+            && request.resource.data.inv == resource.data.inv.removeAll([request.auth.uid]))
+          // Un membre du groupe invite quelqu'un (groupe libre seulement)
+          || (request.auth.uid in resource.data.mem && resource.data.k == 'grp'
+            && request.resource.data.ti == resource.data.ti
+            && request.resource.data.mem == resource.data.mem
+            && request.resource.data.inv.hasAll(resource.data.inv))
+          // La personne qui l'a créé change le nom, invite, ou retire quelqu'un ; elle n'ajoute personne d'office
+          || (resource.data.by == request.auth.uid && request.auth.uid in resource.data.mem
+            && resource.data.mem.hasAll(request.resource.data.mem)
+            && request.auth.uid in request.resource.data.mem)
+        );
+      allow delete: if false;
+    }
+    match /pub/{c}/grp/{gid}/m/{mid} {
+      allow read: if inGrp(c, gid);
+      allow create: if inGrp(c, gid) && validMsg();
+      allow update, delete: if false;
+    }
+
+    // Communauté : les publications. st = pub (visible), att (à relire), cache (masquée).
+    // « Qui publie » (acl/cp : ouvert | relu | ministres) est appliqué par le serveur.
+    function veille(c) {
+      return isStaff(c) || (isMember(c) && (isMpS(c) || (hasAcl(c) && request.auth.uid in aclDoc(c).get('mp', []))));
+    }
+    function cpMode(c) {
+      return exists(/databases/$(db)/documents/pub/$(c)/acl/cp)
+        ? get(/databases/$(db)/documents/pub/$(c)/acl/cp).data.mode : 'ouvert';
+    }
+    function cpDoc(c, id) { return get(/databases/$(db)/documents/pub/$(c)/cpost/$(id)).data; }
+    match /pub/{c}/acl/cp {
+      allow read: if isMember(c);
+      allow create, update: if veille(c)
+        && request.resource.data.keys().hasOnly(['mode', 'by', 'at'])
+        && request.resource.data.mode in ['ouvert', 'relu', 'ministres']
+        && request.resource.data.by == request.auth.uid && request.resource.data.at is int;
+      allow delete: if false;
+    }
+    match /pub/{c}/cpost/{id} {
+      allow read: if isMember(c) && (resource.data.st == 'pub' || resource.data.uid == request.auth.uid || veille(c));
+      allow create: if isMember(c) && okAt()
+        && request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'st'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.json is string && request.resource.data.json.size() < 12000
+        && ((request.resource.data.st == 'pub' && (cpMode(c) == 'ouvert' || (cpMode(c) == 'ministres' && inMin(c)) || veille(c)))
+          || (request.resource.data.st == 'att' && cpMode(c) == 'relu'));
+      allow update: if isMember(c) && (
+          // L'auteur corrige son texte ou dit « Dieu a répondu » ; en relecture, le nouveau texte repasse à relire
+          (resource.data.uid == request.auth.uid && resource.data.st != 'cache'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['json', 'st'])
+            && request.resource.data.json is string && request.resource.data.json.size() < 12000
+            && ((request.resource.data.st == resource.data.st && (cpMode(c) != 'relu' || resource.data.st == 'att' || veille(c)))
+              || (request.resource.data.st == 'att' && cpMode(c) == 'relu')))
+          // La veille publie, masque ou rétablit ; elle ne touche jamais au texte
+          || (veille(c) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 'why', 'vby'])
+            && request.resource.data.st in ['pub', 'cache']
+            && request.resource.data.get('why', '') is string && request.resource.data.get('why', '').size() < 300
+            && request.resource.data.vby == request.auth.uid)
+        );
+      allow delete: if isMember(c) && resource.data.uid == request.auth.uid;
+    }
+    // La photo d'une publication : même porte que la publication.
+    match /pub/{c}/cpimg/{id} {
+      allow read: if isMember(c) && (resource.data.uid == request.auth.uid || cpDoc(c, id).st == 'pub' || veille(c));
+      allow create: if isMember(c)
+        && request.resource.data.keys().hasOnly(['d', 'at', 'uid'])
+        && request.resource.data.uid == request.auth.uid
+        && cpDoc(c, id).uid == request.auth.uid
+        && request.resource.data.d is string && request.resource.data.d.matches('data:image/jpeg;base64,.*')
+        && request.resource.data.d.size() < 500000
+        && request.resource.data.at is int;
+      allow update: if false;
+      allow delete: if isMember(c) && resource.data.uid == request.auth.uid;
+    }
+    // Les mots écrits sous une publication : l'auteur peut effacer le sien, la veille peut masquer.
+    match /pub/{c}/cword/{id} {
+      allow read: if isMember(c);
+      allow create: if isMember(c) && okAt()
+        && request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'p'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.json is string && request.resource.data.json.size() < 3000
+        && request.resource.data.p is string && request.resource.data.p.size() < 60
+        && cpDoc(c, request.resource.data.p).st == 'pub';
+      allow update: if isMember(c) && okAt() && (resource.data.uid == request.auth.uid || veille(c))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['json', 'at'])
+        && request.resource.data.json == '{}';
+      allow delete: if isMember(c) && resource.data.uid == request.auth.uid;
+    }
+
     // Tout le reste est fermé.
     match /{document=**} {
       allow read, write: if false;

@@ -152,7 +152,7 @@ function e5ToolLbl(k,l){return k==='sermons'&&isMem()?'Prédications':l}
 {const fI=barItems;barItems=function(){const m=e5Mode();if(m==='cinq')return E5;if(m==='perso'){const P=barPool();const b=S.profile.bar;let L=(b.L||[]).filter(k=>P.some(x=>x.k===k));L=L.filter((k,i)=>L.indexOf(k)===i);if(!L.includes('plus')){if(L.length>=5)L=L.slice(0,4);L.push('plus')}return L.slice(0,5).map(k=>P.find(x=>x.k===k))}return fI()}}
 {const fT=tabs;tabs=function(){const m=e5Mode();if(m!=='cinq'&&m!=='perso')return fT();const L=barItems();const cur=ui.view&&ui.view.type;
  const on=x=>{if(x.k==='jour')return !cur&&ui.tab==='jour';if(x.k==='plus')return (cur&&x.fam.includes(cur))||(!cur&&ui.tab!=='jour'&&!L.some(y=>y.tab&&y.k===ui.tab));if(x.fam)return !!cur&&x.fam.includes(cur);if(x.tab)return !cur&&ui.tab===x.k;return cur===x.a};
- const bd=x=>{let n=0;try{if(x.k==='messages')n=dmUnread();if(x.k==='plus')n=(typeof unread==='function'&&!isMem()?unread():0)}catch(e){}return n?'<i class="e5bd">'+n+'</i>':''};
+ const bd=x=>{let n=0;try{if(x.k==='messages')n=dmUnread();if(x.k==='plus')n=(typeof unread==='function'&&!isMem()?unread():0)}catch(e){}return n?'<i class="e5bd" role="img" aria-label="du nouveau"></i>':''};
  document.getElementById('tabs').innerHTML=L.map(x=>'<button data-a="'+(x.tab?'tab':x.a)+'" data-k="'+x.k+'" class="'+(on(x)?'on':'')+'" aria-label="'+x.l+'"><span class="e5i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(ICON[x.k]||ICON.jour)+'</svg>'+bd(x)+'</span>'+x.l+'</button>').join('')}}
 {const fL=barLock;barLock=function(){return e5Mode()==='perso'?'plus':fL()}}
 function e5Go(fn){ui.modal=null;ui.stack=[];ui.hdepth=0;fn()}
