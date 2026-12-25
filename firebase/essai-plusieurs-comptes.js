@@ -1,0 +1,86 @@
+// Plusieurs personnes simulées, chacune dans sa propre fenêtre, contre l'émulateur (port 8085).
+// Usage : node firebase/essai-plusieurs-comptes.js [dossier des captures]
+const http=require('http'),fs=require('fs'),path=require('path');const {chromium}=require('playwright');
+const R=path.join(__dirname,'..'),OUT=process.argv[2]||'';
+const T={'.js':'text/javascript','.html':'text/html','.css':'text/css','.json':'application/json','.woff2':'font/woff2','.png':'image/png'};
+const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';const f=path.join(R,p);if(!f.startsWith(R)||!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[path.extname(f)]||'application/octet-stream'});if(f.endsWith('essai/app.js')){const a=fs.readFileSync(f,'utf8'),i=a.lastIndexOf('}');return r.end(a.slice(0,i)+'\nwindow.__bmDbg=c=>eval(c);\n'+a.slice(i))}fs.createReadStream(f).pipe(r)});
+const b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
+const tok=u=>{const n=Math.floor(Date.now()/1000);return b64({alg:'none'})+'.'+b64({sub:u,user_id:u,aud:'bigger-ministry',iss:'https://securetoken.google.com/bigger-ministry',iat:n,exp:n+3600,auth_time:n,email:u+'@x.com',email_verified:false,firebase:{sign_in_provider:'password'}})+'.'};
+const E='http://127.0.0.1:8085/v1/projects/bigger-ministry/databases/(default)/documents/',G='https://firestore.googleapis.com/v1/projects/bigger-ministry/databases/(default)/documents/';
+const V=v=>Array.isArray(v)?{arrayValue:{values:v.map(V)}}:typeof v==='number'?{integerValue:String(v)}:{stringValue:String(v)};
+const put=(p,o)=>fetch(E+p,{method:'PATCH',headers:{'content-type':'application/json',authorization:'Bearer owner'},body:JSON.stringify({fields:Object.fromEntries(Object.entries(o).map(([k,v])=>[k,V(v)]))})});
+const C='REEL-'+Math.floor(Math.random()*9000+1000);
+const N={uMp:['Pasteur','David','Lemoine'],uSam:['','Samuel','Petit'],uMarie:['','Marie','Dubois'],uRuth:['','Ruth','Garnier'],uJoel:['','Joël','Martin']};
+const full=u=>N[u].slice(0,2).filter(Boolean).join(' '); // le nom inscrit dans l'église
+let n=0,bad=0;const t=(k,e,v)=>{n++;const ok=typeof e==='function'?e(v):JSON.stringify(e)===JSON.stringify(v);if(!ok)bad++;console.log(ok?'✓':'✗',k,ok?'':'→ '+JSON.stringify(v))};
+srv.listen(0,async()=>{
+ await put(`churches/${C}`,{owner:'uMp',staff:[]});for(const u in N){await put(`pub/${C}/members/${u}`,{name:full(u),at:1});await put(`pub/${C}/events/join_${u}`,{json:'{"ok":1}',at:1})}
+ await put(`org/${C}`,{owner:'uMp',model:'A',name:'Essai'});await put(`org/${C}/roles/uMp`,{f:['mp'],state:'active',at:1,by:'uMp'});
+ await put(`pub/${C}/acl/aud`,{min:['uMp'],mr:['uSam'],mp:['uMp'],by:'uMp',at:1});
+ const pl=(u,l,st='active')=>put(`org/${C}/place/accueil__${u}`,{k:'accueil',u,l,st,by:'uMp',at:1,src:'demande',n:full(u)});await pl('uSam','resp');await pl('uMarie','equipe');
+ const b=await chromium.launch();
+ const open=async(u,roles,w=390,h=844)=>{const ctx=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:2,serviceWorkers:'block',reducedMotion:'reduce',locale:'fr-FR',timezoneId:'Europe/Paris'});
+  await ctx.route(/googleapis|gstatic/,r=>r.abort());
+  await ctx.route(/firestore\.googleapis\.com/,async r=>{const q=r.request();const H={'content-type':'application/json','access-control-allow-origin':'*','access-control-allow-headers':'*, authorization, content-type','access-control-allow-methods':'*, PATCH, DELETE'};if(q.method()==='OPTIONS')return r.fulfill({status:200,headers:H});const x=await fetch(q.url().replace(G,E).replace(G.slice(0,-1),E.slice(0,-1)),{method:q.method(),headers:{'content-type':'application/json',authorization:q.headers().authorization||''},body:['GET','HEAD'].includes(q.method())?undefined:q.postData()||undefined});await r.fulfill({status:x.status,body:await x.text(),headers:H})});
+  await ctx.addInitScript(([u,t,C])=>{localStorage.setItem('essai:bm-mem-'+C+'-'+u,'1');localStorage.setItem('essai:bm-auth',JSON.stringify({uid:u,idToken:t,refreshToken:'x',exp:Date.now()+3600e3,email:u+'@x.com'}))},[u,tok(u),C]);ctx.setDefaultTimeout(4000);
+  const pg=await ctx.newPage();pg.on('pageerror',e=>{bad++;console.log('✗ erreur',u,e.message)});await pg.goto(`http://127.0.0.1:${srv.address().port}/essai/?p=membre&e=${C}`);await pg.waitForTimeout(1200);
+  await pg.evaluate(([C,roles,nm])=>window.__bmDbg(`ME.real=true;ME.free=false;ME.titre=${JSON.stringify(nm[0])};ME.prenom=${JSON.stringify(nm[1])};ME.nom=${JSON.stringify(nm[2])};S.account={code:'${C}',status:'validé',roles:${JSON.stringify(roles)}};S.churchCode='${C}';ui.modal=null;1`),[C,roles,N[u]]);
+  pg.u=u;await sync(pg);return pg};
+ const D=(pg,c)=>pg.evaluate(c=>window.__bmDbg(c),c);
+ const sync=async pg=>{await D(pg,"memAt=0;plLast=0;Promise.all([memberSync(),placesPull(true)]).then(()=>gmPull(true)).then(()=>cpPull(true)).then(()=>{window.__s=1});1");await pg.waitForFunction(()=>window.__s,null,{timeout:15000});await pg.evaluate(()=>{window.__s=0});await pg.waitForTimeout(250)};
+ const tap=async(pg,s)=>{await pg.locator(s).first().click({timeout:4000});await pg.waitForTimeout(500)};
+ const txt=pg=>pg.locator('#main').innerText();
+ const msgs=async pg=>{await D(pg,"ui.modal=null;ui.view=null;A.p5msg?A.p5msg({dataset:{}}):A.dm();1");await sync(pg)};
+ const shot=async(pg,k)=>{if(OUT){await pg.waitForTimeout(300);await pg.screenshot({path:`${OUT}/${k}.png`})}};
+ const inc=s=>v=>String(v).includes(s),not=s=>v=>!String(v).includes(s);
+ const sam=await open('uSam',['resp']),marie=await open('uMarie',['membre']),ruth=await open('uRuth',['membre']),mp=await open('uMp',['principal']);
+ // Équipe
+ await msgs(sam);t('Samuel voit son équipe',inc('Équipe protocole'),await txt(sam));t('aucune conversation d’exemple',not('Conversations d’exemple'),await txt(sam));
+ await tap(sam,'.n2cv:has-text("Équipe protocole")');await sam.fill('#n2_t','Qui peut venir à 9 h dimanche ?');await tap(sam,'[data-a=n2send]');t('Samuel voit son message',inc('Qui peut venir à 9 h'),await txt(sam));
+ await msgs(marie);t('Marie voit le dernier message',inc('Samuel Petit : Qui peut venir'),await txt(marie));await shot(marie,'1-liste-telephone');
+ await tap(marie,'.n2cv:has-text("Équipe protocole")');await marie.fill('#n2_t','Je serai là.');await marie.press('#n2_t','Enter');await marie.waitForTimeout(500);
+ await sync(sam);t('Samuel reçoit la réponse',inc('Je serai là.'),await txt(sam));t('avec le nom de Marie',inc('Marie Dubois'),await txt(sam));
+ await tap(sam,'[data-a=n2mo]');await sam.fill('#n2m_t','Préparer dimanche');await sam.fill('#n2m_h','09:00');await sam.fill('#n2m_s','Hall');await tap(sam,'[data-a=n2moOk]');
+ await tap(sam,'[data-a=n2pin]');await sam.fill('#n2p_t','Tenue sombre, arrivée à 9 h');await tap(sam,'[data-a=n2pinOk]');
+ await marie.fill('#n2_t','Je suis en train d’écr');await sync(marie);t('ce que Marie écrit n’est pas perdu','Je suis en train d’écr',await marie.inputValue('#n2_t'));await marie.fill('#n2_t','');
+ t('Marie voit le moment',inc('Préparer dimanche'),await txt(marie));t('Marie voit la consigne',inc('Tenue sombre'),await txt(marie));
+ await tap(marie,'[data-a=n2rsvp][data-k=oui]');await shot(marie,'2-equipe-telephone');t('le moment entre dans son agenda',1,await D(marie,"dsAgenda(T(),addD(T(),1)).filter(x=>x.src==='n2m').length"));
+ await sync(sam);t('Samuel voit qui vient',inc('Viennent : Marie Dubois'),await txt(sam));
+ await msgs(ruth);t('Ruth ne voit pas l’équipe',not('Équipe protocole'),await txt(ruth));await msgs(mp);t('le ministre principal non plus',not('Équipe protocole'),await txt(mp));t('il voit celle des ministres',inc('Ministres de l’église'),await txt(mp));
+ // Groupe
+ await msgs(marie);await tap(marie,'[data-a=n2grp]');await marie.fill('#n2g_t','La marche du samedi');await marie.fill('#gmF','ruth');await marie.locator('#gmP label:visible').click();await shot(marie,'3-creer-un-groupe');await tap(marie,'[data-a=n2grpOk]');await marie.waitForTimeout(500);
+ await marie.fill('#n2_t','Samedi 10 h, qui vient ?');await tap(marie,'[data-a=n2send]');
+ await sync(ruth);t('Ruth est invitée',inc('vous invite dans ce groupe'),await txt(ruth));t('sans lire les messages',not('Samedi 10 h'),await txt(ruth));await shot(ruth,'4-invitation');
+ await tap(ruth,'[data-a=gmYes]');await ruth.waitForTimeout(700);t('Ruth est entrée',inc('Samedi 10 h, qui vient'),await txt(ruth));await sync(marie);
+ await tap(marie,'[data-a=gmWho]');t('liste des personnes',inc('Ruth'),await marie.locator('#modal').innerText());await shot(marie,'5-personnes');await tap(marie,'[data-a=gmOut]');await D(marie,"ui.modal=null;render();1");
+ await msgs(ruth);t('retirée, Ruth n’a plus le groupe',not('La marche du samedi'),await txt(ruth));
+ // Cellule
+ await D(sam,`S.cells=[{id:'ceX',name:'Cellule Nord',resp:'${full('uSam')}',respUid:'uSam',status:'active',dow:3,heure:'19:30',membres:['${full('uSam')}','${full('uRuth')}']}];1`);await sync(sam);
+ await D(ruth,`S.cells=[{id:'ceX',name:'Cellule Nord',resp:'${full('uSam')}',respUid:'uSam',byUid:'uSam',_sh:1,status:'active',dow:3,heure:'19:30',membres:['${full('uSam')}','${full('uRuth')}']}];1`);await msgs(ruth);t('la conversation de cellule s’ouvre seule',inc('Cellule Nord'),await txt(ruth));
+ await D(sam,`S.cells[0].membres=['${full('uSam')}'];1`);await sync(sam);await msgs(ruth);t('sortie de la cellule, elle se ferme',not('Cellule Nord'),await txt(ruth));
+ // Une place terminée ferme la conversation
+ await pl('uMarie','equipe','ended');await msgs(marie);t('place terminée : plus d’équipe',not('Équipe protocole'),await txt(marie));await pl('uMarie','equipe');
+ // Communauté
+ const com=async pg=>{await D(pg,"ui.modal=null;ui.view={type:'eglise'};ui.cpt='e';render();1");await sync(pg)};
+ await com(marie);t('pas de publications d’exemple',not('Sœur Ruth'),await txt(marie));await tap(marie,'[data-a=cpNew]');await marie.fill('#cp_x','Mon fils a retrouvé du travail. Merci Seigneur !');
+ await D(marie,"{const c=document.createElement('canvas');c.width=1600;c.height=1000;const x=c.getContext('2d');for(let i=0;i<400;i++){x.fillStyle=`hsl(${i*7},60%,60%)`;x.fillRect((i%25)*64,Math.floor(i/25)*64,64,64)}ui.cpd.phu=c.toDataURL('image/jpeg',.9);ui.cpd.ph='cpiX'}1");await tap(marie,'[data-a=cpSend]');await marie.waitForTimeout(900);
+ await com(ruth);t('Ruth voit la publication',inc('Mon fils a retrouvé du travail'),await txt(ruth));await ruth.waitForTimeout(900);t('et la photo',true,await ruth.evaluate(()=>{const i=document.querySelector('img[data-img^="cps-"]');return !!i&&i.naturalWidth>0}));await shot(ruth,'6-communaute-telephone');
+ await tap(ruth,'.n2hero,.n2rd');await tap(ruth,'#modal [data-a=cpWord]');await ruth.fill('#cpw_x','Gloire à Dieu, quelle joie !');await tap(ruth,'[data-a=cpWordSave]');await ruth.waitForTimeout(500);
+ await com(marie);await tap(marie,'.n2hero,.n2rd');t('Marie lit le mot de Ruth',inc('quelle joie'),await marie.locator('#modal').innerText());await shot(marie,'7-lecture');t('Marie peut retirer sa publication',1,await marie.locator('#modal [data-a=cpDel]').count());
+ await com(ruth);t('Ruth ne peut ni retirer ni masquer',0,await ruth.locator('[data-a=cpDel],[data-a=cpHide]').count());
+ // Prière, relecture, réponse
+ await com(mp);await D(mp,"A.cpMode({dataset:{k:'relu'}});1");await mp.waitForTimeout(600);
+ await com(ruth);await D(ruth,"A.cpNew({dataset:{k:'prie'}});1");await ruth.fill('#cp_x','Priez pour mon entretien de mardi.');await tap(ruth,'[data-a=cpSend]');await ruth.waitForTimeout(600);t('Ruth voit « en attente »',inc('En attente de relecture'),await txt(ruth));
+ await com(marie);t('Marie ne la voit pas encore',not('entretien de mardi'),await txt(marie));await com(mp);t('le ministre principal la relit',inc('À relire'),await txt(mp));await tap(mp,'[data-a=cpOk]');await mp.waitForTimeout(500);
+ await com(marie);t('publiée, Marie la voit',inc('entretien de mardi'),await txt(marie));await tap(marie,'[data-a=cpReact][data-k=pray]');
+ await com(mp);await D(mp,"A.cpMode({dataset:{k:'ouvert'}});1");await mp.waitForTimeout(500);await com(ruth);await D(ruth,"A.cpAns({dataset:{id:S.cposts.find(x=>x.t==='prie').id}});1");await ruth.fill('#cpa_x','J’ai le poste !');await tap(ruth,'[data-a=cpAnsSave]');await ruth.waitForTimeout(500);
+ await com(marie);t('Marie voit la réponse',inc('J’ai le poste'),await txt(marie));t('sa prière est gardée',true,await D(marie,"!!cpMine(S.cposts.find(x=>x.ans)).pray"));
+ // Masquer, rétablir
+ await com(mp);await D(mp,"A.cpHide({dataset:{id:S.cposts.find(x=>x.ans).id}});1");await mp.waitForTimeout(700);await com(marie);t('masquée, Marie ne la voit plus',not('J’ai le poste'),await txt(marie));await com(ruth);t('son autrice sait qu’elle est masquée',v=>/masqué par la veille/i.test(v),await txt(ruth));
+ // Entraide : le mot part en message privé
+ await D(marie,"A.cpNew({dataset:{k:'aide'}});1");await marie.fill('#cp_x','Trois places dans ma voiture dimanche.');await tap(marie,'[data-a=cpSend]');await marie.waitForTimeout(600);
+ await com(ruth);await tap(ruth,'[data-a=cpWord][data-k=priv]');await ruth.fill('#cpw_x','Une place pour moi ?');await tap(ruth,'[data-a=cpWordSave]');await ruth.waitForTimeout(900);await D(marie,"dmPull(true);1");await marie.waitForTimeout(800);await msgs(marie);t('Marie reçoit une demande de contact',inc('Ruth Garnier souhaite vous écrire'),await txt(marie));
+ // Ordinateur
+ const pc=await open('uSam',['resp'],1440,900);await msgs(pc);await tap(pc,'.n2cv:has-text("Équipe protocole")');await shot(pc,'8-messages-ordinateur');t('ordinateur : liste et conversation',inc('Je serai là.'),await txt(pc));await com(pc);await shot(pc,'9-communaute-ordinateur');t('ordinateur : la publication',inc('Mon fils a retrouvé'),await txt(pc));
+ // Avant la publication des règles : rien ne casse
+ console.log(bad?`ÉCHECS ${bad}/${n}`:'TOUT OK '+n);await b.close();srv.close();process.exit(bad?1:0)});

@@ -924,3 +924,36 @@ html[data-ds] #main.cs2{grid-template-columns:290px minmax(0,1fr)}
 html[data-ds] .csplus{grid-template-columns:1fr}
 html[data-ds] :is(.n2in1>.n2grp,.n2full.n2grp){grid-template-columns:1fr 1fr}
 }
+
+/* Choisir des personnes pour un groupe */
+html[data-ds] .gmp{max-height:38vh;overflow:auto;margin:4px 0 14px}
+html[data-ds] .gmp label{display:flex;align-items:center;gap:12px;min-height:46px;border-bottom:1px solid var(--line);font-size:16px;cursor:pointer}
+html[data-ds] .gmp label[hidden]{display:none}
+html[data-ds] .gmp input{width:20px;height:20px;margin:0;flex:none;accent-color:#1A3A5C}
+html[data-ds] .n2sheet .n2find{margin-top:14px}
+/* La feuille passe toujours devant la zone où l'on écrit */
+html[data-ds] #modal .ov{z-index:40}
+
+/* ===== Accueil du téléphone (25 déc.) : une grande case, des espaces à faire défiler, des raccourcis en tuiles ===== */
+@media (max-width:999px){
+html[data-ds][data-ds] #dsToday:not(.n2pour){background:none;border:0;padding:0;margin:0}
+html[data-ds][data-ds] #dsToday .n2ph{display:flex;justify-content:space-between;align-items:baseline;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:20px;margin:0 0 10px;color:var(--ink)}
+html[data-ds] .n2ph .dslk{font-family:Inter,system-ui,sans-serif;font-weight:400}
+html[data-ds] #dsJr .n2une{height:206px;border-radius:20px!important}
+html[data-ds] #dsJr .n2une .dstt{font-size:25px;line-height:1.15}
+html[data-ds] #dsJr .n2une .dsst{font-size:15px;margin-top:4px}
+html[data-ds] #dsJr.nz .n2une{height:172px}
+html[data-ds][data-ds] #dsToday:not(.n2pour) .dsl{min-height:48px;padding:11px 2px;margin:0;font-size:15.5px;box-shadow:none;align-items:center;background:none;border-bottom:1px solid var(--line)}
+html[data-ds] #dsJr .n2ti{width:158px;height:164px}
+html[data-ds] .n2rt .dsimg{height:78px}
+html[data-ds] .n2rt .dsimg i{position:absolute;left:12px;bottom:10px;color:#fff;display:block;line-height:0;z-index:2}
+html[data-ds] .n2rt .dsimg i svg{fill:none;stroke:currentColor;filter:drop-shadow(0 1px 3px rgba(10,20,35,.45))}
+html[data-ds] .n2rt .dsev .m{padding:10px 12px 12px}
+html[data-ds] .n2rt .dsev .m b{margin:0;font-size:16px}
+html[data-ds] .n2rt .dsempty{margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:112px}
+}
+/* Du nouveau : un point, jamais un nombre */
+html[data-ds] nav.tabs .e5bd{width:10px;height:10px;min-width:0;padding:0;border-radius:50%;background:#C9A227;border:2px solid var(--card);top:-3px;right:-5px;box-sizing:content-box}
+/* Une photo garde son titre lisible */
+html[data-ds] .n2pic>.dsov{z-index:1}html[data-ds] .n2pic>:is(.dsin,.dspill,.n2eb){z-index:2}
+html[data-ds] body:has(.n2comp) .toast{bottom:calc(214px + env(safe-area-inset-bottom))}

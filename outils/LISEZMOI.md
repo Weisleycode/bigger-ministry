@@ -1,6 +1,6 @@
 # La charpente de la copie d'essai
 
-Le code de l'application d'essai n'est plus un seul fichier à modifier : il est rangé en 23 morceaux dans `src/essai/`, du socle (`01-socle.js`) aux écrans des maquettes (`18-ecrans-maquettes.js`, `19-accueil-espaces-maison.js`, `20-communaute.js`, `21-interieurs-messages.js`, `22-ordinateur-cases.js`), puis `99-fin.js` qui ferme le tout et reste toujours en dernier.
+Le code de l'application d'essai n'est plus un seul fichier à modifier : il est rangé en 24 morceaux dans `src/essai/`, du socle (`01-socle.js`) aux écrans des maquettes (`18-ecrans-maquettes.js`, `19-accueil-espaces-maison.js`, `20-communaute.js`, `21-interieurs-messages.js`, `22-ordinateur-cases.js`, `23-partage-reel.js`), puis `99-fin.js` qui ferme le tout et reste toujours en dernier.
 
 ## Modifier l'application
 1. Modifier le bon morceau dans `src/essai/`.
@@ -10,7 +10,7 @@ Le code de l'application d'essai n'est plus un seul fichier à modifier : il est
 ## Les garde-fous
 - `node outils/assembler.js --verifier` refuse si quelqu'un a modifié `essai/app.js` directement sans passer par les morceaux.
 - À chaque envoi sur GitHub, ces vérifications tournent toutes seules (`.github/workflows/verifier-essai.yml`).
-- Les règles du serveur ont leurs propres tests (`firebase/tests-etape2B.js`, avec l'émulateur Firebase).
+- Les règles du serveur ont leurs propres tests (`firebase/tests-etape2B.js` et `firebase/tests-messages-communaute.js`, avec l'émulateur Firebase).
 
 ## Ce qui ne change pas
 - `essai/app.js` reste identique, octet pour octet : l'application fonctionne exactement comme avant.
