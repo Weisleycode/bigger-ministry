@@ -959,3 +959,8 @@ html[data-ds] .n2pic>.dsov{z-index:1}html[data-ds] .n2pic>:is(.dsin,.dspill,.n2e
 html[data-ds] body:has(.n2comp) .toast{bottom:calc(214px + env(safe-area-inset-bottom))}
 html[data-ds] .n2mzi{width:30px;height:30px;border-radius:9px;background:#F1E6F2;color:#6B2F70;display:grid;place-items:center;flex:none;margin:-3px 0 -3px -4px}
 html[data-ds] .n2pic{isolation:isolate}
+/* Le verset en grande case : entier, et pas répété en haut de la page */
+html[data-ds][data-ds] #main .n2vers.n2pic{height:auto;min-height:206px;display:flex;align-items:flex-end;padding:44px 18px 16px}
+html[data-ds][data-ds] #main .n2vers .dsin{position:relative;left:auto;right:auto;bottom:auto}
+html[data-ds][data-ds] #main .n2vers .dstt{display:block;overflow:visible;font-size:20px;line-height:1.3}
+html[data-ds] .app:has(#dsJr .n2vers) #top .dsvz{display:none}
