@@ -25,9 +25,9 @@ function gmIds(){const D=gmS(),me=myUid(),L=[];if(!dmOn()||!D.ok)return L;
  Object.entries(D.g).filter(([,g])=>(g.mem||[]).includes(me)).forEach(([id,g])=>{const own=g.by===me;if(g.k==='cell'){const c=(S.cells||[]).find(x=>x.id===g.cell);if(c&&c.status==='fermee')return;L.push({id,ti:c?c.name:g.ti,or:own?'Cellule · je suis responsable':'Cellule',lv:own?'resp':'',f:'srv',g:'C',c:'gr',n:g.mem.length,grp:g})}else L.push({id,ti:g.ti,or:'Groupe',f:'grp',g:(g.ti[0]||'G').toUpperCase(),c:'be',n:g.mem.length,own,grp:g})});
  return L}
 const gmLead=(c,u)=>c.dep?(plA(u,c.dep)||{}).l==='resp':!!c.grp&&c.grp.by===u;
-function gmConvs(){const D=gmS(),me=myUid();return gmIds().map(c=>{const M=D.m[c.id]||[];const msg=[],mos=[];let pin='';
-  M.forEach(m=>{if(m.pin!=null){if(gmLead(c,m.uid))pin=m.pin}else if(m.mo)mos.push({...m.mo,id:m.id,at:msg.length,vi:[]});else if(m.rs){const o=mos.find(x=>x.id===m.rs);if(o){const n=gmNm(m.uid,m.n);o.vi=o.vi.filter(x=>x!==n);if(m.r==='oui')o.vi.push(n);if(m.uid===me)o.r=m.r}}else if(m.t)msg.push({me:m.uid===me?1:0,by:gmNm(m.uid,m.n),t:m.t,ms:m.at,pend:m.pend})});
-  const v=M.filter(m=>!m.rs);const la=v[v.length-1];return {...c,msg,mos,mo:mos[mos.length-1]||null,pin,ms:la?la.at:c.grp?c.grp.at:0,h:la?cpWhen(dsIso(la.at)):'',un:la&&la.uid!==me&&la.at>(D.r[c.id]||0)?1:0,
+function gmConvs(){const D=gmS(),me=myUid();return gmIds().map(c=>{const M=D.m[c.id]||[];const msg=[],mos=[];let pin='',pna=0;
+  M.forEach(m=>{if(m.pin!=null){if(gmLead(c,m.uid)){pin=m.pin;pna=m.pin&&m.uid!==me&&m.at>(D.r[c.id]||0)?1:0}}else if(m.mo)mos.push({...m.mo,id:m.id,at:msg.length,vi:[]});else if(m.rs){const o=mos.find(x=>x.id===m.rs);if(o){const n=gmNm(m.uid,m.n);o.vi=o.vi.filter(x=>x!==n);if(m.r==='oui')o.vi.push(n);if(m.uid===me)o.r=m.r}}else if(m.t)msg.push({me:m.uid===me?1:0,by:gmNm(m.uid,m.n),t:m.t,ms:m.at,pend:m.pend})});
+  const v=M.filter(m=>!m.rs);const la=v[v.length-1];return {...c,msg,mos,mo:mos[mos.length-1]||null,pin,pna,ms:la?la.at:c.grp?c.grp.at:0,h:la?cpWhen(dsIso(la.at)):'',un:la&&la.uid!==me&&la.at>(D.r[c.id]||0)?1:0,
    la:la?(la.uid===me?'Vous : ':gmNm(la.uid,la.n)+' : ')+(la.mo?'Un moment, '+la.mo.t:la.pin!=null?'Consigne épinglée':la.t):'Écrire le premier mot'}})}
 {const f=n2Convs;n2Convs=function(){return n2Demo()?f():gmConvs()}}
 {const f=dmUnread;dmUnread=function(){let n=f();try{if(dmOn())n+=gmConvs().filter(c=>c.un).length+gmInv().length}catch(e){}return n}}

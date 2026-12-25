@@ -987,3 +987,8 @@ html[data-ds] .n2jr i{width:26px;height:26px;border-radius:50%;border:2px solid 
 html[data-ds] .n2jr.ok i{background:#1A3A5C;border-color:#1A3A5C;color:#fff}html[data-ds] .n2jr.ok span{text-decoration:line-through;color:var(--mute)}
 html[data-ds] .n2jl>.dslk{display:inline-flex;align-items:center;min-height:44px}
 html[data-ds] .n2jl .dsital{margin:12px 2px 0}
+/* ===== Ce qui attend : trois lignes au plus, le reste se déplie sur place ===== */
+html[data-ds][data-ds] #dsToday .n2et .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;color:var(--mute)}
+html[data-ds] #dsToday .n2et .t b{font-weight:600;color:var(--ink)}
+html[data-ds] #dsToday .n2all{display:inline-flex;align-items:center;min-height:44px}
+@media (max-width:379px){html[data-ds] .n2tabs{gap:11px}html[data-ds] .n2tabs button:not(.dslk){font-size:16px}}
