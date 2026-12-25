@@ -25,10 +25,12 @@ function gmIds(){const D=gmS(),me=myUid(),L=[];if(!dmOn()||!D.ok)return L;
  Object.entries(D.g).filter(([,g])=>(g.mem||[]).includes(me)).forEach(([id,g])=>{const own=g.by===me;if(g.k==='cell'){const c=(S.cells||[]).find(x=>x.id===g.cell);if(c&&c.status==='fermee')return;L.push({id,ti:c?c.name:g.ti,or:own?'Cellule · je suis responsable':'Cellule',lv:own?'resp':'',f:'srv',g:'C',c:'gr',n:g.mem.length,grp:g})}else L.push({id,ti:g.ti,or:'Groupe',f:'grp',g:(g.ti[0]||'G').toUpperCase(),c:'be',n:g.mem.length,own,grp:g})});
  return L}
 const gmLead=(c,u)=>c.dep?(plA(u,c.dep)||{}).l==='resp':!!c.grp&&c.grp.by===u;
-function gmConvs(){const D=gmS(),me=myUid();return gmIds().map(c=>{const M=D.m[c.id]||[];const msg=[],mos=[];let pin='',pna=0;
-  M.forEach(m=>{if(m.pin!=null){if(gmLead(c,m.uid)){pin=m.pin;pna=m.pin&&m.uid!==me&&m.at>(D.r[c.id]||0)?1:0}}else if(m.mo)mos.push({...m.mo,id:m.id,at:msg.length,vi:[]});else if(m.rs){const o=mos.find(x=>x.id===m.rs);if(o){const n=gmNm(m.uid,m.n);o.vi=o.vi.filter(x=>x!==n);if(m.r==='oui')o.vi.push(n);if(m.uid===me)o.r=m.r}}else if(m.t)msg.push({me:m.uid===me?1:0,by:gmNm(m.uid,m.n),t:m.t,ms:m.at,pend:m.pend})});
-  const v=M.filter(m=>!m.rs);const la=v[v.length-1];return {...c,msg,mos,mo:mos[mos.length-1]||null,pin,pna,ms:la?la.at:c.grp?c.grp.at:0,h:la?cpWhen(dsIso(la.at)):'',un:la&&la.uid!==me&&la.at>(D.r[c.id]||0)?1:0,
-   la:la?(la.uid===me?'Vous : ':gmNm(la.uid,la.n)+' : ')+(la.mo?'Un moment, '+la.mo.t:la.pin!=null?'Consigne épinglée':la.t):'Écrire le premier mot'}})}
+function gmConvs(){const D=gmS(),me=myUid();return gmIds().map(c=>{const M=D.m[c.id]||[];const msg=[],mos=[],B={};let pin='',pna=0,men='';
+  M.forEach(m=>{if(m.pin!=null){if(gmLead(c,m.uid)){pin=m.pin;pna=m.pin&&m.uid!==me&&m.at>(D.r[c.id]||0)?1:0}}else if(m.mo)mos.push({...m.mo,id:m.id,at:msg.length,vi:[]});else if(m.rs){const o=mos.find(x=>x.id===m.rs);if(o){const n=gmNm(m.uid,m.n);o.vi=o.vi.filter(x=>x!==n);if(m.r==='oui')o.vi.push(n);if(m.uid===me)o.r=m.r}}else if(m.rx||m.vt){const e=B[m.rx||m.vt],k=m.rx?'rx':'v';if(e&&(m.rx||e.po)){e[k]=e[k].filter(y=>y.u!==m.uid);if(m.r)e[k].push({u:m.uid,me:m.uid===me?1:0,n:m.uid===me?'Vous':gmNm(m.uid,m.n),r:m.r})}}
+   else if(m.t||m.po){const by=gmNm(m.uid,m.n),q=m.re&&B[m.re];const e={id:m.id,uid:m.uid,me:m.uid===me?1:0,by,t:m.t||'',ms:m.at,pend:m.pend,po:m.po,rx:[],v:[],re:q?{by:q.me?'Vous':q.by,t:q.t||(q.po||{}).q||''}:null};B[m.id]=e;msg.push(e);
+    if(m.w&&m.uid!==me&&m.at>(D.r[c.id]||0)&&m.w.split(',').some(y=>y===me||y==='*'&&gmLead(c,m.uid)))men=by}});
+  const v=M.filter(m=>!m.rs&&!m.rx&&!m.vt);const la=v[v.length-1];return {...c,msg,mos,mo:mos[mos.length-1]||null,pin,pna,men,ms:la?la.at:c.grp?c.grp.at:0,h:la?cpWhen(dsIso(la.at)):'',un:la&&la.uid!==me&&la.at>(D.r[c.id]||0)?1:0,
+   la:la?(la.uid===me?'Vous : ':gmNm(la.uid,la.n)+' : ')+(la.mo?'Un moment, '+la.mo.t:la.po?'À choisir, '+la.po.q:la.pin!=null?'Consigne épinglée':la.t):'Écrire le premier mot'}})}
 {const f=n2Convs;n2Convs=function(){return n2Demo()?f():gmConvs()}}
 {const f=dmUnread;dmUnread=function(){let n=f();try{if(dmOn())n+=gmConvs().filter(c=>c.un).length+gmInv().length}catch(e){}return n}}
 /* Redessiner sans perdre ce que la personne est en train d'écrire */
@@ -38,7 +40,7 @@ function gmDraw(){if(ui.modal)return;const a=document.activeElement;const keep=a
 async function gmLoad(id){const D=gmS();const M=D.m[id]||(D.m[id]=[]);const last=M.filter(m=>!m.pend).reduce((a,m)=>Math.max(a,m.at),0);
  /* Dix minutes de recouvrement : l'horloge d'un autre téléphone peut retarder */
  let R;try{R=await gmQ(gmBase(id),'m','at','GREATER_THAN',Math.max(0,Math.min(last,Date.now())-600000),{orderBy:[{field:{fieldPath:'at'},direction:'DESCENDING'}]})}catch(e){if(dmDenied(e)){delete D.m[id];gmSave();return 1}throw e}
- let n=0;R.forEach(r=>{const i=M.findIndex(m=>m.id===r.id);if(i>=0&&!M[i].pend)return;let o={};try{o=JSON.parse(r.json)}catch(e){}const x={id:r.id,uid:r.uid,at:r.at};['t','n','mo','pin','rs','r'].forEach(k=>{if(o[k]!=null)x[k]=k==='mo'?{t:String(o.mo.t||''),d:/^\d{4}-\d\d-\d\d$/.test(o.mo.d)?o.mo.d:T(),h:/^\d\d:\d\d$/.test(o.mo.h)?o.mo.h:'',s:String(o.mo.s||'')}:String(o[k])});if(i>=0)M[i]=x;else M.push(x);n++});
+ let n=0;R.forEach(r=>{const i=M.findIndex(m=>m.id===r.id);if(i>=0&&!M[i].pend)return;let o={};try{o=JSON.parse(r.json)}catch(e){}const x={id:r.id,uid:r.uid,at:r.at};['t','n','mo','pin','rs','r','re','rx','vt','w','po'].forEach(k=>{if(o[k]!=null)x[k]=k==='po'?{q:String(o.po.q||'').slice(0,200),o:(Array.isArray(o.po.o)?o.po.o:[]).slice(0,6).map(z=>String(z).slice(0,80))}:k==='mo'?{t:String(o.mo.t||''),d:/^\d{4}-\d\d-\d\d$/.test(o.mo.d)?o.mo.d:T(),h:/^\d\d:\d\d$/.test(o.mo.h)?o.mo.h:'',s:String(o.mo.s||'')}:String(o[k])});if(i>=0)M[i]=x;else M.push(x);n++});
  if(n){M.sort((a,b)=>a.at-b.at);if(M.length>300)M.splice(0,M.length-300)}
  if(ui.view&&ui.view.type==='n2dm'&&ui.view.id===id&&document.visibilityState==='visible'&&M.length)D.r[id]=Math.max(D.r[id]||0,M[M.length-1].at);if(n)gmSave();return n}
 async function gmPull(force){if(!dmOn()||gmBusy)return;if(!force&&Date.now()-gmAt<(ui.view&&/^dm/.test(ui.view.type)?30000:120000))return;gmBusy=1;gmAt=Date.now();const D=gmS();const was=JSON.stringify([D.ok,D.g,gmErr]);let n=0;
@@ -67,9 +69,9 @@ const gmReal=f=>function(){return (n2Demo()?f[0]:f[1]).apply(this,arguments)};
  n2rsvp:gmReal([o.n2rsvp,el=>{const c=n2Cur();if(!c||!c.mo)return;const k=el.dataset.k;gmPost(c.id,{rs:c.mo.id,r:k}).then(ok=>{if(ok)toast(k==='oui'?'Ajouté à votre agenda':'Réponse envoyée')})}]),
  n2pinOk:gmReal([o.n2pinOk,()=>{const c=n2Cur(),t=val('n2p_t').trim();ui.modal=null;render();if(c)gmPost(c.id,{pin:t.slice(0,300)})}]),
  n2moOk:gmReal([o.n2moOk,()=>{const c=n2Cur(),t=val('n2m_t').trim(),d=val('n2m_d');if(!t||!d){toast('Écrivez quoi, et quel jour');return}const mo={t:t.slice(0,120),d,h:val('n2m_h'),s:val('n2m_s').slice(0,120)};ui.modal=null;render();if(c)gmPost(c.id,{mo}).then(ok=>{if(ok)toast('Moment envoyé')})}]),
- n2grpOk:gmReal([o.n2grpOk,async()=>{const t=val('n2g_t').trim();if(!t){toast('Donnez un nom au groupe');return}const inv=[...document.querySelectorAll('#gmP input:checked')].map(i=>i.value).slice(0,100);if(!inv.length){toast('Choisissez au moins une personne');return}
+ n2grpOk:gmReal([o.n2grpOk,async()=>{const t=val('n2g_t').trim();if(!t){toast('Donnez un nom au groupe');return}const inv=[...document.querySelectorAll('#gmP input:checked')].map(i=>i.value).slice(0,100);
   const id='g_'+Date.now().toString(36)+uid();const x={ti:t.slice(0,60),k:'grp',cell:'',by:myUid(),mem:[myUid()],inv,at:Date.now()};try{await fsReq('PATCH',gmBase(id)+'?currentDocument.exists=false',gmF(x))}catch(e){toast('Groupe non créé : vérifiez Internet');return}
-  gmS().g[id]={id,...x};gmSave();ui.modal=null;pushNav();A.n2dm({dataset:{k:id}});toast('Groupe créé. Chacun entre après avoir accepté.')}]),
+  gmS().g[id]={id,...x};gmSave();ui.modal=null;pushNav();A.n2dm({dataset:{k:id}});toast(inv.length?'Groupe créé. Chacun entre après avoir accepté.':'Groupe créé. Touchez « Personnes » pour inviter.')}]),
  gmYes:async el=>{const g=gmInv().find(x=>x.id===el.dataset.k);if(g&&await gmYes(g)){pushNav();A.n2dm({dataset:{k:g.id}})}},
  gmNo:async el=>{const g=gmInv().find(x=>x.id===el.dataset.k);if(g&&await gmEdit(g.id,{mem:g.mem,inv:g.inv.filter(u=>u!==myUid())}))render()},
  gmWho:()=>{ui.modal={type:'gmWho'};modal()},gmAdd:()=>{ui.modal={type:'gmAdd'};modal()},
@@ -77,14 +79,7 @@ const gmReal=f=>function(){return (n2Demo()?f[0]:f[1]).apply(this,arguments)};
  gmOut:async el=>{const c=n2Cur(),u=el.dataset.k;if(c&&await gmEdit(c.id,{mem:c.grp.mem.filter(x=>x!==u),inv:c.grp.inv.filter(x=>x!==u)}))modal()},
  gmQuit:async()=>{const c=n2Cur();if(c&&await gmEdit(c.id,{mem:c.grp.mem.filter(x=>x!==myUid()),inv:c.grp.inv})){ui.modal=null;ui.view={type:'dm0'};render();toast('Vous avez quitté le groupe')}}});
  const q=A.clOut;A.clOut=function(){try{localStorage.removeItem(gmK);gmK='';gmD=null}catch(e){}return q.apply(this,arguments)}}
-const gmPick=no=>{const L=(S.memList||[]).filter(m=>m.uid!==myUid()&&m.name&&!no.includes(m.uid)).sort((a,b)=>a.name.localeCompare(b.name,'fr'));return `<label class="n2find">${N2(N2TOOL['search|'],20)}<input id="gmF" placeholder="Chercher un nom…" aria-label="Chercher un nom" autocomplete="off"></label><div id="gmP" class="gmp">${L.map(m=>`<label><input type="checkbox" value="${esc(m.uid)}"><span>${esc(m.name)}</span></label>`).join('')||'<div class="n2note">La liste des membres arrive.</div>'}</div>`};
 document.addEventListener('input',e=>{if(e.target.id!=='gmF')return;const q=norm(e.target.value);document.querySelectorAll('#gmP label').forEach(l=>{l.hidden=!!q&&!norm(l.textContent).includes(q)})});
-{const f=modal0;modal0=function(){const M=ui.modal,ty=M&&M.type;const box=(l,h)=>{document.getElementById('modal').innerHTML=`<div class="ov" data-a="ovClose"><div class="sheet n2sheet" role="dialog" aria-modal="true" aria-label="${l}"><span class="n2grip"></span><h2 class="n2t">${l}</h2>${h}</div></div>`};
- if(ty==='n2grp'&&!n2Demo()){box('Créer un groupe',`<div class="dsital">Un nom, des personnes. C’est tout.</div><label class="n2in2">Nom<input id="n2g_t" maxlength="60" placeholder="La marche du samedi"></label>${gmPick([])}<button class="n2btn nv" data-a="n2grpOk">Créer</button>`);return}
- if(ty==='gmAdd'){const c=n2Cur();if(c&&c.grp){box('Inviter',`${gmPick([...c.grp.mem,...c.grp.inv])}<button class="n2btn nv" data-a="gmAddOk">Inviter</button>`);return}}
- if(ty==='gmWho'){const c=n2Cur();if(c&&c.grp){const g=c.grp,me=myUid();const r=(u,s)=>`<div class="n2kv"><span>${esc(u===me?'Vous':gmName(u)||'Une personne')}${s?` <small>${s}</small>`:''}</span>${g.k==='grp'&&g.by===me&&u!==me?`<button class="dslk" data-a="gmOut" data-k="${esc(u)}">Retirer</button>`:''}</div>`;
-  box(esc(c.ti),`<div class="n2kvs">${g.mem.map(u=>r(u,u===g.by?(g.k==='cell'?'responsable':'a créé le groupe'):'')).join('')}${g.inv.map(u=>r(u,'invitation envoyée')).join('')}</div>${g.k==='grp'?`<button class="n2btn nv" data-a="gmAdd">Inviter quelqu’un</button><button class="n2btn ol" data-a="gmQuit">Quitter le groupe</button>`:'<div class="n2note">Cette conversation suit la cellule : la personne responsable tient la liste.</div>'}`);return}}
- f()}}
 setTimeout(()=>{gmPull(true);cpPull(true)},6000);
 setInterval(()=>{try{if(document.visibilityState!=='visible'||!dmOn())return;const v=ui.view;if(v&&v.type==='n2dm')gmLoad(v.id).then(n=>{if(n)gmDraw()}).catch(()=>{});gmPull()}catch(e){}},7000);
 

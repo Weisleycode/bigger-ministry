@@ -994,3 +994,34 @@ html[data-ds] #dsToday .n2all{display:inline-flex;align-items:center;min-height:
 @media (max-width:379px){html[data-ds] .n2tabs{gap:11px}html[data-ds] .n2tabs button:not(.dslk){font-size:16px}}
 /* Téléphone : on sait déjà dans quelle application on est ; le nom ne prend plus de ligne */
 @media (max-width:999px){html[data-ds][data-ds] #top>.dsb{display:none}html[data-ds][data-ds] #top:not(:has(.hb)):not(.dsevtop)>.row>:first-child:not(.row2){padding-right:52px}}
+/* ===== Conversations à plusieurs : répondre, réagir, appeler, choisir ===== */
+html[data-ds][data-ds][data-ds] button.n2bb{font-family:inherit;font-weight:400;text-align:left;border:0;min-height:0;height:auto;cursor:pointer;box-shadow:none;display:inline-block;white-space:normal;overflow-wrap:anywhere;padding:11px 16px;border-radius:20px 20px 20px 6px!important}
+html[data-ds][data-ds][data-ds] button.n2bb.me{border-radius:20px 20px 6px 20px!important}
+html[data-ds] .n2bb q{display:block;quotes:none;border-left:3px solid #C9A227;padding:1px 0 1px 10px;margin:0 0 7px;font-size:14.5px;opacity:.85}
+html[data-ds] .n2bb q b{display:block}
+html[data-ds] .n2bb:focus-visible{outline:3px solid #C9A227;outline-offset:2px}
+html[data-ds] .n2rx{color:var(--mute);font-size:14px;margin:-2px 6px 2px;align-self:flex-start}html[data-ds] .n2rx.me{align-self:flex-end;text-align:right}
+html[data-ds] .n2rx b{color:var(--ds-goldt,#7A5F0E);font-weight:600}
+html[data-theme=dark][data-ds] .n2rx b{color:#E6C766}
+html[data-ds] .n2po{align-self:stretch;background:var(--card);border-radius:20px;padding:15px 16px 8px;color:var(--ink)}
+html[data-ds] .n2po>b{display:block;font-family:Fraunces,Georgia,serif;font-size:19px;line-height:1.25;margin:4px 0 6px}
+html[data-ds] .n2po .n2k{color:#7A5F0E}html[data-theme=dark][data-ds] .n2po .n2k{color:#E6C766}
+html[data-ds][data-ds][data-ds] .n2po button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:7px 0;border-top:1px solid var(--line);font-size:16px;line-height:1.3}
+html[data-ds][data-ds][data-ds] .n2po button:focus-visible{outline:3px solid #C9A227;outline-offset:2px}
+html[data-ds] .n2po i{width:26px;height:26px;border-radius:50%;border:2px solid #C9BFAE;display:grid;place-items:center;flex:none;box-sizing:border-box}
+html[data-ds] .n2po .on i{background:#1A3A5C;border-color:#1A3A5C;color:#fff}
+html[data-ds] .n2po span small{display:block;color:var(--mute);font-size:14px}html[data-ds] .n2po>small{display:block;text-align:right;color:var(--mute);font-size:12.5px}
+html[data-ds] .n2rep{display:flex;align-items:center;gap:10px;border-left:3px solid #C9A227;padding:2px 0 2px 12px;margin:0 0 10px;font-size:15px;color:var(--mute)}
+html[data-ds] .n2rep span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html[data-ds] .n2rep b{display:block;color:var(--ink)}
+html[data-ds][data-ds] .n2rep button{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;font-size:24px;color:var(--ink)}
+html[data-ds] #gmAt[hidden]{display:none}
+html[data-ds] .gmq{color:var(--mute);font-size:16px;line-height:1.45;margin:0 0 14px;max-height:22vh;overflow:auto;white-space:pre-wrap}
+html[data-ds] .gmrx{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+html[data-ds][data-ds][data-ds] .gmrx button{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px!important;min-height:44px;padding:0 17px;font-size:16px;display:inline-flex;align-items:center}
+html[data-ds][data-ds][data-ds] .gmrx button.on{background:#FBF3DA;border-color:#C9A227;color:#1A2433}html[data-ds][data-ds][data-ds] .gmrx button:focus-visible{outline:3px solid #C9A227;outline-offset:2px}
+html[data-ds] .gmt{font-weight:600;font-size:15px;margin:12px 0 0;color:var(--ink)}
+html[data-ds] .gmsh{margin:0 0 14px!important}html[data-ds] :is(.gmsh,.gmwh) small{display:block;color:var(--mute);font-size:14px}
+html[data-ds] .gmwh{margin:12px 0;max-height:38vh;overflow:auto}
+html[data-ds] .gmti{display:flex;align-items:center;gap:12px}html[data-ds] .gmti input{flex:1;min-width:0}
+html[data-ds] #modal .sheet:has(.gmp,.gmwh){max-height:92vh;overflow:auto}
+html[data-ds] body:has(#gmAt:not([hidden])) .n2conv,html[data-ds] body:has(.n2rep) .n2conv{padding-bottom:calc(230px + env(safe-area-inset-bottom))}

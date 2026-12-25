@@ -93,9 +93,9 @@ function dsPourTel(L){const ug=L.find(y=>y.u&&!y.ti);const W=dsAtt(L.filter(y=>!
  ${V.map(y=>`<button class="dsl" ${y.a}>${y.mz?`<span class="n2mzi">${N2(N2I.home,18)}</span>`:`<span class="d${y.u?' u':''}"></span>`}<span class="t">${esc(y.t)}</span><span class="go">${y.l} →</span></button>`).join('')}${all?'<button class="dslk n2all" data-a="dsAll" aria-expanded="true">Réduire</button>':re.length?`<button class="dsl n2et" data-a="dsAll" aria-expanded="false"><span class="d"></span><span class="t"><b>Et aussi</b> ${esc(re.map(z=>z.t.replace(/^(Une?|Des|Le|La|Les) /,x=>x.toLowerCase())).join(' · '))}</span><span class="go">Tout voir</span></button>`:''}</section>`}
 /* Tout ce qui attend, dans l'ordre : la Maison, une place proposée, la consigne d'une équipe pas encore lue, puis le reste */
 function dsAtt(R){const G=mzSig().map(x=>({mz:1,w:x.who,t:(mzSig().length>1&&mzSig().filter(y=>y.who===x.who).length>1?x.who+' : '+x.t:'À signer pour '+x.who),a:`data-a="mzOpen" data-id="${esc(x.id)}"`,l:'Voir'}));
- let C=[];try{C=n2Convs().filter(c=>c.pin&&(c.pna||n2Demo()&&c.un))}catch(e){}
+ let C=[];try{C=n2Convs().filter(c=>c.men&&(!n2Demo()||c.un)||c.pin&&(c.pna||n2Demo()&&c.un))}catch(e){}
  let n=0;try{n=dmUnread()}catch(e){}if(C.length&&dmOn()&&n<=C.length)R=R.filter(y=>y.a!=='data-a="dm"');
- const pl=y=>/place vous/.test(y.t);return [...G,...R.filter(pl),...C.map(c=>({t:c.ti.replace(/^Équipe (.)/,(m,x)=>x.toUpperCase())+' : '+c.pin,a:`data-a="n2dm" data-k="${esc(c.id)}"`,l:'Lire'})),...R.filter(y=>!pl(y))]}
+ const pl=y=>/place vous/.test(y.t);return [...G,...R.filter(pl),...C.map(c=>({t:c.ti.replace(/^Équipe (.)/,(m,x)=>x.toUpperCase())+' : '+(c.pna||!c.men?c.pin:c.men+' vous appelle'),a:`data-a="n2dm" data-k="${esc(c.id)}"`,l:'Lire'})),...R.filter(y=>!pl(y))]}
 A.dsAll=()=>{ui.dsAll=!ui.dsAll;const y=scrollY;render();scrollTo(0,y)};
 let slAt=Date.now(),slTo=0;
 function dsSlGo(n){const S0=[...document.querySelectorAll('.n2sl>div')];if(!S0.length)return;n=(n+S0.length)%S0.length;ui.slI=n;slAt=Date.now();S0.forEach((d,i)=>{d.classList.toggle('on',i===n);d.toggleAttribute('inert',i!==n)});document.querySelectorAll('.n2dt button').forEach((b,i)=>{b.classList.toggle('on',i===n);b.setAttribute('aria-pressed',i===n)})}
