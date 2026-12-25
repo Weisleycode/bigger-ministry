@@ -964,3 +964,26 @@ html[data-ds][data-ds] #main .n2vers.n2pic{height:auto;min-height:206px;display:
 html[data-ds][data-ds] #main .n2vers .dsin{position:relative;left:auto;right:auto;bottom:auto}
 html[data-ds][data-ds] #main .n2vers .dstt{display:block;overflow:visible;font-size:20px;line-height:1.3}
 html[data-ds] .app:has(#dsJr .n2vers) #top .dsvz{display:none}
+/* ===== La grande case : un fondu lent, une chose à la fois ===== */
+html[data-ds] .n2sl{display:grid}
+html[data-ds] .n2sl>div{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity 1.6s ease,visibility 0s 1.6s;display:grid}
+html[data-ds] .n2sl>div.on{opacity:1;visibility:visible;transition:opacity 1.6s ease;z-index:1}
+html[data-ds][data-ds] #dsJr .n2sl .n2pic{height:100%;min-height:206px;box-sizing:border-box}
+html[data-ds] .n2dt{display:flex;justify-content:center;margin:2px 0 -4px}
+html[data-ds][data-ds] .n2dt button{all:unset;cursor:pointer;width:32px;height:30px;display:grid;place-items:center}
+html[data-ds] .n2dt i{width:7px;height:7px;border-radius:9px;background:var(--line);filter:brightness(.88);transition:width .6s ease,background .6s ease}
+html[data-ds] .n2dt .on i{width:20px;background:#C9A227;filter:none}
+html[data-ds][data-ds] .n2dt button:focus-visible{outline:3px solid #C9A227;outline-offset:-3px;border-radius:10px}
+@media (prefers-reduced-motion:reduce){html[data-ds] .n2sl>div,html[data-ds] .n2sl>div.on,html[data-ds] .n2dt i{transition:none}}
+/* ===== Ma journée ===== */
+html[data-ds] .n2jl{margin-top:10px}
+html[data-ds][data-ds] .n2jr{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:16px;line-height:1.3;color:var(--ink)}
+html[data-ds][data-ds] .n2jr:focus-visible{outline:3px solid #C9A227;outline-offset:-2px;border-radius:10px}
+html[data-ds] .n2jr em{font-style:normal;font-weight:600;font-size:15px;color:var(--navy);min-width:64px;white-space:nowrap}
+html[data-ds] .n2jr span{flex:1;min-width:0}html[data-ds] .n2jr u{text-decoration:none;color:var(--mute)}
+html[data-ds] .n2jr.nx span{font-weight:600}
+html[data-ds] .n2jr.ps :is(em,span){color:var(--mute);font-weight:400}
+html[data-ds] .n2jr i{width:26px;height:26px;border-radius:50%;border:2px solid #C9BFAE;display:grid;place-items:center;flex:none;box-sizing:border-box;margin-right:38px}
+html[data-ds] .n2jr.ok i{background:#1A3A5C;border-color:#1A3A5C;color:#fff}html[data-ds] .n2jr.ok span{text-decoration:line-through;color:var(--mute)}
+html[data-ds] .n2jl>.dslk{display:inline-flex;align-items:center;min-height:44px}
+html[data-ds] .n2jl .dsital{margin:12px 2px 0}
