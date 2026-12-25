@@ -958,3 +958,4 @@ html[data-ds] nav.tabs .e5bd{width:10px;height:10px;min-width:0;padding:0;border
 html[data-ds] .n2pic>.dsov{z-index:1}html[data-ds] .n2pic>:is(.dsin,.dspill,.n2eb){z-index:2}
 html[data-ds] body:has(.n2comp) .toast{bottom:calc(214px + env(safe-area-inset-bottom))}
 html[data-ds] .n2mzi{width:30px;height:30px;border-radius:9px;background:#F1E6F2;color:#6B2F70;display:grid;place-items:center;flex:none;margin:-3px 0 -3px -4px}
+html[data-ds] .n2pic{isolation:isolate}
