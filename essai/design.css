@@ -992,3 +992,5 @@ html[data-ds][data-ds] #dsToday .n2et .t{white-space:nowrap;overflow:hidden;text
 html[data-ds] #dsToday .n2et .t b{font-weight:600;color:var(--ink)}
 html[data-ds] #dsToday .n2all{display:inline-flex;align-items:center;min-height:44px}
 @media (max-width:379px){html[data-ds] .n2tabs{gap:11px}html[data-ds] .n2tabs button:not(.dslk){font-size:16px}}
+/* Téléphone : on sait déjà dans quelle application on est ; le nom ne prend plus de ligne */
+@media (max-width:999px){html[data-ds][data-ds] #top>.dsb{display:none}html[data-ds][data-ds] #top:not(:has(.hb)):not(.dsevtop)>.row>:first-child:not(.row2){padding-right:52px}}
