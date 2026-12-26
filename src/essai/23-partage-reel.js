@@ -79,7 +79,7 @@ const gmReal=f=>function(){return (n2Demo()?f[0]:f[1]).apply(this,arguments)};
  gmOut:async el=>{const c=n2Cur(),u=el.dataset.k;if(c&&await gmEdit(c.id,{mem:c.grp.mem.filter(x=>x!==u),inv:c.grp.inv.filter(x=>x!==u)}))modal()},
  gmQuit:async()=>{const c=n2Cur();if(c&&await gmEdit(c.id,{mem:c.grp.mem.filter(x=>x!==myUid()),inv:c.grp.inv})){ui.modal=null;ui.view={type:'dm0'};render();toast('Vous avez quitté le groupe')}}});
  const q=A.clOut;A.clOut=function(){try{localStorage.removeItem(gmK);gmK='';gmD=null}catch(e){}return q.apply(this,arguments)}}
-document.addEventListener('input',e=>{if(e.target.id!=='gmF')return;const q=norm(e.target.value);document.querySelectorAll('#gmP label').forEach(l=>{l.hidden=!!q&&!norm(l.textContent).includes(q)})});
+document.addEventListener('input',e=>{if(e.target.id!=='gmF')return;const B=document.getElementById('gmP');if(!B)return;const L=[...B.querySelectorAll('label')],V=nmSort(L,e.target.value,l=>l.textContent);L.forEach(l=>{l.hidden=!V.includes(l)});V.forEach(l=>B.append(l))});
 setTimeout(()=>{gmPull(true);cpPull(true)},6000);
 setInterval(()=>{try{if(document.visibilityState!=='visible'||!dmOn())return;const v=ui.view;if(v&&v.type==='n2dm')gmLoad(v.id).then(n=>{if(n)gmDraw()}).catch(()=>{});gmPull()}catch(e){}},7000);
 
