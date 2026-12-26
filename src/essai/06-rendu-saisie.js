@@ -307,7 +307,7 @@ const A={
  proj:el=>openProj(sermon(el.dataset.id)),
  cview:el=>{ui.cview=el.dataset.k;render()},
  cal:()=>{ui.cal=ui.cal||{mode:'ma',d:T()};ui.view={type:'cal'};render();scrollTo(0,0)},
- calGo:el=>{ui.cal={mode:el.dataset.m||'jour',d:el.dataset.k};ui.view={type:'cal'};render();scrollTo(0,0)},
+ calGo:el=>{ui.cal={mode:el.dataset.m||'ma',d:el.dataset.k};ui.view={type:'cal'};render();scrollTo(0,0)},
  calMode:el=>{ui.cal.mode=el.dataset.k;render()},
  calSel:el=>{ui.cal.d=el.dataset.k;render()},
  calToday:()=>{ui.cal.d=T();render()},
@@ -315,7 +315,7 @@ const A={
  calAdd:el=>{ui.modal={type:'calAdd',d:el.dataset.k};modal()},
  calSave:()=>{const ti=val('ca_t'),d=val('ca_d'),tm=val('ca_h'),k=val('ca_k'),rec=val('ca_r')||'none';if(!ti||!d){toast('Titre et date requis');return}
   if(k==='rdv'){S.rdv.push({id:uid(),date:d,time:tm||'09:00',title:ti,avec:'',lieu:'',note:'',status:'prévu'})}else S.events.push({id:'e'+Date.now(),title:ti,date:d,time:tm,kind:k,rec,owner:k==='perso'?ui.role:''});
-  jlog('Calendrier','Ajouté : '+ti+' le '+fmtS(d)+(rec!=='none'&&k!=='rdv'?' ('+RECL[rec].toLowerCase()+')':''));save();ui.modal=null;modal();(ui.cal||(ui.cal={mode:'mois',d})).d=d;render();toast('Ajouté au calendrier')},
+  jlog('Calendrier','Ajouté : '+ti+' le '+fmtS(d)+(rec!=='none'&&k!=='rdv'?' ('+RECL[rec].toLowerCase()+')':''));save();ui.modal=null;modal();(ui.cal||(ui.cal={mode:'ma',d})).d=d;render();toast('Ajouté au calendrier')},
  calEv:el=>{ui.modal={type:'calEv',id:el.dataset.id,d:el.dataset.k};modal()},
  calDel:el=>{const e=S.events.find(x=>x.id===el.dataset.id);S.events=S.events.filter(x=>x.id!==e.id);jlog('Calendrier','Supprimé : '+e.title+(e.rec!=='none'?' (toute la série)':''));save();ui.modal=null;modal();render()},
  slAdd:el=>{const id=val('sl_s');if(!id){toast('Choisissez un chant');return}(S.setlists[el.dataset.k]||(S.setlists[el.dataset.k]=[])).push({songId:id,lead:val('sl_l')});save();render()},
