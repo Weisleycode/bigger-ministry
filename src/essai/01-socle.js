@@ -356,7 +356,8 @@ const T=()=>today();
 const day=()=>S.days[T()]||(S.days[T()]={prayer:false,fast:false,verse:'',victory:'',revelation:'',notes:''});
 const person=id=>S.people.find(p=>p.id===id);
 const sermon=id=>S.sermons.find(s=>s.id===id);
-const SITE='https://weisleycode.github.io/bigger-ministry/';
+/* Une invitation envoyée depuis l'essai ouvre l'essai, pas la version en service */
+const SITE='https://weisleycode.github.io/bigger-ministry/'+(/\/essai\//.test(location.pathname)?'essai/':'');
 const isAsst=()=>ui.role==='assistant';
 const isMem=()=>ui.role==='membre';const isTres=()=>ui.role==='tresorier';const isChant=()=>ui.role==='chant';const isEco=()=>ui.role==='ecodim';const isAcc=()=>ui.role==='accueil';const isComm=()=>ui.role==='comm';const GEN=['logistique','restauration','entretien','evenementiel','intercession','media'];const isGen=()=>GEN.includes(ui.role);const isResp=()=>isChant()||isEco()||isAcc()||isComm()||isGen();const isAdm=()=>ui.role==='admin';const simpleRole=()=>isAdm()||isMem()||isTres()||isChant()||isEco()||isAcc()||isComm()||isGen();
 if(ME){let r=ME.role;try{r=localStorage.getItem('bm-role-'+WHOK)||r}catch(e){}ui.role=ME.double?r:ME.roles?(ME.roles.includes(r)?r:ME.role):ME.role}else{const v=new URLSearchParams(location.search).get('vue');if(v)try{localStorage.setItem('bm-vue',/^assist/.test(v)?'assistant':'pasteur')}catch(e){}try{if(localStorage.getItem('bm-vue')==='assistant')ui.role='assistant'}catch(e){}}

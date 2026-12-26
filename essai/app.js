@@ -356,7 +356,8 @@ const T=()=>today();
 const day=()=>S.days[T()]||(S.days[T()]={prayer:false,fast:false,verse:'',victory:'',revelation:'',notes:''});
 const person=id=>S.people.find(p=>p.id===id);
 const sermon=id=>S.sermons.find(s=>s.id===id);
-const SITE='https://weisleycode.github.io/bigger-ministry/';
+/* Une invitation envoyée depuis l'essai ouvre l'essai, pas la version en service */
+const SITE='https://weisleycode.github.io/bigger-ministry/'+(/\/essai\//.test(location.pathname)?'essai/':'');
 const isAsst=()=>ui.role==='assistant';
 const isMem=()=>ui.role==='membre';const isTres=()=>ui.role==='tresorier';const isChant=()=>ui.role==='chant';const isEco=()=>ui.role==='ecodim';const isAcc=()=>ui.role==='accueil';const isComm=()=>ui.role==='comm';const GEN=['logistique','restauration','entretien','evenementiel','intercession','media'];const isGen=()=>GEN.includes(ui.role);const isResp=()=>isChant()||isEco()||isAcc()||isComm()||isGen();const isAdm=()=>ui.role==='admin';const simpleRole=()=>isAdm()||isMem()||isTres()||isChant()||isEco()||isAcc()||isComm()||isGen();
 if(ME){let r=ME.role;try{r=localStorage.getItem('bm-role-'+WHOK)||r}catch(e){}ui.role=ME.double?r:ME.roles?(ME.roles.includes(r)?r:ME.role):ME.role}else{const v=new URLSearchParams(location.search).get('vue');if(v)try{localStorage.setItem('bm-vue',/^assist/.test(v)?'assistant':'pasteur')}catch(e){}try{if(localStorage.getItem('bm-vue')==='assistant')ui.role='assistant'}catch(e){}}
@@ -4483,10 +4484,10 @@ A.retVu=el=>{const k=el.dataset.k;if(S.facc&&S.facc[k])S.facc[k].vu=1;S.retVu=S.
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.a2!=='hatLvl'||!placeOn()||!iAmMp())return;const k=t.dataset.k,v=t.value;if(!LRANK.hasOwnProperty(v))return;setTimeout(()=>{plWrite({k,u:myUid(),l:v,st:'active',src:'self',n:meFull()}).then(()=>plHist('place','Le ministre principal s’est nommé '+fnLc(LVLN[v])+' · '+(DEPTS[k]||k)+' (Père informé)',myUid())).catch(()=>{})},80)});
 /* Démarrage de la structure sur le serveur : par le propriétaire de l'église, une seule fois */
 async function orgBoot(){if(!(ME&&ME.real)||!shareOn()||!iAmMp())return;if(orgBoot.t&&Date.now()-orgBoot.t<300000)return;orgBoot.t=Date.now();if(localStorage.getItem('bm-orgboot-'+chCode()))return;
- try{const c=encodeURIComponent(chCode());const o=await fsReq('GET','org/'+c).catch(()=>'x');if(o==='x')return;if(o){localStorage.setItem('bm-orgboot-'+chCode(),'1');return}
+ try{const c=encodeURIComponent(chCode());/* Une structure qui n'existe pas encore répond « refusé » (403), pas « absente » : le propriétaire peut alors la créer. */const o=await fsReq('GET','org/'+c).catch(e=>e.code===403?null:'x');if(o==='x')return;if(o){localStorage.setItem('bm-orgboot-'+chCode(),'1');return}
   const ch=await fsReq('GET','churches/'+c).catch(()=>null);const own=ch&&ch.fields&&ch.fields.owner&&ch.fields.owner.stringValue===myUid();if(!own)return;
   const G=govS();const model=({A:'A',B:'B',C:'C'})[(G.model||'').toUpperCase()]||'B';
-  await fsReq('PATCH','org/'+c,fsDoc({owner:myUid(),model,name:S.profile.eglise||''}));
+  await fsReq('PATCH','org/'+c+'?currentDocument.exists=false',fsDoc({owner:myUid(),model,name:S.profile.eglise||''}));
   await fsReq('PATCH','org/'+c+'/roles/'+encodeURIComponent(myUid()),fsDoc({f:iAmMp()?['mp']:['admin'],state:'active',at:Date.now(),by:myUid()}));
   localStorage.setItem('bm-orgboot-'+chCode(),'1');plLast=0;placesPull(true)}catch(e){}}
 {const f=postRender;postRender=function(){f();try{orgBoot()}catch(e){}}}
@@ -6848,6 +6849,52 @@ function ahPut(){const j=document.querySelector('#dsJr.n2j');if(!j||innerWidth>=
  return `<div class="dspwrap"><div class="n2tabs ah3"><button class="on" data-a="dsRangT" data-k="acc">Mon Accueil</button><button data-a="dsRangT" data-k="esp">Mes espaces</button><button data-a="dsRangT" data-k="rac">Mes raccourcis</button></div>${L.map(([k,l,s],i)=>{const on=!off.includes(k);return `<div class="n2opt"><button class="n2ck ${on?'on':''}" aria-pressed="${on}" data-a="ahTg" data-k="${k}"><i>${on?N2('<path d="M5 12.5l4.5 4.5L19 7"/>',15):''}</i><span>${l}${s?` <small>${s}</small>`:''}</span></button>${i?`<button class="n2ib" data-a="ahUp" data-k="${k}" aria-label="Monter ${l}">${N2(N2I.up,20)}</button>`:'<span class="n2ib"></span>'}</div>`}).join('')}</div>`}}
 A.ahTg=el=>{const E=ahP(),L=E.off||(E.off=[]),i=L.indexOf(el.dataset.k);if(i>=0)L.splice(i,1);else L.push(el.dataset.k);save();render()};
 A.ahUp=el=>{const L=ahL().map(x=>x[0]),i=L.indexOf(el.dataset.k);if(i>0){[L[i-1],L[i]]=[L[i],L[i-1]];ahP().ord=L;save();render()}};
+/* ---------- L'entrée dans l'application : même dessin que le reste, clair et sombre, téléphone et ordinateur ---------- */
+const ENI={join:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.5-3.4 2.700-5 5.500-5s5 1.600 5.500 5"/><path d="M18 8v6M15 11h6"/>',create:'<path d="M12 3v4M10 5h4"/><path d="M5 20v-8l7-5 7 5v8z"/><path d="M10 20v-4a2 2 0 0 1 4 0v4"/>',cell:N2I.home,back:'<path d="M15 5l-7 7 7 7"/>',go:'<path d="M5 12h14M13 6l6 6-6 6"/>'};
+const enLogo=z=>`<svg viewBox="0 0 64 64" width="${z}" height="${z}" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="rgba(14,27,44,.35)" stroke="#E6C766" stroke-width="1.500"/><path d="M38 50V22a9 9 0 0 0-18 0v3" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="20" cy="30" r="3" fill="#E6C766"/></svg>`;
+const enHero=()=>`<div class="dsimg dawn enh">${DSHILLS}<div class="ent">${enLogo(64)}<b>BIGGER MINISTRY</b><span>Jésus-Christ au centre de tout</span><i>L’IA organise, l’Esprit conduit.</i></div></div>`;
+entry0=function(){const c=(k,co,t,s)=>`<button class="enc ${co}" data-a="entGo" data-k="${k}"><i>${N2(ENI[k],24)}</i><span><b>${t}</b><small>${s}</small></span>${N2(ENI.go,18)}</button>`;
+ return `<h1 class="enq">Bienvenue</h1><p class="lead">Un compagnon pour servir : se souvenir de chacun, s’organiser, ne laisser personne de côté.</p>${c('join','ba','Je rejoins mon église','Avec un code, ou en le demandant')}${c('create','or','Je crée l’espace de mon église','Pasteur, responsable, ou à sa demande')}${c('cell','ve','Je lance une cellule','Des rencontres chez moi, avec ou sans église')}<button class="obb" data-a="entGo" data-k="signin">J’ai déjà un compte</button><button class="btn3 enl" data-a="entGo" data-k="discover">Découvrir d’abord, sans compte</button>`};
+/* Le profil : quatre cases courtes ; les précisions facultatives restent repliées */
+function enRange(c){const q=s=>c.querySelector(s),btn=q('[data-a=loginAcc]'),h=q('h2');if(!btn||!h)return;const N=[...c.children],G=[];let g=null;
+ for(const e of N){if(e===h||e.matches('.lead,.dots'))continue;if(e.matches('.grp')){g={t:e.textContent.trim(),L:[e]};G.push(g);continue}if(e===btn)continue;if(e.matches('label.row2')){let a=G.find(x=>x.t==='accord');if(!a){a={t:'accord',L:[]};G.push(a)}a.L.push(e);g=null;continue}if(!g){g={t:'vous',L:[]};G.push(g)}g.L.push(e)}
+ const sec=(t,L)=>{const s=document.createElement('section');s.className='ens';if(t){const b=document.createElement('h3');b.textContent=t;s.append(b)}s.append(...L);c.insertBefore(s,btn);return s},take=r=>{const i=G.findIndex(x=>r.test(x.t));return i<0?null:G.splice(i,1)[0]};
+ const v=take(/^vous$/),e=take(/^Mon église/),m=take(/^Mon compte/),ac=take(/^accord$/),ap=take(/^Appartenance/);
+ if(v)sec('Vous',v.L);if(e){e.L.shift().remove();sec('Mon église',e.L)}
+ if(ap){ap.L.shift().remove();const s=sec('Ma place dans l’église',ap.L);const d=document.createElement('details');d.innerHTML='<summary>Je sers, ou j’ai une responsabilité</summary>';d.open=G.some(x=>x.L.some(y=>y.querySelector&&y.querySelector('input:checked')));for(const x of G)d.append(...x.L);s.append(d)}
+ if(m){m.L.shift().remove();sec('Mon compte',m.L)}if(ac)sec('Mon accord',ac.L)}
+/* Celui ou celle qui crée l'église et a coché « C'est moi » : déjà ministre principal, rien à recocher ni à réécrire */
+function enMoi(m,c){const r=regOf();if(!m.creating||m.free||!r||r.remote||!r.meIsPastor)return;const x=c.querySelector('.lgr[value=principal]');if(!x)return;x.checked=true;const F=m.f||{},p=document.getElementById('lg_p'),n=document.getElementById('lg_n');
+ const nm=String(F.pn||'').replace(new RegExp('^'+(F.ptt||'')+'\\s+'),'').trim().split(/\s+/);if(p&&!p.value&&nm[0]){p.value=nm[0];if(n&&!n.value)n.value=nm.slice(1).join(' ')}
+ const s=x.closest('.ens');if(!s)return;const h=s.querySelector('h3'),d=s.querySelector('details');h.textContent='Ma place dans '+(r.kind==='cellule'?'la cellule':'l’église');h.insertAdjacentHTML('afterend',`<p class="lead enp">${r.kind==='cellule'?'Vous en êtes le ou la responsable.':'Vous êtes ministre principal.'}</p>`);
+ for(let e=h.nextElementSibling.nextElementSibling;e&&e!==d;e=e.nextElementSibling)e.hidden=true;if(d){d.open=false;d.querySelector('summary').textContent='Ajouter une autre place'}}
+{const f=accDone;accDone=function(){let h=f();const a=S.account||{};if(a.creator)h=h.replace(/<p class="lead"[^>]*>« Ministre principal »[^<]*<\/p>/,'').replace(/<p class="lead"[^>]*>En attendant, votre espace personnel est déjà ouvert\.<\/p>/,`<div class="card2"><div class="small">Code à donner aux personnes de votre église</div><div class="num">${esc(a.code||'')}</div><div class="small">Vous le retrouvez dans Plus, « Mon église ».</div></div>`);return h}}
+{const f=modal0;modal0=function(){f();const m=ui.modal;if(!m||m.type!=='login')return;const w=document.querySelector('#modal .obw'),c=w&&w.querySelector('.obc');if(!c)return;w.classList.add('en');w.classList.toggle('en0',m.i===0);
+ c.querySelectorAll('.dots,:scope>div>svg[width="84"]').forEach(e=>e.remove());
+ if(m.i===1){enRange(c);enMoi(m,c);const b=c.querySelector('[data-a=loginAcc]');if(b)new MutationObserver(()=>{const e=document.getElementById('lg_err');if(e&&!e.__vu){e.__vu=1;e.scrollIntoView({block:'center'})}}).observe(b.parentElement,{childList:true})}
+ const r=m.i===1||typeof m.i==='string'&&m.i!=='created';c.querySelectorAll('.btn3[data-a=entGo][data-k=home]').forEach(e=>e.remove());
+ const ph=(id,t)=>{const e=document.getElementById(id);if(e)e.placeholder=t};ph('lg_c','Code, ex. SHEK-0001');ph('lg_pw','Mot de passe, 6 signes ou plus');ph('ec_pn','Ex. Jean Mabo');ph('ec_pt','06 12…');ph('ec_s',m.cell?'Son code':'Code du siège, ex. SHNO-7341');
+ if(m.i==='created')c.querySelectorAll('li').forEach(e=>{if(/^Les papiers officiels/.test(e.textContent))e.textContent='Les papiers officiels vous seront demandés doucement dans 3 mois.'});
+ w.insertAdjacentHTML('afterbegin',enHero());
+ if(m.i!==0)c.insertAdjacentHTML('afterbegin',`<div class="enb">${r?`<button class="enr" data-a="entGo" data-k="home" aria-label="Retour">${N2(ENI.back,20)}</button>`:'<span></span>'}<span class="enn">BIGGER MINISTRY</span><span></span></div>`)}}
+{const f=formErr;formErr=function(msg,sel,x){const r=f(msg,sel,x);try{const e=sel&&(document.getElementById(sel)||document.querySelector('#modal '+sel)),d=e&&e.closest('details');if(d&&!d.open){d.open=true;e.scrollIntoView({block:'center'})}}catch(_){}return r}}
+/* « Découvrir » depuis le lien d'invitation (?bienvenue) : on entre vraiment, sans revenir à la première page */
+{const f=A.entGo;A.entGo=el=>{if(el.dataset.k==='discover'&&/[?&]bienvenue/.test(location.search))try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}return f(el)}}
+/* ---------- L'essai avec des ministres : inviter, puis recevoir leurs avis ----------
+   Le lien d'invitation porte le code de l'église qui invite (?avis=CODE). L'avis d'un ministre invité arrive
+   chez lui ET dans l'église qui l'a invité ; l'écran le dit avant l'envoi. Rien d'autre n'est transmis. */
+const EM_CODE=/^[A-Z]{2,10}-\d{4}$/;
+try{const c=(new URLSearchParams(location.search).get('avis')||'').toUpperCase();if(EM_CODE.test(c))localStorage.setItem('bm-avis-a',c)}catch(e){}
+function emDest(){try{const c=localStorage.getItem('bm-avis-a')||'';const mine=(S.account&&S.account.code)||chCode();return EM_CODE.test(c)&&c!==mine?c:''}catch(e){return ''}}
+{const f=avisSend;avisSend=async function(o){const r=await f(o),c=emDest();if(r&&c&&(o.kind==='avis'||o.kind==='avimg'))try{const x=o.kind==='avimg'?Object.assign({at:T()},o):Object.assign({at:T(),t:Date.now(),v:APPV,role:roleLbl()},o,{id:o.id||'av'+uid(),by:actorName()+', '+(S.profile.eglise||'')});await fsReq('POST','pub/'+c+'/inbox',fsJson(JSON.stringify(x)),true)}catch(e){return false}return r}}
+const emLien=()=>SITE+'?bienvenue&avis='+encodeURIComponent(chCode());
+const emTexte=()=>'Bonjour ! Je prépare avec d’autres l’application BIGGER MINISTRY, un compagnon pour servir l’église. Voulez-vous l’essayer une semaine et me dire franchement ce qui vous aide et ce qui est compliqué ? Ouvrez ce lien sur votre téléphone, puis touchez « Je crée l’espace de mon église » : '+emLien()+' C’est une version d’essai : n’y mettez rien de confidentiel. Pour me répondre : Plus, puis « Donner mon avis ». Merci !';
+A.emInv=()=>{ui.modal={type:'emInv'};modal()};
+A.emCopie=async()=>{try{await navigator.clipboard.writeText(emTexte());toast('Message copié')}catch(e){toast('Appuyez longtemps sur le message pour le copier')}};
+{const f=avisInCard;avisInCard=function(){return f().replace('<div class="small">Ce que les membres','<div class="row2" style="margin:10px 0"><button data-a="emInv">Inviter un ministre à essayer</button></div><div class="small">Ce que les membres')}}
+{const f=modal0;modal0=function(){const m=ui.modal;
+ if(m&&m.type==='emInv'){document.getElementById('modal').innerHTML=`<div class="ov" data-a="ovClose"><div class="sheet n2sheet" role="dialog" aria-modal="true" aria-label="Inviter un ministre à essayer"><span class="n2grip"></span><h2 class="n2t">Inviter un ministre à essayer</h2><div class="n2box emtx">${esc(emTexte())}</div><p class="muted">Son avis arrivera ici, dans « Avis et problèmes reçus ».</p><a class="btn n2btn nv" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(emTexte())}">Envoyer par WhatsApp</a><button class="n2btn" data-a="emCopie">Copier le message</button></div></div>`;return}
+ f();if(m&&m.type==='avis'&&emDest())for(const e of document.querySelectorAll('#modal .small'))if(/^L’avis arrive chez/.test(e.textContent))e.textContent='L’avis arrive chez les administrateurs de votre église et chez la personne qui vous a invité à essayer, avec le nom de votre église et l’écran où vous étiez.'}}
 /* Fin de l'application : premier affichage, puis fermeture du bloc ouvert dans 01-socle.js. Toujours en dernier. */
 setTimeout(()=>{try{render()}catch(e){}},0);
 }

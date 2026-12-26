@@ -1,0 +1,15 @@
+/* ---------- L'essai avec des ministres : inviter, puis recevoir leurs avis ----------
+   Le lien d'invitation porte le code de l'église qui invite (?avis=CODE). L'avis d'un ministre invité arrive
+   chez lui ET dans l'église qui l'a invité ; l'écran le dit avant l'envoi. Rien d'autre n'est transmis. */
+const EM_CODE=/^[A-Z]{2,10}-\d{4}$/;
+try{const c=(new URLSearchParams(location.search).get('avis')||'').toUpperCase();if(EM_CODE.test(c))localStorage.setItem('bm-avis-a',c)}catch(e){}
+function emDest(){try{const c=localStorage.getItem('bm-avis-a')||'';const mine=(S.account&&S.account.code)||chCode();return EM_CODE.test(c)&&c!==mine?c:''}catch(e){return ''}}
+{const f=avisSend;avisSend=async function(o){const r=await f(o),c=emDest();if(r&&c&&(o.kind==='avis'||o.kind==='avimg'))try{const x=o.kind==='avimg'?Object.assign({at:T()},o):Object.assign({at:T(),t:Date.now(),v:APPV,role:roleLbl()},o,{id:o.id||'av'+uid(),by:actorName()+', '+(S.profile.eglise||'')});await fsReq('POST','pub/'+c+'/inbox',fsJson(JSON.stringify(x)),true)}catch(e){return false}return r}}
+const emLien=()=>SITE+'?bienvenue&avis='+encodeURIComponent(chCode());
+const emTexte=()=>'Bonjour ! Je prépare avec d’autres l’application BIGGER MINISTRY, un compagnon pour servir l’église. Voulez-vous l’essayer une semaine et me dire franchement ce qui vous aide et ce qui est compliqué ? Ouvrez ce lien sur votre téléphone, puis touchez « Je crée l’espace de mon église » : '+emLien()+' C’est une version d’essai : n’y mettez rien de confidentiel. Pour me répondre : Plus, puis « Donner mon avis ». Merci !';
+A.emInv=()=>{ui.modal={type:'emInv'};modal()};
+A.emCopie=async()=>{try{await navigator.clipboard.writeText(emTexte());toast('Message copié')}catch(e){toast('Appuyez longtemps sur le message pour le copier')}};
+{const f=avisInCard;avisInCard=function(){return f().replace('<div class="small">Ce que les membres','<div class="row2" style="margin:10px 0"><button data-a="emInv">Inviter un ministre à essayer</button></div><div class="small">Ce que les membres')}}
+{const f=modal0;modal0=function(){const m=ui.modal;
+ if(m&&m.type==='emInv'){document.getElementById('modal').innerHTML=`<div class="ov" data-a="ovClose"><div class="sheet n2sheet" role="dialog" aria-modal="true" aria-label="Inviter un ministre à essayer"><span class="n2grip"></span><h2 class="n2t">Inviter un ministre à essayer</h2><div class="n2box emtx">${esc(emTexte())}</div><p class="muted">Son avis arrivera ici, dans « Avis et problèmes reçus ».</p><a class="btn n2btn nv" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(emTexte())}">Envoyer par WhatsApp</a><button class="n2btn" data-a="emCopie">Copier le message</button></div></div>`;return}
+ f();if(m&&m.type==='avis'&&emDest())for(const e of document.querySelectorAll('#modal .small'))if(/^L’avis arrive chez/.test(e.textContent))e.textContent='L’avis arrive chez les administrateurs de votre église et chez la personne qui vous a invité à essayer, avec le nom de votre église et l’écran où vous étiez.'}}
