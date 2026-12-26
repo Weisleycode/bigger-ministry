@@ -340,9 +340,11 @@ service cloud.firestore {
     // Id = {aidé}_{assistant} ; champs : from, to, dom {domaine: voir|preparer|modifier}, until (date).
     match /org/{s}/deleg/{id} {
       allow read: if signed() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
-      allow create, update: if inOrg(s) && request.resource.data.from == request.auth.uid
-        && id == request.auth.uid + '_' + request.resource.data.to
+      // Un ministre ou un responsable n'a pas toujours de fonction dans la structure : être membre suffit, on ne confie que ce qui est à soi.
+      allow create, update: if (inOrg(s) || isMember(s)) && request.resource.data.from == request.auth.uid
+        && id == request.auth.uid + '_' + request.resource.data.to && request.resource.data.to != request.auth.uid
         && request.resource.data.until is timestamp && request.resource.data.dom is map
+        && request.resource.data.until < request.time + duration.value(400, 'd')
         && !request.resource.data.dom.keys().hasAny(['pastoral', 'counseling', 'kids', 'dm']);
       allow delete: if signed() && resource.data.from == request.auth.uid;
     }
@@ -350,14 +352,15 @@ service cloud.firestore {
     // Agenda personnel : la personne ; l'assistant selon sa délégation ; un élément « privé » reste à la personne.
     match /org/{s}/agenda/{o}/items/{id} {
       allow read: if signed() && (request.auth.uid == o
-        || (resource.data.get('priv', false) != true && delegOk(s, o, 'agenda', ['voir', 'preparer', 'modifier'])));
+        || (resource.data.priv == false && delegOk(s, o, 'agenda', ['voir', 'preparer', 'modifier'])));
       allow create: if request.auth.uid == o
         || (request.resource.data.get('priv', false) != true && request.resource.data.status == 'brouillon'
-            && delegOk(s, o, 'agenda', ['preparer', 'modifier']))
-        || (request.resource.data.get('priv', false) != true && delegOk(s, o, 'agenda', ['modifier']));
+            && stamp() && request.resource.data.get('json', '').size() < 3000 && delegOk(s, o, 'agenda', ['preparer', 'modifier']))
+        || (request.resource.data.get('priv', false) != true && stamp() && request.resource.data.get('json', '').size() < 3000
+            && delegOk(s, o, 'agenda', ['modifier']));
       allow update: if request.auth.uid == o
         || (resource.data.get('priv', false) != true && request.resource.data.get('priv', false) != true
-            && delegOk(s, o, 'agenda', ['modifier']));
+            && stamp() && request.resource.data.get('json', '').size() < 3000 && delegOk(s, o, 'agenda', ['modifier']));
       allow delete: if request.auth.uid == o;
     }
 
@@ -745,6 +748,102 @@ service cloud.firestore {
           || (resource == null && request.resource.data.uid == '' && rid.matches('v[a-z0-9]{16,40}')
               && partDoc(c, id).lien == 1));
       allow delete: if signed() && ((resource.data.uid != '' && resource.data.uid == request.auth.uid) || (isMember(c) && partDoc(c, id).uid == request.auth.uid));
+    }
+
+    // ================================================================
+    // LE CULTE, LES ANNONCES D'ÉQUIPE, LES MOMENTS OCCUPÉS (27 déc. 2026)
+    // ================================================================
+    // Le serveur compte chaque vérification (1 000 au plus) : l'appartenance à l'église n'est donc vérifiée qu'une fois, dans chaque règle.
+    function placeAct(c, k) {
+      return hasPlace(c, k, request.auth.uid) && placeOf(c, k, request.auth.uid).st == 'active';
+    }
+    function placeLead(c, k) {
+      let p = placeOf(c, k, request.auth.uid);
+      return hasPlace(c, k, request.auth.uid) && p.st == 'active' && p.l in ['resp', 'adj'];
+    }
+    // Le ministre principal (ou le Père), pour une personne déjà reconnue membre.
+    function mpC(c) { return (hasAcl(c) && request.auth.uid in aclDoc(c).get('mp', [])) || isMpS(c); }
+    // Ceux qui valident le culte : le ministre principal, et le responsable de la conduite du culte (ou ses adjoints) par délégation.
+    function culLead(c) { return placeLead(c, 'conduite') || mpC(c); }
+    // Au nom de quoi la personne écrit : « min » (ministre), « s_{service} » (sa partie), « d_{uid} » (assistant du ministre).
+    function culPart(c, fr) {
+      return fr[0:2] == 's_' ? (placeLead(c, fr[2:fr.size()]) || culLead(c))
+        : fr[0:2] == 'd_' ? (hasAcl(c) && fr[2:fr.size()] in aclDoc(c).get('min', []) && delegOk(c, fr[2:fr.size()], 'culte', ['preparer', 'modifier']))
+        : (fr == 'min' && ((hasAcl(c) && request.auth.uid in aclDoc(c).get('min', [])) || culLead(c)));
+    }
+    // Une ligne du culte. z = qui la lit : all (toute l'église), att (à valider), min, s_{service}, u_{personne}.
+    // pv = un mot privé : lu par la personne et par l'auteur, par personne d'autre (ni le ministre principal).
+    // L'invité est accueilli par le ministre principal, son assistant (délégation « culte »), ou le responsable de l'accueil et du protocole.
+    function culInv(c, fr) {
+      return fr == 'min' ? mpC(c)
+        : fr == 's_accueil' ? placeLead(c, 'accueil')
+        : (fr[0:2] == 'd_' && hasAcl(c) && fr[2:fr.size()] in aclDoc(c).get('mp', []) && delegOk(c, fr[2:fr.size()], 'culte', ['preparer', 'modifier']));
+    }
+    function culSee(c, r) {
+      return isMember(c) && (r.uid == request.auth.uid || r.z == 'all'
+        || r.z == 'u_' + request.auth.uid
+        || (r.z == 'min' && hasAcl(c) && request.auth.uid in aclDoc(c).get('min', []))
+        || (r.z[0:2] == 's_' && placeAct(c, r.z[2:r.z.size()]))
+        || (r.pv == 0 && culLead(c)));
+    }
+    function culOk(c) {
+      let d = request.resource.data;
+      return isMember(c) && okAt()
+        && d.keys().hasOnly(['json', 'at', 'uid', 'd', 'z', 'pv', 'fr'])
+        && d.uid == request.auth.uid && txt('json', 6000)
+        && d.d is string && d.d.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && d.fr is string && d.fr.size() > 2 && d.fr.size() < 140
+        && d.pv in [0, 1]
+        && d.z is string && d.z.size() > 2 && d.z.size() < 140
+        && (d.pv == 0 || d.z[0:2] == 'u_')
+        // « Pour tous » attend l'accord : seul celui qui valide écrit directement pour toute l'église.
+        && (d.z in ['att', 'min'] || d.z[0:2] in ['s_', 'u_'] || (d.z == 'all' && culLead(c)))
+        && culPart(c, d.fr);
+    }
+    match /pub/{c}/cul/{id} {
+      allow read: if culSee(c, resource.data);
+      allow create: if culOk(c);
+      allow update: if (resource.data.uid == request.auth.uid && culOk(c))
+        // Valider, ou revenir sur l'accord : jamais toucher aux mots d'un autre.
+        || (isMember(c) && culLead(c) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['z', 'ok'])
+          && request.resource.data.get('ok', '') == request.auth.uid
+          && ((resource.data.z == 'att' && request.resource.data.z == 'all')
+            || (resource.data.z == 'all' && request.resource.data.z == 'att')));
+      allow delete: if signed() && resource.data.uid == request.auth.uid;
+    }
+    // La page d'un invité du culte : une adresse impossible à deviner, qui se ferme toute seule après le culte.
+    match /pub/{c}/culi/{id} {
+      allow get: if (resource.data.fin is int && request.time.toMillis() < resource.data.fin) || (signed() && resource.data.uid == request.auth.uid) || (isMember(c) && (mpC(c) || placeLead(c, 'accueil')));
+      allow list: if isMember(c) && (resource.data.uid == request.auth.uid || mpC(c) || placeLead(c, 'accueil'));
+      allow create, update: if isMember(c) && okAt() && id.matches('[a-z0-9]{16,40}')
+        && request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'd', 'fin', 'fr'])
+        && request.resource.data.uid == request.auth.uid && (resource == null || resource.data.uid == request.auth.uid)
+        && txt('json', 6000) && txt('d', 11) && request.resource.data.fr is string && request.resource.data.fr.size() > 2 && culInv(c, request.resource.data.fr)
+        && request.resource.data.fin is int && request.resource.data.fin < request.time.toMillis() + 15552000000;
+      allow delete: if signed() && resource.data.uid == request.auth.uid;
+    }
+    // « Mon équipe seulement » : une annonce que seule l'équipe du service reçoit (le ministre principal peut l'ouvrir, il n'est pas averti).
+    match /pub/{c}/anneq/{id} {
+      allow read: if isMember(c) && (resource.data.uid == request.auth.uid || placeAct(c, resource.data.k) || mpC(c));
+      allow create, update: if isMember(c) && okAt()
+        && request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'kind', 'k'])
+        && request.resource.data.uid == request.auth.uid && (resource == null || resource.data.uid == request.auth.uid)
+        && request.resource.data.k is string && request.resource.data.k.size() < 60
+        && txt('json', 12000) && request.resource.data.kind in ['ann', 'annst', 'news', 'poll', 'vote', 'react', 'word']
+        && (placeLead(c, request.resource.data.k) || mpC(c)
+          || (placeAct(c, request.resource.data.k) && request.resource.data.kind in ['annst', 'vote', 'react', 'word']));
+      allow delete: if signed() && resource.data.uid == request.auth.uid;
+    }
+    // Un moment occupé : « a » dit qui le lit. resp = ministres et responsables (l'heure seulement), tous, ou pers (les personnes de « who »).
+    match /pub/{c}/occ/{id} {
+      allow read: if isMember(c) && (resource.data.uid == request.auth.uid || resource.data.a == 'tous'
+        || (resource.data.a == 'resp' && inMr(c)) || request.auth.uid in resource.data.who);
+      allow create, update: if isMember(c) && okAt()
+        && request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'd', 'a', 'who'])
+        && request.resource.data.uid == request.auth.uid && (resource == null || resource.data.uid == request.auth.uid)
+        && txt('json', 2000) && txt('d', 11) && request.resource.data.a in ['resp', 'tous', 'pers']
+        && request.resource.data.who is list && request.resource.data.who.size() <= 50;
+      allow delete: if signed() && resource.data.uid == request.auth.uid;
     }
 
     // Tout le reste est fermé.

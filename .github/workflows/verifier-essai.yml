@@ -28,3 +28,5 @@ jobs:
         run: node outils/essai-notes.js
       - name: Chaque fenêtre a une sortie visible
         run: node outils/essai-sortie.js 12
+      - name: Le culte de Noël, place par place
+        run: node outils/essai-culte.js

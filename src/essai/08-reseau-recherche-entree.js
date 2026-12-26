@@ -4,7 +4,7 @@ function eglSeed(){const O=S.org;if(!O||O.exSeed)return;O.exSeed=1;if(O.eglises.
 function eglCur(){const O=S.org;if(!O||!canNet())return null;const id=ui.egl||O.me;return O.eglises.find(e=>e.id===id)||null}
 function eglOther(){const O=S.org;return !!(O&&canNet()&&ui.egl&&ui.egl!==O.me&&O.eglises.some(e=>e.id===ui.egl))}
 function eglChip(){if(!canNet()||cpageParam())return '';eglSeed();const e=eglCur();const nm=e?e.name.replace(' (exemple)',''):'';return `<button class="eglchip" data-a="eglPick" aria-label="Changer d'église, actuellement ${esc(nm)}">⛪ <b>${esc(nm)}</b><span class="small"><span class="egch">Changer</span> ▾</span></button>`}
-function eglStats(e){if(e.id===S.org.me)return {m:S.people.length,p:(S.appel&&S.appel.last)||Math.round(S.people.length*.7),d:null};const seed=[...e.id].reduce((a,c)=>a+c.charCodeAt(0),0);return {m:e.membres||0,p:e.presents||0,d:Math.round((e.membres||20)*(18+seed%9))}}
+function eglStats(e){if(e.id===S.org.me)return {m:S.people.length,p:(S.appel&&S.appel.last)||Math.round(S.people.length*.7),d:null};const seed=[...e.id].reduce((a,c)=>a+c.charCodeAt(0),0);return {m:+e.membres||0,p:+e.presents||0,d:Math.round((+e.membres||20)*(18+seed%9))}}
 function eglPickM(){const O=S.org;const q=norm(ui.eglQ||'');const cur=(eglCur()||{}).id;const L=O.eglises.filter(e=>!q||norm(e.name+' '+e.ville+' '+(e.pasteur||'')).includes(q));
  return `<div class="hd"><b>Quelle église regarder ?</b><button class="btn3" data-a="close">Fermer</button></div>${attReqHtml()}
  ${O.eglises.length>4?`<input id="eglq" placeholder="Chercher une église, une ville, un pasteur" value="${esc(ui.eglQ||'')}" style="margin-bottom:8px">`:''}

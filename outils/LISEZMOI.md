@@ -19,3 +19,8 @@ Le code de l'application d'essai n'est plus un seul fichier à modifier : il est
 `node outils/essai-touchable.js [largeurs] [profils] [dossier]` : ouvre 25 pages par profil et vérifie qu'aucun bouton n'est caché, même en partie, sous un autre.
 
 `node outils/essai-sortie.js [secondes] [profils]` : ouvre les fenêtres et vérifie qu'on peut toujours les quitter, par la croix en haut et en touchant à côté.
+`node outils/essai-touchable.js [largeurs] [profils] [dossier]` : ouvre 29 pages par profil et vérifie qu'aucun bouton n'est caché, même en partie, sous un autre.
+
+`node outils/essai-culte.js` : l'exemple du culte de Noël, vu par sept places. Vérifie ce que chacun lit, et surtout ce qu'il ne lit pas.
+
+Avec l'émulateur : `firebase/tests-culte-prive.js` (règles) et `firebase/tests-culte-prive-app.js` (l'application, cinq comptes témoins et un invité).
