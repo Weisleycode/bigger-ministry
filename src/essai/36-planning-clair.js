@@ -70,11 +70,16 @@ const AGR=()=>{const v=ui.view;if(!v||v.id||v.sec||v.show)return null;return RIV
    puis une phrase s'il y en a une. Une phrase n'est jamais mise à la place du nom du lieu. */
 function agTop(){const v=ui.view,top=document.getElementById('top');if(!top)return;const h=top.querySelector('h1'),s=top.querySelector('.sub');
  if(!h||!s||FICHE||INSCR||cpageParam()||ui.mode==='dim'||!v&&ui.tab==='jour'||top.matches('.dsevtop,.n2mt')){top.classList.remove('aghd');return}
- let t=s.textContent.trim();if(t&&(!v||t.length>26||/ · /.test(t))){if(![...top.querySelectorAll('.dsvz')].some(x=>!x.classList.contains('dshide')))h.insertAdjacentHTML('afterend',`<div class="dsvz">${esc(agUp(t))}</div>`);t=''}
+ let t=s.textContent.trim();if(t&&norm(t)!==norm(S.profile.eglise||'')&&(!v||t.length>26||/ · /.test(t))){if(![...top.querySelectorAll('.dsvz')].some(x=>!x.classList.contains('dshide')))h.insertAdjacentHTML('afterend',`<div class="dsvz">${esc(agUp(t))}</div>`);t=''}
  if(!t||norm(t)===norm(h.textContent))t=S.profile.eglise||'';s.textContent=t;top.classList.add('aghd');
  /* Avec une barre d'onglets juste dessous, pas de phrase : les onglets restent à la même hauteur */
  if(innerWidth<1000&&document.querySelector('#main>.rivers:not(.n2off)')){top.querySelectorAll('.dsvz').forEach(x=>x.classList.add('dshide'));const q=v&&v.type==='prog'&&document.querySelector('#dsEvL>.dsital');if(q)q.remove()}
+ agNet(v);
  if(v&&v.type==='dsRang'){const b=document.querySelector('#main>.ouba'),n=document.querySelector('#main .dspwrap>.n2tabs');if(b&&n)n.after(b)}}
+/* Les mêmes soins partout : pas de « 0 » affiché, les outils de réglage après ce qu'on vient lire */
+function agNet(v){const m=document.getElementById('main');if(!m)return;m.querySelectorAll('h2>.small').forEach(x=>{if(x.textContent.trim()==='0')x.remove()});
+ if(v&&v.type==='cpage'&&!v.edit){const t=m.querySelector('[data-a=cpAs]'),c=t&&t.closest('section.card'),n=c&&c.nextElementSibling;if(n&&n.matches('section')){c.classList.add('agvc');n.after(c)}}
+ const on=m.querySelector('.seg>.on');if(on&&innerWidth<1000&&on.parentElement.scrollWidth>on.parentElement.clientWidth)on.parentElement.scrollLeft=Math.max(0,on.offsetLeft-40)}
 {const f=render;render=function(){const r=f.apply(this,arguments);try{agTop()}catch(e){console.warn('tête',e)}return r}}
 
 /* ---------- Ranger mon Accueil, aussi au téléphone ---------- */
