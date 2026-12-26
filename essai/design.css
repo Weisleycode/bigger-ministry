@@ -1072,3 +1072,8 @@ html[data-ds][data-ds][data-ds] #nmB button{all:unset;box-sizing:border-box;disp
 html[data-ds][data-ds][data-ds] #nmB button:is(:focus-visible,:focus){outline:3px solid #C9A227;outline-offset:-3px;border-radius:10px!important}
 html[data-ds][data-ds] .tkl #tk_w{padding:0 12px;margin-left:-10px}
 html[data-ds] #modal .tks{clip-path:inset(0 round 28px 28px 0 0)}@media (min-width:700px){html[data-ds] #modal .tks{clip-path:inset(0 round 28px)}}
+/* ===== Servir dans un service, quitter, date à revoir ===== */
+html[data-ds] .svp1{font-size:16px;line-height:1.45;margin:0 0 14px}
+html[data-ds] .svck{display:flex;gap:12px;align-items:flex-start;font-size:15.5px;line-height:1.4;margin:14px 0}html[data-ds] .svck input{width:24px;height:24px;flex:none;margin:0}
+html[data-ds] .svp>.dslk{min-height:44px}
+@media (min-width:1000px){html[data-ds][data-ds] #main .svd{max-width:760px!important}}
