@@ -16,13 +16,13 @@ const hm=x=>String(x||'').replace(/^0?(\d+):00$/,'$1\u00a0h').replace(/^0?(\d+):
 const MZB='bm-prive-'+(WHOK||'libre');let MZ0=null,MZ1='';
 /* Sur un téléphone partagé, chaque compte a sa propre Maison */
 function mzKey(){let u='';if(ME&&ME.real)try{u=myUid()||''}catch(e){}const k=MZB+(u?'-'+u:'');if(k!==MZ1){if(u&&!localStorage.getItem(k)&&localStorage.getItem(MZB)){localStorage.setItem(k,localStorage.getItem(MZB));localStorage.removeItem(MZB)}MZ1=k;MZ0=null}return k}
-function mz(){const MZK=mzKey();if(MZ0)return MZ0;try{MZ0=JSON.parse(localStorage.getItem(MZK)||'null')}catch(e){}if(!MZ0){MZ0={img:{}};if(!(ME&&ME.real)&&isMem()&&WHOK!=='brebis')MZ0.m=mzSeed()}MZ0.img=MZ0.img||{};return MZ0}
+function mz(){const MZK=mzKey();if(MZ0)return MZ0;try{MZ0=JSON.parse(localStorage.getItem(MZK)||'null')}catch(e){}if(!MZ0){MZ0={img:{}};if(!(ME&&ME.real)&&isMem()&&WHOK!=='brebis')MZ0.m=mzSeed()}if(WHOK==='pasteur-thierry'&&!(ME&&ME.real)&&!MZ0.m&&!MZ0.exo){MZ0.exo=1;MZ0.m=mzSeed(['Famille d’exemple','Élie','Naomi',14,8])}MZ0.img=MZ0.img||{};return MZ0}
 function mzSave(){try{const d=mz();localStorage.setItem(mzKey(),JSON.stringify(d));return true}catch(e){toast('Plus de place sur ce téléphone pour cette photo');return false}}
-function mzSeed(){const t=T();const sat=addD(t,((6-pd(t).getDay()+7)%7)||7);return {nom:'Famille Kabongo',g:'night',ex:1,
- who:[{id:'d',n:'Daniel',a:16,g:'green'},{id:'g',n:'Grâce',a:12,g:'sea'}],
- msg:[{id:'m1',by:'Grâce',h:'16 h 02',t:'Tu viens me chercher ?'},{id:'m2',me:1,h:'16 h 04',t:'J’arrive à 16 h 30, ma chérie.'},{id:'m3',by:'Daniel',h:'18 h 41',t:'Je suis bien arrivé à la répétition.',ok:1},{id:'m4',me:1,h:'18 h 43',t:'Merci mon fils. Je prie pour toi ce soir.'},{id:'m5',mo:'mo1'}],
+function mzSeed([nom,A1,A2,g1,g2]=['Famille Kabongo','Daniel','Grâce',16,12]){const t=T();const sat=addD(t,((6-pd(t).getDay()+7)%7)||7);return {nom,g:'night',ex:1,
+ who:[{id:'d',n:A1,a:g1,g:'green'},{id:'g',n:A2,a:g2,g:'sea'}],
+ msg:[{id:'m1',by:A2,h:'16 h 02',t:'Tu viens me chercher ?'},{id:'m2',me:1,h:'16 h 04',t:'J’arrive à 16 h 30, ma chérie.'},{id:'m3',by:A1,h:'18 h 41',t:'Je suis bien arrivé à la répétition.',ok:1},{id:'m4',me:1,h:'18 h 43',t:'Merci mon fils. Je prie pour toi ce soir.'},{id:'m5',mo:'mo1'}],
  mom:[{id:'mo1',d:t,h:'21:00',t:'Prière en famille',s:'Psaume 121'},{id:'mo2',d:addD(t,2),h:'',t:'Repos en famille',s:'toute la journée'}],
- sig:[{id:'s1',who:'Grâce',t:'Sortie au jardin des plantes',d:sat,s:'10 h – 16 h · école du dimanche'}],seen:0}}
+ sig:[{id:'s1',who:A2,t:'Sortie au jardin des plantes',d:sat,s:'10 h – 16 h · école du dimanche'}],seen:0}}
 const mzM=()=>mz().m||null;
 const mzSig=()=>((mzM()||{}).sig||[]).filter(x=>!x.r&&x.d>=T());
 const mzNew=()=>{const m=mzM();return !!m&&(mzSig().length>0||!m.seen&&(m.msg||[]).some(x=>x.by))};
@@ -175,8 +175,8 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||t.dat
  document.addEventListener('click',e=>{if(ui.dsLong&&Date.now()-ui.dsLong<900){ui.dsLong=0;e.stopPropagation();e.preventDefault()}},true)}
 
 /* ---------- La page « Mes espaces » ---------- */
-{const f=vHats;vHats=function(){const h=f();const i=h.lastIndexOf('<section class="card"');const place=i>0?h.slice(i).replace('<h2>Ma place dans chaque service</h2>','<h2>Ma place</h2>'):'';dsTitle('',"Mes espaces",'là où je vis, là où je sers');const L=dsEspaces();
- return `<div class="n2full"><div class="n2grid">${L.map(x=>dsTile(x,1)).join('')}${mzM()?'':`<button class="dsempty n2add2" data-a="mzAdd"><b>Ma Maison</b>relier ma famille</button>`}</div><div class="n2two"><button class="n2pl" data-a="dsRang" data-k="esp">Ranger mon Accueil</button><button class="n2pl" data-a="fold" data-k="n2serv" aria-expanded="${!!ui.open.n2serv}">Servir dans un service</button></div></div>${ui.open.n2serv?place:''}`}}
+{const f=vHats;vHats=function(){const h=f();dsTitle('',"Mes espaces",'là où je vis, là où je sers');const L=dsEspaces();
+ return `<div class="n2full"><div class="n2grid">${L.map(x=>dsTile(x,1)).join('')}${mzM()?'':`<button class="dsempty n2add2" data-a="mzAdd"><b>Ma Maison</b>relier ma famille</button>`}</div><div class="n2two"><button class="n2pl" data-a="dsRang" data-k="esp">Ranger mon Accueil</button><button class="n2pl" data-a="n2serve">Servir dans un service</button></div></div>`}}
 
 /* ---------- La photo ouvre un petit menu ---------- */
 {const f=dsAvatar;dsAvatar=function(){let h=f().replace('data-a="dsProfil" aria-label="Mon profil"','data-a="dsAvm" aria-label="Moi : ma Maison, mon profil"');if(mzNew())h=h.replace('class="dsav"','class="dsav n2h"').replace('</button>',`<span class="n2hb">${N2(N2I.home,12)}</span></button>`);return h}}

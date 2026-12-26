@@ -117,7 +117,7 @@ dskNav=function(){const n=document.querySelector('nav.tabs');if(!n)return;let d=
  else{const L=dsEspOn().slice(0,5);const P=pinList().slice(0,3);h=`<div class="dskh">Mes espaces</div>${L.map(x=>`<button ${dsEspAt(x)} class="${t==='dsEsp'&&x.r===v.r&&(x.k||'')===(v.k||'')?'on':''}">${esc(x.t)}${x.n?'<i class="n2d2"></i>':''}</button>`).join('')}<button data-a="hats">Tous mes espaces</button>${P.length?`<div class="dskh">Raccourcis</div>${P.map((p,i)=>`<button data-a="pinGo" data-i="${i}">${esc(p.l.replace(/ \(.*\)$/,''))}</button>`).join('')}`:''}`}
  d.innerHTML=h+`<div class="csme">${dsAvatar()}<button data-a="dsAvm"><b>${esc(dsMe())}</b><small>${esc(S.profile.eglise||'')}</small></button></div>`};
 
-{const f=postRender;postRender=function(){f.apply(this,arguments);const m=document.getElementById('main');if(!m)return;const on=csOn();document.documentElement.classList.toggle('cson',on);m.classList.remove('cs2');if(!on)return;try{const v=ui.view,t=v&&v.type;if(t==='prog'&&!v.id||t==='treso'&&!v.sec||t==='hats')document.querySelectorAll('#top>.hb').forEach(x=>x.remove());
+{const f=postRender;postRender=function(){f.apply(this,arguments);const m=document.getElementById('main');if(!m)return;const on=csOn();document.documentElement.classList.toggle('cson',on);m.classList.remove('cs2');if(!on)return;try{const v=ui.view,t=v&&v.type;if(t==='prog'&&!v.id||t==='treso'&&!v.sec||t==='hats'&&!v.serv)document.querySelectorAll('#top>.hb').forEach(x=>x.remove());
  if(!v&&ui.tab==='jour'&&!ui.inEsp){const j=m.querySelector('#dsJr');if(j)csHome(j)}
  else if(t==='cal'){if(ui.cal&&ui.cal.mode==='ma')csPlan(m);else csHead(csSeg('cal')+`<button class="n2btn gd" data-a="calAdd" data-k="${T()}">+ Ajouter</button>`)}
  else if(t==='prog'&&!v.id)csEv(m);
