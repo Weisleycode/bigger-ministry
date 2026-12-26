@@ -1448,3 +1448,11 @@ html[data-ds][data-ds] #main #propBtn{grid-column:1/-1;column-span:all}
 @media (max-width:999px){html[data-ds][data-ds] #top:has(.cxhb) .eglchip{width:calc(100% - 114px)}html[data-ds][data-ds] #top:has(.dsav):not(:has(.cxhb)) .eglchip{width:calc(100% - 60px)}html[data-ds][data-ds] .top .eglchip b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 @media (max-width:600px){html[data-ds] .eglchip .egch{display:none}}
 @media (max-width:999px){html[data-ds] #main:has(.dsfab){padding-bottom:92px}}
+/* Toujours pouvoir sortir : un bord libre au-dessus de chaque fenêtre, et une croix qui suit le défilement */
+html[data-ds][data-ds] #modal .ov[data-a=ovClose]>.sheet:not(.dstk-sheet){max-height:calc(100vh/var(--mz,1) - 72px);max-height:calc(100dvh/var(--mz,1) - 72px);overflow:auto;overscroll-behavior:contain}
+html[data-ds][data-ds] #modal .sheet>.shx{position:sticky;top:4px;float:right;z-index:6;display:grid;place-items:center;width:44px;height:44px;min-height:44px;margin:0 0 -44px 8px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+html[data-ds] #modal .sheet>.shx:focus-visible{outline:3px solid #C9A227;outline-offset:2px}
+html[data-ds] #modal .sheet:has(>.shx)>:is(.hd,h2,.n2t){padding-right:56px}
+/* les fenêtres suivent la taille des lettres choisie : on en tient compte dans leur hauteur */
+html[data-tx=n] #modal{--mz:1.06}html[data-tx=g] #modal{--mz:1.12}html[data-tx=tg] #modal{--mz:1.25}
+html[data-ds][data-ds] #modal .sheet:not(.n2sheet)>.shx{margin-top:-8px;margin-bottom:-36px}html[data-ds] #modal .sheet:has(>.shx)>.hd{min-height:40px}
