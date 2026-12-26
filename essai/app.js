@@ -6119,6 +6119,14 @@ const ppCoRow=()=>ppIn()?'':signedIn()?n2Row('data-a="ppMine"','Ouvrir mon espac
 /* Une fenêtre se ferme dès qu'on y choisit une page */
 document.addEventListener('click',e=>{const M=ui.modal;if(!M||M.type!=='dsAvm')return;const b=e.target.closest&&e.target.closest('#modal [data-a]');if(b&&!['ovClose','close'].includes(b.dataset.a)&&(!e.target.closest('.sheet')||b.closest('.sheet')))ui.modal=null},true);
 {const f=A.dsProfil;A.dsProfil=function(){ui.modal=null;return f.apply(this,arguments)}}
+
+/* Dans un vrai espace, jamais de publication d'exemple, même pendant le premier chargement */
+{const f=cpSeed;cpSeed=function(){if(ppIn()){S.cposts=(S.cposts||[]).filter(x=>!/^cp\d{1,2}$/.test(x.id));return}f.apply(this,arguments)}}
+{const f=cpNetL;cpNetL=function(){return ppIn()?[]:f.apply(this,arguments)}}
+{const f=cpBig;cpBig=function(){return ppIn()?[]:f.apply(this,arguments)}}
+{const vide=x=>`<div class="n2box">${x}</div>`;
+ const r=cpReseau;cpReseau=function(){return ppIn()&&!(S.news||[]).some(n=>n.aud==='reseau')?vide('Rien n’a encore été partagé dans votre réseau.'):r.apply(this,arguments)};
+ const b=cpBigger;cpBigger=function(){return ppIn()&&!cpBig().length?vide('BIGGER n’a encore rien publié.'):b.apply(this,arguments)}}
 /* Fin de l'application : premier affichage, puis fermeture du bloc ouvert dans 01-socle.js. Toujours en dernier. */
 setTimeout(()=>{try{render()}catch(e){}},0);
 }

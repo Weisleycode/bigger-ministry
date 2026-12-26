@@ -1083,3 +1083,5 @@ html[data-ds][data-ds] #dsJr .ppune .n2sl{flex:1}
 html[data-ds][data-ds] #dsJr .ppune .n2sl>div,html[data-ds][data-ds] #dsJr .ppune .n2pic{height:100%;margin:0}
 html[data-ds] .ppco{margin:4px 0 10px}
 @media (min-width:1000px){html[data-ds][data-ds] #dsJr .ppune .n2pic .dstt{font-size:30px;line-height:1.2}html[data-ds][data-ds] #dsJr .ppune .n2vers .dstt{font-size:24px;line-height:1.35}html[data-ds][data-ds] #dsJr .ppune .dsin{left:26px;right:26px;bottom:24px}html[data-ds][data-ds] #dsJr .ppune .dsst{font-size:16px}}
+/* Verset du jour : le texte reste entier dans la grande case de l'ordinateur */
+@media (min-width:1000px){html[data-ds][data-ds] #dsJr .ppune .n2vers .dsin{left:auto;right:auto;bottom:auto;width:100%;min-width:0;box-sizing:border-box}html[data-ds][data-ds] #dsJr .ppune .n2vers{padding:44px 26px 24px}html[data-ds][data-ds] #dsJr .ppune .n2sl>div{min-width:0;grid-template-columns:minmax(0,1fr)}}
