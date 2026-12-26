@@ -773,6 +773,12 @@ service cloud.firestore {
     }
     // Une ligne du culte. z = qui la lit : all (toute l'église), att (à valider), min, s_{service}, u_{personne}.
     // pv = un mot privé : lu par la personne et par l'auteur, par personne d'autre (ni le ministre principal).
+    // L'invité est accueilli par le ministre principal, son assistant (délégation « culte »), ou le responsable de l'accueil et du protocole.
+    function culInv(c, fr) {
+      return fr == 'min' ? mpC(c)
+        : fr == 's_accueil' ? placeLead(c, 'accueil')
+        : (fr[0:2] == 'd_' && hasAcl(c) && fr[2:fr.size()] in aclDoc(c).get('mp', []) && delegOk(c, fr[2:fr.size()], 'culte', ['preparer', 'modifier']));
+    }
     function culSee(c, r) {
       return isMember(c) && (r.uid == request.auth.uid || r.z == 'all'
         || r.z == 'u_' + request.auth.uid
@@ -807,16 +813,16 @@ service cloud.firestore {
     }
     // La page d'un invité du culte : une adresse impossible à deviner, qui se ferme toute seule après le culte.
     match /pub/{c}/culi/{id} {
-      allow get: if (resource.data.fin is int && request.time.toMillis() < resource.data.fin) || (signed() && resource.data.uid == request.auth.uid) || (isMember(c) && culLead(c));
-      allow list: if isMember(c) && (resource.data.uid == request.auth.uid || culLead(c));
+      allow get: if (resource.data.fin is int && request.time.toMillis() < resource.data.fin) || (signed() && resource.data.uid == request.auth.uid) || (isMember(c) && (mpC(c) || placeLead(c, 'accueil')));
+      allow list: if isMember(c) && (resource.data.uid == request.auth.uid || mpC(c) || placeLead(c, 'accueil'));
       allow create, update: if isMember(c) && okAt() && id.matches('[a-z0-9]{16,40}')
         && request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'd', 'fin', 'fr'])
         && request.resource.data.uid == request.auth.uid && (resource == null || resource.data.uid == request.auth.uid)
-        && txt('json', 6000) && txt('d', 11) && request.resource.data.fr is string && culPart(c, request.resource.data.fr)
+        && txt('json', 6000) && txt('d', 11) && request.resource.data.fr is string && request.resource.data.fr.size() > 2 && culInv(c, request.resource.data.fr)
         && request.resource.data.fin is int && request.resource.data.fin < request.time.toMillis() + 15552000000;
       allow delete: if signed() && resource.data.uid == request.auth.uid;
     }
-    // « Mon équipe seulement » : une annonce que seule l'équipe du service reçoit (et le ministre principal).
+    // « Mon équipe seulement » : une annonce que seule l'équipe du service reçoit (le ministre principal peut l'ouvrir, il n'est pas averti).
     match /pub/{c}/anneq/{id} {
       allow read: if isMember(c) && (resource.data.uid == request.auth.uid || placeAct(c, resource.data.k) || mpC(c));
       allow create, update: if isMember(c) && okAt()

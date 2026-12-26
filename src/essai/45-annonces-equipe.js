@@ -1,6 +1,6 @@
 /* ---------- « Mon équipe seulement » : tenu par le serveur (27 déc. 2026) ----------
    Une annonce, un sondage ou une nouvelle pour une seule équipe ne passe plus par le fil que tous les membres reçoivent :
-   pub/{c}/anneq/{id}, lu par l'équipe du service (places actives) et par le ministre principal. */
+   pub/{c}/anneq/{id}, lu par l'équipe du service (places actives). Le ministre principal ne reçoit rien : il peut l'ouvrir dans la page de l'équipe. */
 const eqDe=a=>typeof a==='string'&&a.slice(0,5)==='dept:'?a.slice(5):null;
 function eqKey(kind,o){if(!o||typeof o!=='object')return null;let a=null;if(kind==='ann'||kind==='news'||kind==='poll')a=o.aud;else if(kind==='annst')a=((S.annonces||[]).find(y=>y.id===o.ann)||{}).aud;else if(kind==='vote')a=((S.polls||[]).find(y=>y.id===o.poll)||{}).aud;else if(kind==='react'||kind==='word')a=((S.news||[]).find(y=>y.id===o.news)||{}).aud;const k=eqDe(a);return k&&DEPTS[k]?k:null}
 const eqMp=()=>iAmMp()||aclHas('mp');
@@ -21,4 +21,8 @@ async function eqMigre(L){const me=myUid();for(const x of L.filter(x=>x.uid===me
 {const f=feedList;feedList=async function(){const L=await f();if(!ppIn())return L;let X=[];try{X=quFiltre(await eqList())}catch(e){}try{eqMigre(L)}catch(e){}
  /* Une ancienne copie restée dans le fil n'est montrée qu'à l'équipe */
  const vu=new Set(X.map(x=>x.id));return L.filter(x=>{if(vu.has(x.id))return false;const k=eqKey(x.kind,x.o);return !k||x.uid===myUid()||eqIn(k)}).concat(X)}}
-{const f=seesAud;seesAud=function(a){const k=eqDe(a);return k&&ppIn()?eqMp()||mySvc().some(x=>x.k===k):f(a)}}
+{const f=seesAud;seesAud=function(a){const k=eqDe(a);if(!k)return f(a);if(mySvc().some(x=>x.k===k)||DEPTS[ui.role]&&ui.role===k)return true;const v=ui.view;return (ppIn()?eqMp():ui.role==='pasteur')&&!!v&&v.type==='mdept'&&v.k===k}}
+/* Les annonces de l'église : celles des équipes n'y viennent pas */
+{const f=annCard;annCard=function(){const K=S.annonces;S.annonces=K.filter(a=>!eqDe(a.aud)||mySvc().some(x=>x.k===eqDe(a.aud)));try{return f()}finally{S.annonces=K}}}
+/* En parler, quand c'est utile */
+{const f=dAnnonces;dAnnonces=function(k){const m=prMps()[0];return f(k).replace(/<div class="small" style="margin-top:6px">Chaque annonce dit[^<]*<\/div>/,'<div class="small" style="margin-top:6px">Seule l’équipe reçoit ces annonces. Le ministre principal n’a pas d’avis à chaque fois : si le sujet le concerne, écrivez-lui.</div>'+(dCanEdit(k)&&m?`<button class="dslk eqmp" ${ppIn()?`data-a="dmWith" data-k="${esc(m.u)}" data-n="${esc(m.n)}"`:'data-a="p5msg"'}>En parler à ${esc(m.n)} →</button>`:''))}}

@@ -1480,3 +1480,15 @@ html[data-ds] .cufi .erav{flex:none}html[data-ds] .cufi small{display:block}html
 html[data-ds][data-ds] .cs.cufi{flex-direction:row;align-items:center}html[data-ds] .ocsh .dslk{display:block;margin:12px auto 0}html[data-ds] .ocsh h3+.prs{margin:-4px 0 10px}html[data-ds] .ocag .csln:last-child{border-bottom:0}
 html[data-ds] .cs.cufi>div{flex:1 1 0;min-width:0}html[data-ds] .cs.cufi>.n2pl{flex:0 0 auto;position:static;width:auto;margin:0;min-width:0}
 html[data-ds] .cuiv .dphd{border-radius:24px;overflow:hidden}
+/* Le culte dans le Conducteur, les demandes de service (bloc 5 revu) */
+html[data-ds] .cul p{white-space:pre-line}html[data-ds] .cul a{color:var(--navy);font-weight:650;text-decoration:underline;text-underline-offset:3px}
+html[data-ds][data-ds] .cuts{display:flex;width:max-content;max-width:100%;overflow-x:auto;scrollbar-width:none;justify-self:start;padding:4px;background:rgba(160,125,60,.17);border-radius:999px}
+html[data-ds][data-ds][data-ds] .cuts button{all:unset;box-sizing:border-box;cursor:pointer;flex:0 0 auto;display:inline-flex;align-items:center;white-space:nowrap;min-height:44px;padding:0 16px;border-radius:999px!important;font-size:15.5px;font-weight:500;color:var(--ink)}
+html[data-ds][data-ds][data-ds] .cuts button.on{background:#1A3A5C;color:#fff;font-weight:600}html[data-ds] .cuts button:focus-visible{outline:3px solid #C9A227!important;outline-offset:-3px}html[data-ds] .cuts .n2d2{display:inline-block;margin:0 0 0 7px;position:static}
+html[data-ds] .cupr>.cul:first-child,html[data-ds] .cuse2>.cul:first-child{padding-top:2px}
+html[data-ds][data-ds][data-ds] .cuse2 .n2btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:12px 18px;font-weight:650}
+@media (min-width:1000px){html[data-ds][data-ds][data-ds] :is(.cuw .cuwr,.cuse2 .n2btn){justify-self:start;width:auto;min-width:260px;max-width:420px}}
+html[data-ds] .cuhd{display:grid;gap:14px;margin-bottom:14px}html[data-ds] .cuse2 .n2btn{margin-top:14px}
+html[data-ds] .svt{display:grid;gap:4px;padding:16px 18px;border-radius:18px;background:var(--soft);margin:14px 0}html[data-ds] .svt b{font-family:Fraunces,Georgia,serif;font-size:21px;font-weight:600;line-height:1.25}html[data-ds] .svt span{font-size:16px;line-height:1.4}
+html[data-ds] .svc{display:grid;gap:10px;margin-top:14px}html[data-ds][data-ds] .svc .n2btn{margin:0}
+html[data-ds][data-ds] .ocag .csln{text-align:left;background:none;color:var(--ink);box-shadow:none;border-radius:0}

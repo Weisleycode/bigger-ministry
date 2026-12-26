@@ -8,7 +8,7 @@
    ========================================================================== */
 const PRT=[['priere','Prier pour moi','un sujet à porter','pray','y'],['parler','Parler à quelqu’un','être écouté(e), conseillé(e)','msg','b'],['besoin','Un besoin concret','logement, emploi, démarche','hand','g'],['rdv','Un rendez-vous','se rencontrer, une visite','cal','v']];
 const PRC=[['aucun','Pas besoin'],['message','Par message'],['appel','Par un appel'],['enpersonne','En personne']];
-var prD={on:null,got:[],eq:[],st:{},at:0,busy:0};
+var prD={on:null,sv:[],got:[],eq:[],st:{},at:0,busy:0};
 const prReal=()=>ppIn();
 const prP=x=>'pub/'+chCode()+'/'+x;
 const prId=()=>{const a=new Uint8Array(15);crypto.getRandomValues(a);return [...a].map(x=>(x%36).toString(36)).join('')+Date.now().toString(36)};
@@ -30,15 +30,15 @@ function prEtat(x){const o=prOf(x);if(!x.srv)return prReal()?['Gardée ici','pas
  if(x.to==='eq'){const d=o.pr?dsIso(+o.pr).slice(0,10):'';return o.pr?['On prie pour vous','La dernière fois : '+(d===T()?'aujourd’hui':d===addD(T(),-1)?'hier':'le '+fmtL(d))]:['Confiée','L’équipe de prière la portera.']}
  return o.st==='prie'?['On a prié pour vous',x.toN+' a prié pour vous.'+(o.mot?' « '+o.mot+' »':'')]:o.st==='rep'?['Réponse reçue',(o.mot?'« '+o.mot+' »':x.toN+' vous a répondu.')]:['Envoyée','à '+x.toN]}
 const prQui=x=>!x.srv?'':x.to==='eq'?(x.pn?'L’équipe de prière, avec mon prénom':'L’équipe de prière, sans mon nom'):x.toN+', et personne d’autre';
-async function prPull(force){if(!dmOn()||prD.busy||!force&&Date.now()-prD.at<90000)return;prD.busy=1;prD.at=Date.now();const me=myUid(),was=JSON.stringify([prD.on,prD.got,prD.eq,prD.st]);
+async function prPull(force){if(!dmOn()||prD.busy||!force&&Date.now()-prD.at<90000)return;prD.busy=1;prD.at=Date.now();const me=myUid(),was=JSON.stringify([prD.on,prD.sv,prD.got,prD.eq,prD.st]);
  const rd=d=>{const o=gmU(d);let j={};try{j=JSON.parse(o.json||'{}')}catch(e){}return {id:decodeURIComponent(d.name.split('/').pop()),...o,json:undefined,n:String(j.n||'').slice(0,120),t:PRT.some(y=>y[0]===j.t)?j.t:'priere',w:String(j.w||'').slice(0,4000),ct:PRC.some(y=>y[0]===j.ct)?j.ct:'aucun'}};
- try{const j=await fsReq('GET',prP('dem/'+me+'/m?pageSize=200'));prD.on=1;prD.got=((j&&j.documents)||[]).map(rd).map(x=>({...x,n:gmNm(x.uid,x.n)})).filter(x=>x.st!=='exau').sort((a,b)=>b.at-a.at);
+ try{const j=await fsReq('GET',prP('dem/'+me+'/m?pageSize=200'));prD.on=1;const D=(j&&j.documents)||[],sv=d=>{try{return JSON.parse(gmU(d).json||'{}').sv?1:0}catch(e){return 0}};/* une demande de service a sa propre page */prD.sv=D.filter(sv).map(svRd).filter(Boolean);prD.got=D.filter(d=>!sv(d)).map(rd).map(x=>({...x,n:gmNm(x.uid,x.n)})).filter(x=>x.st!=='exau').sort((a,b)=>b.at-a.at);
   if(prInEq())try{const q=await fsReq('GET',prP('pri?pageSize=300'));prD.eq=((q&&q.documents)||[]).map(d=>({id:decodeURIComponent(d.name.split('/').pop()),...gmU(d)}))}catch(e){prD.eq=[]}else prD.eq=[];
   await Promise.all(prMine().filter(x=>x.srv&&x.code===chCode()).slice(0,20).map(async x=>{try{const d=await fsReq('GET',prP(x.to==='eq'?'pri/'+x.id:'dem/'+x.to+'/m/'+x.id));prD.st[x.id]=d?gmU(d):{gone:1}}catch(e){}}))}
  catch(e){if(dmDenied(e))prD.on=0}finally{prD.busy=0}
- if(was!==JSON.stringify([prD.on,prD.got,prD.eq,prD.st])){const a=document.activeElement;if(!ui.modal&&!(a&&/INPUT|TEXTAREA/.test(a.tagName)))render()}}
+ if(was!==JSON.stringify([prD.on,prD.sv,prD.got,prD.eq,prD.st])){const a=document.activeElement;if(!ui.modal&&!(a&&/INPUT|TEXTAREA/.test(a.tagName)))render()}}
 {const f=postRender;postRender=function(){f.apply(this,arguments);try{prPull()}catch(e){}}}
-{const f=A.clOut;A.clOut=function(){prD={on:null,got:[],eq:[],st:{},at:0,busy:0};ui.prN=null;return f.apply(this,arguments)}}
+{const f=A.clOut;A.clOut=function(){prD={on:null,sv:[],got:[],eq:[],st:{},at:0,busy:0};ui.prN=null;return f.apply(this,arguments)}}
 
 /* ---------- La page ---------- */
 const prN=()=>ui.prN||(ui.prN={t:'priere',to:'',ct:'',w:'',u:'',n:''});

@@ -1,25 +1,40 @@
-/* « L'exemple du culte de Noël marche pour chaque place » : ce que chacun lit, et surtout ce qu'il ne lit pas.
+/* « Le culte, pour chaque place » : ce que chacun lit, et surtout ce qu'il ne lit pas.
    Lancer : node outils/essai-culte.js */
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');const R=path.join(__dirname,'..');
 const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2'};
 const s=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';let b;try{b=fs.readFileSync(path.join(R,p))}catch(e){r.writeHead(404);return r.end()}if(p.endsWith('essai/app.js')){b=b.toString();const i=b.lastIndexOf('}');b=b.slice(0,i)+';window.__bmDbg=c=>eval(c);'+b.slice(i)}r.writeHead(200,{'content-type':T[path.extname(p)]||'application/octet-stream'});r.end(b)});
-const ENF=/préparé en secret/,CAD=/Jérôme distribue/,INV=/deux pasteurs amis/,TEM=/Témoignage d’une famille/,PRE=/Vous prêchez vingt minutes/,HAB=/Habillage de la chorale/,PLA=/Plan de placement/,PAR=/Partitions/,DIR=/Annoncer le direct/;
-/* profil : onglets attendus, ce qu'il lit, ce qu'il ne lit pas, peut-il écrire */
+const ENF=/préparé en secret/,SUR=/Un moment surprise/,TEM=/Témoignage d’une famille/,HAB=/Habillage de la chorale/,CHA=/L’ordre des chants/,PLA=/Plan de placement/,PAR=/Partitions/,DIR=/Annoncer le culte sur les pages/,INV=/invités à la porte B/;
+/* profil : onglets du Conducteur, ce qu'il y lit, ce qu'il n'y lit pas ; son équipe, ce qu'il y lit, ce qu'il n'y lit pas */
 const P={
- 'membre':['Programme|Fichiers',[/nouveau chant de Noël/,/Un moment surprise/,/Une surprise pour tous/,/repas de Noël des familles/,/Paroles des chants/],[ENF,CAD,INV,TEM,PRE,HAB,PLA,PAR,DIR],0],
- 'responsable-chant':['Programme|Ma mission|Mon équipe|Fichiers',[HAB,ENF,PAR,/Une surprise pour tous/],[CAD,INV,TEM,PRE,PLA,DIR],1],
- 'diaconesse-apolline':['Ma mission|Mon équipe',[ENF,/Une surprise pour tous/],[INV,TEM,PRE,HAB,PLA,PAR],1],
- 'evangeliste-camille':['Mon équipe|Équipes',[DIR,HAB,ENF],[CAD,TEM,PRE,PLA],1],
- 'docteur-colette':['Mon équipe|Équipes',[/protocole aide à servir/,/Un moment surprise/],[ENF,CAD,TEM,PRE,HAB,PLA],1],
- 'prophete-barnabe':['Ma mission',[PRE,CAD,PLA,INV],[ENF,HAB,PAR],1],
- 'pasteur-matthias':['Programme|Ma mission|Équipes|Ministres|Fichiers',[TEM,ENF,CAD,INV,HAB,DIR,PLA],[PRE],1]};
+ 'responsable-chant':['Déroulé|Fichiers|Préparer',[ENF,PAR,/Louange/],[TEM,PLA,DIR,INV],'chant',[HAB,CHA,ENF,PAR],[DIR,INV]],
+ 'diaconesse-apolline':['Déroulé|Fichiers',[ENF],[TEM,HAB,PLA,PAR],'ecodim',[/Répéter le chant des enfants/,ENF],[HAB,INV]],
+ 'evangeliste-camille':['Déroulé|Fichiers',[ENF],[TEM,PLA,INV],'comm',[DIR],[HAB,INV]],
+ 'docteur-colette':['Déroulé|Fichiers',[SUR],[ENF,TEM,HAB,PLA],'restauration',[/Servir la collation/],[HAB,DIR]],
+ 'prophete-barnabe':['Déroulé|Invités|Fichiers',[SUR,PLA],[ENF,HAB,PAR],'accueil',[INV],[HAB,DIR]],
+ 'pasteur-matthias':['Déroulé|Équipes|Invités|Fichiers|Préparer',[TEM,ENF,HAB,DIR,PLA,INV],[],'chant',[CHA],[]]};
 let n=0,ok=0;const t=(l,v,x)=>{n++;if(v)ok++;console.log(v?'✓':'✗',l,v?'':'→ '+String(x).slice(0,300))};
 s.listen(0,async()=>{const b=await chromium.launch();const F=Object.entries(P).flatMap(([k,v])=>[[k,v,390],[k,v,1440]]);
- const un=async([who,[ong,oui,non,ecr],w])=>{const c=await b.newContext({bypassCSP:true,viewport:{width:w,height:900},serviceWorkers:'block',reducedMotion:'reduce',locale:'fr-FR'});await c.route(/googleapis|gstatic|open-meteo/,r=>r.abort());const p=await c.newPage(),N=who+' '+w;p.on('pageerror',e=>t(N+' : erreur',false,e.message));
-  await p.goto(`http://localhost:${s.address().port}/essai/?p=${who}&tour=0`);await p.waitForTimeout(1200);await p.evaluate(()=>window.__bmDbg('A.culte();1'));await p.waitForTimeout(300);let tx='';const O=(await p.locator('[data-a=cuTab]').allInnerTexts()).map(x=>x.trim());
-  for(let i=0;i<O.length;i++){await p.locator('[data-a=cuTab]').nth(i).click();await p.waitForTimeout(200);tx+=await p.innerText('#main')+'\n';const vu=await p.evaluate(()=>{const a=document.querySelector('.cuw .n2tabs button.on').getBoundingClientRect();return a.left>=0&&a.right<=innerWidth});if(!vu)t(N+' : onglet ouvert visible',false,O[i])}
-  const W=ong.split('|');t(N+' : ses onglets',W.length>2||who==='membre'?O.join('|')===ong:who==='prophete-barnabe'||who==='diaconesse-apolline'?W.every(x=>O.includes(x)||x==='Mon équipe'&&O.includes('Équipes')):W.some(x=>O.includes(x)),O.join('|'));
-  for(const x of oui)t(N+' lit '+x.source,x.test(tx),tx);for(const x of non)t(N+' ne lit pas '+x.source,!x.test(tx),(tx.match(new RegExp('.{40}'+x.source+'.{40}','s'))||[''])[0]);
-  t(N+(ecr?' peut écrire':' n’écrit pas'),(await p.locator('[data-a=cuNew]').count()>0)===!!ecr);await c.close()};
- await Promise.all([0,1,2,3].map(async()=>{while(F.length)await un(F.shift())}));
+ const ouvrir=async(who,w)=>{const c=await b.newContext({bypassCSP:true,viewport:{width:w,height:900},serviceWorkers:'block',reducedMotion:'reduce',locale:'fr-FR',timezoneId:'Europe/Paris'});await c.route(/googleapis|gstatic|open-meteo/,r=>r.abort());const p=await c.newPage();p.on('pageerror',e=>t(who+' erreur',false,e.message));await p.goto(`http://localhost:${s.address().port}/essai/?p=${who}&tour=0`);await p.waitForTimeout(1200);const D=x=>p.evaluate(x=>window.__bmDbg(x),x);const G=async x=>{await D(x+';1');await p.waitForTimeout(250)},T=()=>p.innerText('#main'),C=async q=>{await p.locator(q).first().click();await p.waitForTimeout(250)};return {c,p,D,G,T,C}};
+ const lit=(N,tx,oui,non)=>{for(const x of oui)t(N+' lit '+x.source,x.test(tx),tx);for(const x of non)t(N+' ne lit pas '+x.source,!x.test(tx),(tx.match(new RegExp('.{0,40}'+x.source+'.{0,40}','s'))||[''])[0])};
+ const un=async([who,[ong,oui,non,dep,eo,en],w])=>{const {c,p,G,T,C}=await ouvrir(who,w),N=who+' '+w;
+  t(N+' : pas de page « Le culte » sur l’Accueil un dimanche ordinaire',await p.locator('.cuacc').count()===0);
+  await G('A.cond()');const O=(await p.locator('[data-a=cuTab][role=tab]').allInnerTexts()).map(x=>x.trim());t(N+' : ses onglets',O.join('|')===ong,O.join('|'));let tx='';
+  for(let i=0;i<O.length;i++){if(O[i]==='Préparer')continue;await p.locator('[data-a=cuTab][role=tab]').nth(i).click();await p.waitForTimeout(200);tx+=await T()+'\n';t(N+' : onglet « '+O[i]+' » visible',await p.evaluate(()=>{const r=document.querySelector('.cuts button.on').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth}))}
+  lit(N,tx,oui,non);await G(`A.mdept({dataset:{k:'${dep}'}})`);lit(N+' (équipe)',await T(),eo,en);t(N+' écrit à son équipe',await p.locator('[data-a=cuNew][data-k=eq]').count()===1);await c.close()};
+ const plus=[
+  /* Un fidèle : ni conducteur, ni équipe ; le programme d'une fête, sans la surprise */
+  async()=>{const {c,p,G,T,D}=await ouvrir('membre',390);t('fidèle : pas de Conducteur dans le Planning',!(await D('RIVERS[1].L.filter(x=>!x[2]||x[2]()).map(x=>x[0]).join()')).includes('cond'));
+   await G("S.events.push({id:'fz',title:'Fête des familles',date:addD(T(),3),time:'10:30',kind:'culte',rec:'none'});ui.view=null;ui.tab='jour';render()");t('une fête paraît sur l’Accueil',/Fête des familles/.test(await p.locator('.cuacc').innerText()));await p.locator('.cuacc').first().click();await p.waitForTimeout(300);lit('fidèle (programme)',await T(),[SUR,/repas des familles/,/Paroles des chants/],[ENF,TEM,HAB,PLA,/À lire en chaire/]);t('fidèle n’écrit rien',await p.locator('[data-a=cuNew],[data-a=cuEd]').count()===0);await c.close()},
+  /* Écrire l'ordre des chants */
+  async()=>{const {c,p,G,T,C}=await ouvrir('responsable-chant',390);await G("A.mdept({dataset:{k:'chant'}})");await C('[data-a=cuNew][data-k=eq]');t('qui la lira : son équipe',/équipe Louange/.test(await p.innerText('#cuQui')),await p.innerText('#cuQui'));await p.fill('#cu_q','1. Premier chant\n2. Deuxième chant');await C('[data-a=cuSend]');t('l’ordre des chants est dans la page de l’équipe',/2\. Deuxième chant/.test(await T())&&/Louange/.test(await p.innerText('#top')));
+   await G('A.cond()');await C('[data-a=cuNew][data-k=der]');t('la surprise ne se propose pas à tous',await p.locator('[data-k=su]').count()===0);await p.fill('#cu_q','Un cantique avec les enfants');await C('[data-a=cuSend]');t('pour toute l’église : l’accord est attendu',/attend l’accord/.test(await T()));await c.close()},
+  /* La surprise, par le ministre principal */
+  async()=>{const {c,p,G,T,C,D}=await ouvrir('pasteur-matthias',1440);await G('A.cond()');await C('[data-a=cuNew][data-k=der]');await p.fill('#cu_q','Un film pour les anciens');await C('[data-a=cuSw][data-k=su]');await C('[data-a=cuSend]');t('il faut dire qui est dans le secret',await p.locator('#cu_q').count()===1);await C('[data-a=cuZ][data-k=s_media]');await C('[data-a=cuSend]');t('la surprise est dans le déroulé',/film pour les anciens/.test(await T()));t('les autres lisent « Un moment surprise »',await D("S.cuDx.L.filter(x=>x.z==='all'&&x.ty==='surp'&&!/film/.test(x.q)).length>1"));await C('[data-a=cuOk]');t('validé : plus rien n’attend',await p.locator('.cuat').count()===0);
+   await C('[data-a=cuTab][data-k=inv]');await C('[data-a=cuInv]');await p.fill('#ci_n','Pasteur Paul');await C('[data-a=cuInvS]');t('la page de l’invité a un lien',/culte=/.test(await p.innerText('.culk')));await c.close()},
+  /* Être demandé */
+  async()=>{const {c,p,G,T,C,D}=await ouvrir('docteur-colette',390);t('la demande est sur l’Accueil',/vous demande/.test(await p.innerText('#main')));await G('A.sv()');await C('[data-a=svO]');await C('[data-a=svK][data-k=ref]');await C('[data-a=svOk][data-k="1"]');t('elle réfléchit',/je réfléchis/.test(await T()));t('rien avant le jour du rappel',await D('svAtt().length')===0);await D("S.svR[svL()[0].id]=T();1");t('le rappel revient',await D('svAtt().length')===1);
+   await C('[data-a=svO]');await C('[data-a=svK][data-k=non]');await C('[data-a=svM]');await C('[data-a=svOk]');t('refusé, avec sa raison',await D('svL()[0].v+svL()[0].m')==='nonJe suis déjà pris(e)');await C('[data-a=svO]');await C('[data-a=svOk][data-v=ok]');t('accepté : dans son agenda',await D("calItems(T(),addD(T(),20)).some(x=>/Je sers/.test(x.title))"));await c.close()},
+  /* L'agenda reste personnel */
+  async()=>{const {c,p,G,C,D}=await ouvrir('pasteur-matthias',390);await G("A.cal();ui.modal={type:'calAdd',d:T()};modal()");await p.selectOption('#ca_k','rdv');t('au départ, les autres ne voient rien',/^Rien/.test(await p.locator('#ca_vu option:checked').innerText()));await G('ui.modal=null;A.ocSet({dataset:{id:S.rdv[0].id}})');t('« Rien » est coché',await p.locator('[data-k=oc][data-v="0"].on').count()===1);await C('[data-k=oc][data-v="1"]');await C('[data-k=mo]');await C('[data-a=ocOk]');t('« Occupé », en famille',/en famille/.test(await D('ocTxt(S.rdv[0])')),await D('ocTxt(S.rdv[0])'));await c.close()}];
+ await Promise.all([0,1,2,3].map(async()=>{while(F.length)await un(F.shift());while(plus.length)await plus.shift()().catch(e=>t('arrêt',false,e.message))}));
  console.log(ok+' sur '+n);await b.close();s.close();process.exit(ok===n?0:1)});
