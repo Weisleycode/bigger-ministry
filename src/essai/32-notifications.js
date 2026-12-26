@@ -94,7 +94,7 @@ document.addEventListener('change',e=>{if(!/^nt_[ab]$/.test(e.target.id))return;
 ['dmRef','dmAcc'].forEach(k=>{const f=A[k];A[k]=function(){const r=f.apply(this,arguments);ntSave();return r}});
 
 /* ---------- Le chemin : la lune dans Messages, une invitation, « Où trouver » ---------- */
-{const f=vN2Msgs;vN2Msgs=function(){const h=f();if(!ntReal())return h;const q=document.querySelector('#top .bell[data-k="messagerie"]');if(q&&!document.querySelector('#top [data-a="n2quiet"]'))q.insertAdjacentHTML('beforebegin',`<button class="btn bell" data-a="n2quiet" aria-label="Quand me déranger ?">${N2(NTLUNE,20)}</button>`);
+{const f=vN2Msgs;vN2Msgs=function(){const h=f();if(!ntReal())return h;const q=document.querySelector('#top .bell[data-k="messagerie"]');if(q&&!document.querySelector('#top [data-a="n2quiet"]'))q.insertAdjacentHTML('beforebegin',`<button class="btn bell" data-a="n2quiet" aria-label="Quand me déranger ?">${N2(NTLUNE,20)}</button>`);if(q&&innerWidth<1000)q.remove();
  const P='Notification' in window?Notification.permission:'';if(ntDev()||(S.nt||{}).tard||P==='denied'||!ntOk()&&!ntIos())return h;
  return h.replace('<div class="n2full"',`<div class="n2box n2gold ntin"><b>Être prévenu(e) quand on vous écrit ?</b><br>Vous choisissez le rythme, et la nuit reste calme.<div class="n2two" style="margin:12px 0 0"><button class="n2btn nv" data-a="n2quiet">Choisir</button><button class="n2btn ol" data-a="ntTard">Plus tard</button></div></div><div class="n2full"`)};vDm=vN2Msgs;vDm0=vN2Msgs}
 {const f=srchMods;srchMods=function(){const L=f();if(ntOn())L.push(['Quand me déranger ?','notification avis alerte son sonnerie silence nuit repos déranger prévenir rappel','n2quiet','',1]);return L}}

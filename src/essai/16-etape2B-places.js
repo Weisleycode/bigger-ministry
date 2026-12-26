@@ -229,10 +229,10 @@ A.retVu=el=>{const k=el.dataset.k;if(S.facc&&S.facc[k])S.facc[k].vu=1;S.retVu=S.
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.a2!=='hatLvl'||!placeOn()||!iAmMp())return;const k=t.dataset.k,v=t.value;if(!LRANK.hasOwnProperty(v))return;setTimeout(()=>{plWrite({k,u:myUid(),l:v,st:'active',src:'self',n:meFull()}).then(()=>plHist('place','Le ministre principal s’est nommé '+fnLc(LVLN[v])+' · '+(DEPTS[k]||k)+' (Père informé)',myUid())).catch(()=>{})},80)});
 /* Démarrage de la structure sur le serveur : par le propriétaire de l'église, une seule fois */
 async function orgBoot(){if(!(ME&&ME.real)||!shareOn()||!iAmMp())return;if(orgBoot.t&&Date.now()-orgBoot.t<300000)return;orgBoot.t=Date.now();if(localStorage.getItem('bm-orgboot-'+chCode()))return;
- try{const c=encodeURIComponent(chCode());const o=await fsReq('GET','org/'+c).catch(()=>'x');if(o==='x')return;if(o){localStorage.setItem('bm-orgboot-'+chCode(),'1');return}
+ try{const c=encodeURIComponent(chCode());/* Une structure qui n'existe pas encore répond « refusé » (403), pas « absente » : le propriétaire peut alors la créer. */const o=await fsReq('GET','org/'+c).catch(e=>e.code===403?null:'x');if(o==='x')return;if(o){localStorage.setItem('bm-orgboot-'+chCode(),'1');return}
   const ch=await fsReq('GET','churches/'+c).catch(()=>null);const own=ch&&ch.fields&&ch.fields.owner&&ch.fields.owner.stringValue===myUid();if(!own)return;
   const G=govS();const model=({A:'A',B:'B',C:'C'})[(G.model||'').toUpperCase()]||'B';
-  await fsReq('PATCH','org/'+c,fsDoc({owner:myUid(),model,name:S.profile.eglise||''}));
+  await fsReq('PATCH','org/'+c+'?currentDocument.exists=false',fsDoc({owner:myUid(),model,name:S.profile.eglise||''}));
   await fsReq('PATCH','org/'+c+'/roles/'+encodeURIComponent(myUid()),fsDoc({f:iAmMp()?['mp']:['admin'],state:'active',at:Date.now(),by:myUid()}));
   localStorage.setItem('bm-orgboot-'+chCode(),'1');plLast=0;placesPull(true)}catch(e){}}
 {const f=postRender;postRender=function(){f();try{orgBoot()}catch(e){}}}

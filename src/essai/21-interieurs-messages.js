@@ -114,7 +114,7 @@ function vN2Msgs(){const F0=ui.n2mf||'all';header('Messages','',n2Demo()?`<butto
  <div class="n2cvs">${V.map((x,i)=>(F0==='srv'&&x.or!==(V[i-1]||{}).or?`<div class="dseb n2sg">${esc(x.or)}</div>`:'')+n2Line(x)).join('')}</div>${D&&!L.length&&!Rq.length&&!gmInv().length?'<div class="dsital n2pad">Cherchez un nom pour écrire votre premier message.</div>':''}${!D&&!n2Demo()?`<div class="n2box">Les conversations s’ouvrent quand votre compte est relié à votre église et accepté par l’équipe.</div>`:''}
  ${(n2Demo()||D&&gmS().ok)&&(F0==='grp'||F0==='all')?'<button class="n2btn ol" data-a="n2grp">Créer un groupe</button>':''}
  ${No.length?`<button class="n2pl n2wide" data-a="fold" data-k="dmno">Demandes refusées</button>${ui.open.dmno?No.map(([k,c])=>`<div class="n2kv"><span>${esc(c.name||'Quelqu’un')}</span><button class="dslk" data-a="dmAcc" data-k="${esc(k)}">Accepter finalement</button></div>`).join(''):''}`:''}
- ${D?'<div class="n2note">Seules les personnes d’une conversation peuvent la lire.</div>':n2Demo()?'<div class="n2note">Conversations d’exemple, pour la version d’essai.</div>':''}</div>`}
+ ${D?'<div class="n2note">Seules les personnes d’une conversation peuvent la lire. <button class="btn3 mini" data-a="regles" data-k="messagerie">Comment ça marche ?</button></div>':n2Demo()?'<div class="n2note">Conversations d’exemple, pour la version d’essai.</div>':''}</div>`}
 vDm=vN2Msgs;vDm0=vN2Msgs;
 A.n2mf=el=>{ui.n2mf=el.dataset.k;render()};
 const n2Bot=()=>{const g=()=>{if(document.querySelector('.n2conv'))scrollTo(0,document.documentElement.scrollHeight)};g();requestAnimationFrame(g);setTimeout(g,120)};

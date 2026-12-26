@@ -72,6 +72,9 @@ function agTop(){const v=ui.view,top=document.getElementById('top');if(!top)retu
  if(!h||!s||FICHE||INSCR||cpageParam()||ui.mode==='dim'||!v&&ui.tab==='jour'||top.matches('.dsevtop,.n2mt')){top.classList.remove('aghd');return}
  let t=s.textContent.trim();if(t&&norm(t)!==norm(S.profile.eglise||'')&&(!v||t.length>26||/ · /.test(t))){if(![...top.querySelectorAll('.dsvz')].some(x=>!x.classList.contains('dshide')))h.insertAdjacentHTML('afterend',`<div class="dsvz">${esc(agUp(t))}</div>`);t=''}
  if(!t||norm(t)===norm(h.textContent))t=S.profile.eglise||'';s.textContent=t;top.classList.add('aghd');
+ /* Le nom reste au centre et ne passe jamais sous un bouton : sans flèche, le premier bouton propre à la page prend la place de la flèche */
+ s.style.left=s.style.right='';
+ if(innerWidth<1000){const vis=()=>[...top.querySelectorAll('.row>.row2>button')].filter(x=>x.offsetParent&&!x.matches('.agl')),R=vis();if(!top.querySelector('.hb,.agl')&&R.length>1&&R[0].matches('.bell:not([data-lb])')){R[0].classList.add('agl');top.append(R[0])}const w=top.getBoundingClientRect(),B=vis();if(B.length){const r=Math.max(72,Math.round(w.right-Math.min(...B.map(x=>x.getBoundingClientRect().left))+8));if(r>72)s.style.left=s.style.right=r+'px'}}
  /* Avec une barre d'onglets juste dessous, pas de phrase : les onglets restent à la même hauteur */
  if(innerWidth<1000&&document.querySelector('#main>.rivers:not(.n2off)')){top.querySelectorAll('.dsvz').forEach(x=>x.classList.add('dshide'));const q=v&&v.type==='prog'&&document.querySelector('#dsEvL>.dsital');if(q)q.remove()}
  agNet(v);
