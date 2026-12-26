@@ -889,6 +889,8 @@ service cloud.firestore {
     // bigger/equipe ne s'écrit que depuis la console : { uids: [...] }.
     function isBigger() { return signed() && exists(/databases/$(db)/documents/bigger/equipe)
       && request.auth.uid in get(/databases/$(db)/documents/bigger/equipe).data.uids; }
+    // Sans demande en cours, l'équipe de BIGGER n'a accès à rien.
+    function biggerPour(u) { return isBigger() && exists(/databases/$(db)/documents/clefd/$(u)); }
     function now10(f) { return request.resource.data[f] is int && request.resource.data[f] > request.time.toMillis() - 600000
       && request.resource.data[f] < request.time.toMillis() + 600000; }
     function diff() { return request.resource.data.diff(resource.data).affectedKeys(); }
@@ -908,7 +910,7 @@ service cloud.firestore {
     }
     // Qui garde la moitié de qui ; « eb » est cette moitié, fermée pour la personne de confiance seule.
     match /clef/{u} {
-      allow get: if signed() && (request.auth.uid == u || (resource != null && resource.data.cu == request.auth.uid) || isBigger());
+      allow get: if signed() && (request.auth.uid == u || (resource != null && resource.data.cu == request.auth.uid) || biggerPour(u));
       allow list: if signed() && resource.data.cu == request.auth.uid;
       allow create, update: if signed() && request.auth.uid == u && okAt()
         && request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'cu', 'eb', 'st'])
@@ -922,7 +924,7 @@ service cloud.firestore {
     }
     // La moitié de BIGGER et le numéro à rappeler. Changer le numéro oblige à refaire les moitiés.
     match /clefb/{u} {
-      allow get: if isBigger() || (signed() && request.auth.uid == u && exists(/databases/$(db)/documents/clefd/$(u)) && clefOuverte(get(/databases/$(db)/documents/clefd/$(u)).data));
+      allow get: if biggerPour(u) || (signed() && request.auth.uid == u && exists(/databases/$(db)/documents/clefd/$(u)) && clefOuverte(get(/databases/$(db)/documents/clefd/$(u)).data));
       allow create: if signed() && request.auth.uid == u && clefbOk();
       allow update: if signed() && request.auth.uid == u && clefbOk() && request.resource.data.h != resource.data.h;
       allow delete: if signed() && request.auth.uid == u;
