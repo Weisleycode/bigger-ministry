@@ -1,0 +1,164 @@
+/* BIGGER MINISTRY : envoi des notifications (deux points d'entrée, un seul fichier).
+   - message : à chaque message créé dans pub/{c}/{genre}/{conv}/m/{mid} (dm, gm, grp) ;
+   - resume  : appelé toutes les 15 minutes, envoie ce qui attendait (heures calmes, culte, résumé du soir).
+   Rien de privé dans l'avis : ni le texte, ni le nom de la personne, ni celui du groupe.
+   Aucun secret à copier : la clé d'envoi est créée ici au premier appel, dans notif/_cle, fermé à tous par les règles. */
+const { Firestore } = require('@google-cloud/firestore');
+const crypto = require('crypto');
+const ff = require('@google-cloud/functions-framework');
+const webpush = require('web-push');
+
+const SITE = 'https://weisleycode.github.io/bigger-ministry/';
+const JOUR = 86400000;
+const db = new Firestore({ ignoreUndefinedProperties: true });
+
+/* Seulement les services de notification des navigateurs : l'adresse vient du téléphone, on ne la croit pas sur parole. */
+const HOTES = [/^fcm\.googleapis\.com$/, /^[a-z0-9.-]+\.push\.apple\.com$/, /^[a-z0-9.-]+\.push\.services\.mozilla\.com$/, /^[a-z0-9.-]+\.notify\.windows\.com$/];
+function adresseOk(u) {
+  try { const x = new URL(u); return x.protocol === 'https:' && !x.port && !x.username && HOTES.some(h => h.test(x.hostname)); } catch (e) { return false; }
+}
+const lire = s => { try { return JSON.parse(s || '{}') || {}; } catch (e) { return {}; } };
+
+/* ---------- La clé d'envoi ---------- */
+let cleP = null;
+function cle() {
+  if (!cleP) cleP = db.runTransaction(async t => {
+    const r = db.doc('notif/_cle'), d = await t.get(r);
+    if (d.exists) return d.data();
+    const k = webpush.generateVAPIDKeys(), at = Date.now();
+    /* L'église « _app » est réservée au serveur : personne d'autre ne peut remplacer la clé publique. */
+    t.set(db.doc('churches/_app'), { owner: '_serveur', staff: [], staffUids: [] });
+    t.set(db.doc('pub/_app/events/cle'), { json: JSON.stringify({ k: k.publicKey }), at });
+    t.set(r, { pub: k.publicKey, priv: k.privateKey, at });
+    return { pub: k.publicKey, priv: k.privateKey };
+  }).catch(e => { cleP = null; throw e; });
+  return cleP;
+}
+
+/* ---------- Qui est encore dans l'église, et dans la conversation ---------- */
+async function membre(c, u) {
+  const [m, j, ch] = await db.getAll(db.doc(`pub/${c}/members/${u}`), db.doc(`pub/${c}/events/join_${u}`), db.doc(`churches/${c}`));
+  if (!m.exists) return false;
+  const e = ch.exists ? ch.data() : {};
+  return lire(j.exists && j.data().json).ok === 1 || e.owner === u || (e.staffUids || []).includes(u);
+}
+async function personnes(c, genre, conv) {
+  if (genre === 'dm') { const L = conv.split('_'); return L.length === 2 ? L.map(u => ({ u, d: 'toujours' })) : []; }
+  if (genre === 'gm' && conv === 'min') {
+    const a = await db.doc(`pub/${c}/acl/aud`).get();
+    return ((a.exists && a.data().min) || []).map(u => ({ u, d: 'toujours' }));
+  }
+  if (genre === 'gm' && conv.startsWith('s_')) {
+    const q = await db.collection(`org/${c}/place`).where('k', '==', conv.slice(2)).get();
+    return q.docs.map(d => d.data()).filter(p => p.st === 'active').map(p => ({ u: p.u, resp: p.l === 'resp', d: p.l === 'resp' ? 'toujours' : 'soir' }));
+  }
+  if (genre === 'grp') {
+    const g = await db.doc(`pub/${c}/grp/${conv}`).get(); if (!g.exists) return [];
+    const x = g.data(); return (x.mem || []).map(u => ({ u, resp: x.by === u, d: x.k === 'cell' ? (x.by === u ? 'toujours' : 'soir') : 'muet' }));
+  }
+  return [];
+}
+
+/* ---------- Le bon moment, à l'heure de la personne ---------- */
+const RE_H = /^([01]\d|2[0-3]):[0-5]\d$/;
+const min = h => +h.slice(0, 2) * 60 + +h.slice(3);
+function heure(t, tz) {
+  let p; try { p = new Intl.DateTimeFormat('en-GB', { timeZone: tz, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(t); }
+  catch (e) { return heure(t, 'Europe/Paris'); }
+  const g = k => p.find(x => x.type === k).value;
+  return { j: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(g('weekday')), m: +g('hour') * 60 + +g('minute') };
+}
+function reglages(o) {
+  const r = { tz: typeof o.tz === 'string' && o.tz.length < 60 ? o.tz : 'Europe/Paris', calme: null, culte: [], soir: 19 * 60, c: o.c && typeof o.c === 'object' ? o.c : {} };
+  if (o.calme !== 0) { const [a, b] = Array.isArray(o.calme) ? o.calme : ['22:00', '07:00']; if (RE_H.test(a) && RE_H.test(b)) r.calme = [min(a), min(b)]; }
+  if (Array.isArray(o.culte)) r.culte = o.culte.slice(0, 10).filter(x => x && Number.isInteger(x.j) && RE_H.test(x.a) && RE_H.test(x.b)).map(x => [x.j, min(x.a), min(x.b)]);
+  return r;
+}
+function calme(R, t) {
+  const h = heure(t, R.tz), c = R.calme;
+  if (c && (c[0] < c[1] ? h.m >= c[0] && h.m < c[1] : c[0] !== c[1] && (h.m >= c[0] || h.m < c[1]))) return true;
+  return R.culte.some(([j, a, b]) => h.j === j && h.m >= a && h.m < b);
+}
+/* Premier quart d'heure permis à partir de t */
+function apres(R, t, soir) {
+  let x = Math.ceil(t / 900000) * 900000;
+  for (let i = 0; i < 200; i++, x += 900000) { if (calme(R, x)) continue; if (soir) { const h = heure(x, R.tz); if (h.m < R.soir || h.m >= R.soir + 15) continue; } return x; }
+  return t + JOUR;
+}
+
+/* ---------- Envoyer ---------- */
+let poster = (sub, corps, opt) => webpush.sendNotification(sub, corps, opt);
+async function envoyer(u, appareils, o) {
+  const k = await cle(); let n = 0;
+  await Promise.all(appareils.map(async d => {
+    const s = lire(d.data().json).sub;
+    if (!s || !s.keys || !adresseOk(s.endpoint)) return;
+    try {
+      await poster({ endpoint: s.endpoint, keys: { p256dh: String(s.keys.p256dh), auth: String(s.keys.auth) } }, JSON.stringify(o), {
+        TTL: 86400, urgency: o.s ? 'normal' : 'high', timeout: 10000,
+        topic: crypto.createHash('sha256').update(u + o.g).digest('base64url').slice(0, 32),
+        vapidDetails: { subject: SITE, publicKey: k.pub, privateKey: k.priv } });
+      n++;
+    } catch (e) {
+      /* Téléphone changé ou accord retiré : on oublie cet appareil. */
+      if (e.statusCode === 404 || e.statusCode === 410) await d.ref.delete().catch(() => {});
+      else console.warn('envoi refusé', e.statusCode || e.code || 'réseau');
+    }
+  }));
+  return n;
+}
+async function boite(u) {
+  const q = await db.collection(`users/${u}/push`).limit(14).get(), S = q.docs;
+  const x = id => { const d = S.find(y => y.id === id); return lire(d && d.data().json); };
+  return { ap: S.filter(d => !d.id.startsWith('_')).slice(0, 10), reg: x('_reg'), vu: +x('_vu').at || 0 };
+}
+const attente = u => db.doc('notif/u_' + u);
+async function garder(u, due, at, muet) {
+  await db.runTransaction(async t => {
+    const r = attente(u), d = await t.get(r), x = d.exists ? d.data() : {};
+    t.set(r, { due: Math.min(due, x.due || Infinity), at: Math.max(at, x.at || 0), muet: !!muet && x.muet !== false });
+  });
+}
+
+async function message(chemin, maintenant = Date.now()) {
+  const m = /^pub\/([^/]+)\/(dm|gm|grp)\/([^/]+)\/m\/([^/]+)$/.exec(chemin); if (!m) return 0;
+  await cle();
+  const [, c, genre, conv] = m, d = await db.doc(chemin).get(); if (!d.exists) return 0;
+  const x = d.data(), o = lire(x.json);
+  /* Une réaction, une réponse à un moment ou un choix ne dérange personne. */
+  if (o.rs || o.rx || o.vt || !(o.t || o.po || o.mo || o.pin)) return 0;
+  /* Un avis très en retard n'a plus de sens. */
+  if (Date.now() - d.createTime.toMillis() > JOUR) return 0;
+  const P = await personnes(c, genre, conv), chef = P.some(p => p.u === x.uid && p.resp), cite = typeof o.w === 'string' ? o.w.split(',') : [];
+  let n = 0;
+  await Promise.all(P.filter(p => p.u !== x.uid).map(async p => {
+    const b = await boite(p.u); if (!b.ap.length) return;
+    const R = reglages(b.reg), choix = R.c[conv];
+    let v = ['toujours', 'soir', 'muet', 'jamais'].includes(choix) ? choix : p.d;
+    if (v === 'jamais' || !(await membre(c, p.u))) return;
+    /* On me nomme, ou la personne responsable épingle une consigne : je suis prévenu(e) tout de suite. */
+    if (cite.includes(p.u) || (chef && (cite.includes('*') || o.pin))) v = 'toujours';
+    if (v === 'soir' || calme(R, maintenant)) { await garder(p.u, apres(R, maintenant, v === 'soir'), d.createTime.toMillis(), v === 'muet'); return; }
+    n += await envoyer(p.u, b.ap, { b: genre === 'dm' ? 'Un nouveau message vous attend.' : 'Du nouveau dans une de vos conversations.', g: conv, k: genre, c, s: v === 'muet' ? 1 : 0 });
+  }));
+  return n;
+}
+
+async function resume(maintenant = Date.now()) {
+  await cle();
+  const q = await db.collection('notif').where('due', '<=', maintenant).orderBy('due').limit(300).get(); let n = 0;
+  for (const d of q.docs) {
+    const u = d.id.slice(2), x = d.data(), b = await boite(u), R = reglages(b.reg);
+    if (b.ap.length && b.vu < x.at && calme(R, maintenant)) { await d.ref.update({ due: apres(R, maintenant) }); continue; }
+    try { await d.ref.delete({ lastUpdateTime: d.updateTime }); } catch (e) { continue; }
+    /* Déjà venu(e) voir ses messages entre-temps : rien à dire. */
+    if (!b.ap.length || b.vu >= x.at) continue;
+    n += await envoyer(u, b.ap, { b: 'Des messages vous attendent.', g: 'resume', s: x.muet ? 1 : 0 });
+  }
+  return n;
+}
+
+ff.cloudEvent('message', e => message(String(e.document || e.subject || '').replace(/^documents\//, '')));
+ff.http('resume', async (q, r) => { await resume(); r.status(204).end(); });
+
+module.exports = { message, resume, cle, adresseOk, reglages, calme, apres, db, _poster: f => { poster = f; } };
