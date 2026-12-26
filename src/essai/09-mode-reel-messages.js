@@ -103,6 +103,7 @@ async function accDelete(pw){const a=authGet();if(!a)throw new Error('Non connec
   try{await fsReq('DELETE','pub/'+c+'/members/'+u)}catch(e){}}
  await ntStop();try{const r=await fsReq('GET','users/'+u+'/push?pageSize=50');for(const d of ((r&&r.documents)||[])){try{await fsReq('DELETE',d.name.split('/documents/')[1])}catch(e){}}}catch(e){}
  try{const r=await fsReq('GET','users/'+u+'/states?pageSize=50');for(const d of ((r&&r.documents)||[])){try{await fsReq('DELETE',d.name.split('/documents/')[1])}catch(e){}}}catch(e){}
+ try{await cgPart(u)}catch(e){}
  await fbPost('https://identitytoolkit.googleapis.com/v1/accounts:delete?key='+FB.apiKey,{idToken:j.idToken});
  Object.keys(localStorage).filter(k=>/^bm-(real|auth|mem-|synced-|last-email|join-|proto-v2-reel|prive-reel|errs)/.test(k)||k===K).forEach(k=>localStorage.removeItem(k));
  ui.modal=null;modal();toast('Compte supprimé. Que Dieu vous garde.');setTimeout(()=>{location.href=location.pathname+'?bienvenue'},1800)}
@@ -117,7 +118,7 @@ function privHtml(){const P=(t,x)=>`<section class="pvc"><h2>${t}</h2><p>${x}</p
  ${P('Une donnée sensible','Être membre d’une église révèle une conviction religieuse. La loi (RGPD, article 9) la protège particulièrement : elle n’est traitée qu’avec votre accord, coché à l’inscription, et ne sort jamais de votre église.')}
  ${P('Pourquoi','Pour vous relier à votre église, organiser les services, partager les nouvelles et prendre soin les uns des autres. Jamais pour de la publicité, jamais vendue, jamais utilisée pour entraîner une intelligence artificielle.')}
  ${P('Où','Chez Google Firebase, sur des serveurs en Europe. Les échanges sont chiffrés (HTTPS). Les mots de passe ne sont jamais visibles, ni par l’église ni par nous.')}
- ${P('Qui voit quoi','Les membres validés voient « Mon église » (nouvelles, annonces, sondages). L’équipe (pasteurs, administrateurs) voit les demandes pour rejoindre et le carnet. Les notes du pasteur restent sur son téléphone. La page publique de l’église ne montre que ce que l’église a choisi de rendre public.')}
+ ${P('Qui voit quoi','Les membres validés voient « Mon église » (nouvelles, annonces, sondages). L’équipe (pasteurs, administrateurs) voit les demandes pour rejoindre et le carnet. Le texte des notes confidentielles est chiffré sur l’appareil de celui qui les écrit : ni l’église ni BIGGER ne peuvent le lire. Si vous choisissez une personne de confiance, nous gardons une moitié de votre clé, qui n’ouvre rien toute seule, et le numéro où vous rappeler. La page publique de l’église ne montre que ce que l’église a choisi de rendre public.')}
  ${P('Combien de temps','Tant que vous utilisez l’application. Vous pouvez supprimer votre compte vous-même à tout moment (Plus › Réglages › Mon compte › Supprimer mon compte) : il est effacé tout de suite, avec vos données en ligne. Les copies de secours du serveur disparaissent en 7 jours.')}
  ${P('Vos droits','Voir, corriger, télécharger ou effacer vos données ; retirer votre accord ; vous plaindre auprès de la CNIL (cnil.fr). Pour toute question, adressez-vous d’abord à votre église.')}
  ${P('Enfants et jeunes','Avant 15 ans, l’inscription demande l’accord d’un parent ou d’un tuteur (case à cocher à l’inscription). Les enfants de l’école du dimanche sont inscrits par leurs parents, pas par eux-mêmes.')}
