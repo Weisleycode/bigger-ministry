@@ -28,7 +28,7 @@ function erPv(c){const x=c.cloneNode(true);x.querySelectorAll('h2,.foldh,.qm,svg
  x.querySelectorAll('button').forEach(b=>{b.before(' ');b.after(' ')});const s=x.textContent.replace(/\s+/g,' ').trim().split(/(?<=[.!?…])\s*(?=[A-ZÀÉÈ«])/)[0]||'';return s.length>76?s.slice(0,74).replace(/\s+\S*$/,'')+'…':s}
 const erHero=(g,eb,t,s,at,dot,img)=>dsPic(g,img||'',`<span class="dsin"><span class="dspill n2in">${dot?'<span class="dot"></span>':''}${esc(eb)}</span><span class="dstt">${esc(t)}</span>${s?`<span class="dsst">${esc(s)}</span>`:''}</span>`,'erh',at||'');
 const erDay=d=>d===T()?'Aujourd’hui':d===addD(T(),1)?'Demain':fmtL(d).replace(/^./,c=>c.toUpperCase());
-/* Mon ministère : mes rencontres, les personnes, mon message, mes gestes du jour */
+/* Mon ministère : mes rencontres, les personnes, mon message, mes tâches du jour */
 function erMin(){const t=T(),now=mzT();const R=(S.rdv||[]).filter(r=>!/annul|fait|refus/.test(r.status||'')&&(r.date>t||r.date===t&&(!r.time||r.time>=now))).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
  let P=[];try{const {wk,list}=weekly();P=list.map(it=>({it,p:person(it.id),st:stateOf(it,wk)})).filter(x=>x.p&&x.st==='à faire')}catch(e){}
  const se=(S.sermons||[]).filter(s=>!s.preached&&s.date>=t).sort((a,b)=>a.date.localeCompare(b.date))[0];const h=R[0]&&R[0].date<=addD(t,1)?R[0]:null;const g=dsGr('r:pasteur','sea');
@@ -37,7 +37,7 @@ function erMin(){const t=T(),now=mzT();const R=(S.rdv||[]).filter(r=>!/annul|fai
  const ini=n=>n.split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase();
  return {hero,cases:csC({c:'erg',i:'heart',k:'r',t:'Prendre soin',b:Q.map(x=>`<button class="csln erp" data-a="oubli" data-id="${x.p.id}"><i class="era">${esc(ini(x.p.name))}</i><span>${esc(x.p.name)}<small>${esc(x.it.why[0]||'à appeler')}</small></span><u>→</u></button>`).join('')||csNo('Personne en attente pour le moment.'),f:csL('Mon carnet','data-a="tab" data-k="carnet"')})
  +csC({c:'erg',i:'cal',k:'b',t:'Mes rencontres',b:V.map(r=>csLn(`data-a="openRdv" data-id="${r.id}"`,r.title||r.name||'Rendez-vous',[erDay(r.date),r.lieu].filter(Boolean).join(' · '),r.time?hm(r.time):'')).join('')||csNo(h?'Rien d’autre de prévu.':'Aucune rencontre prévue.'),f:csL('Tous mes rendez-vous','data-a="openMod" data-k="rdv"')})
- +csC({c:'erg',i:'hand',k:'g',t:'Mes gestes du jour',b:K.map(tkRow).join('')||csNo('Rien à faire aujourd’hui.'),f:csL('Toutes mes actions','data-a="openMod" data-k="actions"')})
+ +csC({c:'erg',i:'hand',k:'g',t:'Mes tâches du jour',b:K.map(tkRow).join('')||csNo('Rien à faire aujourd’hui.'),f:csL('Toutes mes actions','data-a="openMod" data-k="actions"')})
  +`<button class="cs cspc erg" ${se?`data-a="openSermon" data-id="${se.id}"`:'data-a="newSermon"'}><span class="dsimg dawn">${DSHILLS}</span><span class="m"><small class="eb">Mon prochain message</small><b>${esc(se?se.title||'Titre à trouver':'Préparer un message')}</b><span>${esc(se?fmtL(se.date)+(se.refs?' · '+se.refs:''):'commencer par un texte de la Bible')}</span></span></button>`,
  off:['rdv','actions'],k:/qui a besoin|verset/}}
 const dsGr=(id,g)=>(((S.profile.esp||{}).g||{})[id])||g;
