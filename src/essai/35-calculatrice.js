@@ -73,7 +73,7 @@ document.addEventListener('keydown',e=>{const big=ui.view&&ui.view.type==='calc'
 {const f=render0;render0=function(){if(ui.view&&ui.view.type==='calc'&&!cpageParam()){tabs();document.getElementById('main').innerHTML=vCalc();modal();return}return f.apply(this,arguments)}}
 
 /* ---------- Les chemins : l'Accueil, Plus, la recherche, chaque montant à écrire ---------- */
-{const f=postRender;postRender=function(){f.apply(this,arguments);try{cxFields();const a=document.querySelector('#top .row2 .dsav');if(a&&!ui.view&&ui.tab==='jour'&&innerWidth<1000&&!cpageParam()&&!document.querySelector('.cxhb'))a.insertAdjacentHTML('beforebegin',`<button class="cxhb" data-a="calc" aria-label="Calculatrice">${N2(CXI,21)}</button>`)}catch(e){console.warn('cx',e)}}}
+{const f=postRender;postRender=function(){f.apply(this,arguments);try{cxFields();const a=document.querySelector('#top .row2 .dsav');if(a&&!ui.view&&!ui.inEsp&&ui.tab==='jour'&&innerWidth<1000&&!cpageParam()&&!document.querySelector('.cxhb'))a.insertAdjacentHTML('beforebegin',`<button class="cxhb" data-a="calc" aria-label="Calculatrice">${N2(CXI,21)}</button>`)}catch(e){console.warn('cx',e)}}}
 {const f=modal;modal=function(){const r=f.apply(this,arguments);try{cxFields()}catch(e){}return r}}
 {const f=vPlus;vPlus=function(){const h=f();const b=`<button data-a="calc" data-k=""><span>${N2(CXI,24)}</span>Calculatrice</button>`;const i=h.indexOf('<b>Mes outils</b>');if(i<0)return h;const j=h.indexOf('</div>',h.indexOf('<div class="n2rac">',i));return h.slice(0,j)+b+h.slice(j)}}
 {const f=srchMods;srchMods=function(){const L=f();L.push(['Calculatrice','calculer compter addition pourcentage tva ht ttc repartir partager euros francs cfa monnaie','calc','',1]);return L}}

@@ -101,12 +101,6 @@ function dsMaSemaine(){const c=ui.cal;const t=T();const d=c.d;const ws=wkStart(d
  <div class="dsdayh">${esc(dayLbl(d)==="Aujourd'hui"?"Aujourd’hui":fmtL(d))}</div>
  <div class="dsslots">${I.map(dsSlotRow).join('')||'<div class="muted" style="padding:10px 2px">Rien de prévu. Un temps libre est aussi un don.</div>'}</div>
  <div class="dslinks"><button data-a="calStep" data-k="-1">‹ Semaine d’avant</button><button data-a="calMode" data-k="mois">Le mois</button><button data-a="calStep" data-k="1">Semaine d’après ›</button></div><button class="dsfab" data-a="calAdd" data-k="${d}" aria-label="Ajouter à mon planning le ${esc(fmtS(d))}">+</button>`}
-{const f=vCal;vCal=function(){const c=ui.cal||(ui.cal={mode:'ma',d:T()});if(c.mode!=='ma'){const h=f();try{const sg=document.querySelector('#top .seg[aria-label="Échelle"]');if(sg&&!sg.querySelector('[data-k="ma"]'))sg.insertAdjacentHTML('afterbegin','<button data-a="calMode" data-k="ma">Ma semaine</button>')}catch(e){}return h}
- const h=f.call(this);/* garde l'en-tête d'origine (onglets Planning), remplace le contenu */
- try{const top=document.getElementById('top');const sg=top&&top.querySelector('.seg[aria-label="Échelle"]');if(sg){sg.querySelectorAll('.on').forEach(b=>b.classList.remove('on'));if(!sg.querySelector('[data-k="ma"]'))sg.insertAdjacentHTML('afterbegin','<button data-a="calMode" data-k="ma" class="on">Ma semaine</button>')}
-  const nav=top&&top.querySelector('.calnav b');if(nav)nav.textContent='Semaine du '+fmtS(wkStart(c.d))+' au '+fmtS(addD(wkStart(c.d),6));const h1=top&&top.querySelector('h1');if(h1)h1.textContent='Ma semaine';const kk=top&&top.querySelector('.sub');if(kk)kk.textContent=monLbl(c.d);if(sg)sg.classList.add('dshide');const cn=top&&top.querySelector('.calnav');if(cn)cn.classList.add('dshide');}catch(e){}
- return dsMaSemaine()}}
-
 /* ===== Mon profil (maquette écran 9) : qui je suis, sans rien compter ===== */
 function dsProfil(){const ph=(S.profile||{}).photo;const n=dsMe();const gen=/^(Un |Une |Le\/la |Le |La |Moi$)/.test(n);
  let H=[];try{H=hats()}catch(e){}let SV=[];try{SV=mySvc()}catch(e){}let C=[];try{C=cellsS().filter(cellIsIn)}catch(e){}
