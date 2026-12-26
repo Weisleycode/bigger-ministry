@@ -58,6 +58,8 @@ function cuSl(){try{for(const d of [T(),addD(T(),1)]){const i=cuInfo(d);if((egHs
 /* ---------- Communauté › Culte ---------- */
 A.cuCom=el=>{const d=el&&el.dataset&&/^\d{4}-\d\d-\d\d$/.test(el.dataset.d||'')?el.dataset.d:cuNext().d;ui.modal=null;ui.cpt='cu';ui.cpf='all';ui.cuCd=d;if(ui.view&&ui.view.type==='eglise')render();else{ui.tab='jour';ui.view={type:'eglise'};render()}scrollTo(0,0);cuPull(d,true)};NAV.push('cuCom');
 A.culte=A.cuCom;
+/* « Nouvelles », dans le menu de l'ordinateur, revient au fil de l'église */
+{const f=A.riverGo;A.riverGo=function(el){if(el.dataset.k==='eglise'&&ui.cpt==='cu'){ui.cpt='e';if(ui.view&&ui.view.type==='eglise'){render();scrollTo(0,0);return}}return f.apply(this,arguments)}}
 {const f=A.cpTab;A.cpTab=el=>{if(el.dataset.k==='cu')ui.cuCd=null;f(el)}}
 cpTabs=function(on){return `<div class="n2tabs n2cp" role="tablist" aria-label="Communauté">${[['e','Mon église'],['cu','Culte'],['r','Réseau'],['b','BIGGER']].map(([k,l])=>`<button role="tab" aria-selected="${k===on}" class="${k===on?'on':''}" data-a="cpTab" data-k="${k}">${l}</button>`).join('')}</div>`};
 {const f=vEglise;vEglise=function(){if(ui.cpt!=='cu')return f();const h=f(),v=document.querySelector('#top .dsvz');if(v)v.textContent='Ce que nous vivrons ensemble.';return h.replace(/<div class="cpmain n2cpm">[\s\S]*$/,()=>'<div class="cpmain n2cpm">'+cuPage()+'</div></div>')}}
