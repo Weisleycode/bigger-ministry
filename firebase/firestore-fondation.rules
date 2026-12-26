@@ -136,6 +136,22 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Qui parle au nom de l'église (26 déc. 2026, audit) : r = mp (ministre principal), ps (ministre), as (assistant), ad (administrateur).
+    // Le fil commun est ouvert à tous les membres : l'application ne croit une annonce signée, une validation ou une
+    // nomination que si son auteur figure ici. On s'y inscrit seulement si l'église nous a déjà donné cette charge :
+    // équipe désignée par le créateur de l'espace, ministre principal du serveur, ou Père de la vision.
+    function mpOf(c) { return isMember(c) && (isMpS(c) || (hasAcl(c) && request.auth.uid in aclDoc(c).get('mp', []))); }
+    match /pub/{c}/qui/{uid} {
+      allow read: if isMember(c);
+      allow create, update: if request.resource.data.keys().hasOnly(['n', 'r', 'by', 'at'])
+        && request.resource.data.n is string && request.resource.data.n.size() < 120
+        && request.resource.data.r is list && request.resource.data.r.size() <= 4
+        && request.resource.data.r.hasOnly(['mp', 'ps', 'as', 'ad'])
+        && request.resource.data.by == request.auth.uid && request.resource.data.at is int
+        && (isMember(c) && (mpOf(c) || (isStaff(c) && uid == request.auth.uid)));
+      allow delete: if isMember(c) && (mpOf(c) || church(c).owner == request.auth.uid || uid == request.auth.uid);
+    }
+
     // Messages privés (v90) : seuls les deux membres de la conversation lisent et écrivent.
     // Un message envoyé ne peut être ni modifié ni effacé.
     match /pub/{c}/dm/{cid}/m/{mid} {
@@ -229,7 +245,7 @@ service cloud.firestore {
     }
 
     // Demande de fonction : la personne demande, le ministre principal ou le Père accepte ou refuse.
-    // On ne devient pas responsable juste parce qu'on en a envie (Jessy, 15 déc.).
+    // On ne devient pas responsable juste parce qu'on en a envie.
     match /org/{s}/freq/{id} {
       allow read: if signed() && (resource.data.who == request.auth.uid || isFather(s) || hasAny(s, ['mp', 'admin']));
       allow create: if signed() && stamp() && request.resource.data.step == 'demande'

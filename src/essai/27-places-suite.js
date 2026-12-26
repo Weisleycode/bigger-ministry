@@ -37,9 +37,9 @@ A.n2serve=()=>{ui.modal=null;ui.view={type:'hats',serv:1};render();scrollTo(0,0)
 A.svOpen=el=>{ui.modal=null;ui.view={type:'hats',serv:1,k:el.dataset.k};render();scrollTo(0,0)};
 NAV.push('n2serve','svOpen');
 A.svAsk=el=>{const k=el.dataset.k;const m=svMe(k);ui.modal={type:'fnForm',k,l:m&&m.l==='equipe'?'adj':m?'resp':'equipe'};modal()};
-A.svL=el=>{const M=ui.modal;if(!M)return;M.why=val('fn_w');M.l=el.dataset.k;modal();const b=document.querySelector(`#modal [data-a="svL"][data-k="${M.l}"]`);if(b)b.focus()};
+A.svL=el=>{const M=ui.modal;if(!M)return;M.why=val('fn_w');M.l=el.dataset.k;modal();const b=document.querySelector(`#modal [data-a="svL"][data-k="${esc(M.l)}"]`);if(b)b.focus()};
 /* Le ministre principal ne se demande rien à lui-même : même chemin qu'avant, avec trace dans l'historique */
-A.svTake=()=>{const M=ui.modal;if(!M)return;ui.modal=null;const s=document.createElement('select');s.dataset.a2='hatLvl';s.dataset.k=M.k;s.innerHTML=`<option value="${M.l}" selected></option>`;s.hidden=true;document.body.append(s);s.dispatchEvent(new Event('change',{bubbles:true}));s.remove();modal()};
+A.svTake=()=>{const M=ui.modal;if(!M)return;ui.modal=null;const s=document.createElement('select');s.dataset.a2='hatLvl';s.dataset.k=M.k;s.innerHTML=`<option value="${esc(M.l)}" selected></option>`;s.hidden=true;document.body.append(s);s.dispatchEvent(new Event('change',{bubbles:true}));s.remove();modal()};
 {const f=A.fnSend;A.fnSend=function(){const c=document.getElementById('fn_ok');if(c&&!c.checked){formClr();formErr('Cochez la case pour envoyer.','#fn_ok');return}return f.apply(this,arguments)}}
 function svAskH(M){const k=M.k,l=M.l,m=svMe(k),mp=fnMpSelf();const L=['equipe','adj','resp'].filter(x=>!m||LRANK[x]>LRANK[m.l||'equipe']);
  return `<div class="gmt" id="svT">Ma place</div><div class="gmrx" role="group" aria-labelledby="svT">${L.map(x=>`<button data-a="svL" data-k="${x}" class="${x===l?'on':''}" aria-pressed="${x===l}">${LVLN[x]}</button>`).join('')}</div><input type="hidden" id="fn_l" value="${l}">
@@ -49,7 +49,7 @@ function svAskH(M){const k=M.k,l=M.l,m=svMe(k),mp=fnMpSelf();const L=['equipe','
 
 /* ---------- 2. Quitter un service soi-même ---------- */
 A.svQuit=el=>{ui.modal={type:'svQuit',k:el.dataset.k,mo:'depart'};modal()};
-A.svMo=el=>{if(ui.modal){ui.modal.mo=el.dataset.k;modal();const b=document.querySelector(`#modal [data-k="${ui.modal.mo}"]`);if(b)b.focus()}};
+A.svMo=el=>{if(ui.modal){ui.modal.mo=el.dataset.k;modal();const b=document.querySelector(`#modal [data-k="${esc(ui.modal.mo)}"]`);if(b)b.focus()}};
 function svQuitH(M){const k=M.k,m=svMe(k)||{};const autre=svTm(k).some(p=>p.l==='resp');
  return `<div class="dsital">Aucune justification n’est demandée. Merci pour ce que vous avez donné.</div><div class="gmrx" role="group" aria-label="Pourquoi">${[['depart','Je m’arrête de servir ici'],['changement','Je change d’équipe']].map(([v,t])=>`<button data-a="svMo" data-k="${v}" class="${M.mo===v?'on':''}" aria-pressed="${M.mo===v}">${t}</button>`).join('')}</div>
  <p class="svp1">${m.l==='resp'&&!autre?'Vous êtes responsable de cette équipe. Le ministre principal répondra à votre place jusqu’à ce que quelqu’un soit nommé. Parlez-lui avant, si vous le pouvez.':'Si vous êtes prévu(e) au planning, prévenez l’équipe pour que quelqu’un prenne le relais.'}</p>
@@ -84,7 +84,7 @@ function dueCards(){let h='';const D=dueL(),G=svGone(),M=dueMe().filter(x=>x.a.t
 DS_TODAY.push(['fnDue','Une date est à revoir ensemble',1],['fnGone','Un départ dans une équipe',0],['fnMyDue','Votre engagement dans un service',0]);
 {const f=fnInsert;fnInsert=function(){f();try{const m=document.getElementById('main'),v=ui.view;if(!m||FICHE||INSCR||m.querySelector('#fnDue,#fnGone,#fnMyDue'))return;if(!v&&ui.tab==='jour'||v&&v.type==='mdept'){const h=dueCards();if(h){const p=m.querySelector('.pins');if(p)p.insertAdjacentHTML('afterend',h);else m.insertAdjacentHTML('afterbegin',h)}}}catch(e){console.warn('due',e)}}}
 A.dueOpen=el=>{ui.modal={type:'due',key:el.dataset.k,v:'tenu'};modal()};
-A.dueV=el=>{const M=ui.modal;if(!M)return;M.mot=val('du_m');M.v=el.dataset.k;modal();const b=document.querySelector(`#modal [data-a="dueV"][data-k="${M.v}"]`);if(b)b.focus()};
+A.dueV=el=>{const M=ui.modal;if(!M)return;M.mot=val('du_m');M.v=el.dataset.k;modal();const b=document.querySelector(`#modal [data-a="dueV"][data-k="${esc(M.v)}"]`);if(b)b.focus()};
 function dueH(M,x){const a=x.a,v=M.v;return `<div class="n2kvs gmwh mtk">${n2Kv('Place',LVLN[a.l]+' · '+n2DeptN(x.k))}${a.st==='eng'?n2Kv('Engagement',a.engW||''):''}${a.accBy?n2Kv('Accompagné(e) par',a.accBy):''}${n2Kv('Date prévue',fmtL(x.d))}</div>
  <div class="gmt">Où en est-on ?</div><div class="gmrx" role="group" aria-label="Décision">${[['tenu',a.st==='eng'?'C’est tenu':'C’est terminé, tout va bien'],['temps','Donner plus de temps'],['place','Revoir sa place']].map(([k,t])=>`<button data-a="dueV" data-k="${k}" class="${v===k?'on':''}" aria-pressed="${v===k}">${t}</button>`).join('')}</div>
  ${v==='temps'?`<label class="n2in2">Jusqu’au<input id="du_d" type="date" min="${addD(T(),1)}" value="${addD(T(),30)}"></label>`:''}

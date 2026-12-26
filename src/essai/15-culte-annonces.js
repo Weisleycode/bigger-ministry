@@ -90,7 +90,7 @@ function isMinistreC(){if(ME&&ME.real)return accRoles().some(r=>MINK.includes(r)
 {const f=seesAud;seesAud=function(aud){if(aud==='minonly')return isMinistreC();return f(aud)}}
 AUDL.minonly='Les ministres seulement';
 
-/* ---------- v114 : annonces réservées protégées par le serveur (Jessy, 15 déc. 19 h 15) ----------
+/* ---------- v114 : annonces réservées protégées par le serveur ----------
    « Ministres seulement » → pub/{c}/annmin ; « Ministres et responsables » → pub/{c}/annmr.
    Le serveur ne les donne qu’aux personnes de la liste pub/{c}/acl/aud (min, mr), tenue par le
    ministre principal (ou l’administrateur sur son instruction). Plus de copie dans le fil ouvert. */
@@ -144,7 +144,7 @@ function aclCard(){if(!aclCan())return '';const P=(S._aclPpl||{}).L;
  if(!P)return `<section class="card" id="aclCard">${head}<p class="small">Chargement des membres…</p></section>`;
  const D=aclDraft();const a=S.acl;
  const lbl={'':'Église',mr:'Resp.',min:'Ministre'};
- const rows=P.map(p=>{const v=D[p.uid]||'';return `<div class="sl" style="flex-wrap:wrap;align-items:center;gap:6px"><span style="flex:1 1 160px;min-width:0"><b>${esc(p.n)}</b>${p.mp?' <span class="tag">ministre principal</span>':p.ps?' <span class="tag">se déclare ministre</span>':p.lv?' <span class="tag">place de responsable</span>':''}</span><span class="seg light" role="group" aria-label="Public de ${esc(p.n)}">${['','mr','min'].map(k=>`<button class="${v===k?'on':''}" data-a="aclSet" data-u="${p.uid}" data-k="${k}">${lbl[k]}</button>`).join('')}</span></div>`}).join('');
+ const rows=P.map(p=>{const v=D[p.uid]||'';return `<div class="sl" style="flex-wrap:wrap;align-items:center;gap:6px"><span style="flex:1 1 160px;min-width:0"><b>${esc(p.n)}</b>${p.mp?' <span class="tag">ministre principal</span>':p.ps?' <span class="tag">se déclare ministre</span>':p.lv?' <span class="tag">place de responsable</span>':''}</span><span class="seg light" role="group" aria-label="Public de ${esc(p.n)}">${['','mr','min'].map(k=>`<button class="${v===k?'on':''}" data-a="aclSet" data-u="${esc(p.uid)}" data-k="${k}">${lbl[k]}</button>`).join('')}</span></div>`}).join('');
  const nMin=Object.values(D).filter(v=>v==='min').length,nMr=Object.values(D).filter(v=>v==='mr').length;
  return `<section class="card" id="aclCard">${head}<div class="small" style="margin:6px 0">${a?'Liste en service · mise à jour le '+new Date(a.at).toLocaleDateString('fr-FR'):'<b>Liste pas encore faite</b> : on a pré-coché les ministres et responsables déclarés. Vérifiez avant d’enregistrer.'}</div>${rows}<div class="small" style="margin-top:8px">${nMin} ministre(s) · ${nMr} responsable(s). « Ministre » reçoit les deux types d’annonces ; « Resp. » reçoit seulement « Ministres et responsables ».</div>${aclAdm()&&!iAmMp()?`<label class="f">Sur instruction de</label><input id="aclInstr" value="${esc(ui.aclInstr||'')}" placeholder="Nom du ministre principal">`:''}<div class="row2" style="margin-top:8px"><button data-a="aclSave">Enregistrer la liste</button></div><p class="small" style="margin-top:6px">Pour une seule personne, utilisez plutôt les messages privés.</p></section>`}
 Object.assign(A,{

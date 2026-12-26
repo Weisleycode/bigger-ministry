@@ -12,14 +12,14 @@ const APT=[['apotre','Apôtre'],['prophete','Prophète'],['prophete','Prophétes
 const apMt=x=>x.t||(APM[x.m]||[''])[0];
 var apR={on:0,org:null,calls:[],mine:null,at:0,busy:0};
 const apReal=()=>!!(ME&&ME.real);
-function apPere(){return apReal()?!!(apR.org&&apR.org.father&&apR.org.father===myUid()):WHOK==='apotre-franck'}
+function apPere(){return apReal()?!!(apR.org&&apR.org.father&&apR.org.father===myUid()):WHOK==='apotre-gabriel'}
 const apLead=()=>apPere()||iMpX();
 /* Démonstration : personnes inventées */
 function apD(){if(!S.apDemo){const n=Date.now();S.apDemo={calls:[{u:'demo-naomi',n:'Sœur Naomi',m:'evangeliste',w:'Depuis deux ans, je ne peux pas m’empêcher de parler de Jésus dans mon quartier. Je voudrais être accompagnée pour discerner.',st:'dit',at:n-864e5},{u:'demo-jonas',n:'Frère Jonas',m:'',w:'Je ressens un appel, je ne sais pas encore lequel.',st:'chemin',who:'Pasteur Élie',mot:'Prenons le temps, un rendez-vous par mois.',at:n-20*864e5}],
  consec:[{id:'d1',u:'d1',n:'Élie',t:'Pasteur',m:'pasteur',par:'le Père de la vision',d:'2019-06-16',lieu:'',etat:'confirme'},{id:'d2',u:'d2',n:'Noé',t:'Évangéliste',m:'evangeliste',par:'Pasteur Samuel',d:'2015-09-06',lieu:'Lyon',etat:'declare'}],mine:null}}return S.apDemo}
 const apCalls=()=>{if(!apLead())return [];const C=new Set(apCons().filter(x=>x.etat==='confirme'&&x.u).map(x=>x.u));return (apReal()?apR.calls:apD().calls).filter(x=>!C.has(x.u))};
 /* Dans la démonstration, le ministre principal est celui de l'église choisie */
-const apMpD=()=>apReal()?'':WHOK==='apotre-lysia'?'Apôtre Lysia':'Pasteur Thierry';
+const apMpD=()=>apReal()?'':WHOK==='apotre-clarisse'?'Apôtre Clarisse':'Pasteur Matthias';
 const apCons=()=>(apReal()?Object.values(S.consec||{}):apD().consec).slice().sort((a,b)=>String(a.n).localeCompare(String(b.n),'fr'));
 const apMine=()=>apReal()?apR.mine:apD().mine;
 const apMyC=()=>{const u=myUid();return apCons().find(x=>x.u&&(x.u===u||!apReal()&&x.u==='moi'))||null};
@@ -89,7 +89,7 @@ A.mins=()=>{ui.modal=null;ui.view={type:'mins'};render();scrollTo(0,0)};NAV.push
 A.apOpen=el=>{const k=el.dataset.k;ui.modal={type:'apMin',id:k,note:null};modal();const x=apCons().find(y=>y.id===k);if(x&&apReal()&&x.u&&apPere())fsReq('GET','people/'+encodeURIComponent(x.u)+'/ministry/'+encodeURIComponent(chCode())).then(j=>{const e=document.getElementById('ap_note');if(e&&ui.modal&&ui.modal.id===k&&!e.value)e.value=j?apRead(j).note||'':''}).catch(()=>{})};
 A.apNote=async()=>{const M=ui.modal,x=M&&apCons().find(y=>y.id===M.id);if(!x||!apPere())return;const t=val('ap_note').trim().slice(0,3000);if(apReal()){try{await fsReq('PATCH','people/'+encodeURIComponent(x.u)+'/ministry/'+encodeURIComponent(chCode()),fsDoc({father:myUid(),note:t,allow:[],at:Date.now()}))}catch(e){apErr();return}}else{const D=apD();D.note=D.note||{};D.note[x.id]=t;save()}ui.modal=null;modal();toast('Fiche enregistrée.')};
 A.apCall=el=>{const x=apCalls().find(y=>y.u===el.dataset.k);if(!x)return;ui.modal={type:'apCall',u:x.u,v:x.st==='parler'?'parler':'chemin',who:x.who||'',mot:x.st==='dit'?'':x.mot||''};modal()};
-A.apV=el=>{const M=ui.modal;if(!M)return;M.mot=val('ap_mot');const w=document.getElementById('ap_who');if(w)M.who=w.value;M.v=el.dataset.k;modal();const b=document.querySelector(`#modal [data-a="apV"][data-k="${M.v}"]`);if(b)b.focus()};
+A.apV=el=>{const M=ui.modal;if(!M)return;M.mot=val('ap_mot');const w=document.getElementById('ap_who');if(w)M.who=w.value;M.v=el.dataset.k;modal();const b=document.querySelector(`#modal [data-a="apV"][data-k="${esc(M.v)}"]`);if(b)b.focus()};
 A.apCallOk=async()=>{const M=ui.modal;if(!M||M.busy)return;const x=apCalls().find(y=>y.u===M.u);if(!x)return;formClr();const who=M.v==='chemin'?val('ap_who').trim():'',mot=val('ap_mot').trim();if(M.v==='chemin'&&!who){formErr('Qui va cheminer avec cette personne ?','#ap_who');return}
  const o={st:M.v,who,mot:mot.slice(0,1400),at:Date.now()};if(apReal()){M.busy=1;try{await fsReq('PATCH',apP('call/'+encodeURIComponent(x.u))+'?'+['st','who','mot','at','by'].map(k=>'updateMask.fieldPaths='+k).join('&'),fsDoc({...o,by:myUid()}))}catch(e){M.busy=0;apErr();return}}
  Object.assign(x,o);ui.modal=null;save();render();toast(x.n+' verra votre réponse.')};
