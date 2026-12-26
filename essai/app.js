@@ -2942,7 +2942,7 @@ function entrySignin(m){return `<h2>Me connecter</h2><p class="lead" style="marg
 Object.assign(A,{
  attOk:el=>attAnswer(el,1),attNo:el=>attAnswer(el,0),
  entSignin:async()=>{const em=val('si_em').trim().toLowerCase(),pw=(document.getElementById('si_pw')||{}).value||'';if(!em){formErr('Écrivez votre adresse e-mail','si_em');return}if(!pw){formErr('Écrivez votre mot de passe','si_pw');return}formClr();if(!CLOUD_OK){toast('Ouvrez le site '+SITE);return}toast('Connexion…');try{await pwAuth('login',em,pw)}catch(e){const k=String(e.message||'');formErr(/INVALID_LOGIN|INVALID_PASSWORD/.test(k)?'Adresse ou mot de passe incorrect. Vérifiez l’adresse, ou touchez « Mot de passe oublié ».':/EMAIL_NOT_FOUND/.test(k)?'Aucun compte avec cette adresse : revenez en arrière et choisissez « Je rejoins mon église » ou « Je crée l’espace de mon église ».':fbMsg(k),/PASSWORD|LOGIN/.test(k)?'si_pw':'si_em');return}try{localStorage.setItem('bm-last-email',em)}catch(e){}
-  let d=null;try{d=fsRead(await fsReq('GET','users/'+authGet().uid+'/states/reel'))}catch(e){}
+  let d=null;try{d=await ppState()}catch(e){}
   if(d&&d.json){try{const S2=JSON.parse(d.json);if(S2.realProf){S2.loginDone=1;localStorage.setItem('bm-real',JSON.stringify(S2.realProf));localStorage.setItem('bm-proto-v2-reel',JSON.stringify(S2));localStorage.setItem('bm-synced-bm-proto-v2-reel','1');location.replace(location.pathname+'?_v='+Date.now());return}}catch(e){}}
   {const r=regOf();if(r&&!r.remote&&!r.pushed){ui.modal.creating=1;toast('Vous êtes connecté(e). Terminez la création de « '+r.name+' » : vérifiez votre profil puis « Créer mon compte ».')}else toast('Vous êtes connecté(e). Aucune église n’est encore reliée à ce compte : rejoignez-la avec son code.')}ui.modal.i=1;modal();setTimeout(()=>{const x=document.getElementById('lg_em');if(x)x.value=em},50)},
  entForgot:async()=>{const em=val('si_em').trim().toLowerCase();if(!em){formErr('Écrivez d’abord votre adresse e-mail, puis touchez à nouveau « Mot de passe oublié »','si_em');return}try{await pwReset(em);toast('E-mail envoyé : suivez le lien pour choisir un nouveau mot de passe')}catch(e){toast(fbMsg(e.message))}}
@@ -4949,11 +4949,9 @@ function dsPour(m){const L=[];const t=m.querySelector('#dsToday');
  const al=m.querySelector('.alban');if(al)L.push({t:/urgence/i.test(al.textContent)?'Une urgence pastorale':'Une alerte de prière',a:'data-a="alerts"',l:/urgence/i.test(al.textContent)?'Voir':'Prier',u:1});
  ban('.dmban','Un message pour vous','data-a="dm"');ban('.regtodo');
  if(t)t.querySelectorAll('.dsl').forEach(b=>L.push({t:b.querySelector('.t').textContent,a:`data-a="dsGo" data-k="${esc(b.dataset.k)}"`,l:'Voir',u:!!b.querySelector('.u')}));
- const now=new Date().toTimeString().slice(0,5);dsAgenda(T(),T()).filter(x=>x.src!=='tk'&&(!x.time||x.time>=now)).filter((x,i)=>i<2||innerWidth<1000&&['culte','evt'].includes(x.kind)).forEach(x=>L.push({ti:x.title,eg:['culte','evt'].includes(x.kind),p:(x.time||'')>='17:00'?'Ce soir':'Aujourd’hui',s:x.time?hm(x.time):'Dans mon agenda',g:(x.time||'')>='17:00'?'night':'dawn',t:x.title+(x.time?(x.time>='17:00'?', ce soir ':', ')+hm(x.time):''),a:dsAct(x),l:'Voir'}));
- if(innerWidth<1000)return dsPourTel(L);
- if(!L.length)return '';const V=L.slice(0,3);const more=L.length>3;
- return `<section class="n2pour" id="dsToday"><h2><span>Pour vous aujourd’hui</span>${more?`<button class="dslk" data-a="dsEsp" data-r="${isMem()?'':ui.role}" data-k="${isMem()?'moi':''}" data-esp="${isMem()?'vie':'r:'+ui.role}">La suite →</button>`:''}</h2>${V.map(x=>`<button class="dsl" ${x.a}><span class="d${x.u?' u':''}"></span><span class="t">${esc(x.t)}</span><span class="go">${x.l} →</span></button>`).join('')}</section>`}
-/* Téléphone : la grande case montre tour à tour l'urgence, ce qui vient et le verset du jour ; l'urgence passe en premier et reste plus longtemps.
+ const now=new Date().toTimeString().slice(0,5);dsAgenda(T(),T()).filter(x=>x.src!=='tk'&&(!x.time||x.time>=now)).filter((x,i)=>i<2||['culte','evt'].includes(x.kind)).forEach(x=>L.push({ti:x.title,eg:['culte','evt'].includes(x.kind),p:(x.time||'')>='17:00'?'Ce soir':'Aujourd’hui',s:x.time?hm(x.time):'Dans mon agenda',g:(x.time||'')>='17:00'?'night':'dawn',t:x.title+(x.time?(x.time>='17:00'?', ce soir ':', ')+hm(x.time):''),a:dsAct(x),l:'Voir'}));
+ return dsPourTel(L)}
+/* La grande case montre tour à tour l'urgence, ce qui vient et le verset du jour ; l'urgence passe en premier et reste plus longtemps.
    Ce qui attend une réponse est en lignes dessous : trois au plus, une par sujet ; la dernière déplie tout le reste sur place. Les rendez-vous sont dans « Ma journée ». */
 const dsVers=()=>{const v=verseOfDay();return dsPic('green','',`<span class="dsin"><span class="dspill n2in"><span class="dot"></span>Verset du jour</span><span class="dstt">«\u00a0${esc(v[1].trim())}\u00a0»</span><span class="dsst">${esc(v[0])}</span></span>`,'n2une n2jour n2vers','data-a="tab" data-k="bible"')};
 function dsPourTel(L){const ug=L.find(y=>y.u&&!y.ti);const W=dsAtt(L.filter(y=>!y.ti&&y!==ug));
@@ -6059,6 +6057,68 @@ DS_TODAY.push(['apNeuf','Un appel ou un ministre vous attend',1],['apRep','Une r
  return `<div class="n2full n2in1"><div class="n2grp">${n2Row('data-a="mins"','La direction et les ministres',(G.mp&&G.mp.n)||'consécrations, appels confiés',{dot:apCalls().some(y=>y.st==='dit')})}${n2Row('data-a="govGo" data-k="dec"','Les décisions',x?x.n+(x.p?', '+x.p:''):'qui a décidé, et quand')}${n2Row('data-a="govGo" data-k="org"','Notre organisation',m?GOVM[m].t:'à choisir',{dot:!m&&govCan()})}${n2Row('data-a="regles" data-k="gouvernance"','Comment ça marche ?','')}</div></div>`}}
 A.govGo=el=>{ui.view={type:'gov',s:el.dataset.k};render();scrollTo(0,0)};NAV.push('govGo');
 {const f=postRender;postRender=function(){f.apply(this,arguments);const v=ui.view;if(v&&(v.type==='gov'||v.type==='mins'||v.type==='appel'))document.querySelectorAll('#main>section.card').forEach(c=>{if(v.type!=='gov'||v.s||/Aucune demande en attente/.test(c.textContent))c.remove()})}}
+/* ==========================================================================
+   Partout pareil (26 déc. 2026) : ce qui était caché se voit tout de suite
+   (se connecter, Mon appel), et l'Accueil de l'ordinateur donne les mêmes
+   informations que celui du téléphone.
+   ========================================================================== */
+const ppIn=()=>!!(ME&&ME.real);
+
+/* La copie d'essai lit l'espace réel, mais range ses changements à part :
+   rien de ce qu'on essaie ici ne modifie l'application en service. */
+{const f=stateKey;stateKey=function(){const k=f();return /\/states\/reel$/.test(k)?k+'-essai':k}}
+async function ppState(){const u='users/'+authGet().uid+'/states/';let d=null;try{d=fsRead(await fsReq('GET',u+'reel-essai'))}catch(e){if(e.code&&e.code!==404)throw e}return d&&d.json?d:fsRead(await fsReq('GET',u+'reel'))}
+/* Connecté(e), mais encore devant les exemples : ouvrir le vrai espace */
+let ppBusy=0;
+async function ppOpen(quiet){if(ppIn()||ppBusy||!CLOUD_OK||!signedIn())return false;ppBusy=1;
+ try{const d=await ppState();const S2=d&&d.json?JSON.parse(d.json):null;
+  if(S2&&S2.realProf){S2.loginDone=1;localStorage.setItem('bm-real',JSON.stringify(S2.realProf));localStorage.setItem('bm-proto-v2-reel',JSON.stringify(S2));localStorage.setItem('bm-synced-bm-proto-v2-reel','1');location.replace(location.pathname+'?_v='+Date.now());return true}
+  if(!quiet){ui.modal={type:'ppNo'};modal()}}
+ catch(e){if(!quiet)toast('Votre espace n’a pas pu s’ouvrir. Vérifiez internet, puis réessayez.')}
+ finally{ppBusy=0}return false}
+A.ppMine=()=>{toast('J’ouvre votre espace…');ppOpen()};
+{const f=A.clPw;A.clPw=async function(){await f.apply(this,arguments);await ppOpen()}}
+{const f=modal0;modal0=function(){if(ui.modal&&ui.modal.type==='ppNo'){document.getElementById('modal').innerHTML=`<div class="ov" data-a="ovClose"><div class="sheet n2sheet" role="dialog" aria-modal="true" aria-label="Relier mon église"><span class="n2grip"></span><h2 class="n2t">Vous êtes connecté(e)</h2><div class="dsital">Ce compte n’est encore relié à aucune église.</div><button class="n2btn nv" data-a="ppJoin" data-k="join">Rejoindre mon église</button><button class="n2btn ol" data-a="ppJoin" data-k="create">Créer l’espace de mon église</button><button class="dslk n2all" data-a="close">Plus tard</button></div></div>`;return}f()}}
+A.ppJoin=el=>{ui.modal={type:'login',i:0};A.entGo(el)};
+/* À l'ouverture sans profil d'exemple dans l'adresse */
+setTimeout(()=>{if(!FICHE&&!INSCR&&!new URLSearchParams(location.search).get('p'))ppOpen(true)},400);
+
+/* ---------- Me connecter : un seul geste, droit sur « Mon compte » ---------- */
+A.ppCo=()=>{ui.modal=null;ui.view=null;A.settings?A.settings({dataset:{}}):(ui.view={type:'settings'},render());
+ const go=n=>{const c=document.querySelector('#cloud')||[...document.querySelectorAll('#main section.card')].find(x=>/^\s*Mon compte/.test((x.querySelector('h2')||{}).textContent||''));if(c){const i=c.querySelector('input');if(i)i.focus({preventScroll:true});scrollTo({top:c.getBoundingClientRect().top+scrollY-12,behavior:'instant'})}else if(n)setTimeout(()=>go(n-1),120)};setTimeout(()=>go(5),180)};
+NAV.push('ppCo');
+const ppCoRow=()=>ppIn()?'':signedIn()?n2Row('data-a="ppMine"','Ouvrir mon espace','vous regardez les exemples',{dot:1}):n2Row('data-a="ppCo"','Me connecter','vous regardez les exemples',{dot:1});
+
+/* En haut de Plus, et dans Messages tant qu'on regarde les exemples */
+{const f=postRender;postRender=function(){f.apply(this,arguments);try{
+ const m=document.getElementById('main');if(!m||FICHE||INSCR)return;
+ if(ui.view&&ui.view.type==='plus'&&!ppIn()&&!m.querySelector('.ppco')){const s=m.querySelector('.n2plus,.n2full')||m;const q=[...s.children].find(x=>x.matches('.n2grp'));const h=`<div class="n2grp ppco">${ppCoRow()}</div>`;const t=[...s.children].find(x=>/^\s*Mes outils/.test(x.textContent));if(t)t.insertAdjacentHTML('beforebegin',h);else if(q)q.insertAdjacentHTML('beforebegin',h)}
+ if(!ppIn())m.querySelectorAll('.n2note').forEach(n=>{if(/Conversations d’exemple/.test(n.textContent)&&!n.querySelector('button'))n.insertAdjacentHTML('beforeend',` <button class="dslk" data-a="${signedIn()?'ppMine':'ppCo'}">${signedIn()?'Ouvrir mon espace':'Me connecter'} →</button>`)});
+ const b=m.querySelector('.n2foot [data-a="updMan"]');if(b&&window.caches)caches.keys().then(k=>{const x=k.map(y=>y.match(/^bm-essai-v(\d+)/)).find(Boolean);if(x&&b.isConnected)b.textContent='Version d’essai '+x[1]}).catch(()=>{})
+ }catch(e){console.warn('pp',e)}}}
+
+/* Le menu de ma photo : me connecter, mon appel */
+{const f=modal0;modal0=function(){f();if(!(ui.modal&&ui.modal.type==='dsAvm'))return;const p=document.querySelector('#modal [data-a="dsProfil"]');if(!p)return;const row=(a,t,s,d)=>`<button class="n2l" data-a="${a}"><span><b>${t}</b><small>${s}</small></span>${d?'<i class="dot"></i>':'<span class="ar">→</span>'}</button>`;const a=apMine(),c=apMyC();
+ p.insertAdjacentHTML('afterend',row('appel','Mon appel',c?'ma consécration':a?'ce que j’ai confié':'le confier, en privé'));
+ if(!ppIn())p.insertAdjacentHTML('beforebegin',row(signedIn()?'ppMine':'ppCo',signedIn()?'Ouvrir mon espace':'Me connecter','vous regardez les exemples',1))}}
+
+/* Mon appel : aussi dans Plus › Moi, et dans Mon quotidien */
+{const f=menuSheet;menuSheet=function(){let h=f();if(h.includes('data-a="appel"'))return h;const i=h.indexOf('data-k="priv"');const j=i>0?h.lastIndexOf('<button class="mtile"',i):-1;if(j<0)return h;return h.slice(0,j)+`<button class="mtile" data-a="appel" data-k=""><span class="mti">${SVG('<path d="M12 21v-9"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 15c0-3-2.4-5-6-5 0 3.400 2.400 5 6 5z"/>')}</span><span class="mtl">Mon appel</span></button>`+h.slice(j)}}
+{const f=dsQuot;dsQuot=function(){return f().replace(/<\/div>$/,n2Row('data-a="appel"','Mon appel',apMyC()?'ma consécration':'le confier, en privé')+'</div>')}}
+
+/* ---------- L'Accueil de l'ordinateur : la même grande case, les mêmes lignes ---------- */
+{const f=csHome;csHome=function(jr){const s=jr.querySelector('#dsToday');const sl=s&&s.querySelector('.n2sl'),dt=s&&s.querySelector('.n2dt');const at=b=>[...b.attributes].filter(x=>/^data-/.test(x.name)).map(x=>`${x.name}="${esc(x.value)}"`).join(' ');const L=s?[...s.querySelectorAll('.dsl,.n2all')].map(b=>b.matches('.n2all')?`<button class="dslk" ${at(b)}>Réduire</button>`:b.matches('.n2et')?csLn(at(b),'Et aussi',b.querySelector('.t').textContent.replace(/^\s*Et aussi\s*/,'')):csLn(at(b),b.querySelector('.t').textContent)):[];
+ const une=sl?`<div class="cs csw ppune" data-cs="une">${sl.outerHTML}${dt?dt.outerHTML:''}</div>`:'';
+ if(s)s.remove();f(jr);
+ const u=jr.querySelector('.n2une');if(une&&u)u.outerHTML=une;
+ const b=jr.querySelector('[data-cs="jour"] .csb');if(b&&L.length){const n=b.querySelector('.csno');if(n)n.remove();b.insertAdjacentHTML('afterbegin',L.join(''))}
+ /* Huit lignes au plus : la suite est dans l'agenda */
+ if(b){const R=[...b.children];if(R.length>8){R.slice(7).forEach(x=>x.remove());b.insertAdjacentHTML('beforeend',csL('Tout voir','data-a="p5plan"'))}}
+ const w=jr.querySelector('[data-cs="heure"] .mtl');if(w&&sl)w.remove()}}
+
+/* Une fenêtre se ferme dès qu'on y choisit une page */
+document.addEventListener('click',e=>{const M=ui.modal;if(!M||M.type!=='dsAvm')return;const b=e.target.closest&&e.target.closest('#modal [data-a]');if(b&&!['ovClose','close'].includes(b.dataset.a)&&(!e.target.closest('.sheet')||b.closest('.sheet')))ui.modal=null},true);
+{const f=A.dsProfil;A.dsProfil=function(){ui.modal=null;return f.apply(this,arguments)}}
 /* Fin de l'application : premier affichage, puis fermeture du bloc ouvert dans 01-socle.js. Toujours en dernier. */
 setTimeout(()=>{try{render()}catch(e){}},0);
 }
