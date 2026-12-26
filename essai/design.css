@@ -307,7 +307,7 @@ html[data-ds] .dsopt .b{width:38px;height:38px;border-radius:12px;background:var
 html[data-ds] .dsopt .b svg{width:20px;height:20px}
 html[data-ds] .dsopt .grow{flex:1}
 html[data-ds] .dsopt .add{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--navy);display:grid;place-items:center;color:var(--navy);font-weight:700}
-html[data-ds] #tabs:has(button:nth-child(6)) button{font-size:10.5px!important;letter-spacing:-.01em}
+@media (max-width:999px){html[data-ds] #tabs:has(button:nth-child(6)) button{font-size:10.5px!important;letter-spacing:-.01em}}
 /* ===== Ordinateur : mise en page éditoriale ===== */
 @media(min-width:1000px){
  html[data-ds] #main>#dsJr,html[data-ds] #main>#dsToday,html[data-ds] #main>.dsmorebtn,html[data-ds] #main>#dsEvL,html[data-ds] #main>.dspwrap,html[data-ds] #main>.dsslots,html[data-ds] #main>.dsweek,html[data-ds] #main>.dsdayh,html[data-ds] #main>.dslinks,html[data-ds] #main>.dsev-page{column-span:all}
@@ -1100,7 +1100,7 @@ html[data-ds] .ert>b{display:block;font-size:16.5px;font-weight:600;line-height:
 html[data-ds] .erst{margin:8px 0 -4px}
 html[data-ds] .era{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;font-style:normal;font-weight:600;font-size:14.5px;background:#FBE5E0;color:#8E3524}
 html[data-ds] .ercs .csb .csln:first-child{border-top:0}
-@media (max-width:999px){html[data-ds][data-ds] :where(.erbx .cs button,.erbx button.cs,.eras button){all:unset;box-sizing:border-box;cursor:pointer}}
+@media (max-width:999px){html[data-ds][data-ds] :where(.erbx .cs button,.erbx button.cs,.eras button,.era0 button){all:unset;box-sizing:border-box;cursor:pointer}}
 @media (min-width:1000px){html[data-ds] .ertop{grid-template-columns:1.35fr 1fr}html[data-ds] .ertop.er1{grid-template-columns:1fr}html[data-ds][data-ds] .erh{min-height:262px}html[data-ds] .erh .dstt{font-size:32px}html[data-ds][data-ds] .erh .dsin{left:26px;right:26px;bottom:24px}html[data-ds] .ercs{grid-template-columns:repeat(4,minmax(0,1fr))}html[data-ds] .ergr{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}html[data-ds][data-ds] #main .ert:hover{border-color:color-mix(in srgb,#C9A227 60%,var(--line))}}
 @media (min-width:1000px) and (max-width:1300px){html[data-ds] .ercs{grid-template-columns:1fr 1fr}html[data-ds] .ergr{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){html[data-ds][data-ds] #main .ert{transition:none}}
@@ -1166,3 +1166,29 @@ html[data-ds][data-ds] #main .errs a.btn.wa{background:transparent;color:var(--i
 html[data-ds][data-ds] #main .erlf .erpr.er1l{flex-wrap:nowrap}html[data-ds] .erlf .erpr.er1l>:nth-child(2){flex:1 1 auto!important}html[data-ds] .erlf .erpr.er1l>:nth-child(3){margin-left:0}
 html[data-ds] .ercm{display:flex;flex-wrap:wrap;gap:10px 18px;margin:14px 0}html[data-ds] .ercm span{display:inline-flex;align-items:center;gap:9px;font-size:16px;font-weight:500}
 html[data-ds][data-ds] #main .erse{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}html[data-ds] .erse>.row2{justify-content:flex-start}html[data-ds] .ersi{flex:none}html[data-ds][data-ds] #main>.ersn{margin-bottom:14px}
+/* Une seule organisation : le bandeau, les images devant les lignes, les tuiles */
+html[data-ds] #main>.ouba{column-span:all;margin:4px 0 16px}html[data-ds] .ouba .erban{min-height:92px}html[data-ds] .erban>i.oupf{font-style:normal;font-weight:700;font-size:17px;border-radius:50%;width:54px;height:54px}
+html[data-ds] .ouic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;color:var(--navy);background:color-mix(in srgb,#5B8CC0 18%,var(--card))}
+html[data-ds] .ouic.y{background:color-mix(in srgb,#D9B23C 26%,var(--card))}html[data-ds] .ouic.r{background:color-mix(in srgb,#D66A5E 20%,var(--card))}html[data-ds] .ouic.g{background:color-mix(in srgb,#6FA36B 22%,var(--card))}html[data-ds] .ouic.v{background:color-mix(in srgb,#9B7BC4 20%,var(--card))}html[data-ds] .ouic.n{background:var(--soft)}
+html[data-ds][data-ds] #main .trow:has(>.ouic){display:flex;align-items:center!important;gap:13px;padding:12px 0;background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important}html[data-ds] #main .trow:has(>.ouic) b{font-size:16.5px}html[data-ds] #main .trow:has(>.ouic) .small{font-size:15px}
+html[data-ds][data-ds] #main .oufo{display:flex;align-items:center;gap:13px}html[data-ds] .oufo>span:not(.chev){flex:1;min-width:0}
+html[data-ds] #main .sl:has(>.ouic){display:flex;align-items:center;gap:12px}
+html[data-ds][data-ds] #main .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;column-span:all}
+html[data-ds][data-ds] #main .tile.outl{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:148px;height:auto;margin:0;padding:15px;border-radius:20px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 18px rgba(26,42,60,.045);position:relative}html[data-ds] .outl>.bar{display:none}html[data-ds] .outl>.ouic{width:42px;height:42px;border-radius:13px;margin-bottom:auto}html[data-ds] #main .outl>span:not(.ts):not(.tb):not(.bar){font-size:16.5px;font-weight:600;margin-top:14px;padding:0!important}html[data-ds] #main .outl>.ts{font-size:14.5px;color:var(--mute);white-space:normal;-webkit-line-clamp:2}
+html[data-ds] #main>.tile.outl{column-span:all;min-height:0;margin:0 0 12px}
+html[data-ds] #main .ert{position:relative}html[data-ds] .oudt{position:absolute;top:18px;right:16px}
+html[data-ds] .frow>svg{box-sizing:border-box;width:40px;height:40px;padding:9px;border-radius:12px;background:color-mix(in srgb,#5B8CC0 18%,var(--card));color:var(--navy)}
+@media (min-width:1000px){html[data-ds] .ouba .erban{min-height:116px}html[data-ds][data-ds] #main .tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}}
+@media (min-width:1000px) and (max-width:1300px){html[data-ds][data-ds] #main .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+html[data-ds][data-ds] #main .card>h2:has(>svg:first-child){justify-content:flex-start;gap:10px;text-align:left}
+/* Les pages d'un service : de vraies cases, deux par ligne à l'ordinateur */
+html[data-ds][data-ds] #main .ouba~.n2soft{max-width:none;display:grid;gap:14px;align-items:start}html[data-ds][data-ds] #main .ouba~.n2soft>section.card{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:24px!important;padding:18px!important;margin:0;min-width:0}
+@media (min-width:1000px){html[data-ds][data-ds] #main .ouba~.n2soft{grid-template-columns:repeat(2,minmax(0,1fr))}html[data-ds][data-ds] #main .ouba~.n2soft>section.card{padding:22px 24px!important}html[data-ds][data-ds] #main .ouba~.n2soft>section.card:only-child{grid-column:1/-1}}
+/* Lisibilité du bandeau, et lignes au téléphone */
+html[data-ds][data-ds] .erban .dsov{position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,40,66,.5),rgba(20,40,66,.26) 60%,rgba(20,40,66,0))}html[data-ds] .erban>b{text-shadow:0 1px 6px rgba(10,20,34,.45)}
+html[data-ds][data-ds] #main a.btn.wa{background:transparent;color:var(--ink);border:1px solid var(--line)}
+html[data-ds] #main .erbx .cs+.ergr,html[data-ds] #main .n2full .era0+.ergr{margin-top:16px}
+@media (max-width:599px){html[data-ds][data-ds] #main .erlf .rrow .rdv .when,html[data-ds][data-ds] #main .erlf section.n2one .rdv .when{min-width:88px!important}
+html[data-ds][data-ds] #main .erlf .rrow:has(>.rdv+a){flex-wrap:wrap}html[data-ds][data-ds] #main .erlf .rrow:has(>.rdv+a)>.rdv{flex:1 1 100%}
+html[data-ds] #main .sl:has(>.ouic){flex-wrap:wrap}html[data-ds] #main .sl>.ouic+button{flex:1 1 calc(100% - 60px)!important;text-align:left;justify-content:flex-start}html[data-ds] #main .sl>.ouic+button+button{margin-left:50px}}
+html[data-ds] #main .era0+.ergr{margin-top:16px}
