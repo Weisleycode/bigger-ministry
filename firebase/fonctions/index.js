@@ -1,5 +1,6 @@
 /* BIGGER MINISTRY : envoi des notifications (deux points d'entrée, un seul fichier).
-   - message : à chaque message créé dans pub/{c}/{genre}/{conv}/m/{mid} (dm, gm, grp) ;
+   - message : à chaque message créé dans pub/{c}/{genre}/{conv}/m/{mid} (dm, gm, grp),
+     et à chaque demande confiée à une personne (dem) ;
    - resume  : appelé toutes les 15 minutes, envoie ce qui attendait (heures calmes, culte, résumé du soir).
    Rien de privé dans l'avis : ni le texte, ni le nom de la personne, ni celui du groupe.
    Aucun secret à copier : la clé d'envoi est créée ici au premier appel, dans notif/_cle, fermé à tous par les règles. */
@@ -43,6 +44,8 @@ async function membre(c, u) {
   return lire(j.exists && j.data().json).ok === 1 || e.owner === u || (e.staffUids || []).includes(u);
 }
 async function personnes(c, genre, conv) {
+  /* Une demande confiée : seulement la personne choisie. */
+  if (genre === 'dem') return [{ u: conv, d: 'toujours' }];
   if (genre === 'dm') { const L = conv.split('_'); return L.length === 2 ? L.map(u => ({ u, d: 'toujours' })) : []; }
   if (genre === 'gm' && conv === 'min') {
     const a = await db.doc(`pub/${c}/acl/aud`).get();
@@ -121,25 +124,25 @@ async function garder(u, due, at, muet) {
 }
 
 async function message(chemin, maintenant = Date.now()) {
-  const m = /^pub\/([^/]+)\/(dm|gm|grp)\/([^/]+)\/m\/([^/]+)$/.exec(chemin); if (!m) return 0;
+  const m = /^pub\/([^/]+)\/(dm|gm|grp|dem)\/([^/]+)\/m\/([^/]+)$/.exec(chemin); if (!m) return 0;
   await cle();
   const [, c, genre, conv] = m, d = await db.doc(chemin).get(); if (!d.exists) return 0;
   const x = d.data(), o = lire(x.json);
   /* Une réaction, une réponse à un moment ou un choix ne dérange personne. */
-  if (o.rs || o.rx || o.vt || !(o.t || o.po || o.mo || o.pin)) return 0;
+  if (o.rs || o.rx || o.vt || !(o.t || o.po || o.mo || o.pin || (genre === 'dem' && o.w))) return 0;
   /* Un avis très en retard n'a plus de sens. */
   if (Date.now() - d.createTime.toMillis() > JOUR) return 0;
-  const P = await personnes(c, genre, conv), chef = P.some(p => p.u === x.uid && p.resp), cite = typeof o.w === 'string' ? o.w.split(',') : [];
+  const P = await personnes(c, genre, conv), chef = P.some(p => p.u === x.uid && p.resp), cite = genre !== 'dem' && typeof o.w === 'string' ? o.w.split(',') : [];
   let n = 0;
   await Promise.all(P.filter(p => p.u !== x.uid).map(async p => {
     const b = await boite(p.u); if (!b.ap.length) return;
-    const R = reglages(b.reg), choix = R.c[conv];
+    const R = reglages(b.reg), choix = genre === 'dem' ? 0 : R.c[conv];
     let v = ['toujours', 'soir', 'muet', 'jamais'].includes(choix) ? choix : p.d;
     if (v === 'jamais' || !(await membre(c, p.u))) return;
     /* On me nomme, ou la personne responsable épingle une consigne : je suis prévenu(e) tout de suite. */
     if (cite.includes(p.u) || (chef && (cite.includes('*') || o.pin))) v = 'toujours';
     if (v === 'soir' || calme(R, maintenant)) { await garder(p.u, apres(R, maintenant, v === 'soir'), d.createTime.toMillis(), v === 'muet'); return; }
-    n += await envoyer(p.u, b.ap, { b: genre === 'dm' ? 'Un nouveau message vous attend.' : 'Du nouveau dans une de vos conversations.', g: conv, k: genre, c, s: v === 'muet' ? 1 : 0 });
+    n += await envoyer(p.u, b.ap, { b: genre === 'dem' ? 'Quelqu’un vous confie une demande.' : genre === 'dm' ? 'Un nouveau message vous attend.' : 'Du nouveau dans une de vos conversations.', g: genre === 'dem' ? 'demandes' : conv, k: genre, c, s: v === 'muet' ? 1 : 0 });
   }));
   return n;
 }

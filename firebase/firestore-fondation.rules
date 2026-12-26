@@ -637,6 +637,100 @@ service cloud.firestore {
       allow delete: if isMember(c) && resource.data.uid == request.auth.uid;
     }
 
+    // ================================================================
+    // DEMANDES, PRIÈRE ET DIMANCHE PARTAGÉ (26 déc. 2026)
+    // ================================================================
+    function txt(k, n) { return request.resource.data[k] is string && request.resource.data[k].size() < n; }
+    // Une demande confiée à une seule personne : pub/{c}/dem/{à qui}/m/{id}.
+    // Lue par cette personne et par celle qui l'a écrite, par personne d'autre (ni l'administrateur, ni le ministre principal).
+    match /pub/{c}/dem/{to}/m/{id} {
+      allow read: if isMember(c) && (request.auth.uid == to || resource.data.uid == request.auth.uid);
+      allow create: if isMember(c) && okAt() && to != request.auth.uid
+        && exists(/databases/$(db)/documents/pub/$(c)/members/$(to))
+        && request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'st'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.st == 'env'
+        && txt('json', 8000);
+      allow update: if isMember(c) && (
+          // La personne qui reçoit dit ce qu'elle a fait ; elle ne touche jamais au texte
+          (request.auth.uid == to && resource.data.st != 'exau'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 'mot', 'rat'])
+            && request.resource.data.st in ['prie', 'rep'] && txt('mot', 2000) && request.resource.data.rat is int)
+          // La personne qui a demandé dit que Dieu a répondu
+          || (resource.data.uid == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 'rat'])
+            && request.resource.data.st == 'exau' && request.resource.data.rat is int));
+      // Retirée par la personne qui l'a écrite, même si elle a quitté l'église.
+      allow delete: if signed() && resource.data.uid == request.auth.uid;
+    }
+    // Équipe de prière : seulement le sujet, et le prénom si la personne le veut.
+    // Le nom du compte est rangé à part (prio), lisible par cette seule personne : « sans mon nom » est vrai pour tous.
+    function inPri(c) {
+      return isMember(c) && ((hasPlace(c, 'intercession', request.auth.uid) && placeOf(c, 'intercession', request.auth.uid).st == 'active')
+        || (hasAcl(c) && request.auth.uid in aclDoc(c).get('mp', [])) || isMpS(c));
+    }
+    function priMine(c, id) {
+      return signed() && get(/databases/$(db)/documents/pub/$(c)/prio/$(id)).data.uid == request.auth.uid;
+    }
+    match /pub/{c}/prio/{id} {
+      allow read: if signed() && resource.data.uid == request.auth.uid;
+      allow create: if isMember(c) && okAt() && request.resource.data.keys().hasOnly(['uid', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && !exists(/databases/$(db)/documents/pub/$(c)/pri/$(id));
+      allow update: if false;
+      allow delete: if signed() && resource.data.uid == request.auth.uid
+        && !exists(/databases/$(db)/documents/pub/$(c)/pri/$(id));
+    }
+    match /pub/{c}/pri/{id} {
+      allow read: if priMine(c, id) || inPri(c);
+      allow create: if isMember(c) && okAt() && priMine(c, id)
+        && request.resource.data.keys().hasOnly(['sj', 'pn', 'at', 'st', 'pr'])
+        && txt('sj', 300) && request.resource.data.sj.size() > 1 && txt('pn', 40)
+        && request.resource.data.st == 'on' && request.resource.data.pr == 0;
+      allow update: if
+          // La personne enlève son prénom, ou dit que Dieu a répondu
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pn', 'st'])
+            && request.resource.data.pn in ['', resource.data.pn] && request.resource.data.st in ['on', 'ok'] && priMine(c, id))
+          // « J'ai prié » : seulement la date de la dernière prière, sans nom ni nombre
+          || (resource.data.st == 'on'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pr'])
+            && request.resource.data.pr is int && request.resource.data.pr > resource.data.pr
+            && request.resource.data.pr < request.time.toMillis() + 3600000 && inPri(c));
+      allow delete: if priMine(c, id);
+    }
+    // Dimanche partagé : a = egl (toute l'église) ou pers (les personnes de « who ») ; lien = page ouverte par le lien.
+    function partSee(c, d) {
+      return isMember(c) && (d.uid == request.auth.uid || d.a == 'egl' || request.auth.uid in d.who);
+    }
+    function partDoc(c, id) { return get(/databases/$(db)/documents/pub/$(c)/part/$(id)).data; }
+    function partOk(c) {
+      return isMember(c) && okAt() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'a', 'who', 'lien'])
+        && txt('json', 60000) && request.resource.data.lien in [0, 1]
+        && request.resource.data.who is list && request.resource.data.who.size() <= 300
+        && (request.resource.data.a == 'pers'
+          || (request.resource.data.a == 'egl' && (isStaff(c) || inMin(c) || isMpS(c))));
+    }
+    match /pub/{c}/part/{id} {
+      allow get: if resource.data.lien == 1 || partSee(c, resource.data);
+      allow list: if partSee(c, resource.data);
+      allow create: if id.matches('[a-z0-9]{16,40}') && partOk(c);
+      allow update: if resource.data.uid == request.auth.uid && partOk(c);
+      allow delete: if signed() && resource.data.uid == request.auth.uid;
+    }
+    // Les réponses : lues par l'auteur du message, et par la personne qui a répondu.
+    match /pub/{c}/part/{id}/r/{rid} {
+      allow read: if signed() && ((resource.data.uid != '' && resource.data.uid == request.auth.uid) || (isMember(c) && partDoc(c, id).uid == request.auth.uid));
+      allow create, update: if okAt()
+        && request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'k'])
+        && request.resource.data.k in ['parle', 'question', 'pas', 'parler'] && txt('json', 3000)
+        && ((signed() && request.resource.data.uid == request.auth.uid
+              && rid == request.auth.uid + '_' + request.resource.data.k && partSee(c, partDoc(c, id)))
+          // Une personne sans compte, arrivée par le lien : elle écrit une fois, elle ne relit ni ne change rien
+          || (resource == null && request.resource.data.uid == '' && rid.matches('v[a-z0-9]{16,40}')
+              && partDoc(c, id).lien == 1));
+      allow delete: if signed() && ((resource.data.uid != '' && resource.data.uid == request.auth.uid) || (isMember(c) && partDoc(c, id).uid == request.auth.uid));
+    }
+
     // Tout le reste est fermé.
     match /{document=**} {
       allow read, write: if false;
