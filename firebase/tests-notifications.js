@@ -53,6 +53,13 @@ const ecrire = async (p, uid, o, quand = MIDI) => { L = []; const c = `pub/${C}/
   t('sans heures calmes, la nuit passe', 2, (await ecrire('dm/a_b', 'a', { t: 'x' }, NUIT)).length);
   await reg('b', { tz: 'America/Cayenne', calme: ['22:00', '07:00'] }); t('l’heure est celle de la personne', 2, (await ecrire('dm/a_b', 'a', { t: 'x' }, NUIT)).length);
   await reg('b', { tz: 'n’importe/quoi', calme: 'x', culte: 'y', c: 'z' }); t('un réglage abîmé ne bloque pas', 2, (await ecrire('dm/a_b', 'a', { t: 'x' })).length);
+  /* Une information du culte change : toute l'église */
+  for (const u of ['a', 'b', 'c']) await db.doc('notif/u_' + u).delete(); await reg('b', {});
+  t('le culte change : toute l’église, sauf l’auteur et les suspendus', ['b-t1', 'b-t2', 'c-t1'], await ecrire('cula/2026-12-27', 'a', { t: 'culte' }));
+  t('l’avis dit ce que c’est', ['Une information du culte a changé.', 'culte'], [L[0].b, L[0].g]);
+  await reg('b', { c: { culte: 'jamais' } }); t('on peut le couper', ['c-t1'], await ecrire('cula/2026-12-27', 'a', { t: 'culte' })); await reg('b', {});
+  t('la nuit, il attend', [], await ecrire('cula/2026-12-27', 'a', { t: 'culte' }, NUIT)); await db.doc('notif/u_b').update({ at: NUIT }); await db.doc('notif/u_c').delete(); await db.doc('users/b/push/_vu').set(J({ at: NUIT + 1000 })); L = [];
+  await F.resume(Date.parse('2026-12-29T06:00:00Z')); t('à 7 h, l’avis du culte arrive, une fois', ['Une information du culte a changé.', 'Une information du culte a changé.'], L.map(x => x.b));
   /* La clé */
   const pub = JSON.parse((await db.doc('pub/_app/events/cle').get()).data().json).k; t('clé publique lisible', true, /^[\w-]{80,}$/.test(pub));
   const E = 'http://' + process.env.FIRESTORE_EMULATOR_HOST + '/v1/projects/bigger-ministry/databases/(default)/documents/';

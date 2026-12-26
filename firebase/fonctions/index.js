@@ -1,6 +1,7 @@
 /* BIGGER MINISTRY : envoi des notifications (deux points d'entrée, un seul fichier).
    - message : à chaque message créé dans pub/{c}/{genre}/{conv}/m/{mid} (dm, gm, grp),
-     et à chaque demande confiée à une personne (dem) ;
+     à chaque demande confiée à une personne (dem),
+     et quand une information du culte change (cula : toute l'église) ;
    - resume  : appelé toutes les 15 minutes, envoie ce qui attendait (heures calmes, culte, résumé du soir).
    Rien de privé dans l'avis : ni le texte, ni le nom de la personne, ni celui du groupe.
    Aucun secret à copier : la clé d'envoi est créée ici au premier appel, dans notif/_cle, fermé à tous par les règles. */
@@ -46,6 +47,8 @@ async function membre(c, u) {
 async function personnes(c, genre, conv) {
   /* Une demande confiée : seulement la personne choisie. */
   if (genre === 'dem') return [{ u: conv, d: 'toujours' }];
+  /* Le culte : toute l'église, sauf qui l'a coupé dans ses réglages. */
+  if (genre === 'cula') { const q = await db.collection(`pub/${c}/members`).select().limit(3000).get(); return q.docs.map(d => ({ u: d.id, d: 'toujours' })); }
   if (genre === 'dm') { const L = conv.split('_'); return L.length === 2 ? L.map(u => ({ u, d: 'toujours' })) : []; }
   if (genre === 'gm' && conv === 'min') {
     const a = await db.doc(`pub/${c}/acl/aud`).get();
@@ -116,15 +119,15 @@ async function boite(u) {
   return { ap: S.filter(d => !d.id.startsWith('_')).slice(0, 10), reg: x('_reg'), vu: +x('_vu').at || 0 };
 }
 const attente = u => db.doc('notif/u_' + u);
-async function garder(u, due, at, muet) {
+async function garder(u, due, at, muet, cu) {
   await db.runTransaction(async t => {
     const r = attente(u), d = await t.get(r), x = d.exists ? d.data() : {};
-    t.set(r, { due: Math.min(due, x.due || Infinity), at: Math.max(at, x.at || 0), muet: !!muet && x.muet !== false });
+    t.set(r, { due: Math.min(due, x.due || Infinity), at: Math.max(at, x.at || 0), muet: !!muet && x.muet !== false, cu: !!cu || !!x.cu, msg: !cu || !!x.msg || (d.exists && !x.cu) });
   });
 }
 
 async function message(chemin, maintenant = Date.now()) {
-  const m = /^pub\/([^/]+)\/(dm|gm|grp|dem)\/([^/]+)\/m\/([^/]+)$/.exec(chemin); if (!m) return 0;
+  const m = /^pub\/([^/]+)\/(dm|gm|grp|dem|cula)\/([^/]+)\/m\/([^/]+)$/.exec(chemin); if (!m) return 0;
   await cle();
   const [, c, genre, conv] = m, d = await db.doc(chemin).get(); if (!d.exists) return 0;
   const x = d.data(), o = lire(x.json);
@@ -132,17 +135,20 @@ async function message(chemin, maintenant = Date.now()) {
   if (o.rs || o.rx || o.vt || !(o.t || o.po || o.mo || o.pin || (genre === 'dem' && o.w))) return 0;
   /* Un avis très en retard n'a plus de sens. */
   if (Date.now() - d.createTime.toMillis() > JOUR) return 0;
-  const P = await personnes(c, genre, conv), chef = P.some(p => p.u === x.uid && p.resp), cite = genre !== 'dem' && typeof o.w === 'string' ? o.w.split(',') : [];
+  const cu = genre === 'cula', nom = cu ? 'culte' : conv;
+  const P = await personnes(c, genre, conv), chef = P.some(p => p.u === x.uid && p.resp), cite = genre !== 'dem' && !cu && typeof o.w === 'string' ? o.w.split(',') : [];
   let n = 0;
-  await Promise.all(P.filter(p => p.u !== x.uid).map(async p => {
+  /* Par groupes, pour qu'une grande église ne surcharge pas l'envoi. */
+  const L = P.filter(p => p.u !== x.uid);
+  for (let i = 0; i < L.length; i += 40) await Promise.all(L.slice(i, i + 40).map(async p => {
     const b = await boite(p.u); if (!b.ap.length) return;
-    const R = reglages(b.reg), choix = genre === 'dem' ? 0 : R.c[conv];
+    const R = reglages(b.reg), choix = genre === 'dem' ? 0 : R.c[nom];
     let v = ['toujours', 'soir', 'muet', 'jamais'].includes(choix) ? choix : p.d;
     if (v === 'jamais' || !(await membre(c, p.u))) return;
     /* On me nomme, ou la personne responsable épingle une consigne : je suis prévenu(e) tout de suite. */
     if (cite.includes(p.u) || (chef && (cite.includes('*') || o.pin))) v = 'toujours';
-    if (v === 'soir' || calme(R, maintenant)) { await garder(p.u, apres(R, maintenant, v === 'soir'), d.createTime.toMillis(), v === 'muet'); return; }
-    n += await envoyer(p.u, b.ap, { b: genre === 'dem' ? 'Quelqu’un vous confie une demande.' : genre === 'dm' ? 'Un nouveau message vous attend.' : 'Du nouveau dans une de vos conversations.', g: genre === 'dem' ? 'demandes' : conv, k: genre, c, s: v === 'muet' ? 1 : 0 });
+    if (v === 'soir' || calme(R, maintenant)) { await garder(p.u, apres(R, maintenant, v === 'soir'), d.createTime.toMillis(), v === 'muet', cu); return; }
+    n += await envoyer(p.u, b.ap, { b: cu ? 'Une information du culte a changé.' : genre === 'dem' ? 'Quelqu’un vous confie une demande.' : genre === 'dm' ? 'Un nouveau message vous attend.' : 'Du nouveau dans une de vos conversations.', g: genre === 'dem' ? 'demandes' : nom, k: genre, c, s: v === 'muet' ? 1 : 0 });
   }));
   return n;
 }
@@ -152,10 +158,12 @@ async function resume(maintenant = Date.now()) {
   const q = await db.collection('notif').where('due', '<=', maintenant).orderBy('due').limit(300).get(); let n = 0;
   for (const d of q.docs) {
     const u = d.id.slice(2), x = d.data(), b = await boite(u), R = reglages(b.reg);
-    if (b.ap.length && b.vu < x.at && calme(R, maintenant)) { await d.ref.update({ due: apres(R, maintenant) }); continue; }
+    if (b.ap.length && (x.cu || b.vu < x.at) && calme(R, maintenant)) { await d.ref.update({ due: apres(R, maintenant) }); continue; }
     try { await d.ref.delete({ lastUpdateTime: d.updateTime }); } catch (e) { continue; }
     /* Déjà venu(e) voir ses messages entre-temps : rien à dire. */
-    if (!b.ap.length || b.vu >= x.at) continue;
+    if (!b.ap.length) continue;
+    if (x.cu) n += await envoyer(u, b.ap, { b: 'Une information du culte a changé.', g: 'culte', s: x.muet ? 1 : 0 });
+    if (b.vu >= x.at || x.msg === false) continue;
     n += await envoyer(u, b.ap, { b: 'Des messages vous attendent.', g: 'resume', s: x.muet ? 1 : 0 });
   }
   return n;
