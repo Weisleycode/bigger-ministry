@@ -1491,4 +1491,4 @@ html[data-ds][data-ds][data-ds] .cuse2 .n2btn{display:flex;align-items:center;ju
 html[data-ds] .cuhd{display:grid;gap:14px;margin-bottom:14px}html[data-ds] .cuse2 .n2btn{margin-top:14px}
 html[data-ds] .svt{display:grid;gap:4px;padding:16px 18px;border-radius:18px;background:var(--soft);margin:14px 0}html[data-ds] .svt b{font-family:Fraunces,Georgia,serif;font-size:21px;font-weight:600;line-height:1.25}html[data-ds] .svt span{font-size:16px;line-height:1.4}
 html[data-ds] .svc{display:grid;gap:10px;margin-top:14px}html[data-ds][data-ds] .svc .n2btn{margin:0}
-html[data-ds][data-ds] .ocag .csln{text-align:left;background:none;color:var(--ink);box-shadow:none;border-radius:0}
+html[data-ds][data-ds][data-ds] .csln{text-align:left;background:none;color:var(--ink);box-shadow:none;border-radius:0}
