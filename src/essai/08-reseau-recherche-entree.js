@@ -118,7 +118,7 @@ ICON.planning='<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18
 ICON.agenda=ICON.cal;ICON.search='<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>';
 function barBase(){let TL=(isMem()?[['jour','Accueil'],['eglise','Mon église'],['sermons','Prédications'],['bible','Bible']]:isTres()?[['jour','Accueil'],['sermons','Opérations'],['bible','Bible']]:isChant()?[['jour','Accueil'],['sermons','Répertoire'],['bible','Bible']]:isEco()?[['jour','Accueil'],['carnet','Enfants'],['bible','Bible']]:isAcc()?[['jour','Accueil'],['carnet','Visiteurs'],['bible','Bible']]:isComm()?[['jour','Accueil'],['sermons','Annonces'],['bible','Bible']]:isGen()?[['jour','Accueil'],['bible','Bible']]:isAdm()?[['jour','Accueil'],['eglise','Mon église'],['bible','Bible']]:TABS);if(simpleRole())TL=TL.concat([['moi','Moi']]);return TL}
 function barLock(){return simpleRole()?'moi':'equipe'}
-function barPool(){const B=barBase().map(([k,l])=>({k,l,tab:1}));const has=k=>B.some(x=>x.k===k);const X=[];if(!has('eglise'))X.push({k:'eglise',l:'Mon église',a:'eglise'});X.push({k:'agenda',l:'Mon agenda',a:'cal'});if(canPlan())X.push({k:'planning',l:'Planning des équipes',a:'planning'});X.push({k:'search',l:'Chercher',a:'search'});return B.concat(X)}
+function barPool(){const B=barBase().map(([k,l])=>({k,l,tab:1}));const has=k=>B.some(x=>x.k===k);const X=[];if(!has('eglise'))X.push({k:'eglise',l:'Communauté',a:'eglise'});X.push({k:'agenda',l:'Mon agenda',a:'cal'});if(canPlan())X.push({k:'planning',l:'Planning des équipes',a:'planning'});X.push({k:'search',l:'Chercher',a:'search'});return B.concat(X)}
 function barItems(){const P=barPool();const b=S.profile.bar||{};const lk=barLock();let L;
  if(b.m==='simple')L=['jour','bible',lk];else if(b.m==='perso'&&b.L&&b.L.length)L=b.L.slice();else return P.filter(x=>x.tab);
  if(!L.includes(lk))L.push(lk);return L.map(k=>P.find(x=>x.k===k)).filter(Boolean).slice(0,5)}
@@ -156,8 +156,8 @@ function srchMods(){const P=ui.role==='pasteur'||ui.role==='assistant';const L=[
  ['Accueil','accueil maison début','tab','jour',1],['Bible','bible verset lecture parole','tab','bible',1],
  ['Sermons et messages','sermon message prédication prêcher','tab','sermons',!isTres()&&!isGen()&&!isAdm()],
  ['Carnet du berger','carnet brebis fiches personnes membres suivi','tab','carnet',P||isEco()||isAcc()],
- ['Mon église','église nouvelles annonces fil actualité naissance deuil','eglise','',1],
- ['Page de l’église','page église logo photo devise présentation publique','cpOpen','',1],
+ ['Communauté','église nouvelles annonces fil actualité naissance deuil','eglise','',1],
+ ['Mon église','page horaires cultes adresse équipe conseil église logo photo devise présentation publique','cpOpen','',1],
  ['Planning des équipes','planning équipe service poste doublon disponibilité','planning','',canPlan()],
  ['Programme et événements','programme événement invitation inscription billet conférence','prog','',1],
  ['Calendrier','calendrier agenda date jour semaine mois','cal','',1],

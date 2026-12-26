@@ -68,3 +68,5 @@ document.addEventListener('click',e=>{const M=ui.modal;if(!M||M.type!=='dsAvm')r
 {const vide=x=>`<div class="n2box">${x}</div>`;
  const r=cpReseau;cpReseau=function(){return ppIn()&&!(S.news||[]).some(n=>n.aud==='reseau')?vide('Rien n’a encore été partagé dans votre réseau.'):r.apply(this,arguments)};
  const b=cpBigger;cpBigger=function(){return ppIn()&&!cpBig().length?vide('BIGGER n’a encore rien publié.'):b.apply(this,arguments)}}
+/* « Mon église » ouvre la page de l'église (cultes, adresse, équipe) ; les nouvelles se lisent dans « Communauté » */
+{const f=vPlus;vPlus=function(){return f().replace(/<button data-a="(?:tab|menuGo|eglise)" data-k="(?:eglise)?"(?=>(?:(?!<\/button>).)*Mon église<\/button>)/g,'<button data-a="cpOpen" data-k=""')}}
