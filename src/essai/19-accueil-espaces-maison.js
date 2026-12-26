@@ -76,11 +76,9 @@ function dsPour(m){const L=[];const t=m.querySelector('#dsToday');
  const al=m.querySelector('.alban');if(al)L.push({t:/urgence/i.test(al.textContent)?'Une urgence pastorale':'Une alerte de prière',a:'data-a="alerts"',l:/urgence/i.test(al.textContent)?'Voir':'Prier',u:1});
  ban('.dmban','Un message pour vous','data-a="dm"');ban('.regtodo');
  if(t)t.querySelectorAll('.dsl').forEach(b=>L.push({t:b.querySelector('.t').textContent,a:`data-a="dsGo" data-k="${esc(b.dataset.k)}"`,l:'Voir',u:!!b.querySelector('.u')}));
- const now=new Date().toTimeString().slice(0,5);dsAgenda(T(),T()).filter(x=>x.src!=='tk'&&(!x.time||x.time>=now)).filter((x,i)=>i<2||innerWidth<1000&&['culte','evt'].includes(x.kind)).forEach(x=>L.push({ti:x.title,eg:['culte','evt'].includes(x.kind),p:(x.time||'')>='17:00'?'Ce soir':'Aujourd’hui',s:x.time?hm(x.time):'Dans mon agenda',g:(x.time||'')>='17:00'?'night':'dawn',t:x.title+(x.time?(x.time>='17:00'?', ce soir ':', ')+hm(x.time):''),a:dsAct(x),l:'Voir'}));
- if(innerWidth<1000)return dsPourTel(L);
- if(!L.length)return '';const V=L.slice(0,3);const more=L.length>3;
- return `<section class="n2pour" id="dsToday"><h2><span>Pour vous aujourd’hui</span>${more?`<button class="dslk" data-a="dsEsp" data-r="${isMem()?'':ui.role}" data-k="${isMem()?'moi':''}" data-esp="${isMem()?'vie':'r:'+ui.role}">La suite →</button>`:''}</h2>${V.map(x=>`<button class="dsl" ${x.a}><span class="d${x.u?' u':''}"></span><span class="t">${esc(x.t)}</span><span class="go">${x.l} →</span></button>`).join('')}</section>`}
-/* Téléphone : la grande case montre tour à tour l'urgence, ce qui vient et le verset du jour ; l'urgence passe en premier et reste plus longtemps.
+ const now=new Date().toTimeString().slice(0,5);dsAgenda(T(),T()).filter(x=>x.src!=='tk'&&(!x.time||x.time>=now)).filter((x,i)=>i<2||['culte','evt'].includes(x.kind)).forEach(x=>L.push({ti:x.title,eg:['culte','evt'].includes(x.kind),p:(x.time||'')>='17:00'?'Ce soir':'Aujourd’hui',s:x.time?hm(x.time):'Dans mon agenda',g:(x.time||'')>='17:00'?'night':'dawn',t:x.title+(x.time?(x.time>='17:00'?', ce soir ':', ')+hm(x.time):''),a:dsAct(x),l:'Voir'}));
+ return dsPourTel(L)}
+/* La grande case montre tour à tour l'urgence, ce qui vient et le verset du jour ; l'urgence passe en premier et reste plus longtemps.
    Ce qui attend une réponse est en lignes dessous : trois au plus, une par sujet ; la dernière déplie tout le reste sur place. Les rendez-vous sont dans « Ma journée ». */
 const dsVers=()=>{const v=verseOfDay();return dsPic('green','',`<span class="dsin"><span class="dspill n2in"><span class="dot"></span>Verset du jour</span><span class="dstt">«\u00a0${esc(v[1].trim())}\u00a0»</span><span class="dsst">${esc(v[0])}</span></span>`,'n2une n2jour n2vers','data-a="tab" data-k="bible"')};
 function dsPourTel(L){const ug=L.find(y=>y.u&&!y.ti);const W=dsAtt(L.filter(y=>!y.ti&&y!==ug));

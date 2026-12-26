@@ -1077,3 +1077,9 @@ html[data-ds] .svp1{font-size:16px;line-height:1.45;margin:0 0 14px}
 html[data-ds] .svck{display:flex;gap:12px;align-items:flex-start;font-size:15.5px;line-height:1.4;margin:14px 0}html[data-ds] .svck input{width:24px;height:24px;flex:none;margin:0}
 html[data-ds] .svp>.dslk{min-height:44px}
 @media (min-width:1000px){html[data-ds][data-ds] #main .svd{max-width:760px!important}}
+/* ===== Partout pareil : la grande case et ce qui attend, sur ordinateur ===== */
+html[data-ds][data-ds] #dsJr .ppune{padding:0;background:none;border:0;box-shadow:none;display:flex;flex-direction:column}
+html[data-ds][data-ds] #dsJr .ppune .n2sl{flex:1}
+html[data-ds][data-ds] #dsJr .ppune .n2sl>div,html[data-ds][data-ds] #dsJr .ppune .n2pic{height:100%;margin:0}
+html[data-ds] .ppco{margin:4px 0 10px}
+@media (min-width:1000px){html[data-ds][data-ds] #dsJr .ppune .n2pic .dstt{font-size:30px;line-height:1.2}html[data-ds][data-ds] #dsJr .ppune .n2vers .dstt{font-size:24px;line-height:1.35}html[data-ds][data-ds] #dsJr .ppune .dsin{left:26px;right:26px;bottom:24px}html[data-ds][data-ds] #dsJr .ppune .dsst{font-size:16px}}
