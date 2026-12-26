@@ -1025,3 +1025,38 @@ html[data-ds] .gmwh{margin:12px 0;max-height:38vh;overflow:auto}
 html[data-ds] .gmti{display:flex;align-items:center;gap:12px}html[data-ds] .gmti input{flex:1;min-width:0}
 html[data-ds] #modal .sheet:has(.gmp,.gmwh){max-height:92vh;overflow:auto}
 html[data-ds] body:has(#gmAt:not([hidden])) .n2conv,html[data-ds] body:has(.n2rep) .n2conv{padding-bottom:calc(230px + env(safe-area-inset-bottom))}
+/* ===== Une tâche, dans un écran qui coulisse ===== */
+html[data-ds] div.n2jr{display:flex;align-items:stretch;min-height:50px;border-bottom:1px solid var(--line);width:100%;cursor:default}
+html[data-ds][data-ds][data-ds] :is(.tkc,.tkt){all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center}
+html[data-ds][data-ds][data-ds] div.n2jr{padding:0;gap:0}
+html[data-ds][data-ds][data-ds] .tkc{flex:none;width:78px;padding-left:2px;min-height:50px}html[data-ds] .tkc i{margin:0}
+html[data-ds][data-ds][data-ds] .tkt{flex:1;min-width:0;gap:12px;padding:8px 2px 8px 0;font-size:16px;line-height:1.3;color:var(--ink)}
+html[data-ds] .tkt span{flex:1;min-width:0}html[data-ds] .tkt small{display:block;font-size:14px;color:var(--mute);margin-top:1px;text-decoration:none}
+html[data-ds][data-ds][data-ds] :is(.tkc,.tkt):focus-visible{outline:3px solid #C9A227;outline-offset:-2px;border-radius:10px!important}
+html[data-ds] .n2jf{display:flex;gap:22px;flex-wrap:wrap}html[data-ds] .n2jf .dslk{min-height:44px;display:inline-flex;align-items:center}html[data-ds] .n2jf .dslk:nth-child(3){margin-left:auto}
+html[data-ds] .csb .tkc{width:42px!important}
+html[data-ds] #modal .tks{max-height:93vh;overflow:auto;overscroll-behavior:contain}
+html[data-ds] #modal .tks.still{animation:none!important}
+html[data-ds] .tkq{margin:14px 0 10px!important}
+html[data-ds] .tkm{background:var(--card);border-radius:20px;padding:8px 12px 12px;margin:0 0 8px}
+html[data-ds] .tkmh{display:flex;align-items:center;justify-content:space-between}html[data-ds] .tkmh b{font-size:16px;text-transform:capitalize}
+html[data-ds][data-ds][data-ds] .tkm button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;text-align:center;min-height:44px;min-width:40px;border-radius:14px!important;font-size:16px;color:var(--ink)}
+html[data-ds][data-ds][data-ds] .tkm button:disabled{opacity:.35;cursor:default}
+html[data-ds] .tkg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}html[data-ds] .tkg>span{font-size:14px;color:var(--mute);min-height:20px}
+html[data-ds] .tkg i{display:block;width:5px;height:5px;border-radius:50%;background:#C9A227;margin-top:-6px}html[data-ds] .tkg i.no{background:transparent}
+html[data-ds][data-ds][data-ds] .tkg button.td{font-weight:700;text-decoration:underline;text-decoration-color:#C9A227;text-underline-offset:4px}
+html[data-ds][data-ds][data-ds] .tkg button.on{background:#1A3A5C;color:#fff;font-weight:700}
+html[data-theme=dark][data-ds][data-ds][data-ds] .tkg button.on{background:#E6C766;color:#14263B}
+html[data-ds][data-ds][data-ds] .tkm button:focus-visible{outline:3px solid #C9A227;outline-offset:-2px}
+html[data-ds] .tkd{font-size:15px;line-height:1.4;color:var(--mute);margin:8px 4px 0}html[data-ds] .tkd b{display:block;color:var(--ink)}
+html[data-ds] .tkl{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:54px;border-bottom:1px solid var(--line);font-size:16px}
+html[data-ds] .tkl label{font-weight:600;margin:0;color:var(--ink);font-size:16px}html[data-ds] .tkl>span{display:flex;align-items:center;gap:14px}
+html[data-ds][data-ds] .tkl input{border:0;background:transparent;color:var(--ink);font-size:17px;min-height:46px;margin:0;padding:0 4px;width:auto;box-shadow:none}html[data-ds][data-ds] .tkl #tk_w{flex:1;min-width:0}
+html[data-ds] .tks .gmt{margin:16px 0 8px}html[data-ds] .tks .gmrx{margin-bottom:8px}
+html[data-ds] .tkn{font-size:14px;line-height:1.4;color:var(--mute);margin:4px 0 0}html[data-ds] .tkn a{color:inherit}
+html[data-ds] .tkb{position:sticky;bottom:calc(-22px - env(safe-area-inset-bottom));background:var(--bg);padding:12px 0 calc(14px + env(safe-area-inset-bottom));margin-top:12px;text-align:center}html[data-ds] .tkb .n2btn{margin:0}html[data-ds] .tkb .dslk{min-height:44px}
+/* ===== Météo ===== */
+html[data-ds] .mtt{white-space:normal!important}html[data-ds] .mtt small{display:block;font-size:13px;opacity:.85;margin-top:3px}
+html[data-ds][data-ds][data-ds] .mtr{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;width:100%;min-height:46px;border-bottom:1px solid var(--line);font-size:16px;color:var(--ink)}html[data-ds][data-ds][data-ds] .mtr[hidden]{display:none}html[data-ds][data-ds][data-ds] .mtr:focus-visible{outline:3px solid #C9A227;outline-offset:-3px}
+html[data-ds][data-ds][data-ds] .mtl{all:unset;box-sizing:border-box;cursor:pointer;display:block;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);width:100%}html[data-ds] .mtl b{display:block;font-size:16.5px}html[data-ds] .mtl span{font-size:15px;color:var(--mute);line-height:1.4}html[data-ds][data-ds][data-ds] .mtl:focus-visible{outline:3px solid #C9A227;outline-offset:3px}
+html[data-ds][data-ds][data-ds] .tkg button{min-width:0;width:100%}html[data-ds] .tkg{grid-template-columns:repeat(7,minmax(0,1fr))}html[data-ds][data-ds] .mtk{padding:0}html[data-ds][data-ds] .mtk .n2kv{padding:10px 0;margin:0}
