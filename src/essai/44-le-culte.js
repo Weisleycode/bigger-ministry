@@ -47,7 +47,7 @@ const cuHM=h=>/^\d\d:\d\d$/.test(h||'')?hm(h):'';
 /* ---------- Lire ---------- */
 const cuZS=(v,n)=>String(v==null?'':v).slice(0,n);
 const cuUrl=u=>{try{const x=new URL(String(u));return x.protocol==='https:'?x.href:''}catch(e){return ''}};
-function cuSafe(j){j=j&&typeof j==='object'?j:{};return {g:cuZS(j.g,40),ty:['ligne','com','doc','surp','mod'].includes(j.ty)?j.ty:'ligne',q:cuZS(j.q,1200),h:/^\d\d:\d\d$/.test(j.h)?j.h:'',ch:j.ch?1:0,su:j.su?1:0,url:cuUrl(j.url),n:cuZS(j.n,120),pn:cuZS(j.pn,120),ref:cuZS(j.ref,40)}}
+function cuSafe(j){j=j&&typeof j==='object'?j:{};return {g:cuZS(j.g,40),ty:['ligne','com','doc','surp','mod','info'].includes(j.ty)?j.ty:'ligne',q:cuZS(j.q,1200),h:/^\d\d:\d\d$/.test(j.h)?j.h:'',ch:j.ch?1:0,su:j.su?1:0,url:cuUrl(j.url),n:cuZS(j.n,120),pn:cuZS(j.pn,120),ref:cuZS(j.ref,40),...(j.ty==='info'?{i:cuISafe(j.i)}:{})}}
 function cuFrom(d){const o=gmU(d);let j={};try{j=JSON.parse(o.json||'{}')}catch(e){}return {id:decodeURIComponent(d.name.split('/').pop()),uid:o.uid,at:+o.at||0,d:o.d,z:String(o.z||''),pv:+o.pv||0,fr:String(o.fr||''),...cuSafe(j)}}
 async function cuPull(d,force){if(!cuReal()||!dmOn()||cuD.busy||!force&&Date.now()-(cuD.at[d]||0)<90000)return;cuD.busy=1;cuD.at[d]=Date.now();const was=JSON.stringify(cuD.L[d]||0),me=myUid();
  const eq=(f,v,op)=>({fieldFilter:{field:{fieldPath:f},op:op||'EQUAL',value:Array.isArray(v)?{arrayValue:{values:v.map(s=>({stringValue:s}))}}:typeof v==='number'?{integerValue:String(v)}:{stringValue:v}}});
@@ -57,11 +57,12 @@ async function cuPull(d,force){if(!cuReal()||!dmOn()||cuD.busy||!force&&Date.now
   try{localStorage.setItem('bm-cul-'+chCode()+'-'+me,JSON.stringify({d,L:cuD.L[d]}))}catch(e){}}
  catch(e){if(dmDenied(e))cuD.ok=0}finally{cuD.busy=0}
  if(was!==JSON.stringify(cuD.L[d]||0)){const a=document.activeElement;if(!ui.modal&&!(a&&/INPUT|TEXTAREA/.test(a.tagName)))render()}}
-{const f=postRender;postRender=function(){f.apply(this,arguments);try{if(cuReal()&&!cpageParam())cuPull(ui.view&&['cond','culte'].includes(ui.view.type)&&ui.view.d||cuNext().d)}catch(e){}}}
+{const f=postRender;postRender=function(){f.apply(this,arguments);try{if(cuReal()&&!cpageParam())cuPull(ui.view&&(['cond','cuin'].includes(ui.view.type)&&ui.view.d||ui.view.type==='eglise'&&ui.cpt==='cu'&&ui.cuCd)||cuNext().d)}catch(e){}}}
 {const f=A.clOut;A.clOut=function(){try{localStorage.removeItem('bm-cul-'+chCode()+'-'+myUid())}catch(e){}cuD={L:{},at:{},ok:null,busy:0,inv:[],pub:undefined};ui.cuN=null;return f.apply(this,arguments)}}
 /* Une copie est-elle pour moi ? Le serveur a déjà choisi ; ceci sert aux exemples et à ranger dans le bon onglet. */
 const cuSee=x=>x.uid===cuMe()||x.z==='u_'+cuMe()||!x.pv&&cuLead()||cuZs().includes(x.z);
-function cuLs(d){let L;if(cuReal()){L=cuD.L[d];if(!L){try{const o=JSON.parse(localStorage.getItem('bm-cul-'+chCode()+'-'+myUid())||'null');if(o&&o.d===d)L=cuD.L[d]=o.L}catch(e){}}L=L||[]}else L=cuDemo(d);L=L.filter(cuSee);
+function cuRaw(d){let L;if(cuReal()){L=cuD.L[d];if(!L){try{const o=JSON.parse(localStorage.getItem('bm-cul-'+chCode()+'-'+myUid())||'null');if(o&&o.d===d)L=cuD.L[d]=o.L}catch(e){}}L=L||[]}else L=cuDemo(d);return L.filter(cuSee)}
+function cuLs(d){const L=cuRaw(d).filter(x=>x.ty!=='info');
  /* Qui connaît la surprise ne voit pas « Un moment surprise » en double */
  return L.filter(x=>x.ty!=='surp'||cuLead()&&x.z==='att'||!L.some(y=>y.g===x.g&&y.ty!=='surp')).sort((a,b)=>(a.h||'99').localeCompare(b.h||'99')||a.at-b.at)}
 
@@ -78,6 +79,7 @@ function cuDemo(d){const X=S.cuDx||(S.cuDx={});X.L=X.L||[];X.ds=X.ds||[];if(!X.d
   l('11:40','Servir la collation à la sortie',['s_restauration'],'s_restauration','Docteur Colette');
   l('10:32','Les enfants chantent leur chant préparé en secret. Prévoir quatre micros.',['s_ecodim','s_chant','s_media'],'s_conduite','Frère Éloi',{su:1,g:'enf'});l('10:32','Un moment surprise',['all'],'s_conduite','',{ty:'surp',g:'enf'});
   l('11:32','Le repas des familles : inscrivez-vous à la sortie.',['all'],'min','Pasteur Matthias',{ty:'com',ch:1});
+  X.L.push({id:'dx'+k+'info_all',g:'dx'+k+'info',at:at-1,uid:'demo',d,z:'all',pv:0,fr:'min',ty:'info',q:'',h:'',n:'Pasteur Matthias',ch:0,su:0,url:'',pn:'',ref:'',i:{spe:'',h:'',inv:1,nom:'',q:'Apportez un plat à partager pour le repas des familles.',M:condText(d).map(([h,m])=>({i:m.id,h,t:m.title})),chg:null}});
   l('10:38','Témoignage d’une famille, cinq minutes',['att'],'s_accueil','Prophète Barnabé');
   l('','Partitions du nouveau chant',['s_chant'],'s_chant','Marc',{ty:'doc',url:'https://example.com/partitions'});l('','Paroles des chants',['all'],'s_chant','Marc',{ty:'doc',url:'https://example.com/paroles'});
   l('','Plan de placement des invités',['s_accueil'],'s_accueil','Prophète Barnabé',{ty:'doc',url:'https://example.com/plan'})}
@@ -86,9 +88,7 @@ function cuDemo(d){const X=S.cuDx||(S.cuDx={});X.L=X.L||[];X.ds=X.ds||[];if(!X.d
 const cuDer=d=>{const c=(S.conducteurs||{})[d];if(cuReal())return c&&c.length&&(condOk(d)||canCond())?condText(d):[];return condText(d)};
 
 /* ---------- Les pages ---------- */
-const cuBack=()=>ui.view&&ui.view.type==='culte'?{type:'culte',d:ui.view.d}:ui.view&&ui.view.type==='mdept'?{type:'mdept',k:ui.view.k,tab:''}:{type:'cond',d:ui.view&&ui.view.d||cuNext().d,t:ui.view&&ui.view.t||'der'};
-/* Le programme d'un culte particulier, pour toute l'église */
-A.culte=el=>{const d=el&&el.dataset&&/^\d{4}-\d\d-\d\d$/.test(el.dataset.d||'')?el.dataset.d:cuNext().d;ui.modal=null;ui.view={type:'culte',d};render();scrollTo(0,0);cuPull(d,true)};NAV.push('culte');
+const cuBack=()=>ui.view&&ui.view.type==='mdept'?{type:'mdept',k:ui.view.k,tab:''}:{type:'cond',d:ui.view&&ui.view.d||cuNext().d,t:ui.view&&ui.view.t||'der'};
 A.cond=el=>{const k=el&&el.dataset&&el.dataset.k,d=/^\d{4}-/.test(k||'')?k:cuNext().d;ui.view={type:'cond',d,t:'der'};render();scrollTo(0,0);cuPull(d,true);cuInvPull()};
 A.condGo2=el=>A.cond(el);
 A.cuTab=el=>{ui.view={...ui.view,t:el.dataset.k};render();if(el.dataset.k==='inv')cuInvPull()};
@@ -126,8 +126,6 @@ const cuFicT=(d,L)=>{const h=cuFicL(L);return `${h?`<div class="cug">${h}</div>`
  const tb=`<div class="cuts" role="tablist">${B.map(([k,l,q])=>`<button role="tab" aria-selected="${k===v.t}" class="${k===v.t?'on':''}" data-a="cuTab" data-k="${k}">${l}${q?'<i class="n2d2"></i>':''}</button>`).join('')}</div>`;
  if(v.t==='prep')return `<div class="cuhd">${nv}${tb}</div>${old}`;
  return `<div class="n2full prw cuw" data-keep="1">${nv}${tb}${cuReal()&&cuD.ok===0?csNo('Les lignes du culte s’ouvriront bientôt.'):''}${{der:cuDerT,eq:cuEqT,inv:cuInvT,fic:cuFicT}[v.t](d,L)}</div>`}}
-/* Le programme d'une fête */
-function vCulte(){const d=ui.view.d,c=cuOf(d),L=cuLs(d).filter(x=>x.z==='all');dsTitle(S.profile.eglise,'Le programme','');return `<div class="n2full prw cuw" data-keep="1"><div class="cuhe">${erHero(dsGr('culte','dawn'),c.h?agUp(fmtL(d))+', '+hm(c.h):agUp(fmtL(d)),cuTi(c),'Venez comme vous êtes.')}</div>${cuModT(d,cuLs(d))}${cuProg(d,L,1)}${cuFicL(L)?`<div class="cug">${cuFicL(L)}</div>`:''}</div>`}
 /* Mon service : ce que l'équipe doit savoir pour ce culte */
 function cuServ(k){const c=cuNext(),d=c.d,A2=cuLs(d),L=A2.filter(x=>x.z==='s_'+k&&x.ty!=='doc'),F=A2.filter(x=>x.z==='s_'+k&&x.ty==='doc'),ch=k==='chant'?cuCh(d):[],w=cuIsLead(k)||cuLead()&&!cuReal();if(!L.length&&!F.length&&!ch.length&&!w)return '';
  return `<div class="dssec cuse"><b>Pour le culte${diff(T(),d)<8?', '+esc(d===T()||d===addD(T(),1)?cuDN(d).toLowerCase():fmtL(d)):' du '+esc(fmtL(d))}</b></div><section class="cs cubx cuse2">${ch.length?`<div class="cul"><time></time><div><p>${ch.map((x,i)=>(i+1)+'. '+esc(x)).join('<br>')}</p><small>Les chants choisis, dans l’ordre</small></div></div>`:''}${L.map(x=>cuRow(x)).join('')}${F.map(x=>`<div class="cul"><time></time><div><p><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.q)}</a></p><small>Fichier</small></div>${x.uid===cuMe()?`<button class="cued" data-a="cuEd" data-id="${esc(x.g)}" aria-label="Modifier ce fichier">${N2(ERI.pen,19)}</button>`:''}</div>`).join('')}${L.length||F.length||ch.length?'':csNo(k==='chant'?'L’ordre des chants, l’heure de la répétition, la tenue : écrivez-le ici.':'L’heure d’arrivée, qui fait quoi : écrivez-le ici, votre équipe le lira.')}${w?`<button class="n2btn nv" data-a="cuNew" data-k="eq" data-s="${esc(k)}">${k==='chant'?'Écrire le déroulé des chants':'Écrire à mon équipe'}</button>`:''}</section>`}
@@ -169,7 +167,7 @@ function vCulN(){const N=cuN(),F=cuFrs().filter(x=>N.m!=='eq'||x.fr==='s_'+N.k||
  <div class="prsee"><small>Qui la lira</small><p id="cuQui">${esc(cuQui(N))}</p></div>${eq?'<p class="prs">Pour parler à une seule personne, écrivez-lui dans Messages.</p>':''}<button class="n2btn nv" data-a="cuSend">${N.g?'Enregistrer':eq?'Envoyer':N.zs.includes('tous')&&!cuLead()||N.su&&!cuLead()?'Proposer':'Ajouter'}</button>${N.g?'<button class="dslk cudl" data-a="cuDel">Retirer</button>':''}</section></div></div>`}
 /* Écrire sur le serveur : une copie par public */
 async function cuPut(L,del=[]){const at=Date.now();if(cuReal()){if(!dmOn()){toast('Connectez-vous à votre église pour écrire.');return false}
-  try{await feedJoin();for(const x of L)await fsReq('PATCH',cuP(x.id),gmF({json:JSON.stringify({g:x.g,ty:x.ty,q:x.q,h:x.h||'',ch:x.ch||0,su:x.su||0,url:x.url||'',n:x.n,pn:x.pn||'',ref:x.ref||''}),at,uid:myUid(),d:x.d,z:x.z,pv:x.pv||0,fr:x.fr}));for(const id of del)await fsReq('DELETE',cuP(id))}
+  try{await feedJoin();for(const x of L)await fsReq('PATCH',cuP(x.id),gmF({json:JSON.stringify({g:x.g,ty:x.ty,q:x.q,h:x.h||'',ch:x.ch||0,su:x.su||0,url:x.url||'',n:x.n,pn:x.pn||'',ref:x.ref||'',...(x.i?{i:x.i}:{})}),at,uid:myUid(),d:x.d,z:x.z,pv:x.pv||0,fr:x.fr}));for(const id of del)await fsReq('DELETE',cuP(id))}
   catch(e){toast(dmDenied(e)?'Le serveur a refusé : votre place ne permet pas d’écrire cela.':'Pas enregistré : vérifiez Internet, puis réessayez.');cuPull((L[0]||{}).d||cuNext().d,true);return false}
   const d=(L[0]||{}).d||ui.view.d,K=(cuD.L[d]||[]).filter(x=>!del.includes(x.id)&&!L.some(y=>y.id===x.id));cuD.L[d]=[...K,...L.map(x=>({ch:0,su:0,url:'',ref:'',pn:'',pv:0,...x,at,uid:myUid()}))];return true}
  cuDemo(cuNext().d);const Y=S.cuDx;Y.L=Y.L.filter(x=>!del.includes(x.id)&&!L.some(y=>y.id===x.id)).concat(L.map(x=>({ch:0,su:0,url:'',ref:'',pn:'',pv:0,...x,at,uid:cuMe()})));save();return true}
@@ -202,7 +200,7 @@ const cuInvP=x=>`<article class="cuiv"><div class="dphd dsimg dawn">${DSHILLS}<s
  if(M&&M.type==='cuInv'){const x=M.x,mine=!x.id||x.uid===cuMe();sh(x.id?'La page de '+esc(x.n):'Inviter un intervenant',M.ok||!mine?`<div class="dsital">Elle s’ouvre par ce lien, sans compte, et se ferme toute seule le lendemain du culte.</div><p class="culk">${esc(cuInvU(x.id))}</p><div class="cubt"><button class="n2pl" data-a="cuInvC">Copier le lien</button><a class="n2pl nv" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Bonjour, voici votre page pour le culte du '+fmtL(x.d)+' :\n'+cuInvU(x.id))}">Ouvrir WhatsApp</a></div>${cuInvP(x)}`:`<div class="dsital">Il ou elle verra seulement cette page, rien d’autre du culte.</div>${cuIF.map(([k,l,p,n])=>`<label class="cula" for="ci_${k}">${l}</label>${k==='w'?`<textarea id="ci_w" rows="2" maxlength="${n}" placeholder="${p}">${esc(x.w||'')}</textarea>`:`<input id="ci_${k}" ${k==='h'?'type="time"':''} maxlength="${n}" value="${esc(x[k]||'')}" placeholder="${p}">`}`).join('')}<button class="n2btn nv" data-a="cuInvS">${x.id?'Enregistrer':'Créer sa page'}</button>${x.id?'<button class="dslk" data-a="cuInvX">Fermer cette page</button>':''}`);return}
  f();
  /* Dans l'agenda, un culte particulier ouvre son programme */
- if(M&&M.type==='calEv'){const e=S.events.find(x=>x.id===M.id),s=document.querySelector('#modal .sheet');if(e&&e.kind==='culte'&&s&&M.d&&M.d>=T()&&cuSpec({id:e.id})&&!s.querySelector('[data-a=culte]'))s.insertAdjacentHTML('beforeend',`<button class="n2btn nv" data-a="culte" data-d="${esc(M.d)}">Voir le programme</button>`)}}}
+ if(M&&M.type==='calEv'){const e=S.events.find(x=>x.id===M.id),s=document.querySelector('#modal .sheet');if(e&&e.kind==='culte'&&s&&M.d&&M.d>=T()&&cuSpec({id:e.id})&&!s.querySelector('[data-a=cuCom]'))s.insertAdjacentHTML('beforeend',`<button class="n2btn nv" data-a="cuCom" data-d="${esc(M.d)}">Voir le programme</button>`)}}}
 /* Par le lien, sans compte */
 const cuAsk=()=>new URLSearchParams(location.search).has('culte');
 {const f=cpageParam;cpageParam=function(){return f()||(cuAsk()?'__c':null)}}
@@ -210,12 +208,11 @@ function vCuPub(){const m=String(new URLSearchParams(location.search).get('culte
  const o=cuD.pub;document.getElementById('top').innerHTML='<div class="sub">BIGGER MINISTRY</div><h1>Votre venue</h1>';return `<div class="n2full prw" data-keep="1">${!o?csNo('Votre page arrive…'):o.no?prPic('hall','Votre venue',o.net?'Pas de connexion':'Cette page est fermée',o.net?'Réessayez dans un instant.':'Demandez un nouveau lien à la personne qui vous a invité(e).'):cuInvP(o)}</div>`}
 
 /* ---------- Les chemins ---------- */
-{const f=render0;render0=function(){const m=document.getElementById('main');if(cuAsk()){/* l'invité(e) vient lire : ni entrée, ni menu */document.documentElement.classList.add('dplien');ui.view=ui.view||{type:'pub'};if(ui.modal&&ui.modal.type==='login')ui.modal=null;m.innerHTML=vCuPub();modal();return}const v=ui.view&&ui.view.type;if(v==='culte'||v==='culn'){tabs();m.innerHTML=v==='culte'?vCulte():vCulN();modal();return}return f.apply(this,arguments)}}
+{const f=render0;render0=function(){const m=document.getElementById('main');if(cuAsk()){/* l'invité(e) vient lire : ni entrée, ni menu */document.documentElement.classList.add('dplien');ui.view=ui.view||{type:'pub'};if(ui.modal&&ui.modal.type==='login')ui.modal=null;m.innerHTML=vCuPub();modal();return}const v=ui.view&&ui.view.type;if(v==='culn'){tabs();m.innerHTML=vCulN();modal();return}return f.apply(this,arguments)}}
 {const f=srchMods;srchMods=function(){const L=f();if(cuPeut())L.push(['Le déroulé du culte','conducteur programme dimanche culte ordre fichiers communique surprise','cond','',1]);if(cuInvOk())L.push(['Inviter un intervenant','invite predicateur orateur page lien culte','cuIv','',1]);return L}}
 A.cuIv=()=>{A.cond();ui.view.t='inv';render()};NAV.push('cuIv');
-OU.unshift([/^le programme$/,'star','dawn','Ce que nous vivrons ensemble']);
 /* Sur l'Accueil : seulement une fête ou un culte particulier dans la semaine */
-function cuAcc(){const c=cuList().find(cuSpec);if(!c||diff(T(),c.d)>7)return '';return `<button class="pracc cuacc" data-a="culte" data-d="${c.d}"><i>${N2(ERI.star,24)}</i><span><b>${esc(c.t)}, ${esc(cuDN(c.d).toLowerCase())}${c.h?', '+hm(c.h):''}</b><small>voir le programme</small></span><u>→</u></button>`}
+function cuAcc(){const c=cuList().find(cuSpec);if(!c||diff(T(),c.d)>7||cuFen(c.d,cuInfo(c.d)))return '';return `<button class="pracc cuacc" data-a="cuCom" data-d="${c.d}"><i>${N2(ERI.star,24)}</i><span><b>${esc(c.t)}, ${esc(cuDN(c.d).toLowerCase())}${c.h?', '+hm(c.h):''}</b><small>voir le programme</small></span><u>→</u></button>`}
 /* Ce qui attend le responsable du culte se lit dans « Ce qui vous attend » */
 {const f=dsAtt;dsAtt=function(R){const L=[];try{if(cuPeut()){const d=cuNext().d,X=cuLs(d);if(cuWait(X).length)L.push({t:'Une ligne du culte attend votre accord',a:`data-a="cond" data-k="${d}"`,l:'Lire'});if(X.some(x=>x.ty==='mod'&&x.z==='u_'+cuMe()))L.push({t:'On vous demande une modification pour le culte',a:`data-a="cond" data-k="${d}"`,l:'Voir'})}}catch(e){}return [...L,...f(R)]}}
 {const f=postRender;postRender=function(){f.apply(this,arguments);try{const m=document.getElementById('main');if(!m||ui.view||ui.tab!=='jour'||ui.inEsp||cpageParam()||FICHE||INSCR||m.querySelector('.cuacc'))return;const h=cuAcc();if(!h)return;const c=m.querySelector("[data-cs=semaine]")||m.querySelector("[data-cs=service]");if(c)c.insertAdjacentHTML('beforeend',h);else{const t=m.querySelector('#dsJr .pracc');if(t)t.insertAdjacentHTML('beforebegin',h)}}catch(e){console.warn('culte',e)}}}

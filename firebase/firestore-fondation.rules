@@ -811,6 +811,13 @@ service cloud.firestore {
             || (resource.data.z == 'all' && request.resource.data.z == 'att')));
       allow delete: if signed() && resource.data.uid == request.auth.uid;
     }
+    // « Une information du culte change » : un avis sans contenu, que le serveur porte à toute l'église.
+    // Seul celui qui valide le culte peut l'envoyer ; il ne se modifie pas.
+    match /pub/{c}/cula/{d}/m/{id} {
+      allow create: if isMember(c) && okAt() && culLead(c) && d.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.keys().hasOnly(['json', 'at', 'uid'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.json == '{"t":"culte"}';
+    }
     // La page d'un invité du culte : une adresse impossible à deviner, qui se ferme toute seule après le culte.
     match /pub/{c}/culi/{id} {
       allow get: if (resource.data.fin is int && request.time.toMillis() < resource.data.fin) || (signed() && resource.data.uid == request.auth.uid) || (isMember(c) && (mpC(c) || placeLead(c, 'accueil')));

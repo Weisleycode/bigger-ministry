@@ -27,7 +27,7 @@ function ntConvs(){const L=n2Convs().map(c=>({id:c.id,ti:c.ti,f:c.f,g:c.g,c:c.c,
  if(ntReal())Object.entries(dmS().convs).filter(([k])=>!dmReq(k)&&!dmNo(k)).sort((a,b)=>(b[1].at||0)-(a[1].at||0)).forEach(([k,c])=>L.push({id:k,ti:c.name||'Conversation',f:'per',g:(pfirst(c.name||'')||c.name||'?')[0],c:'bl',d:'toujours'}));return L}
 const ntVal=c=>ntS().c[c.id]||c.d;
 /* Un culte est protégé deux heures et demie à partir de son heure */
-const ntCultes=()=>(churchCfg().cultes||[]).filter(x=>JOURS.includes(x.j)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x.h)).slice(0,10).map(x=>{const m=Math.min(1439,+x.h.slice(0,2)*60+ +x.h.slice(3)+150);return {j:JOURS.indexOf(x.j),a:x.h,b:String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}});
+const ntCultes=()=>cuEgl().cultes.filter(x=>JOURS.includes(x.j)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x.h)).slice(0,10).map(x=>{const m=Math.min(1439,+x.h.slice(0,2)*60+ +x.h.slice(3)+150);return {j:JOURS.indexOf(x.j),a:x.h,b:String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}});
 function ntReg(){const s=ntS(),c={...s.c};if(dmOn())Object.keys(dmS().no||{}).forEach(k=>{c[k]='jamais'});
  let tz='Europe/Paris';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||tz}catch(e){}
  return JSON.stringify({tz,calme:s.calme||0,culte:s.culte?ntCultes():[],c})}
