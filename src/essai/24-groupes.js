@@ -24,8 +24,11 @@ const gmAll=c=>c.lv==='resp'||!!(c.grp&&c.grp.by===(n2Demo()?'':myUid()))||n2Dem
 function gmTxt(t,c){let h=esc(t).replace(/ ([?!:;»])/g,'\u00a0$1');gmPeople(c).map(p=>p.n).concat(n2Demo()?[]:[dmMe()],'tous').filter(Boolean).sort((a,b)=>b.length-a.length).forEach(n=>{h=h.split('@'+esc(n)).join('<b>\u0001'+esc(n)+'</b>')});return h.replace(/\u0001/g,'@')}
 function gmBb(x,i,c,iso){const id=esc(gmId(x,i));const w=iso?`<small>${esc(hm(iso.slice(11)))}${x.pend?' · envoi…':''}</small>`:'';
  if(x.po){const V=x.v||[];const my=(V.find(v=>v.me)||{}).r;return `<div class="n2po"><span class="n2k">À choisir ensemble</span><b>${esc(x.po.q)}</b>${x.po.o.map((o,k)=>{const N=V.filter(v=>v.r===String(k+1)).map(v=>v.n);return `<button class="${my===String(k+1)?'on':''}" aria-pressed="${my===String(k+1)}" data-a="gmVt" data-id="${id}" data-k="${k+1}"><i>${my===String(k+1)?N2('<path d="M5 12.5l4.5 4.5L19 7"/>',15):''}</i><span>${esc(o)}${N.length?`<small>${esc(N.join(', '))}</small>`:''}</span></button>`}).join('')}${w}</div>`}
- const R={};(x.rx||[]).forEach(y=>{(R[y.r]=R[y.r]||[]).push(y.n)});const K=Object.keys(R);
- return `<button class="n2bb ${x.me?'me':''}" data-a="gmMsg" data-id="${id}">${x.re?`<q><b>${esc(x.re.by)}</b>${esc(x.re.t.slice(0,90))}</q>`:''}${gmTxt(x.t,c)}${w}</button>${K.length?`<small class="n2rx ${x.me?'me':''}">${K.map(k=>`<b>${esc(k)}</b> ${esc(R[k].join(', '))}`).join(' · ')}</small>`:''}`}
+ if(x.vo)return voBulle(id,x,x.re?`<q><b>${esc(x.re.by)}</b>${esc(x.re.t.slice(0,90))}</q>`:'',w)+gmRxL(x);
+ return gmBt(x,id,c,w)+gmRxL(x)}
+function gmRxL(x){const R={};(x.rx||[]).forEach(y=>{(R[y.r]=R[y.r]||[]).push(y.n)});const K=Object.keys(R);
+ return K.length?`<small class="n2rx ${x.me?'me':''}">${K.map(k=>`<b>${esc(k)}</b> ${esc(R[k].join(', '))}`).join(' · ')}</small>`:''}
+function gmBt(x,id,c,w){return `<button class="n2bb ${x.me?'me':''}" data-a="gmMsg" data-id="${id}">${x.re?`<q><b>${esc(x.re.by)}</b>${esc(x.re.t.slice(0,90))}</q>`:''}${gmTxt(x.t,c)}${w}</button>`}
 function gmRe(c){const g=ui.gre;const x=g&&g.c===c.id&&gmFind(c,g.m);return x?`<div class="n2rep"><span><b>${esc(x.me?'Vous':x.by)}</b>${esc((x.t||(x.po||{}).q||'').slice(0,90))}</span><button data-a="gmReX" aria-label="Ne plus répondre à ce message">×</button></div>`:''}
 /* ---------- Choisir des personnes ---------- */
 const gmPool=no=>(n2Demo()?GMD.map(n=>({uid:n,name:n})):(S.memList||[]).filter(m=>m.uid!==myUid()&&m.name)).filter(m=>!no.includes(m.uid)).sort((a,b)=>a.name.localeCompare(b.name,'fr'));

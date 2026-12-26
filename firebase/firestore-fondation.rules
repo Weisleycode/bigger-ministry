@@ -853,13 +853,54 @@ service cloud.firestore {
       allow delete: if signed() && resource.data.uid == request.auth.uid;
     }
 
+    // Les vocaux : le son est à côté du message, derrière la même porte que la conversation.
+    // L'auteur peut effacer le sien. Après quatre-vingt-dix jours, un vocal que personne n'a gardé peut être effacé.
+    function voNew() {
+      return request.resource.data.keys().hasOnly(['d', 'ty', 'at', 'uid'])
+        && request.resource.data.uid == request.auth.uid && okAt()
+        && request.resource.data.d is string && request.resource.data.d.size() < 720000
+        && request.resource.data.ty is string && request.resource.data.ty.size() < 60;
+    }
+    function voKeep() { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['k']) && request.resource.data.k == 1; }
+    function voOut() {
+      return resource.data.uid == request.auth.uid
+        || (!('k' in resource.data) && resource.data.at < request.time.toMillis() - 7776000000);
+    }
+    match /pub/{c}/dm/{cid}/v/{v} {
+      allow get: if isMember(c) && inConv(cid);
+      allow create: if isMember(c) && inConv(cid) && voNew();
+      allow update: if isMember(c) && inConv(cid) && voKeep();
+      allow delete: if isMember(c) && inConv(cid) && voOut();
+    }
+    match /pub/{c}/gm/{gid}/v/{v} {
+      allow get: if inGm(c, gid);
+      allow create: if inGm(c, gid) && voNew();
+      allow update: if inGm(c, gid) && voKeep();
+      allow delete: if inGm(c, gid) && voOut();
+    }
+    match /pub/{c}/grp/{gid}/v/{v} {
+      allow get: if inGrp(c, gid);
+      allow create: if inGrp(c, gid) && voNew();
+      allow update: if inGrp(c, gid) && voKeep();
+      allow delete: if inGrp(c, gid) && voOut();
+    }
+
     // La clé de secours des notes confidentielles, en deux moitiés. BIGGER n'en tient qu'une et ne peut donc rien lire.
     // bigger/equipe ne s'écrit que depuis la console : { uids: [...] }.
     function isBigger() { return signed() && exists(/databases/$(db)/documents/bigger/equipe)
       && request.auth.uid in get(/databases/$(db)/documents/bigger/equipe).data.uids; }
+    // Sans demande en cours, l'équipe de BIGGER n'a accès à rien.
+    function biggerPour(u) { return isBigger() && exists(/databases/$(db)/documents/clefd/$(u)); }
     function now10(f) { return request.resource.data[f] is int && request.resource.data[f] > request.time.toMillis() - 600000
       && request.resource.data[f] < request.time.toMillis() + 600000; }
     function diff() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    // Le registre des réponses de BIGGER : lu et complété par l'équipe, jamais corrigé ni effacé.
+    match /clefj/{id} {
+      allow read: if isBigger();
+      allow create: if isBigger() && now10('at') && request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'u'])
+        && request.resource.data.uid == request.auth.uid && txt('json', 400) && txt('u', 128);
+      allow update, delete: if false;
+    }
     // La clé publique d'une personne de confiance : elle sert à fermer, jamais à ouvrir.
     match /clep/{u} {
       allow get: if signed();
@@ -869,7 +910,7 @@ service cloud.firestore {
     }
     // Qui garde la moitié de qui ; « eb » est cette moitié, fermée pour la personne de confiance seule.
     match /clef/{u} {
-      allow get: if signed() && (request.auth.uid == u || (resource != null && resource.data.cu == request.auth.uid) || isBigger());
+      allow get: if signed() && (request.auth.uid == u || (resource != null && resource.data.cu == request.auth.uid) || biggerPour(u));
       allow list: if signed() && resource.data.cu == request.auth.uid;
       allow create, update: if signed() && request.auth.uid == u && okAt()
         && request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'cu', 'eb', 'st'])
@@ -883,7 +924,7 @@ service cloud.firestore {
     }
     // La moitié de BIGGER et le numéro à rappeler. Changer le numéro oblige à refaire les moitiés.
     match /clefb/{u} {
-      allow get: if isBigger() || (signed() && request.auth.uid == u && exists(/databases/$(db)/documents/clefd/$(u)) && clefOuverte(get(/databases/$(db)/documents/clefd/$(u)).data));
+      allow get: if biggerPour(u) || (signed() && request.auth.uid == u && exists(/databases/$(db)/documents/clefd/$(u)) && clefOuverte(get(/databases/$(db)/documents/clefd/$(u)).data));
       allow create: if signed() && request.auth.uid == u && clefbOk();
       allow update: if signed() && request.auth.uid == u && clefbOk() && request.resource.data.h != resource.data.h;
       allow delete: if signed() && request.auth.uid == u;
