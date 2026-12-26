@@ -1428,3 +1428,15 @@ html[data-ds][data-ds] .bell svg{flex:none}
 @media (max-width:420px){html[data-ds][data-ds] #main .n2rac.n2ptg{column-gap:10px}html[data-ds][data-ds] #main .n2rac.n2ptg>button{font-size:12.5px;letter-spacing:-.015em}}
 /* Dans « Mon Accueil », la première ligne laisse respirer le bandeau */
 html[data-ds] .dspwrap>.ouba{margin-bottom:16px!important}
+/* Confidentialité et conditions : une page claire, en cases */
+html[data-ds] #privL{color:var(--ink);padding:0!important}
+html[data-ds] #privL>div{max-width:1040px!important;margin:0 auto!important;padding:20px 20px 48px!important}
+html[data-ds] #privL h1{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:32px;line-height:1.15;margin:22px 0 8px;color:var(--ink)}
+html[data-ds] #privL .pvi{font-size:15px;line-height:1.5;margin:0 0 20px;color:var(--muted)}
+html[data-ds] #privL .pvx{float:right;min-height:44px;font-size:15px}
+html[data-ds] #privL .pvg{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+html[data-ds] #privL .pvc{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 20px}
+html[data-ds] #privL .pvc h2{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:20px;margin:0 0 6px;color:var(--ink)}
+html[data-ds] #privL .pvc p{font-size:15.5px;line-height:1.55;margin:0;color:var(--ink)}
+/* Ordinateur : le geste « Proposer quelqu’un » tient sur sa ligne, sans trou dans les cases */
+html[data-ds][data-ds] #main #propBtn{grid-column:1/-1;column-span:all}
