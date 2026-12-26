@@ -6180,7 +6180,7 @@ function erTiles(L){return `<div class="ergr">${L.map(b=>{const [t,s]=erTx(b);re
 let erSib=[];
 {const f=n2Inside;n2Inside=function(v,title){const pv={},at={};erSib=[];document.querySelectorAll('#main>section.card').forEach(c=>{const i=n2SecInfo(c);if(i){pv[i.k]=erPv(c);if(!['cloud','reglages','dsToday'].includes(c.id)&&!c.classList.contains('first')&&!c.classList.contains('dstrip'))erSib.push(i);const b=c.querySelector('h2,.foldh');if(b)at[i.k]=c.id}});
  f.apply(this,arguments);if(v.sec&&document.querySelector('#main>.n2one'))return;const box=document.querySelector('#main>.n2in1');if(!box)return;
- try{const r=v.type==='treso'?'tresorier':v.k==='moi'?'vie':v.r||ui.role;const G=[...box.querySelectorAll(':scope>.n2grp')];const U=[],R=[];G.forEach(g=>g.querySelectorAll('.n2l').forEach(b=>(b.querySelector('.dot')&&!/^(rien|aucun|tout le monde a|personne )/i.test(pv[b.dataset.k]||'')?U:R).push(b)));if(box.querySelector('.n2tabs')&&ui.n2dt==='eq')return;
+ try{const r=v.type==='treso'?'tresorier':v.k==='moi'?'vie':v.r||ui.role;const G=[...box.querySelectorAll(':scope>.n2grp')];const U=[],R=[];G.forEach(g=>g.querySelectorAll('.n2l').forEach(b=>(b.querySelector('.dot')&&!/^(rien|aucun|tout est |tout le monde a|personne )/i.test(pv[b.dataset.k]||'')?U:R).push(b)));if(box.querySelector('.n2tabs')&&ui.n2dt==='eq')return;
  const own=box.querySelector(':scope>.n2mon,:scope>.n2dep');const M=r==='pasteur'&&ui.mode!=='sem'?erMin():null;
  const S0=b=>{const [t,s]=erTx(b);return [t,s||pv[b.dataset.k]||'']};let L=U.filter(b=>!(M&&M.k.test(erN(erTx(b)[0]))));let hero='';
  if(M)hero=M.hero;else if(!own){const u=L[0];if(u){const [t,s]=S0(u);hero=erHero(dsGr('r:'+r,ESPG[r]||'hall'),'À voir d’abord',t,s,erAt(u),1);L=L.slice(1)}else hero=erBase(r,L)||''}
