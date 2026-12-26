@@ -1507,3 +1507,16 @@ html[data-ds] .cuto{padding-top:6px;padding-bottom:6px}
 #cfprint{display:none}@media print{html.cfimp body>*{display:none!important}html.cfimp body>#cfprint{display:block!important;color:#000;font:16px/1.5 Georgia,serif;padding:20mm}#cfprint div{display:grid;grid-template-columns:repeat(4,1fr);gap:6mm;margin:10mm 0}#cfprint b{border:1px solid #000;border-radius:3mm;padding:4mm;text-align:center;font:700 20px monospace;letter-spacing:.1em}}
 html[data-ds][data-ds] #cfPorte>h2,html[data-ds][data-ds] #cfNotes>h2{font-size:19px;flex-wrap:nowrap}.cgs{font:600 20px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase}#cfPorte .csck{pointer-events:none}
 #cfPorte .csck span,#cfPorte .csck.on span{text-decoration:none!important}
+/* Les vocaux */
+html[data-ds] .vob{width:min(300px,82%);padding:12px 14px 9px!important}html[data-ds] .vol{display:flex;align-items:center;gap:12px}
+html[data-ds] .voo{flex:1;min-width:0;height:38px;display:flex;align-items:center;gap:2px}.voo i{flex:1;min-width:2px;max-width:5px;border-radius:3px;background:currentColor;opacity:.3}.voo i.on{opacity:1}
+html[data-ds][data-ds][data-ds] button.vob1{width:46px;height:46px;min-height:46px;border-radius:50%;padding:0;display:grid;place-items:center;flex:none;border:0;background:#1A3A5C;color:#fff}html[data-ds][data-ds][data-ds] .me button.vob1{background:#fff;color:#1A3A5C}
+html[data-ds] .vop{display:flex;align-items:center;gap:4px;margin-top:2px;font-size:14.5px}html[data-ds] .vop small{margin:0 0 0 auto}html[data-ds] .vod{font-variant-numeric:tabular-nums;font-size:15px;min-width:36px}
+html[data-ds][data-ds][data-ds] .vop button{background:none;border:0;color:inherit;font-size:14.5px;font-weight:600;min-height:40px;padding:0 9px;box-shadow:none}html[data-ds] .voe{opacity:.75}
+html[data-ds][data-ds][data-ds] .n2comp form .vomic{display:none}html[data-ds][data-ds][data-ds] .n2comp form:has(.vomic):has(:placeholder-shown) button:not(.vomic){display:none}html[data-ds][data-ds][data-ds] .n2comp form:has(:placeholder-shown) .vomic{display:grid}
+html[data-ds] .vor{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:12px 14px;color:var(--ink)}html[data-ds] .voc{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:8px;flex-wrap:wrap}
+html[data-ds][data-ds][data-ds] .voc button{min-height:46px;border-radius:999px;padding:0 16px;font-size:16px;font-weight:600;background:none;border:0;color:var(--ink);box-shadow:none}html[data-ds][data-ds][data-ds] .voc button.nv{background:#1A3A5C;color:#fff}
+.vopt{width:12px;height:12px;border-radius:50%;background:#C4493D;flex:none;animation:vopt 1.4s ease-in-out infinite}@keyframes vopt{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.vopt{animation:none}}.vos{font-size:16px;opacity:.8;padding:10px 0}
+html[data-ds][data-ds][data-ds] .voc{flex-wrap:nowrap}html[data-ds][data-ds][data-ds] .voc button{padding:0 13px;white-space:nowrap}html[data-ds] .dssh>.dsital:first-of-type{padding-right:52px}
+html[data-look=b][data-ds] .n2rx b{color:#E6C766}
+html[data-ds] .cgh>div{padding:10px 0;border-top:1px solid var(--line);font-size:16px}html[data-ds] .cgh>div:first-child{border-top:0}html[data-ds] .cgh small{display:block;font-size:14.5px;color:var(--mute)}html[data-ds] .cgh span{color:var(--mute);margin-left:6px}
