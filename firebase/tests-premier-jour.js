@@ -19,7 +19,7 @@ srv.listen(0,async()=>{const U=`http://localhost:${srv.address().port}/essai/`,b
   await profil(m,{p:'David',n:'Lemoine',e:'min'+K+'@example.com'});await shot(m,'2-ministre');
   let e=JSON.parse(await D(m,"JSON.stringify({r:!!(ME&&ME.real),c:chCode(),e:S.profile.eglise,role:ui.role,err:(document.getElementById('lg_err')||{}).textContent||''})"));t('le ministre a un vrai espace',e.r&&/^[A-Z]{3,}-\d{4}$/.test(e.c),e);const C=e.c;
   for(let i=0;i<5&&await m.locator('#modal button').count();i++){await shot(m,'3-suite'+i);const l=m.locator('#modal [data-a=loginN]');if(await l.count())await l.click();else{await D(m,'ui.modal=null;modal();1')}await m.waitForTimeout(400)}await shot(m,'4-accueil');
-  t("aucun exemple dans l'Accueil",!/Pasteur Thierry|Shekinah Nord|Visite de convalescence/.test(await m.innerText('#main')),(await m.innerText('#main')).slice(0,300));
+  t("aucun exemple dans l'Accueil",!/Pasteur Matthias|Source Vive Nord|Visite de convalescence/.test(await m.innerText('#main')),(await m.innerText('#main')).slice(0,300));
   /* Rien d'inventé dans une vraie église : ni montant, ni rendez-vous, ni tâche, ni historique */
   const vr=JSON.parse(await D(m,"JSON.stringify({o:S.fin.ouverture,b:Object.values(S.fin.budget||{}).reduce((a,x)=>a+x,0),fo:(S.fin.fonds||[]).length,s:finSolde(),r:(S.rdv||[]).length,a:(S.actions||[]).filter(x=>x.title==='Relire le message de dimanche').length,h:dashHist().reduce((a,x)=>a+x.pres+x.partis,0)})"));
   t('aucun montant inventé',!vr.o&&!vr.b&&!vr.fo&&!vr.s,vr);t('aucun rendez-vous ni tâche inventés',!vr.r&&!vr.a,vr);t("la vue d'ensemble n'invente aucun chiffre",!vr.h,vr);

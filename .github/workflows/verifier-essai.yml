@@ -20,3 +20,7 @@ jobs:
         run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
       - name: Test de fumée (téléphone et ordinateur)
         run: node outils/essai-fumee.js
+      - name: Chercher à casser (données piégées dans tous les écrans)
+        run: node outils/essai-casse.js 6
+      - name: Le code des notes confidentielles
+        run: node outils/essai-notes.js

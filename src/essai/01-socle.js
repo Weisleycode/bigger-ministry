@@ -1,22 +1,22 @@
 {
 /* ---------- utilitaires ---------- */
 const WHO={
- 'apotre-franck':{label:'Apôtre Franck Ibara — fondateur, père de la vision, administrateur',titre:'Apôtre',prenom:'Franck',fonction:'Fondateur, père de la vision',role:'pasteur',roles:['pasteur','admin'],assistant:'Prophétesse Berthy',eglise:'Shekinah Nord'},
- 'pasteur-thierry':{label:'Pasteur Thierry — ministre principal, Shekinah Nord',titre:'Pasteur',prenom:'Thierry',fonction:'Ministre principal',role:'pasteur',eglise:'Shekinah Nord',roles:['pasteur','admin']},
- 'pasteur-soraya':{label:'Pasteur Soraya — co-pasteure principale (n° 2), Shekinah Nord',titre:'Pasteur',prenom:'Soraya',fonction:'Co-pasteure principale (n° 2)',role:'pasteur',eglise:'Shekinah Nord'},
- 'apotre-lysia':{label:'Apôtre Lysia — ministre principal, Shekinah Oise',titre:'Apôtre',prenom:'Lysia',fonction:'Ministre principal, sous la couverture de l’Apôtre Franck Ibara',role:'pasteur',eglise:'Shekinah Oise'},
- 'apotre-thierry':{label:'Apôtre Thierry — ministre, responsable logistique',titre:'Apôtre',prenom:'Thierry',role:'logistique',roles:['logistique','pasteur'],eglise:'Shekinah Nord'},
- 'evangeliste-jessy':{label:'Évangéliste Jessy — ministre, chantre et adjoint louange, responsable communication et événementiel, assistant',titre:'Évangéliste',prenom:'Jessy',role:'comm',roles:['pasteur','comm','chant','evenementiel','assistant'],lbl:{chant:'Louange (adjoint)'},eglise:'Shekinah Nord'},
- 'bishop-shirley':{label:'Bishop Shirley — trésorière et comptabilité',titre:'Bishop',prenom:'Shirley',role:'tresorier',eglise:'Shekinah Nord'},
- 'diaconesse-meredith':{label:'Diaconesse Meredith — responsable École du dimanche et restauration',titre:'Diaconesse',prenom:'Meredith',role:'ecodim',roles:['ecodim','restauration'],eglise:'Shekinah Nord'},
- 'docteur-firmine':{label:'Docteur Firmine — ministre, adjointe restauration',titre:'Docteur',prenom:'Firmine',role:'restauration',roles:['restauration','pasteur'],lbl:{restauration:'Restauration (adjointe)'},eglise:'Shekinah Nord'},
- 'diaconesse-steph':{label:'Diaconesse Steph — responsable entretien et ménage',titre:'Diaconesse',prenom:'Steph',role:'entretien',eglise:'Shekinah Nord'},
- 'prophetesse-berthy':{label:'Prophétesse Berthy — assistante de l’Apôtre Franck',titre:'Prophétesse',prenom:'Berthy',fonction:'Assistante de l’Apôtre Franck et prophétesse',role:'assistant',double:true,eglise:'Shekinah Nord'},
- 'prophete-wesley':{label:'Prophète Wesley Costa — ministre, responsable protocole et accueil, administrateur',titre:'Prophète',prenom:'Wesley',nom:'Costa',role:'accueil',roles:['pasteur','accueil','admin'],lbl:{accueil:'Protocole et accueil'},eglise:'Shekinah Nord'},'responsable-accueil':{label:'Responsable protocole et accueil',role:'accueil',eglise:'Shekinah Nord'},
- 'responsable-chant':{label:'Responsable louange (Marc)',role:'chant',eglise:'Shekinah Nord'},
- 'responsable-intercession':{label:'Responsable de l’intercession (Ruth)',prenom:'Ruth',role:'intercession',eglise:'Shekinah Nord'},
- 'membre':{label:'Un fidèle déjà inscrit',role:'membre',eglise:'Shekinah Nord'},
- 'brebis':{label:'Une brebis (nom libre : testez l’inscription de A à Z)',role:'membre',free:true,eglise:'Shekinah Nord'}};
+ 'apotre-gabriel':{label:'Apôtre Gabriel Fontaine — fondateur, père de la vision, administrateur',titre:'Apôtre',prenom:'Gabriel',fonction:'Fondateur, père de la vision',role:'pasteur',roles:['pasteur','admin'],assistant:'Prophétesse Rosalie',eglise:'Source Vive Nord'},
+ 'pasteur-matthias':{label:'Pasteur Matthias — ministre principal, Source Vive Nord',titre:'Pasteur',prenom:'Matthias',fonction:'Ministre principal',role:'pasteur',eglise:'Source Vive Nord',roles:['pasteur','admin']},
+ 'pasteur-noemie':{label:'Pasteur Noémie — co-pasteure principale (n° 2), Source Vive Nord',titre:'Pasteur',prenom:'Noémie',fonction:'Co-pasteure principale (n° 2)',role:'pasteur',eglise:'Source Vive Nord'},
+ 'apotre-clarisse':{label:'Apôtre Clarisse — ministre principal, Source Vive Sud',titre:'Apôtre',prenom:'Clarisse',fonction:'Ministre principal, sous la couverture de l’Apôtre Gabriel Fontaine',role:'pasteur',eglise:'Source Vive Sud'},
+ 'apotre-simon':{label:'Apôtre Simon — ministre, responsable logistique',titre:'Apôtre',prenom:'Simon',role:'logistique',roles:['logistique','pasteur'],eglise:'Source Vive Nord'},
+ 'evangeliste-camille':{label:'Évangéliste Camille — ministre, chantre et adjoint louange, responsable communication et événementiel, assistant',titre:'Évangéliste',prenom:'Camille',role:'comm',roles:['pasteur','comm','chant','evenementiel','assistant'],lbl:{chant:'Louange (adjoint)'},eglise:'Source Vive Nord'},
+ 'bishop-hortense':{label:'Bishop Hortense — trésorière et comptabilité',titre:'Bishop',prenom:'Hortense',role:'tresorier',eglise:'Source Vive Nord'},
+ 'diaconesse-apolline':{label:'Diaconesse Apolline — responsable École du dimanche et restauration',titre:'Diaconesse',prenom:'Apolline',role:'ecodim',roles:['ecodim','restauration'],eglise:'Source Vive Nord'},
+ 'docteur-colette':{label:'Docteur Colette — ministre, adjointe restauration',titre:'Docteur',prenom:'Colette',role:'restauration',roles:['restauration','pasteur'],lbl:{restauration:'Restauration (adjointe)'},eglise:'Source Vive Nord'},
+ 'diaconesse-agathe':{label:'Diaconesse Agathe — responsable entretien et ménage',titre:'Diaconesse',prenom:'Agathe',role:'entretien',eglise:'Source Vive Nord'},
+ 'prophetesse-rosalie':{label:'Prophétesse Rosalie — assistante de l’Apôtre Gabriel',titre:'Prophétesse',prenom:'Rosalie',fonction:'Assistante de l’Apôtre Gabriel et prophétesse',role:'assistant',double:true,eglise:'Source Vive Nord'},
+ 'prophete-barnabe':{label:'Prophète Barnabé Duval — ministre, responsable protocole et accueil, administrateur',titre:'Prophète',prenom:'Barnabé',nom:'Duval',role:'accueil',roles:['pasteur','accueil','admin'],lbl:{accueil:'Protocole et accueil'},eglise:'Source Vive Nord'},'responsable-accueil':{label:'Responsable protocole et accueil',role:'accueil',eglise:'Source Vive Nord'},
+ 'responsable-chant':{label:'Responsable louange (Marc)',role:'chant',eglise:'Source Vive Nord'},
+ 'responsable-intercession':{label:'Responsable de l’intercession (Ruth)',prenom:'Ruth',role:'intercession',eglise:'Source Vive Nord'},
+ 'membre':{label:'Un fidèle déjà inscrit',role:'membre',eglise:'Source Vive Nord'},
+ 'brebis':{label:'Une brebis (nom libre : testez l’inscription de A à Z)',role:'membre',free:true,eglise:'Source Vive Nord'}};
 const FICHE=new URLSearchParams(location.search).get('fiche');const INSCR=new URLSearchParams(location.search).get('inscr');let WHOK='';try{const q=new URLSearchParams(location.search);const w=(q.get('p')||'').toLowerCase();if(q.has('bienvenue'))localStorage.removeItem('bm-who');if(w&&WHO[w])localStorage.setItem('bm-who',w);else if(q.get('vue'))localStorage.removeItem('bm-who');WHOK=localStorage.getItem('bm-who')||'';if(!WHO[WHOK])WHOK='';if(!w&&!FICHE&&!INSCR){const R=JSON.parse(localStorage.getItem('bm-real')||'null');if(R&&R.real){WHO.reel=R;WHOK='reel'}}}catch(e){}
 const ME=WHO[WHOK]||null;
 const K='bm-proto-v2'+(WHOK?'-'+WHOK:'');
@@ -202,7 +202,7 @@ share:{on:true,verset:'Jean 10:14',resume:"Jésus ne nous connaît pas en foule 
 responses:[{id:uid(),type:'touche',name:'Grace Okafor',msg:"Merci, ça m'a parlé pour ma sœur.",at:addD(lastSun,0),handled:true},{id:uid(),type:'priere',name:'Agnès Mbala',msg:"Ma mère est toujours à l'hôpital.",at:addD(lastSun,0),handled:false},{id:uid(),type:'parler',name:'Samuel Tshibanda',msg:"J'aimerais vous voir cette semaine si possible.",at:addD(lastSun,1),handled:false},{id:uid(),type:'touche',name:'',msg:'',at:addD(lastSun,0),handled:true},{id:uid(),type:'touche',name:'',msg:'Très beau message',at:addD(lastSun,1),handled:true}]},
 {id:uid(),title:'Plus que vainqueurs',date:addD(lastSun,-7),lieu:'Salle principale',occasion:'Culte du dimanche',serie:'',tags:['épreuve','foi'],refs:'Rom 8:28-39',intro:"",dev:"1. Tout concourt au bien\n2. Si Dieu est pour nous\n3. Rien ne peut nous séparer",concl:"",appel:"",ames:1,preached:true,share:{on:false,verset:'',resume:'',points:'',meditation:''},responses:[]},
 {id:uid(),title:'Ne vous inquiétez de rien',date:nextSun,lieu:'Salle principale',occasion:'Culte du dimanche',serie:'La paix de Dieu',tags:['paix','prière'],refs:'Phil 4:6-7; Matt 11:28-30',intro:"",dev:"(en préparation)",concl:"",appel:"",ames:0,preached:false,share:{on:false,verset:'',resume:'',points:'',meditation:''},responses:[]}];
-return {v:1,profile:{pasteur:'Apôtre Franck',titre:'Apôtre',prenom:'Franck',nom:'',salut:'tp',eglise:'Shekinah Nord',assistant:'Prophétesse Berthy',pin:'1234'},
+return {v:1,profile:{pasteur:'Apôtre Gabriel',titre:'Apôtre',prenom:'Gabriel',nom:'',salut:'tp',eglise:'Source Vive Nord',assistant:'Prophétesse Rosalie'},
 days:{[addD(T,-1)]:{prayer:true,fast:false,verse:'Ps 23',victory:"Réconciliation entre deux frères de la louange.",revelation:'',notes:''},[addD(T,-3)]:{prayer:true,fast:true,verse:'',victory:"Jean-Marc est revenu au culte.",revelation:'',notes:''}},
 sundays:{},
 rdv:[{id:uid(),date:addD(T,-1),time:'19:00',title:'Point louange avec Marc',avec:'Marc Dubois',lieu:'Église',note:'Planning de janvier.',status:'prévu'},{id:uid(),date:T,time:'10:00',title:'Visite de convalescence',avec:'Rachel Durand',lieu:'À domicile',note:'Lui apporter le message de dimanche.',status:'prévu'},{id:uid(),date:T,time:'14:30',title:'Réunion des responsables',avec:'',lieu:'Salle 2',note:'',status:'prévu'},{id:uid(),date:T,time:'19:00',title:'Préparation au mariage — Yann et Léa',avec:'',lieu:'Bureau pastoral',note:'Séance 3 sur 5.',status:'prévu'},{id:uid(),date:addD(T,1),time:'18:30',title:'Étude biblique',avec:'',lieu:'Église',note:'',status:'prévu'},{id:uid(),date:addD(T,2),time:'11:00',title:'Café avec Jean-Marc (nouveau)',avec:'Jean-Marc Lefèvre',lieu:'Café du centre',note:'',status:'prévu'},{id:uid(),date:addD(T,-2),time:'17:00',title:'Réunion trésorerie',avec:'',lieu:'Église',note:'',status:'annulé',cancelReason:'Reportée en janvier',cancelAt:addD(T,-3)+' 09:12'}],
@@ -216,10 +216,10 @@ if(!S||S.v!==1)S=seed();
 S.journal=S.journal||[];S.jN=S.jN||0;S.jSeenN=S.jSeenN||0;S.rdv.forEach(r=>{r.status=r.status||'prévu';r.lieu=r.lieu||'';r.avec=r.avec||'';r.note=r.note||''});
 if(S.favs.length&&typeof S.favs[0]==='string'){S.favs=S.favs.join()==='Psaumes 23:1,Jean 10:14'?[{ref:'Psaumes 23:1',pin:true},{ref:'Jean 10:14',pin:false},{ref:'Philippiens 4:13',pin:false},{ref:'Ésaïe 40:31',pin:false},{ref:'Jérémie 29:11',pin:false},{ref:'Proverbes 3:5-6',pin:false},{ref:'Matthieu 11:28-30',pin:false},{ref:'Romains 8:28',pin:false}]:S.favs.map(r=>({ref:r,pin:false}))}
 if(!S.revel)S.revel=[{id:'rv1',ref:'Jean 10:14',text:"Il ne connaît pas une foule, il connaît des noms. Mon carnet doit être un carnet de noms, pas de chiffres.",date:addD(today(),-6),sermonId:(S.sermons.find(x=>x.title==='Le bon berger connaît ses brebis')||{}).id||''}];
-{const pr=S.profile;if(pr.titre===undefined&&pr.pasteur==='Pasteur Daniel')pr.pasteur='Apôtre Franck';if(pr.titre===undefined){const m=(pr.pasteur||'').match(/^(Pasteure?|Apôtre|Évêque|Révérend|Prophète|Évangéliste|Ancien|Docteur|Rév\.)\s+(.*)$/);pr.titre=m?m[1]:'';const r=(m?m[2]:pr.pasteur||'').trim().split(/\s+/);pr.prenom=r.shift()||'';pr.nom=r.join(' ');pr.salut=pr.salut||'tp'}}
-if(ME&&!S.whoApplied){S.whoApplied=1;const pr=S.profile;const eg=ME.eglise||'Shekinah Nord';const oise=eg==='Shekinah Oise';pr.eglise=eg;
- if(ME.role==='pasteur'){pr.titre=ME.titre;pr.prenom=ME.prenom;pr.nom='';pr.pasteur=ME.titre+' '+ME.prenom;pr.fonction=ME.fonction||'';pr.assistant=ME.assistant||'Prophétesse Berthy'}
- else{const h=oise?['Apôtre','Lysia']:ME.role==='assistant'?['Apôtre','Franck']:['Pasteur','Thierry'];pr.titre=h[0];pr.prenom=h[1];pr.nom='';pr.pasteur=h.join(' ');pr.fonction=ME.role==='assistant'?'Fondateur, père de la vision':'Ministre principal';pr.assistant=ME.role==='assistant'?ME.titre+' '+ME.prenom:'Prophétesse Berthy'}
+{const pr=S.profile;if(pr.titre===undefined&&pr.pasteur==='Pasteur Daniel')pr.pasteur='Apôtre Gabriel';if(pr.titre===undefined){const m=(pr.pasteur||'').match(/^(Pasteure?|Apôtre|Évêque|Révérend|Prophète|Évangéliste|Ancien|Docteur|Rév\.)\s+(.*)$/);pr.titre=m?m[1]:'';const r=(m?m[2]:pr.pasteur||'').trim().split(/\s+/);pr.prenom=r.shift()||'';pr.nom=r.join(' ');pr.salut=pr.salut||'tp'}}
+if(ME&&!S.whoApplied){S.whoApplied=1;const pr=S.profile;const eg=ME.eglise||'Source Vive Nord';const oise=eg==='Source Vive Sud';pr.eglise=eg;
+ if(ME.role==='pasteur'){pr.titre=ME.titre;pr.prenom=ME.prenom;pr.nom='';pr.pasteur=ME.titre+' '+ME.prenom;pr.fonction=ME.fonction||'';pr.assistant=ME.assistant||'Prophétesse Rosalie'}
+ else{const h=oise?['Apôtre','Clarisse']:ME.role==='assistant'?['Apôtre','Gabriel']:['Pasteur','Matthias'];pr.titre=h[0];pr.prenom=h[1];pr.nom='';pr.pasteur=h.join(' ');pr.fonction=ME.role==='assistant'?'Fondateur, père de la vision':'Ministre principal';pr.assistant=ME.role==='assistant'?ME.titre+' '+ME.prenom:'Prophétesse Rosalie'}
  const nm=ME.free?'':(ME.titre?ME.titre+' '+ME.prenom:ME.prenom||'');const pk={tresorier:'tres',membre:'membre'};
  (ME.roles||[ME.role]).forEach(r=>{if(r==='pasteur'){if(ME.role!=='pasteur')pr.moi={titre:ME.titre,prenom:ME.prenom}}else if(r==='assistant')pr.moi={titre:ME.titre,prenom:ME.prenom};else pr[pk[r]||r]=nm})}
 S.myPrayers=S.myPrayers||[];
@@ -246,9 +246,9 @@ if(!S.v7seed){S.v7seed=1;const t=today();const ns=(()=>{const d=pd(t);d.setDate(
  const ru=P2('Ruth Mensah');S.moves=[{id:uid(),at:addD(t,-2),by:'Marc Dubois (responsable louange)',text:'a ajouté Ruth Mensah à l’équipe Louange et adoration (Choriste)',pid:ru?ru.id:'',dept:'chant'}];
  const th=P2('Thomas Bernard');S.noms=th?[{id:'n1',pid:th.id,k:'resp',d:'jeun',eff:addD(ns,7),status:'prepa',created:addD(t,-1),keep:true,steps:[{aud:'personne',date:addD(t,-1),done:addD(t,-1)},{aud:'ministres',date:addD(t,1),done:''},{aud:'eglise',date:ns,done:''}]}]:[];
  S.noms.forEach(n=>{n.text=nomText(n);n.priv=nomPriv(n)});S.nomRules={team:'libre'};
- S.org={siege:'Shekinah Nord (siège)',fond:'Apôtre Franck Ibara',me:WHOK==='apotre-lysia'?'oise':'siege',eglises:[{id:'siege',name:'Shekinah Nord',ville:'Siège',pasteur:'Pasteur Thierry'},{id:'oise',name:'Shekinah Oise',ville:'Département de l’Oise',pasteur:'Apôtre Lysia',membres:64,presents:48,since:'2024-09-01'}]};
+ S.org={siege:'Source Vive Nord (siège)',fond:'Apôtre Gabriel Fontaine',me:WHOK==='apotre-clarisse'?'oise':'siege',eglises:[{id:'siege',name:'Source Vive Nord',ville:'Siège',pasteur:'Pasteur Matthias'},{id:'oise',name:'Source Vive Sud',ville:'Département du Gard',pasteur:'Apôtre Clarisse',membres:64,presents:48,since:'2024-09-01'}]};
  S.commTeam=['Sœur Grace','Frère Kevin'];S.tmeta={};
- if(WHOK==='apotre-lysia'){S.annonces.push({id:'a'+uid(),day:'Dim. 3 janv.',text:'Culte d’action de grâce commun à toutes nos églises le premier dimanche de janvier, retransmis depuis le siège.',status:'du siège',by:'Apôtre Franck (siège)',aud:'eglise'})}
+ if(WHOK==='apotre-clarisse'){S.annonces.push({id:'a'+uid(),day:'Dim. 3 janv.',text:'Culte d’action de grâce commun à toutes nos églises le premier dimanche de janvier, retransmis depuis le siège.',status:'du siège',by:'Apôtre Gabriel (siège)',aud:'eglise'})}
  }
 if(!S.v8seed){S.v8seed=1;const t=today();const P3=n=>S.people.find(p=>p.name===n);
  const si=P3('Paul et Ana Silva');if(si){si.phoneLbl='Paul';si.phone2='+33 6 00 00 00 19';si.phone2Lbl='Ana'}
@@ -257,30 +257,30 @@ if(!S.v8seed){S.v8seed=1;const t=today();const P3=n=>S.people.find(p=>p.name===n
  S.myReqs=(S.myPrayers||[]).map(x=>({id:uid(),type:'priere',text:x.text,at:x.at,pref:'aucun',conf:'equipe',status:'reçue'}));
  if(!S.myReqs.length)S.myReqs=[{id:uid(),type:'priere',text:'Pour mon nouveau travail.',at:addD(t,-12),pref:'aucun',conf:'equipe',status:'répondue',answer:'Le pasteur a prié pour vous et vous a appelé le '+fmtS(addD(t,-10))+'.'}];
  S.weekly={}}
-if(!S.v11seed){S.v11seed=1;const t=today();S.churchCode=WHOK==='apotre-lysia'?'SHOI-2208':'SHNO-7341';
+if(!S.v11seed){S.v11seed=1;const t=today();S.churchCode=WHOK==='apotre-clarisse'?'SHOI-2208':'SHNO-7341';
  S.joinReqs=[{id:'j1',name:'Grace Okafor',role:'Responsable Communication',num:'BM-7QK4PD',at:addD(t,-1)},{id:'j2',name:'Daniel Mavinga',role:'Fidèle',num:'BM-H3W9TA',at:addD(t,-2)},{id:'j3',name:'Marc-Henri Bello',role:'Pasteur',num:'BM-Z82NUE',at:addD(t,0)}];
  const jm=S.people.find(p=>p.name==='Jean-Marc Lefèvre');if(jm){jm.rappel=t;jm.rnote='Lui proposer la cellule du mardi'}
  if(!S.people.some(p=>p.name==='Awa Koné'))S.people.push({id:uid(),name:'Awa Koné',phone:'+33 6 00 00 00 21',famille:'Étudiante, arrivée de Côte d’Ivoire',statut:'En croissance',etape:'Visiteur',regulier:false,firstVisit:addD(t,-14),lastContact:addD(t,-12),birthday:'',moments:[],prayers:[],log:[{date:addD(t,-12),kind:'Appel',by:'pasteur',note:'Contente de l’accueil, cherche un logement.'}],conf:[],resp:'pasteur',casq:[],parcours:[],titre:'',pres:{},rappel:addD(t,3),rnote:'Demander si elle a trouvé un logement'});
  S.weekly={}}
 if(!S.v12seed){S.v12seed=1;const F=n=>S.people.find(p=>p.name===n);const e=F('Esther Kouadio');if(e)e.charges=['Diaconesse'];const m=F('Marc Dubois');if(m)m.charges=['Diacre'];['Jean-Marc Lefèvre','Awa Koné'].forEach(n=>{const p=F(n);if(p)p.appart='decouverte'})}
 if(S.depts&&!S.depts.some(d=>d.k==='intercession')){const ic=S.depts.find(d=>d.k==='inter');if(ic){ic.k='intercession';ic.app=1}else S.depts.push({k:'intercession',label:'Intercession',app:1})} if(S.depts&&!S.depts.some(d=>d.k==='media'))S.depts.push({k:'media',label:'Média et audiovisuel',app:1});
-if(!S.v13seed){S.v13seed=1;const t=today();const oise=WHOK==='apotre-lysia';
+if(!S.v13seed){S.v13seed=1;const t=today();const oise=WHOK==='apotre-clarisse';
  [['logistique','Logistique'],['restauration','Restauration'],['entretien','Entretien et ménage'],['finances','Trésorerie et comptabilité']].forEach(([k,l])=>{if(!S.depts.some(d=>d.k===k))S.depts.push({k,label:l,app:k!=='finances'?1:0})});
  const ac=S.depts.find(d=>d.k==='accueil');if(ac)ac.label='Protocole et accueil';
  const gr=S.people.find(p=>p.name==='Grace Okafor');if(gr)gr.casq.forEach(c=>{if(c.dept==='comm'&&c.niv==='resp')c.niv='equipe'});
  const mk=(name,o)=>{const p=Object.assign({id:uid(),name,phone:'',famille:'',statut:'En croissance',etape:'Responsable',regulier:true,firstVisit:'',lastContact:addD(t,-7),birthday:'',moments:[],prayers:[],log:[],conf:[],resp:'pasteur',casq:[],parcours:[],titre:'',charges:[],pres:{},appart:'fidele'},o);S.people.push(p);return p};
  if(!oise){
-  mk('Apôtre Franck Ibara',{titre:'Apôtre',charges:['Fondateur'],phone:'+33 6 10 00 00 01',parcours:[{date:'2008-09-07',text:'Fondation de l’église Shekinah'}]});
-  mk('Pasteur Thierry',{titre:'Pasteur',charges:['Ministre principal'],phone:'+33 6 10 00 00 02',parcours:[{date:'2016-01-10',text:'Nommé ministre principal de Shekinah Nord'}]});
-  mk('Pasteur Soraya',{titre:'Pasteur',charges:['Co-ministre principal'],phone:'+33 6 10 00 00 03',parcours:[{date:'2019-09-01',text:'Nommée co-pasteure principale (n° 2)'}]});
-  mk('Apôtre Thierry',{titre:'Apôtre',phone:'+33 6 10 00 00 04',casq:[{dept:'logistique',niv:'resp',since:'2021-03-07',poste:''}]});
-  mk('Évangéliste Jessy',{titre:'Évangéliste',phone:'+33 6 10 00 00 05',casq:[{dept:'chant',niv:'adj',since:'2022-01-09',poste:'Chantre'},{dept:'comm',niv:'resp',since:'2023-06-04',poste:''}]});
-  mk('Bishop Shirley',{titre:'Bishop',phone:'+33 6 10 00 00 06',casq:[{dept:'finances',niv:'resp',since:'2018-01-07',poste:'Trésorière et comptabilité'}]});
-  mk('Diaconesse Meredith',{charges:['Diaconesse'],phone:'+33 6 10 00 00 07',casq:[{dept:'ecodim',niv:'resp',since:'2020-09-06',poste:''},{dept:'restauration',niv:'resp',since:'2022-02-06',poste:''}]});
-  mk('Docteur Firmine',{titre:'Docteur',phone:'+33 6 10 00 00 08',casq:[{dept:'restauration',niv:'adj',since:'2023-02-05',poste:''}]});
-  mk('Diaconesse Steph',{charges:['Diaconesse'],phone:'+33 6 10 00 00 09',casq:[{dept:'entretien',niv:'resp',since:'2021-10-03',poste:''}]});
-  S.gov=[{who:'Apôtre Franck Ibara',what:'Fondateur, père de la vision'},{who:'Pasteur Thierry',what:'Ministre principal de Shekinah Nord'},{who:'Pasteur Soraya',what:'Co-pasteure principale (n° 2)'},{who:'Apôtre Lysia',what:'Ministre principal de Shekinah Oise, sous la couverture de l’Apôtre Franck Ibara'}]}
- else S.gov=[{who:'Apôtre Franck Ibara',what:'Fondateur, père de la vision · couverture spirituelle'},{who:'Apôtre Lysia',what:'Ministre principal de Shekinah Oise'}];
+  mk('Apôtre Gabriel Fontaine',{titre:'Apôtre',charges:['Fondateur'],phone:'+33 6 10 00 00 01',parcours:[{date:'2008-09-07',text:'Fondation de l’église Source Vive'}]});
+  mk('Pasteur Matthias',{titre:'Pasteur',charges:['Ministre principal'],phone:'+33 6 10 00 00 02',parcours:[{date:'2016-01-10',text:'Nommé ministre principal de Source Vive Nord'}]});
+  mk('Pasteur Noémie',{titre:'Pasteur',charges:['Co-ministre principal'],phone:'+33 6 10 00 00 03',parcours:[{date:'2019-09-01',text:'Nommée co-pasteure principale (n° 2)'}]});
+  mk('Apôtre Simon',{titre:'Apôtre',phone:'+33 6 10 00 00 04',casq:[{dept:'logistique',niv:'resp',since:'2021-03-07',poste:''}]});
+  mk('Évangéliste Camille',{titre:'Évangéliste',phone:'+33 6 10 00 00 05',casq:[{dept:'chant',niv:'adj',since:'2022-01-09',poste:'Chantre'},{dept:'comm',niv:'resp',since:'2023-06-04',poste:''}]});
+  mk('Bishop Hortense',{titre:'Bishop',phone:'+33 6 10 00 00 06',casq:[{dept:'finances',niv:'resp',since:'2018-01-07',poste:'Trésorière et comptabilité'}]});
+  mk('Diaconesse Apolline',{charges:['Diaconesse'],phone:'+33 6 10 00 00 07',casq:[{dept:'ecodim',niv:'resp',since:'2020-09-06',poste:''},{dept:'restauration',niv:'resp',since:'2022-02-06',poste:''}]});
+  mk('Docteur Colette',{titre:'Docteur',phone:'+33 6 10 00 00 08',casq:[{dept:'restauration',niv:'adj',since:'2023-02-05',poste:''}]});
+  mk('Diaconesse Agathe',{charges:['Diaconesse'],phone:'+33 6 10 00 00 09',casq:[{dept:'entretien',niv:'resp',since:'2021-10-03',poste:''}]});
+  S.gov=[{who:'Apôtre Gabriel Fontaine',what:'Fondateur, père de la vision'},{who:'Pasteur Matthias',what:'Ministre principal de Source Vive Nord'},{who:'Pasteur Noémie',what:'Co-pasteure principale (n° 2)'},{who:'Apôtre Clarisse',what:'Ministre principal de Source Vive Sud, sous la couverture de l’Apôtre Gabriel Fontaine'}]}
+ else S.gov=[{who:'Apôtre Gabriel Fontaine',what:'Fondateur, père de la vision · couverture spirituelle'},{who:'Apôtre Clarisse',what:'Ministre principal de Source Vive Sud'}];
  (S.joinReqs||[]).push({id:'j4',name:'Sœur Nadège',role:'Place proposée : « Sentinelle de prière » (pas dans la liste)',num:'BM-N7DQ4K',at:t});
  S.weekly={}}
 if(!S.v15seed){S.v15seed=1;v15seed()}

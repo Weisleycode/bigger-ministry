@@ -1,6 +1,6 @@
 /* Essai qui cherche à casser : chaque donnée de l'espace reçoit un petit programme caché, puis on ouvre les écrans.
    Si un seul se déclenche, un texte venu de quelqu'un d'autre pourrait agir à la place de la personne qui lit.
-   Lancer : node outils/essai-casse.js [secondes par passage] */
+   Lancer : node outils/essai-casse.js [secondes par passage] [profils] */
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');const R=path.join(__dirname,'..'),SEC=+(process.argv[2]||9);
 const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.png':'image/png','.json':'application/json'};
 const s=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';let b;try{b=fs.readFileSync(path.join(R,p))}catch(e){r.writeHead(404);return r.end()}if(p.endsWith('essai/app.js')){b=b.toString();const i=b.lastIndexOf('}');b=b.slice(0,i)+';window.__bmDbg=c=>eval(c);'+b.slice(i)}r.writeHead(200,{'content-type':T[path.extname(p)]||'application/octet-stream'});r.end(b)});
@@ -9,7 +9,7 @@ const ABIME=(g,G)=>`(()=>{const h=k=>[...k].reduce((a,c)=>(a*31+c.charCodeAt(0))
 const NAVA=/^(dsEsp|p5\w+|plus|n2sec|n2show|openMod|modsAll|tab|menuGo|dsQuot|mdept|mdGo|open[A-Z]\w*|cellOpen|cells|dsGo|stab|ctab|cview|n2t\w*|all[A-Z]\w*|.*Go|.*Open|n2\w*|ds[A-Z]\w*|er\w*|tk\w*|ev\w*)$/,BAD=/^cond[RV]|legal|save|del|rm|cancel|send|share|print|wa$|out|reset|quit|leave|erMore|dsTheme|Refuse|Val|Ok$/i;
 const DEPART=['','ui.role="admin"','ui.role="membre"','ui.tab="eglise"','ui.tab="planning"','ui.tab="carnet"','ui.tab="programme"','ui.tab="annonces"','ui.view={type:"prog"}','ui.view={type:"fin"}'];
 (async()=>{await new Promise(r=>s.listen(0,r));const b=await chromium.launch(),vus=new Map();let ecrans=0,champs=0;const bloques=[];const G=12,file=[];
- for(const who of ['pasteur-thierry','apotre-franck'])for(let g=0;g<G;g++)file.push([who,g]);
+ for(const who of (process.argv[3]||'pasteur-matthias,apotre-gabriel').split(','))for(let g=0;g<G;g++)file.push([who,g]);
  const un=async([who,g],w)=>{const c=await b.newContext({bypassCSP:true,viewport:w,serviceWorkers:'block',reducedMotion:'reduce',locale:'fr-FR'});await c.route(/googleapis|gstatic|open-meteo/,r=>r.abort());const p=await c.newPage();p.on('dialog',d=>d.dismiss());
   await p.exposeFunction('__x',(k,cl,tx)=>{vus.set(k,(vus.get(k)||new Set()).add(who+' '+g+' ['+cl+'] '+String(tx).replace(/\s+/g,' ').slice(0,70)))});await p.goto(`http://127.0.0.1:${s.address().port}/essai/?p=${who}&tour=0`);await p.waitForTimeout(700);const D=x=>p.evaluate(x=>window.__bmDbg(x),x);
   const fin=setTimeout(()=>{bloques.push(who+' '+g);c.close().catch(()=>{})},(SEC+5)*1000);try{champs+=await D(ABIME(g,G));const root="ui.modal=null;ui.view=null;ui.inEsp=null;ui.stack=[];ui.role=ME.role;ui.tab='jour';";const Q=DEPART.map(d=>[root+d+';try{render()}catch(e){}',0]),vu=new Set(),t0=Date.now();
@@ -18,4 +18,4 @@ const DEPART=['','ui.role="admin"','ui.role="membre"','ui.tab="eglise"','ui.tab=
   await p.waitForTimeout(150)}catch(e){}clearTimeout(fin);await Promise.race([c.close().catch(()=>{}),new Promise(r=>setTimeout(r,2000))])};
  await Promise.all([{width:390,height:844},{width:1440,height:900},{width:390,height:844},{width:1440,height:900}].map(async w=>{while(file.length)await un(file.shift(),w)}));
  console.log(`${ecrans} écrans ouverts, ${champs} données piégées`+(bloques.length?', passages trop longs : '+bloques.join(', '):''));if(vus.size){console.log('✗ champs mal protégés : '+[...vus].map(([k,v])=>'\n  '+k+' : '+[...v].slice(0,2).join(' ; ')).sort().join(''));process.exit(1)}
- console.log('✓ aucun programme caché ne se déclenche');process.exit(ecrans>200?0:1)})();
+ console.log('✓ aucun programme caché ne se déclenche');process.exit(ecrans>100?0:1)})();

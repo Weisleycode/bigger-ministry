@@ -90,7 +90,7 @@ function isMinistreC(){if(ME&&ME.real)return accRoles().some(r=>MINK.includes(r)
 {const f=seesAud;seesAud=function(aud){if(aud==='minonly')return isMinistreC();return f(aud)}}
 AUDL.minonly='Les ministres seulement';
 
-/* ---------- v114 : annonces réservées protégées par le serveur (Jessy, 15 déc. 19 h 15) ----------
+/* ---------- v114 : annonces réservées protégées par le serveur ----------
    « Ministres seulement » → pub/{c}/annmin ; « Ministres et responsables » → pub/{c}/annmr.
    Le serveur ne les donne qu’aux personnes de la liste pub/{c}/acl/aud (min, mr), tenue par le
    ministre principal (ou l’administrateur sur son instruction). Plus de copie dans le fil ouvert. */

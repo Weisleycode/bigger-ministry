@@ -16,7 +16,7 @@ const hm=x=>String(x||'').replace(/["'<>`]/g,'').replace(/^0?(\d+):00$/,'$1\u00a
 const MZB='bm-prive-'+(WHOK||'libre');let MZ0=null,MZ1='';
 /* Sur un téléphone partagé, chaque compte a sa propre Maison */
 function mzKey(){let u='';if(ME&&ME.real)try{u=myUid()||''}catch(e){}const k=MZB+(u?'-'+u:'');if(k!==MZ1){if(u&&!localStorage.getItem(k)&&localStorage.getItem(MZB)){localStorage.setItem(k,localStorage.getItem(MZB));localStorage.removeItem(MZB)}MZ1=k;MZ0=null}return k}
-function mz(){const MZK=mzKey();if(MZ0)return MZ0;try{MZ0=JSON.parse(localStorage.getItem(MZK)||'null')}catch(e){}if(!MZ0){MZ0={img:{}};if(!(ME&&ME.real)&&isMem()&&WHOK!=='brebis')MZ0.m=mzSeed()}if(WHOK==='pasteur-thierry'&&!(ME&&ME.real)&&!MZ0.m&&!MZ0.exo){MZ0.exo=1;MZ0.m=mzSeed(['Famille d’exemple','Élie','Naomi',14,8])}MZ0.img=MZ0.img||{};return MZ0}
+function mz(){const MZK=mzKey();if(MZ0)return MZ0;try{MZ0=JSON.parse(localStorage.getItem(MZK)||'null')}catch(e){}if(!MZ0){MZ0={img:{}};if(!(ME&&ME.real)&&isMem()&&WHOK!=='brebis')MZ0.m=mzSeed()}if(WHOK==='pasteur-matthias'&&!(ME&&ME.real)&&!MZ0.m&&!MZ0.exo){MZ0.exo=1;MZ0.m=mzSeed(['Famille d’exemple','Élie','Naomi',14,8])}MZ0.img=MZ0.img||{};return MZ0}
 function mzSave(){try{const d=mz();localStorage.setItem(mzKey(),JSON.stringify(d));return true}catch(e){toast('Plus de place sur ce téléphone pour cette photo');return false}}
 function mzSeed([nom,A1,A2,g1,g2]=['Famille Kabongo','Daniel','Grâce',16,12]){const t=T();const sat=addD(t,((6-pd(t).getDay()+7)%7)||7);return {nom,g:'night',ex:1,
  who:[{id:'d',n:A1,a:g1,g:'green'},{id:'g',n:A2,a:g2,g:'sea'}],

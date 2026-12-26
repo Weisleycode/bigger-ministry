@@ -36,7 +36,7 @@ function govNewM(){return `<div class="hd"><b>Enregistrer une décision</b><butt
  <label class="f" for="gd_n">Nature</label><select id="gd_n">${GOVN.map(x=>`<option>${x}</option>`).join('')}</select>
  <label class="f" for="gd_o">Qui a décidé ?</label><select id="gd_o">${Object.entries(GOVO).map(([k,l])=>`<option value="${k}" ${k===govOrigin()?'selected':''}>${l}</option>`).join('')}</select>
  <label class="f" for="gd_dn">Si délégation : à qui le pouvoir a été confié</label><input id="gd_dn" placeholder="Nom de la personne ou de l’instance">
- <label class="f" for="gd_p">Personne concernée</label><input id="gd_p" placeholder="Par exemple : Pasteur Thierry">
+ <label class="f" for="gd_p">Personne concernée</label><input id="gd_p" placeholder="Par exemple : Pasteur Matthias">
  <label class="f" for="gd_org">Église, site ou cellule concernée</label><input id="gd_org" value="${esc(S.profile.eglise||'')}">
  <div class="grid2"><div><label class="f" for="gd_dd">Date de la décision</label><input id="gd_dd" type="date" value="${T()}"></div><div><label class="f" for="gd_de">Date d’effet</label><input id="gd_de" type="date" value="${T()}"></div></div>
  <label class="f" for="gd_cq">Conséquence (facultatif)</label><input id="gd_cq" placeholder="Nouvelle responsabilité, accès à donner ou à retirer…">
@@ -59,7 +59,7 @@ function govMpCan(){try{return ui.role==='pasteur'||isAdm()}catch(e){return fals
 function govMpCard(){const G=govS(),m=govModel(),mp=G.mp||null;const net=m!=='C';
  const st=!mp?'':mp.ok?(!mp.okBy?`<div class="small" style="margin-top:4px">✓ Consécration indiquée (église indépendante)</div>`:`<div class="small" style="margin-top:4px">✓ Confirmé${mp.okBy?' par '+esc(mp.okBy):''}${mp.okD?' le '+fmtS(mp.okD):''}${mp.okFor?' (sur instruction de '+esc(mp.okFor)+')':''}</div>`):`<div style="margin-top:4px"><span class="tag t-imp">À confirmer</span> <span class="small">${net?'par le Père spirituel (fondateur) ou son délégué':'en indiquant qui a consacré le ministre principal'}</span></div>`;
  let act='';if(mp&&!mp.ok&&net){try{if(isFond())act=`<button class="mini" data-a="govMpOk" style="margin-top:8px">Je confirme ce ministre principal</button>`;else if(isAdm())act=`<button class="btn3 mini" data-a="govMpOk" data-k="instr" style="margin-top:8px">Confirmer sur instruction du fondateur</button>`}catch(e){}}
- const form=govMpCan()&&(!mp||ui.govMpEd)?`<label class="f" for="mp_n">Ministre principal</label><input id="mp_n" value="${esc(mp?mp.n:(/principal/i.test((ME&&ME.fonction)||'')?meFull():''))}" placeholder="Par exemple : Pasteur Thierry"><label class="f" for="mp_cp">Consacré(e) par</label><input id="mp_cp" value="${esc(mp?mp.cp||'':'')}" placeholder="Nom du père spirituel"><label class="f" for="mp_cd">Date de la consécration</label><input id="mp_cd" type="date" value="${esc(mp?mp.cd||'':'')}"><button class="mini" data-a="govMpSave" style="margin-top:8px">Enregistrer</button>`:(govMpCan()&&mp?`<button class="btn3 mini" data-a="govMpEd" style="margin-top:8px;margin-left:6px">Modifier</button>`:'');
+ const form=govMpCan()&&(!mp||ui.govMpEd)?`<label class="f" for="mp_n">Ministre principal</label><input id="mp_n" value="${esc(mp?mp.n:(/principal/i.test((ME&&ME.fonction)||'')?meFull():''))}" placeholder="Par exemple : Pasteur Matthias"><label class="f" for="mp_cp">Consacré(e) par</label><input id="mp_cp" value="${esc(mp?mp.cp||'':'')}" placeholder="Nom du père spirituel"><label class="f" for="mp_cd">Date de la consécration</label><input id="mp_cd" type="date" value="${esc(mp?mp.cd||'':'')}"><button class="mini" data-a="govMpSave" style="margin-top:8px">Enregistrer</button>`:(govMpCan()&&mp?`<button class="btn3 mini" data-a="govMpEd" style="margin-top:8px;margin-left:6px">Modifier</button>`:'');
  return `<section class="card" data-keep="1" data-noclip="1"><h2>La direction de l’église</h2><div class="small" style="margin-bottom:6px">Seul un ministre consacré prend la tête d’une église. À l’inscription, on fait confiance ; ensuite, l’autorité confirme.</div>${mp?`<div class="pn"><b>${esc(mp.n)}</b> · Ministre principal<div class="small">${mp.cp?'Consacré(e) par '+esc(mp.cp):'Consécration non indiquée'}${mp.cd?' le '+new Date(mp.cd+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):''} · déclaré par ${esc(mp.by||'')}</div>${st}</div>`:'<div class="small">Pas encore indiqué.</div>'}${act}${form}</section>`}
 Object.assign(A,{
  govMpEd:()=>{ui.govMpEd=1;render()},
@@ -80,7 +80,7 @@ Object.assign(A,{
  finMpTog:el=>{ui.finMp=!!el.checked;const d=document.getElementById('f_mpbox');if(d)d.style.display=ui.finMp?'':'none'}
 });
 
-/* ---------- v111 : on ne devient pas responsable juste parce qu’on en a envie (Jessy, 15 déc.) ---------- */
+/* ---------- v111 : on ne devient pas responsable juste parce qu’on en a envie ---------- */
 const MPK=['principal','copasteur','fondateur','cofondateur'];
 const LRANK={equipe:0,adj:1,resp:2};
 const fkOf=r=>SVCK[r]||SRVMAP[r]||r;

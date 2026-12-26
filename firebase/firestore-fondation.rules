@@ -245,7 +245,7 @@ service cloud.firestore {
     }
 
     // Demande de fonction : la personne demande, le ministre principal ou le Père accepte ou refuse.
-    // On ne devient pas responsable juste parce qu'on en a envie (Jessy, 15 déc.).
+    // On ne devient pas responsable juste parce qu'on en a envie.
     match /org/{s}/freq/{id} {
       allow read: if signed() && (resource.data.who == request.auth.uid || isFather(s) || hasAny(s, ['mp', 'admin']));
       allow create: if signed() && stamp() && request.resource.data.step == 'demande'

@@ -60,7 +60,7 @@ function vAppel(){const t=T();const last=pd(t).getDay()===0?t:addD(wkStart(t),-1
  return `<p class="reminder">${qm('appel')} L'appel sert à ne perdre personne de vue, jamais à juger l'assiduité. Seuls le pasteur, l'assistant(e) et l'accueil le voient.</p>
  <section class="card"><div class="seg light" role="group">${opts.map(x=>`<button data-a="appelD" data-k="${x}" class="${x===d?'on':''}">${fmtS(x)}</button>`).join('')}</div>${appelBody(d)}</section>`}
 function planCard(){const k=ui.role;if(!DEPTS[k])return '';const P=(S.plans||(S.plans={}))[k]||(S.plans[k]={status:'brouillon',items:[],note:''});const st=P.status;const tot=P.items.reduce((a,x)=>a+(+x.budget||0),0);const rep=(S.reports||[]).filter(r=>r.dept===k).slice(0,3);
- return `<p class="reminder">Pourquoi nous servons : pour Dieu et pour faire sa volonté. Chacun participe à la croissance de l’église, au salut des âmes, et à faire de toutes les nations des disciples de Jésus-Christ.</p><section class="card"><h2>Plan annuel du département ${qm('plans')}<span class="tag ${st==='validé'?'t-ok':st==='à revoir'?'t-urg':st==='soumis'?'t-imp':''}">${st}</span></h2>
+ return `<p class="reminder">Pourquoi nous servons : pour Dieu et pour faire sa volonté. Chacun participe à la croissance de l’église, au salut des âmes, et à faire de toutes les nations des disciples de Jésus-Christ.</p><section class="card"><h2>Plan annuel du département ${qm('plans')}<span class="tag ${st==='validé'?'t-ok':st==='à revoir'?'t-urg':st==='soumis'?'t-imp':''}">${esc(st)}</span></h2>
  ${P.note?`<div class="pn" style="margin-bottom:8px"><b>Remarque du pasteur :</b> ${esc(P.note)}</div>`:''}
  ${P.items.sort((a,b)=>a.date.localeCompare(b.date)).map(x=>`<div class="sl"><span style="flex:1"><b>${esc(x.title)}</b><span class="small" style="display:block">${fmtS(x.date)}${x.budget?' · '+eur(x.budget):''}</span></span>${st==='soumis'?'':`<button class="btn3 danger mini" data-a="planDel" data-id="${esc(x.id)}" aria-label="Retirer">✕</button>`}</div>`).join('')||'<div class="muted">Aucune activité prévue.</div>'}
  ${P.items.length?`<div class="small" style="margin-top:6px">Budget total : <b>${eur(tot)}</b></div>`:''}
@@ -214,17 +214,17 @@ Object.assign(TOURS,{ecodim:[["Bienvenue","Votre espace École du dimanche : les
 
 function lastSunOf(t){const d=pd(t).getDay();return addD(t,-(d===0?7:d))}
 function headName(){const O=S.org;const me=O&&O.eglises?O.eglises.find(e=>e.id===O.me):null;return (me&&me.pasteur)||fullName()||'Le ministre principal'}
-function v15seed(){const t=today();const ls=lastSunOf(t);const oise=WHOK==='apotre-lysia';const head=oise?'Apôtre Lysia':'Pasteur Thierry';
- S.preach=[{id:'pr1',date:ls,culte:'Culte du dimanche',by:'Pasteur Thierry',title:'L’amour qui ne périt jamais',theme:'L’amour',refs:'1 Corinthiens 13:1-8'},
-  {id:'pr2',date:ls,culte:'Culte du dimanche',by:'Apôtre Lysia',title:'Le pardon qui libère',theme:'Le pardon',refs:'Matthieu 18:21-35'},
-  {id:'pr3',date:addD(ls,3),culte:'Réunion de prière du mercredi',by:'Évangéliste Jessy',title:'Louer en tout temps',theme:'La louange',refs:'Psaumes 34:2-4'},
-  {id:'pr4',date:addD(ls,-7),culte:'Culte du dimanche',by:'Apôtre Franck Ibara',title:'Écris la vision',theme:'La vision',refs:'Habacuc 2:2-3'},
-  {id:'pr5',date:addD(ls,-14),culte:'Culte du dimanche',by:'Pasteur Soraya',title:'La prière qui persévère',theme:'La prière',refs:'Luc 18:1-8'},
-  {id:'pr6',date:addD(ls,-14),culte:'Culte du dimanche',by:'Pasteur Thierry',title:'Marcher dans l’amour',theme:'L’amour',refs:'Éphésiens 5:1-2'}];
+function v15seed(){const t=today();const ls=lastSunOf(t);const oise=WHOK==='apotre-clarisse';const head=oise?'Apôtre Clarisse':'Pasteur Matthias';
+ S.preach=[{id:'pr1',date:ls,culte:'Culte du dimanche',by:'Pasteur Matthias',title:'L’amour qui ne périt jamais',theme:'L’amour',refs:'1 Corinthiens 13:1-8'},
+  {id:'pr2',date:ls,culte:'Culte du dimanche',by:'Apôtre Clarisse',title:'Le pardon qui libère',theme:'Le pardon',refs:'Matthieu 18:21-35'},
+  {id:'pr3',date:addD(ls,3),culte:'Réunion de prière du mercredi',by:'Évangéliste Camille',title:'Louer en tout temps',theme:'La louange',refs:'Psaumes 34:2-4'},
+  {id:'pr4',date:addD(ls,-7),culte:'Culte du dimanche',by:'Apôtre Gabriel Fontaine',title:'Écris la vision',theme:'La vision',refs:'Habacuc 2:2-3'},
+  {id:'pr5',date:addD(ls,-14),culte:'Culte du dimanche',by:'Pasteur Noémie',title:'La prière qui persévère',theme:'La prière',refs:'Luc 18:1-8'},
+  {id:'pr6',date:addD(ls,-14),culte:'Culte du dimanche',by:'Pasteur Matthias',title:'Marcher dans l’amour',theme:'L’amour',refs:'Éphésiens 5:1-2'}];
  S.news=[{id:'nw1',type:'Naissance',at:t+' 09:10',by:head,aud:'eglise',accord:true,fund:'Soutien à la famille Robert Kumbato',text:'Avec la permission de la famille, je vous annonce la naissance de notre fils bien-aimé David Robert Kumbato, né hier à 20 h 30. La maman et le bébé se portent bien. Soutenons ensemble la famille Robert Kumbato dans ce moment si important : vos dons, votre présence, vos souhaits de bienvenue et d’amour sont les bienvenus.',pray:14,pres:0,words:[{by:'Maman Odile',text:'Bienvenue au petit David ! Que le Seigneur le garde.',at:t+' 09:40'},{by:'Frère Paul',text:'Félicitations à la famille, on vous porte dans la prière.',at:t+' 10:05'}],mine:{}},
   {id:'nw2',type:'Événement',at:addD(t,-2)+' 18:00',by:head,aud:'eglise',text:'Baptêmes le dimanche '+fmtL(addD(ls,14)).replace(/^\w+ /,'')+' pendant le culte. Ceux qui souhaitent être baptisés s’inscrivent auprès de l’accueil avant dimanche prochain.',pray:3,pres:21,ev:1,words:[],mine:{}},
-  {id:'nw3',type:'Annonce du siège',at:addD(t,-4)+' 12:00',by:'Apôtre Franck Ibara',aud:'reseau',text:'Journée de jeûne et de prière pour toutes les églises Shekinah le premier samedi de janvier. Chaque église organise son temps de prière ; le programme suivra.',pray:37,pres:0,words:[],mine:{}}];
- S.legal={type:'cultuelle',nom:'Association cultuelle Shekinah',num:'W000000000',qual:'2025-03-01',adr:'',sign:head};
+  {id:'nw3',type:'Annonce du siège',at:addD(t,-4)+' 12:00',by:'Apôtre Gabriel Fontaine',aud:'reseau',text:'Journée de jeûne et de prière pour toutes les églises Source Vive le premier samedi de janvier. Chaque église organise son temps de prière ; le programme suivra.',pray:37,pres:0,words:[],mine:{}}];
+ S.legal={type:'cultuelle',nom:'Association cultuelle Source Vive',num:'W000000000',qual:'2025-03-01',adr:'',sign:head};
  const P=S.people.slice(0,6);const Y=t.slice(0,4);S.donors=P.map((p,i)=>({pid:p.id,name:p.name,gifts:[1,2,3,4,5,6,7,8,9,10,11].map(m=>({d:Y+'-'+String(m).padStart(2,'0')+'-0'+(1+i%5),a:[50,30,100,20,40,25][i],m:i%2?'Virement':'Carte bancaire'})).filter((g,j)=>g.d<=t&&(i!==3||j%2===0))}));
 }
 const ICON_EG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M10 5h4"/><path d="M5 21V11l7-4 7 4v10"/><path d="M10 21v-5h4v5"/></svg>';

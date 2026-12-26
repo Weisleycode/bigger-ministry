@@ -60,9 +60,9 @@ wrapA('pollClose',null,el=>{const p=S.polls.find(x=>x.id===el.dataset.id);if(p&&
 wrapA('newsWordOk',()=>ui.modal&&ui.modal.id,(el,id)=>{const n=S.news.find(y=>y.id===id);if(n&&!ui.modal){const w=n.words[n.words.length-1];const fid='w_'+n.id+'_'+(myUid()||'loc')+'_'+Date.now().toString(36);w.id=fid;save();feedPut('word',fid,{news:n.id,w:{by:w.by,text:w.text,at:w.at}})}});
 
 // ===== v34 : casquette « Administration » — un service, pas un pouvoir =====
-function admSeed(){if(!S.admPend)S.admPend=[{id:'ap1',what:'Retirer un accès : Frère Daniel K.',why:'A quitté l’église en novembre, à sa demande.',by:'Pasteur Thierry',at:addD(T(),-1)+' 18:20',status:'attente'}];if(!S.modH)S.modH={}}
+function admSeed(){if(!S.admPend)S.admPend=[{id:'ap1',what:'Retirer un accès : Frère Daniel K.',why:'A quitté l’église en novembre, à sa demande.',by:'Pasteur Matthias',at:addD(T(),-1)+' 18:20',status:'attente'}];if(!S.modH)S.modH={}}
 function modOf(id){admSeed();const h=S.modH[id];return h&&!h.undo?h:null}
-function admNames(){return ((S.admins&&S.admins.general)||['Apôtre Franck Ibara','Pasteur Thierry','Prophète Wesley Costa'])}
+function admNames(){return ((S.admins&&S.admins.general)||['Apôtre Gabriel Fontaine','Pasteur Matthias','Prophète Barnabé Duval'])}
 function feedAdm(L,me){L.filter(x=>x.kind==='admp').forEach(x=>{if(!S.admPend.some(p=>p.id===x.o.id))S.admPend.unshift({...x.o,_sh:1})});
  L.filter(x=>x.kind==='admc').sort((a,b)=>a.at-b.at).forEach(x=>{const p=S.admPend.find(y=>y.id===x.o.p);if(p&&p.status==='attente'){p.status=x.o.status;p.confBy=x.o.by}});
  L.filter(x=>x.kind==='mod').sort((a,b)=>a.at-b.at).forEach(x=>{S.modH[x.o.t]={by:x.o.by,why:x.o.why,at:x.o.at,undo:!!x.o.undo}})}
@@ -135,7 +135,7 @@ function admApply(p){if(p.act!=='merge')return;const a=S.people.find(x=>x.id===p
 
 
 // ===== v37 : Intercession — sujets de prière et alerte prière =====
-function praySeed(){if(!S.praySubj){const t=T();S.praySubj=[{id:'ps1',text:'Pour les familles de l’église touchées par le chômage',by:'Pasteur Thierry',at:addD(t,-3),urgent:false},{id:'ps2',text:'Pour la conférence des femmes : les intervenantes et les inscriptions',by:'Responsable de l’intercession',at:addD(t,-1),urgent:false}]}return S.praySubj}
+function praySeed(){if(!S.praySubj){const t=T();S.praySubj=[{id:'ps1',text:'Pour les familles de l’église touchées par le chômage',by:'Pasteur Matthias',at:addD(t,-3),urgent:false},{id:'ps2',text:'Pour la conférence des femmes : les intervenantes et les inscriptions',by:'Responsable de l’intercession',at:addD(t,-1),urgent:false}]}return S.praySubj}
 function prayCard(){const L=praySeed();const open=L.filter(x=>!x.ans);const ans=L.filter(x=>x.ans);
  return `<section class="card" data-keep="1"><h2>Sujets de prière ${qm('r_inter')}</h2><div class="small">L’intercession porte l’église dans la prière. Pour une situation privée, écrivez le sujet sans nom : seul le pasteur connaît les détails.</div>
  <div class="row2" style="margin-top:10px"><button data-a="prayAlert">Alerte prière</button><button class="btn2" data-a="prayAdd">Ajouter un sujet</button></div>
@@ -166,8 +166,8 @@ const VISR={public:0,membres:1,equipe:2};
 function cpageParam(){try{const q=new URLSearchParams(location.search);return q.get('eglise')||(q.get('sermon')?'__s':null)}catch(e){return null}}
 function pageCfg(){const c=churchCfg();if(!c.vis)c.vis={cover:'public',code:'public',logo:'public',devise:'public',pres:'public',cultes:'public',adresse:'public',contact:'public'};if(c.vis&&!c.vis.cover)c.vis.cover='public';if(c.vis&&!c.vis.council)c.vis.council='membres';if(c.vis&&!c.vis.gcouncil)c.vis.gcouncil='membres';if(!c.council){const A0=S.admins||(adminSeed(),S.admins);c.council=[{name:headName(),fn:'Président du conseil'},...(A0.conseil||[]).map(n=>({name:n,fn:'Membre du conseil'}))]}if(S.org&&!S.org.gconseil){const O=S.org;S.org.gconseil=[{name:O.fond,fn:'Président du conseil général'},...O.eglises.map(e=>({name:e.pasteur||headName(),fn:'Ministre principal · '+e.name}))].filter((x,i,a)=>x.name&&a.findIndex(y=>y.name===x.name)===i)}if(c.cover==null)c.cover='';if(c.devise==null)c.devise='';if(c.pres==null)c.pres='';if(c.adresse==null)c.adresse='';if(c.contact==null)c.contact='';if(ME&&ME.real){/* Un vrai espace ne montre que ce que l'église a écrit : ni fausse publication, ni fondateur supposé */
  const F=(S.org||{}).fond||'';if(!c.posts)c.posts=[];c.posts=c.posts.filter(p=>!(p.id==='po1'&&/^Toute la famille est invitée le 25 décembre à 10 h 30/.test(p.text||'')));
- if(!c.photos)c.photos=[...(F?[{id:'ph1',name:F,role:'Fondateur, père de la vision',img:'',vis:'public'}]:[]),{id:'ph2',name:headName(),role:'Ministre principal',img:'',vis:'public'}];c.photos=c.photos.filter(p=>!(p.id==='ph1'&&p.name==='Apôtre Franck Ibara'&&!p.img&&!p.bio&&F!==p.name))}
-if(!c.photos){const O=S.org||{};c.photos=[{id:'ph1',name:O.fond||'Apôtre Franck Ibara',role:'Fondateur, père de la vision',img:'',vis:'public'},{id:'ph2',name:headName(),role:'Ministre principal',img:'',vis:'public'}]}if(!c.posts)c.posts=[{id:'po1',title:'Culte de Noël',text:'Toute la famille est invitée le 25 décembre à 10 h 30. Venez avec vos proches !',img:'',date:T(),vis:'public'}];return c}
+ if(!c.photos)c.photos=[...(F?[{id:'ph1',name:F,role:'Fondateur, père de la vision',img:'',vis:'public'}]:[]),{id:'ph2',name:headName(),role:'Ministre principal',img:'',vis:'public'}];c.photos=c.photos.filter(p=>!(p.id==='ph1'&&p.name==='Apôtre Gabriel Fontaine'&&!p.img&&!p.bio&&F!==p.name))}
+if(!c.photos){const O=S.org||{};c.photos=[{id:'ph1',name:O.fond||'Apôtre Gabriel Fontaine',role:'Fondateur, père de la vision',img:'',vis:'public'},{id:'ph2',name:headName(),role:'Ministre principal',img:'',vis:'public'}]}if(!c.posts)c.posts=[{id:'po1',title:'Culte de Noël',text:'Toute la famille est invitée le 25 décembre à 10 h 30. Venez avec vos proches !',img:'',date:T(),vis:'public'}];return c}
 function canEditPage(){return !isMem()&&(ui.role==='pasteur'||ui.role==='assistant'||ui.role==='comm'||isAdm())&&!inPerso()}
 function seeLvl(){return isMem()?1:2}
 function visTag(v){return `<span class="tag ${v==='public'?'t-ok':v==='membres'?'t-blue':''}">${({public:'Public',membres:'Membres',equipe:'Équipe'})[v]||v}</span>`}

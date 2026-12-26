@@ -543,7 +543,6 @@ const A={
  delMoment:el=>{person(el.dataset.id).moments.splice(+el.dataset.k,1);save();render()},
  addPrayer:el=>{const t=val('np');if(!t)return;person(el.dataset.id).prayers.push({id:uid(),text:t,date:T(),answered:false});save();render()},
  togPrayer:el=>{const x=person(el.dataset.id).prayers.find(y=>y.id===el.dataset.k);x.answered=!x.answered;save();render()},
- unlock:()=>{if(val('pin')===String(S.profile.pin)){ui.unlocked=true;render()}else toast('Code incorrect')},
  lockConf:()=>{ui.unlocked=false;render()},
  addConf:el=>{const t=val('nc');if(!t)return;person(el.dataset.id).conf.push({date:T(),text:t});save();render()},
  export:()=>{navigator.clipboard?.writeText(JSON.stringify(S)).then(()=>toast('Sauvegarde copiée'),()=>toast('Copie refusée par le navigateur'))},

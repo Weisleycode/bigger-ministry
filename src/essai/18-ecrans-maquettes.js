@@ -163,7 +163,7 @@ function cpSeed(){if(S.cposts)return;const t=T();
  {id:'cp4',t:'aide',sub:'Je propose',by:'Sœur Anne',at:addD(t,-4)+' 12:00',txt:'Un trajet le dimanche depuis Lomme, trois places libres.',ok:true,mine:{},words:[]},
  {id:'cp5',t:'merci',by:'Frère Paul',at:addD(t,-5)+' 21:00',txt:'Merci à l’équipe d’accueil pour la soirée de Noël des enfants. Tout était prêt, chaque famille s’est sentie attendue.',ok:true,mine:{},words:[]}]}
 function cpNet(){const t=T();return [
- {id:'rn1',kind:'mot',by:'Pasteur Thierry',ch:'Église de Lille (exemple)',at:t+' 07:30',verse:'« Ne vous lassez pas de faire le bien ; car nous moissonnerons au temps convenable. »',ref:'Galates 6.9',txt:'Un mot pour toutes nos églises avant la fin de l’année.'},
+ {id:'rn1',kind:'mot',by:'Pasteur Matthias',ch:'Église de Lille (exemple)',at:t+' 07:30',verse:'« Ne vous lassez pas de faire le bien ; car nous moissonnerons au temps convenable. »',ref:'Galates 6.9',txt:'Un mot pour toutes nos églises avant la fin de l’année.'},
  {id:'rn2',kind:'relay',relay:'Église de Bruxelles (exemple)',t:'dieu',sub:'Famille restaurée',by:'Frère Jonathan',at:addD(t,-3)+' 20:00',txt:'Après deux ans sans nous parler, mon père est venu au culte de Noël. Nous avons prié ensemble pour la première fois.'},
  {id:'rn3',kind:'annonce',by:'Le réseau',at:addD(t,-4)+' 10:00',title:'Convention des églises · 14 et 15 février',txt:'Toutes les églises du réseau, à Bruxelles. On s’inscrit dans Événements.'}]}
 function cpBig(){const t=T();return [

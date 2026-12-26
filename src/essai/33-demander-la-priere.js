@@ -14,7 +14,7 @@ const prP=x=>'pub/'+chCode()+'/'+x;
 const prId=()=>{const a=new Uint8Array(15);crypto.getRandomValues(a);return [...a].map(x=>(x%36).toString(36)).join('')+Date.now().toString(36)};
 const prFirst=()=>String((ME&&ME.prenom)||first(meFull())||'').trim().slice(0,38);
 /* Le ou les ministres principaux, tels que l'église les a inscrits */
-const prMps=()=>prReal()?((S.acl||{}).mp||[]).filter(u=>u!==myUid()&&gmName(u)).slice(0,3).map(u=>({u,n:gmName(u)})):ui.role==='pasteur'?[]:[{u:'demo-mp',n:'Pasteur Thierry'}];
+const prMps=()=>prReal()?((S.acl||{}).mp||[]).filter(u=>u!==myUid()&&gmName(u)).slice(0,3).map(u=>({u,n:gmName(u)})):ui.role==='pasteur'?[]:[{u:'demo-mp',n:'Pasteur Matthias'}];
 const prHasEq=()=>prReal()?Object.values(S.places||{}).some(p=>p.k==='intercession'&&p.st==='active')||((S.acl||{}).mp||[]).length>0:true;
 const prInEq=()=>prReal()?iAmMp()||((S.acl||{}).mp||[]).includes(myUid())||Object.values(S.places||{}).some(p=>p.k==='intercession'&&p.st==='active'&&p.u===myUid()):ui.role==='pasteur'||ui.role==='intercession';
 /* Exemples : personnes inventées */
