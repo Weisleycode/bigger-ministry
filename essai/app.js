@@ -6854,6 +6854,14 @@ function ahPut(){const j=document.querySelector('#dsJr.n2j');if(!j||innerWidth>=
  return `<div class="dspwrap"><div class="n2tabs ah3"><button class="on" data-a="dsRangT" data-k="acc">Mon Accueil</button><button data-a="dsRangT" data-k="esp">Mes espaces</button><button data-a="dsRangT" data-k="rac">Mes raccourcis</button></div>${L.map(([k,l,s],i)=>{const on=!off.includes(k);return `<div class="n2opt"><button class="n2ck ${on?'on':''}" aria-pressed="${on}" data-a="ahTg" data-k="${k}"><i>${on?N2('<path d="M5 12.5l4.5 4.5L19 7"/>',15):''}</i><span>${l}${s?` <small>${s}</small>`:''}</span></button>${i?`<button class="n2ib" data-a="ahUp" data-k="${k}" aria-label="Monter ${l}">${N2(N2I.up,20)}</button>`:'<span class="n2ib"></span>'}</div>`}).join('')}</div>`}}
 A.ahTg=el=>{const E=ahP(),L=E.off||(E.off=[]),i=L.indexOf(el.dataset.k);if(i>=0)L.splice(i,1);else L.push(el.dataset.k);save();render()};
 A.ahUp=el=>{const L=ahL().map(x=>x[0]),i=L.indexOf(el.dataset.k);if(i>0){[L[i-1],L[i]]=[L[i],L[i-1]];ahP().ord=L;save();render()}};
+
+/* ---------- Un seul menu, quel que soit l'espace ouvert ---------- */
+/* Les entrées choisies dépendaient de la casquette de l'espace : dans Administration, « Sermons » ou « Carnet » disparaissaient.
+   Le menu se lit toujours avec la casquette de la personne, et ses entrées y ramènent. */
+const barMe=f=>{const h=ui.homeR&&ui.homeR[0];if(!h||h===ui.role)return f();const r=ui.role,s=ui.space;ui.role=h;ui.space=ui.homeR[1];try{return f()}finally{ui.role=r;ui.space=s}};
+{const f=barItems;barItems=function(){return barMe(f)}}
+{const f=pinList;pinList=function(){return barMe(f)}}
+{const f=A.tab;A.tab=function(el){if(ui.homeR&&el&&el.closest&&el.closest('nav.tabs')){[ui.role,ui.space]=ui.homeR;ui.homeR=null;ui.mode=null}return f.apply(this,arguments)}}
 /* ---------- L'entrée dans l'application : même dessin que le reste, clair et sombre, téléphone et ordinateur ---------- */
 const ENI={join:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.5-3.4 2.700-5 5.500-5s5 1.600 5.500 5"/><path d="M18 8v6M15 11h6"/>',create:'<path d="M12 3v4M10 5h4"/><path d="M5 20v-8l7-5 7 5v8z"/><path d="M10 20v-4a2 2 0 0 1 4 0v4"/>',cell:N2I.home,back:'<path d="M15 5l-7 7 7 7"/>',go:'<path d="M5 12h14M13 6l6 6-6 6"/>'};
 const enLogo=z=>`<svg viewBox="0 0 64 64" width="${z}" height="${z}" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="rgba(14,27,44,.35)" stroke="#E6C766" stroke-width="1.500"/><path d="M38 50V22a9 9 0 0 0-18 0v3" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="20" cy="30" r="3" fill="#E6C766"/></svg>`;
