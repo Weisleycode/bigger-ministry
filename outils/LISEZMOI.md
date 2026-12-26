@@ -17,3 +17,5 @@ Le code de l'application d'essai n'est plus un seul fichier à modifier : il est
 - La version en service (racine) et `stable/` ne sont pas touchées.
 
 `node outils/essai-touchable.js [largeurs] [profils] [dossier]` : ouvre 25 pages par profil et vérifie qu'aucun bouton n'est caché, même en partie, sous un autre.
+
+`node outils/essai-sortie.js [secondes] [profils]` : ouvre les fenêtres et vérifie qu'on peut toujours les quitter, par la croix en haut et en touchant à côté.

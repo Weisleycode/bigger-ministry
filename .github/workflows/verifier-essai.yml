@@ -26,3 +26,5 @@ jobs:
         run: node outils/essai-touchable.js 390,1440 apotre-gabriel,pasteur-matthias,membre
       - name: Le code des notes confidentielles
         run: node outils/essai-notes.js
+      - name: Chaque fenêtre a une sortie visible
+        run: node outils/essai-sortie.js 12
