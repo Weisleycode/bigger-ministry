@@ -101,6 +101,7 @@ async function accDelete(pw){const a=authGet();if(!a)throw new Error('Non connec
   try{let tok='';for(let p=0;p<20;p++){const r=await fsReq('GET','pub/'+c+'/feed?pageSize=300'+(tok?'&pageToken='+encodeURIComponent(tok):''));const D=(r&&r.documents)||[];for(const d of D){if(d.fields&&d.fields.uid&&d.fields.uid.stringValue===u){try{await fsReq('DELETE',d.name.split('/documents/')[1])}catch(e){}}}tok=r&&r.nextPageToken;if(!tok)break}}catch(e){}
   try{await gmWipe(c,u)}catch(e){}
   try{await fsReq('DELETE','pub/'+c+'/members/'+u)}catch(e){}}
+ await ntStop();try{const r=await fsReq('GET','users/'+u+'/push?pageSize=50');for(const d of ((r&&r.documents)||[])){try{await fsReq('DELETE',d.name.split('/documents/')[1])}catch(e){}}}catch(e){}
  try{const r=await fsReq('GET','users/'+u+'/states?pageSize=50');for(const d of ((r&&r.documents)||[])){try{await fsReq('DELETE',d.name.split('/documents/')[1])}catch(e){}}}catch(e){}
  await fbPost('https://identitytoolkit.googleapis.com/v1/accounts:delete?key='+FB.apiKey,{idToken:j.idToken});
  Object.keys(localStorage).filter(k=>/^bm-(real|auth|mem-|synced-|last-email|join-|proto-v2-reel|prive-reel|errs)/.test(k)||k===K).forEach(k=>localStorage.removeItem(k));

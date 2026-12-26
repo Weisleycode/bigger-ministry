@@ -240,7 +240,7 @@ function modal0(){const m=ui.modal,el=document.getElementById('modal');if(!m){el
   <label class="f">Votre demande</label><textarea id="rq_t" rows="4" placeholder="${k==='priere'?'Pour quoi voulez-vous que l’on prie avec vous ?':k==='temoignage'?'Racontez ce que Dieu a fait':'Expliquez en quelques mots'}"></textarea>
   <label class="f">Voulez-vous être contacté(e) ?</label><select id="rq_p">${Object.entries(PREFL).map(([x,l])=>`<option value="${x}" ${(['parler','rdv','visite'].includes(k)?x==='appel':x==='aucun')?'selected':''}>${l}</option>`).join('')}</select>
   <label class="f">Qui peut la lire ?</label><select id="rq_c"><option value="equipe">L'équipe pastorale</option><option value="pasteur">Le pasteur seul</option></select>
-  <div class="row2" style="margin-top:10px"><button data-a="reqSend">Envoyer</button></div>`}
+  ${ppIn()?`<div class="pn" style="margin-top:12px">L’envoi à l’équipe pastorale n’est pas encore en service : votre demande reste sur cet appareil. Si c’est important, parlez-en de vive voix ou écrivez dans Messages.</div>`:''}<div class="row2" style="margin-top:10px"><button data-a="reqSend">${ppIn()?'Garder ma demande':'Envoyer'}</button></div>`}
  if(m.type==='misNew'){const ppl=[...S.people].sort((a,b)=>a.name.localeCompare(b.name));const to=m.to||[];
   h=`<div class="hd"><b>Confier une mission</b><button class="btn3" data-a="close">Fermer</button></div>
   <div class="grid2"><div><label class="f">Date</label><input id="mi_d" type="date" value="${m.d||T()}"></div><div><label class="f">Heure (facultatif)</label><input id="mi_h" type="time" value="${m.h||''}"></div></div>

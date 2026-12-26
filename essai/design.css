@@ -1192,3 +1192,20 @@ html[data-ds] #main .erbx .cs+.ergr,html[data-ds] #main .n2full .era0+.ergr{marg
 html[data-ds][data-ds] #main .erlf .rrow:has(>.rdv+a){flex-wrap:wrap}html[data-ds][data-ds] #main .erlf .rrow:has(>.rdv+a)>.rdv{flex:1 1 100%}
 html[data-ds] #main .sl:has(>.ouic){flex-wrap:wrap}html[data-ds] #main .sl>.ouic+button{flex:1 1 calc(100% - 60px)!important;text-align:left;justify-content:flex-start}html[data-ds] #main .sl>.ouic+button+button{margin-left:50px}}
 html[data-ds] #main .era0+.ergr{margin-top:16px}
+/* Quand me déranger ? */
+html[data-ds] .ntca{display:flex;align-items:flex-end;min-height:190px;padding:44px 20px 20px;box-sizing:border-box}html[data-ds][data-ds] .ntca .dsov{background:linear-gradient(180deg,rgba(18,38,58,.62),rgba(14,26,40,.82))}html[data-ds] .ntca .dsin{position:relative;display:block}html[data-ds] .ntca .n2yn{margin-top:14px}html[data-ds] .ntca .n2yn button{min-height:48px;padding:0 22px;font-size:16px;display:inline-flex;align-items:center}
+html[data-ds] .ntg{display:grid;gap:14px;margin:14px 0}html[data-ds] .ntg .n2box{margin:0}
+html[data-ds] .ntk{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-bottom:10px}
+html[data-ds] .ntex{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--soft)}html[data-ds] .ntex img{width:38px;height:38px;border-radius:9px}html[data-ds] .ntex b,html[data-ds] .ntex small{display:block;color:var(--ink);font-size:15px;line-height:1.35}html[data-ds] .ntex small{color:var(--mute)}
+html[data-ds] .ntav p{margin:12px 0 0;font-size:15px;line-height:1.5;color:var(--mute)}
+html[data-ds][data-ds] .ntsw{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:56px;padding:6px 0;color:var(--ink)}
+html[data-ds] .ntsw b,html[data-ds] .ntm b{display:block;font-size:16px;font-weight:600}html[data-ds] .ntsw small,html[data-ds] .ntm small{display:block;font-size:14.5px;color:var(--mute);line-height:1.4}
+html[data-ds] .ntsw i{flex:none;width:50px;height:30px;border-radius:99px;background:var(--line);position:relative;transition:background .2s}html[data-ds] .ntsw i::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+html[data-ds] .ntsw[aria-checked=true] i{background:#2E7D5B}html[data-ds] .ntsw[aria-checked=true] i::after{transform:translateX(20px)}
+html[data-ds] :is(.ntsw,.ntm button):focus-visible{outline:3px solid #C9A227;outline-offset:2px}
+html[data-ds] .nthe{display:flex;gap:12px;padding:2px 0 12px;margin-bottom:6px;border-bottom:1px solid var(--line)}html[data-ds] .nthe label{flex:1;display:flex;align-items:center;gap:10px;font-size:15px;color:var(--mute)}html[data-ds][data-ds] .nthe input{flex:1;min-width:0;margin:0;padding:0 8px 0 12px;min-height:46px;box-sizing:border-box}@media (max-width:420px){html[data-ds] .nthe label{flex-direction:column;align-items:stretch;gap:4px}}
+html[data-ds] .ntcv .n2kv{min-height:62px;justify-content:flex-start}html[data-ds] .ntcv .n2kv>span:not(.av){flex:1;min-width:0;overflow-wrap:anywhere}html[data-ds] .ntcv .av{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:16px}html[data-ds] .ntcv em{font-style:normal;color:var(--mute);margin-left:4px}
+html[data-ds] .ntm{display:grid;gap:8px;margin:14px 0 6px}html[data-ds][data-ds] .ntm button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:10px 16px;border-radius:16px!important;border:1.5px solid var(--line);color:var(--ink)}html[data-ds][data-ds] .ntm button[aria-checked=true]{border-color:#C9A227;background:var(--soft)}html[data-ds] .ntm i{font-style:normal;font-size:20px;font-weight:700;color:#C9A227}
+html[data-ds] .ntin{margin-bottom:14px}
+@media (min-width:1000px){html[data-ds] .ntg{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){html[data-ds] .ntsw i,html[data-ds] .ntsw i::after{transition:none}}

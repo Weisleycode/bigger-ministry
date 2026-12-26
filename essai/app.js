@@ -823,7 +823,7 @@ function vNom(n){const p=person(n.pid)||{name:'?',phone:''};header('Nomination',
  <section class="card"><h2>Les messages</h2><label class="f">Annonce (ministres, église, réseau)</label><textarea data-f="nom:${n.id}:text" rows="4">${esc(n.text)}</textarea><label class="f">Message privé à ${esc(first(p.name))}</label><textarea data-f="nom:${n.id}:priv" rows="3">${esc(n.priv)}</textarea><div class="small">Préremplis pour gagner du temps : relisez-les et mettez vos mots.</div></section>
  ${n.status==='prepa'?`<div class="row2"><button data-a="nomEff" data-id="${n.id}">Rendre effective</button><button class="btn3 danger" data-a="nomCancel" data-id="${n.id}">Annuler la nomination</button></div>`:''}`}
 function reqCard(){const L=S.myReqs||(S.myReqs=[]);const n=ui.open.myreq?L.length:3;
- return `<section class="card"><h2>Mes demandes ${qm('demandes')}</h2><div class="muted">Prière, parler à un pasteur, rendez-vous, visite, besoin pratique, témoignage : écrivez à l'équipe pastorale et dites si vous voulez être contacté(e).</div><div class="row2" style="margin-top:8px"><button data-a="reqNew">Faire une demande</button></div>${L.slice(0,n).map(x=>`<div class="rrow"><span class="grow"><b>${esc(REQL(x.type))}</b> · ${esc(x.text)}<span class="small" style="display:block">${fmtS(x.at)} · ${x.conf==='pasteur'?'pasteur seul':'équipe pastorale'}${x.pref&&x.pref!=='aucun'?' · '+esc(prefl(x.pref)):''}</span>${x.answer?`<span class="small" style="display:block">${esc(x.answer)}</span>`:''}</span><span class="tag ${x.status==='répondue'?'t-ok':'t-blue'}">${esc(x.status||'reçue')}</span></span></div>`).join('')}${L.length>3?`<button class="more" data-a="fold" data-k="myreq">${ui.open.myreq?'Réduire':'Voir + ('+(L.length-3)+')'}</button>`:''}</section>`}
+ return `<section class="card"><h2>Mes demandes ${qm('demandes')}</h2><div class="muted">Prière, parler à un pasteur, rendez-vous, visite, besoin pratique, témoignage : écrivez à l'équipe pastorale et dites si vous voulez être contacté(e).</div><div class="row2" style="margin-top:8px"><button data-a="reqNew">Faire une demande</button></div>${L.slice(0,n).map(x=>`<div class="rrow"><span class="grow"><b>${esc(REQL(x.type))}</b> · ${esc(x.text)}<span class="small" style="display:block">${fmtS(x.at)} · ${x.conf==='pasteur'?'pasteur seul':'équipe pastorale'}${x.pref&&x.pref!=='aucun'?' · '+esc(prefl(x.pref)):''}</span>${x.answer?`<span class="small" style="display:block">${esc(x.answer)}</span>`:''}</span><span class="tag ${x.status==='répondue'?'t-ok':'t-blue'}">${ppIn()&&x.status!=='répondue'?'gardée ici':esc(x.status||'reçue')}</span></span></div>`).join('')}${L.length>3?`<button class="more" data-a="fold" data-k="myreq">${ui.open.myreq?'Réduire':'Voir + ('+(L.length-3)+')'}</button>`:''}</section>`}
 function servFold(p){const C=actC(p);const ap=appartOf(p);const ch=p.charges||[];const sum=[p.appel?'« '+p.appel+' »':'',APPL[ap],...ch,p.titre,...C.map(casqLbl)].filter(Boolean).join(' · ');
  return fold('pserv','Sa place dans l’église',esc(sum),`<div class="row2" style="justify-content:flex-end">${qm('place')}</div>
  <div class="rrow"><span class="grow">Appartenance</span><b>${APPL[ap]}</b>${ap==='decouverte'&&!isAsst()?`<button class="btn2 mini" data-a="declFid" data-id="${p.id}">Déclarer fidèle</button>`:''}</div>
@@ -1685,7 +1685,7 @@ function modal0(){const m=ui.modal,el=document.getElementById('modal');if(!m){el
   <label class="f">Votre demande</label><textarea id="rq_t" rows="4" placeholder="${k==='priere'?'Pour quoi voulez-vous que l’on prie avec vous ?':k==='temoignage'?'Racontez ce que Dieu a fait':'Expliquez en quelques mots'}"></textarea>
   <label class="f">Voulez-vous être contacté(e) ?</label><select id="rq_p">${Object.entries(PREFL).map(([x,l])=>`<option value="${x}" ${(['parler','rdv','visite'].includes(k)?x==='appel':x==='aucun')?'selected':''}>${l}</option>`).join('')}</select>
   <label class="f">Qui peut la lire ?</label><select id="rq_c"><option value="equipe">L'équipe pastorale</option><option value="pasteur">Le pasteur seul</option></select>
-  <div class="row2" style="margin-top:10px"><button data-a="reqSend">Envoyer</button></div>`}
+  ${ppIn()?`<div class="pn" style="margin-top:12px">L’envoi à l’équipe pastorale n’est pas encore en service : votre demande reste sur cet appareil. Si c’est important, parlez-en de vive voix ou écrivez dans Messages.</div>`:''}<div class="row2" style="margin-top:10px"><button data-a="reqSend">${ppIn()?'Garder ma demande':'Envoyer'}</button></div>`}
  if(m.type==='misNew'){const ppl=[...S.people].sort((a,b)=>a.name.localeCompare(b.name));const to=m.to||[];
   h=`<div class="hd"><b>Confier une mission</b><button class="btn3" data-a="close">Fermer</button></div>
   <div class="grid2"><div><label class="f">Date</label><input id="mi_d" type="date" value="${m.d||T()}"></div><div><label class="f">Heure (facultatif)</label><input id="mi_h" type="time" value="${m.h||''}"></div></div>
@@ -1895,7 +1895,7 @@ const A={
   jlog('Demande','Traitée ('+m.how+') : '+(x.name||'anonyme'));ui.modal=null;save();render();toast(p?'Traité, et noté dans la fiche de '+first(p.name):'Marqué comme traité')},
  reqNew:()=>{ui.modal={type:'reqNew',t:'priere'};modal()},
  reqT:el=>{const v=val('rq_t');ui.modal.t=el.dataset.k;modal();const t=document.getElementById('rq_t');if(t)t.value=v},
- reqSend:()=>{const t=val('rq_t');if(!t){toast('Écrivez votre demande');return}const k=ui.modal.t||'priere';(S.myReqs=S.myReqs||[]).unshift({id:uid(),type:k,text:t,at:T(),pref:val('rq_p'),conf:val('rq_c'),status:'reçue'});if(k==='priere')S.myPrayers.unshift({text:t,at:T(),name:myName()});jlog('Demande',REQL(k)+' envoyée');ui.modal=null;save();render();toast('Demande envoyée. Vous verrez ici quand elle aura une réponse.')},
+ reqSend:()=>{const t=val('rq_t');if(!t){toast('Écrivez votre demande');return}const k=ui.modal.t||'priere';(S.myReqs=S.myReqs||[]).unshift({id:uid(),type:k,text:t,at:T(),pref:val('rq_p'),conf:val('rq_c'),status:'reçue'});if(k==='priere')S.myPrayers.unshift({text:t,at:T(),name:myName()});jlog('Demande',REQL(k)+(ppIn()?' gardée sur l’appareil':' envoyée'));ui.modal=null;save();render();toast(ppIn()?'Demande gardée sur cet appareil. Elle n’est pas encore envoyée à l’équipe.':'Demande envoyée. Vous verrez ici quand elle aura une réponse.')},
  eqGo:el=>{ui.view={type:'eq',k:el.dataset.k};ui.tab='equipe';render();scrollTo(0,0)},
  nomOpen:el=>{ui.modal=null;ui.view={type:'eq',k:'nom',id:el.dataset.id};ui.tab='equipe';render();scrollTo(0,0)},
  deptOpen:el=>{ui.view={type:'eq',k:'dept',d:el.dataset.k};ui.tab='equipe';render();scrollTo(0,0)},
@@ -2021,7 +2021,7 @@ const A={
  clForgot:async()=>{const em=val('cl_e').trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast('Écrivez d’abord votre adresse e-mail');return}try{await pwReset(em);toast('E-mail envoyé à '+em+' pour choisir un nouveau mot de passe')}catch(e){toast(fbMsg(e.message))}},
  clSend:()=>{const em=val('cl_e').trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast('Écrivez d’abord votre adresse e-mail');return}sendLink(em).then(()=>toast('Lien envoyé à '+em+'. Ouvrez-le sur cet appareil.')).catch(e=>toast(fbMsg(e.message)))},
  clSync:async()=>{toast('Synchronisation…');await cloudPull();await refreshChurch();render()},
- clOut:()=>{authSet(null);ui.clMode='login';cloud.state='off';ui.church=null;toast('Déconnecté(e). Vos données restent aussi sur cet appareil.');render()},
+ clOut:()=>{ntStop();authSet(null);ui.clMode='login';cloud.state='off';ui.church=null;toast('Déconnecté(e). Vos données restent aussi sur cet appareil.');render()},
  clClaim:async()=>{try{await churchSave([authGet().email],true);await refreshChurch();await pubEventsCloud();toast('Église activée ✔');render()}catch(e){toast('Impossible : '+e.message);await refreshChurch()}},
  clStaffAdd:async()=>{const em=val('cl_st').trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return toast('Adresse e-mail incomplète');const st=[...new Set([...(ui.church.staff||[]),em])];try{await churchSave(st);await refreshChurch();toast(em+' ajouté(e) à l’équipe')}catch(e){toast('Impossible : '+e.message)}},
  clStaffRm:async el=>{const st=(ui.church.staff||[]).filter(x=>x!==el.dataset.k);try{await churchSave(st);await refreshChurch()}catch(e){toast('Impossible : '+e.message)}},
@@ -2239,7 +2239,7 @@ const A={
  memSuspOk:()=>{const m=ui.modal;const w=val('ms_w');if(!w){toast('Le motif, pour le journal');return}joinAnswer({uid:m.uid},0,1);(S.revoked||(S.revoked={}))[m.uid]={name:m.name,at:nowAt(),why:w,by:actorName()};jlog('Accès','Accès suspendu : '+m.name+' — motif : '+w);save();ui.modal=null;modal();render();toast('Accès suspendu pour '+m.name+'. Réversible à tout moment.')},
  memBack:el=>{const k=el.dataset.k;const r=(S.revoked||{})[k];joinAnswer({uid:k},1);if(r)jlog('Accès','Accès rétabli : '+r.name);delete S.revoked[k];save();render();toast('Accès rétabli')},
  outReal:()=>{ui.modal={type:'outReal'};modal()},
- outRealOk:async()=>{toast('Enregistrement de vos données…');try{await cloudPush();if(cloud.state!=='ok')throw new Error('x')}catch(e){toast('Pas de connexion : vos derniers changements ne sont pas encore enregistrés. Reconnectez-vous à internet, puis réessayez.');return}Object.keys(localStorage).filter(k=>/^bm-(real|auth|mem-|synced-|join-|proto-v2-reel|errs)/.test(k)||k===K).forEach(k=>localStorage.removeItem(k));location.href=location.pathname+'?bienvenue'},
+ outRealOk:async()=>{toast('Enregistrement de vos données…');try{await cloudPush();if(cloud.state!=='ok')throw new Error('x')}catch(e){toast('Pas de connexion : vos derniers changements ne sont pas encore enregistrés. Reconnectez-vous à internet, puis réessayez.');return}await ntStop();Object.keys(localStorage).filter(k=>/^bm-(real|auth|mem-|synced-|join-|proto-v2-reel|errs)/.test(k)||k===K).forEach(k=>localStorage.removeItem(k));location.href=location.pathname+'?bienvenue'},
  wnOpen:()=>{ui.modal={type:'wn'};modal()},
  wnAll:()=>{ui.modal={type:'wn',all:1};modal()},
  vTap:el=>{const k=el.dataset.k;const L=ui.bsel||(ui.bsel=[]);const i=L.indexOf(k);if(i>=0)L.splice(i,1);else L.push(k);render()},
@@ -2959,6 +2959,7 @@ async function accDelete(pw){const a=authGet();if(!a)throw new Error('Non connec
   try{let tok='';for(let p=0;p<20;p++){const r=await fsReq('GET','pub/'+c+'/feed?pageSize=300'+(tok?'&pageToken='+encodeURIComponent(tok):''));const D=(r&&r.documents)||[];for(const d of D){if(d.fields&&d.fields.uid&&d.fields.uid.stringValue===u){try{await fsReq('DELETE',d.name.split('/documents/')[1])}catch(e){}}}tok=r&&r.nextPageToken;if(!tok)break}}catch(e){}
   try{await gmWipe(c,u)}catch(e){}
   try{await fsReq('DELETE','pub/'+c+'/members/'+u)}catch(e){}}
+ await ntStop();try{const r=await fsReq('GET','users/'+u+'/push?pageSize=50');for(const d of ((r&&r.documents)||[])){try{await fsReq('DELETE',d.name.split('/documents/')[1])}catch(e){}}}catch(e){}
  try{const r=await fsReq('GET','users/'+u+'/states?pageSize=50');for(const d of ((r&&r.documents)||[])){try{await fsReq('DELETE',d.name.split('/documents/')[1])}catch(e){}}}catch(e){}
  await fbPost('https://identitytoolkit.googleapis.com/v1/accounts:delete?key='+FB.apiKey,{idToken:j.idToken});
  Object.keys(localStorage).filter(k=>/^bm-(real|auth|mem-|synced-|last-email|join-|proto-v2-reel|prive-reel|errs)/.test(k)||k===K).forEach(k=>localStorage.removeItem(k));
@@ -6157,7 +6158,7 @@ function erPv(c){const x=c.cloneNode(true);x.querySelectorAll('h2,.foldh,.qm,svg
  x.querySelectorAll('button').forEach(b=>{b.before(' ');b.after(' ')});const s=x.textContent.replace(/\s+/g,' ').trim().split(/(?<=[.!?…])\s*(?=[A-ZÀÉÈ«])/)[0]||'';return s.length>76?s.slice(0,74).replace(/\s+\S*$/,'')+'…':s}
 const erHero=(g,eb,t,s,at,dot,img)=>dsPic(g,img||'',`<span class="dsin"><span class="dspill n2in">${dot?'<span class="dot"></span>':''}${esc(eb)}</span><span class="dstt">${esc(t)}</span>${s?`<span class="dsst">${esc(s)}</span>`:''}</span>`,'erh',at||'');
 const erDay=d=>d===T()?'Aujourd’hui':d===addD(T(),1)?'Demain':fmtL(d).replace(/^./,c=>c.toUpperCase());
-/* Mon ministère : mes rencontres, les personnes, mon message, mes gestes du jour */
+/* Mon ministère : mes rencontres, les personnes, mon message, mes tâches du jour */
 function erMin(){const t=T(),now=mzT();const R=(S.rdv||[]).filter(r=>!/annul|fait|refus/.test(r.status||'')&&(r.date>t||r.date===t&&(!r.time||r.time>=now))).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
  let P=[];try{const {wk,list}=weekly();P=list.map(it=>({it,p:person(it.id),st:stateOf(it,wk)})).filter(x=>x.p&&x.st==='à faire')}catch(e){}
  const se=(S.sermons||[]).filter(s=>!s.preached&&s.date>=t).sort((a,b)=>a.date.localeCompare(b.date))[0];const h=R[0]&&R[0].date<=addD(t,1)?R[0]:null;const g=dsGr('r:pasteur','sea');
@@ -6166,7 +6167,7 @@ function erMin(){const t=T(),now=mzT();const R=(S.rdv||[]).filter(r=>!/annul|fai
  const ini=n=>n.split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase();
  return {hero,cases:csC({c:'erg',i:'heart',k:'r',t:'Prendre soin',b:Q.map(x=>`<button class="csln erp" data-a="oubli" data-id="${x.p.id}"><i class="era">${esc(ini(x.p.name))}</i><span>${esc(x.p.name)}<small>${esc(x.it.why[0]||'à appeler')}</small></span><u>→</u></button>`).join('')||csNo('Personne en attente pour le moment.'),f:csL('Mon carnet','data-a="tab" data-k="carnet"')})
  +csC({c:'erg',i:'cal',k:'b',t:'Mes rencontres',b:V.map(r=>csLn(`data-a="openRdv" data-id="${r.id}"`,r.title||r.name||'Rendez-vous',[erDay(r.date),r.lieu].filter(Boolean).join(' · '),r.time?hm(r.time):'')).join('')||csNo(h?'Rien d’autre de prévu.':'Aucune rencontre prévue.'),f:csL('Tous mes rendez-vous','data-a="openMod" data-k="rdv"')})
- +csC({c:'erg',i:'hand',k:'g',t:'Mes gestes du jour',b:K.map(tkRow).join('')||csNo('Rien à faire aujourd’hui.'),f:csL('Toutes mes actions','data-a="openMod" data-k="actions"')})
+ +csC({c:'erg',i:'hand',k:'g',t:'Mes tâches du jour',b:K.map(tkRow).join('')||csNo('Rien à faire aujourd’hui.'),f:csL('Toutes mes actions','data-a="openMod" data-k="actions"')})
  +`<button class="cs cspc erg" ${se?`data-a="openSermon" data-id="${se.id}"`:'data-a="newSermon"'}><span class="dsimg dawn">${DSHILLS}</span><span class="m"><small class="eb">Mon prochain message</small><b>${esc(se?se.title||'Titre à trouver':'Préparer un message')}</b><span>${esc(se?fmtL(se.date)+(se.refs?' · '+se.refs:''):'commencer par un texte de la Bible')}</span></span></button>`,
  off:['rdv','actions'],k:/qui a besoin|verset/}}
 const dsGr=(id,g)=>(((S.profile.esp||{}).g||{})[id])||g;
@@ -6180,7 +6181,7 @@ function erTiles(L){return `<div class="ergr">${L.map(b=>{const [t,s]=erTx(b);re
 let erSib=[];
 {const f=n2Inside;n2Inside=function(v,title){const pv={},at={};erSib=[];document.querySelectorAll('#main>section.card').forEach(c=>{const i=n2SecInfo(c);if(i){pv[i.k]=erPv(c);if(!['cloud','reglages','dsToday'].includes(c.id)&&!c.classList.contains('first')&&!c.classList.contains('dstrip'))erSib.push(i);const b=c.querySelector('h2,.foldh');if(b)at[i.k]=c.id}});
  f.apply(this,arguments);if(v.sec&&document.querySelector('#main>.n2one'))return;const box=document.querySelector('#main>.n2in1');if(!box)return;
- try{const r=v.type==='treso'?'tresorier':v.k==='moi'?'vie':v.r||ui.role;const G=[...box.querySelectorAll(':scope>.n2grp')];const U=[],R=[];G.forEach(g=>g.querySelectorAll('.n2l').forEach(b=>(b.querySelector('.dot')&&!/^(rien|aucun|tout le monde a|personne )/i.test(pv[b.dataset.k]||'')?U:R).push(b)));if(box.querySelector('.n2tabs')&&ui.n2dt==='eq')return;
+ try{const r=v.type==='treso'?'tresorier':v.k==='moi'?'vie':v.r||ui.role;const G=[...box.querySelectorAll(':scope>.n2grp')];const U=[],R=[];G.forEach(g=>g.querySelectorAll('.n2l').forEach(b=>(b.querySelector('.dot')&&!/^(rien|aucun|tout est |tout le monde a|personne )/i.test(pv[b.dataset.k]||'')?U:R).push(b)));if(box.querySelector('.n2tabs')&&ui.n2dt==='eq')return;
  const own=box.querySelector(':scope>.n2mon,:scope>.n2dep');const M=r==='pasteur'&&ui.mode!=='sem'?erMin():null;
  const S0=b=>{const [t,s]=erTx(b);return [t,s||pv[b.dataset.k]||'']};let L=U.filter(b=>!(M&&M.k.test(erN(erTx(b)[0]))));let hero='';
  if(M)hero=M.hero;else if(!own){const u=L[0];if(u){const [t,s]=S0(u);hero=erHero(dsGr('r:'+r,ESPG[r]||'hall'),'À voir d’abord',t,s,erAt(u),1);L=L.slice(1)}else hero=erBase(r,L)||''}
@@ -6265,6 +6266,116 @@ const ouI=(t,s=20)=>{const [i,c]=ouIc(t);const e=document.createElement('i');e.c
  else if(v&&v.type==='plan')b=erBan('sea','who','Qui sert, et ce qu’il faut préparer');
  else{const x=n==='planning'&&!(v&&v.type==='mdept')?null:OU.find(x=>x[0].test(n));if(x)b=erBan(x[2],x[1],x[3])}
  if(!b)return;const w=document.createElement('div');w.className='ouba';w.innerHTML=b;let a=null;for(const c of m.children){if(c.matches('.rivers,.seg,.row2:has(>.seg)')&&!c.querySelector('input'))a=c;else if(!c.matches('.rivers'))break}if(a)a.after(w);else m.prepend(w)}catch(e){console.warn('ou',e)}}}
+
+/* ==========================================================================
+   Notifications (26 déc. 2026) : « Quand me déranger ? », l'accord de l'appareil,
+   et l'ouverture de la bonne conversation quand on touche l'avis.
+   Côté serveur : firebase/fonctions. Rangé dans users/{uid}/push, que la personne seule peut lire :
+   {appareil} l'adresse d'envoi, _reg les réglages, _vu la dernière visite.
+   Tant que le serveur n'a pas publié sa clé (pub/_app/events/cle), un vrai compte ne voit rien de tout cela.
+   ========================================================================== */
+const NTM=[['toujours','Tout de suite','Un avis à chaque message.'],['soir','Le soir','Un seul avis vers 19 h, pour toute la journée.'],['muet','Sans son','L’avis arrive sans bruit.'],['jamais','Jamais','Aucun avis. Les messages vous attendent ici.']];
+const ntL=k=>(NTM.find(x=>x[0]===k)||NTM[0])[1];
+const ntJ=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+let ntKey=(ntJ('bm-nt-key')||''),ntBusy=0,ntRegT=0,ntVuAt=0;
+/* L'appareil tel qu'il a été inscrit : {id, uid, ep, k, at} */
+const ntDev=()=>{const d=ntJ('bm-nt');return d&&d.uid===myUid()?d:null};
+const ntSet=d=>{if(d)localStorage.setItem('bm-nt',JSON.stringify(d));else localStorage.removeItem('bm-nt')};
+const ntS=()=>{const s=S.nt||(S.nt={});if(!s.c)s.c={};if(s.calme===undefined)s.calme=['22:00','07:00'];if(s.culte===undefined)s.culte=1;return s};
+const ntReal=()=>!!(ntKey&&dmOn());
+const ntOn=()=>n2Demo()||ntReal();
+const ntOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const ntIos=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1;
+const ntTel=()=>/Android|iPhone|iPod/.test(navigator.userAgent)?'ce téléphone':ntIos()?'cette tablette':'cet appareil';
+const ntB64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
+
+/* ---------- Les réglages : les mêmes valeurs de départ que le serveur ---------- */
+const ntDef=c=>c.id==='min'?'toujours':/^s_/.test(c.id)||c.grp&&c.grp.k==='cell'?(c.lv==='resp'?'toujours':'soir'):c.f==='grp'?'muet':c.lv==='resp'||c.lk||c.f==='per'?'toujours':'soir';
+function ntConvs(){const L=n2Convs().map(c=>({id:c.id,ti:c.ti,f:c.f,g:c.g,c:c.c,d:ntDef(c)}));
+ if(ntReal())Object.entries(dmS().convs).filter(([k])=>!dmReq(k)&&!dmNo(k)).sort((a,b)=>(b[1].at||0)-(a[1].at||0)).forEach(([k,c])=>L.push({id:k,ti:c.name||'Conversation',f:'per',g:(pfirst(c.name||'')||c.name||'?')[0],c:'bl',d:'toujours'}));return L}
+const ntVal=c=>ntS().c[c.id]||c.d;
+/* Un culte est protégé deux heures et demie à partir de son heure */
+const ntCultes=()=>(churchCfg().cultes||[]).filter(x=>JOURS.includes(x.j)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x.h)).slice(0,10).map(x=>{const m=Math.min(1439,+x.h.slice(0,2)*60+ +x.h.slice(3)+150);return {j:JOURS.indexOf(x.j),a:x.h,b:String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}});
+function ntReg(){const s=ntS(),c={...s.c};if(dmOn())Object.keys(dmS().no||{}).forEach(k=>{c[k]='jamais'});
+ let tz='Europe/Paris';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||tz}catch(e){}
+ return JSON.stringify({tz,calme:s.calme||0,culte:s.culte?ntCultes():[],c})}
+/* Envoyer les réglages seulement s'ils ont changé */
+async function ntPush(){if(!ntReal()||!S.nt||!S.nt.on)return;const j=ntReg(),k=myUid()+' '+j;if(localStorage.getItem('bm-nt-reg')===k)return;try{await fsReq('PATCH','users/'+myUid()+'/push/_reg',fsJson(j));localStorage.setItem('bm-nt-reg',k)}catch(e){}}
+const ntSave=()=>{save();clearTimeout(ntRegT);ntRegT=setTimeout(ntPush,700)};
+
+/* ---------- Cet appareil ---------- */
+const ntWait=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('lent')),ms))]);
+async function ntInscrire(){const reg=await ntWait(navigator.serviceWorker.ready,10000);let s=await reg.pushManager.getSubscription();const d=ntDev();
+ if(s&&(!d||d.k!==ntKey)){await s.unsubscribe().catch(()=>{});s=null}
+ if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ntB64(ntKey)});
+ const j=s.toJSON(),id=d?d.id:'a'+Date.now().toString(36)+uid();
+ if(!d||d.ep!==j.endpoint||Date.now()-d.at>7*864e5){await fsReq('PATCH','users/'+myUid()+'/push/'+id,fsJson(JSON.stringify({sub:{endpoint:j.endpoint,keys:j.keys}})));ntSet({id,uid:myUid(),ep:j.endpoint,k:ntKey,at:Date.now()})}
+ if(!ntS().on){S.nt.on=1;save()}await ntPush()}
+/* Se désinscrire suffit : le serveur oublie l'adresse au prochain envoi. On l'efface aussi tout de suite quand c'est possible. */
+async function ntStop(){const d=ntJ('bm-nt'),a=authGet();ntSet(null);localStorage.removeItem('bm-nt-reg');if(!d)return;const P=[];
+ if(a&&a.uid===d.uid&&a.exp>Date.now()+90000)P.push(fsReq('DELETE','users/'+d.uid+'/push/'+d.id));
+ if(ntOk())P.push(navigator.serviceWorker.getRegistration().then(r=>r&&r.pushManager.getSubscription()).then(s=>s&&s.unsubscribe()));
+ try{await ntWait(Promise.allSettled(P),4000)}catch(e){}}
+/* À chaque ouverture : la clé du serveur, puis l'inscription, qui peut avoir expiré */
+async function ntCheck(){if(!dmOn()||ntBusy)return;ntBusy=1;try{const o=ntJ('bm-nt');if(o&&o.uid!==myUid())await ntStop();
+  const r=fsRead(await fsReq('GET','pub/_app/events/cle',null,true));let k='';try{k=JSON.parse(r.json).k}catch(e){}if(!/^[\w-]{80,100}$/.test(k))k='';
+  if(k!==ntKey){ntKey=k;if(k)localStorage.setItem('bm-nt-key',JSON.stringify(k));else localStorage.removeItem('bm-nt-key');if(!ui.modal&&ui.view&&/^(dm|dm0|n2quiet)$/.test(ui.view.type))gmDraw()}
+  if(ntKey&&ntDev()&&ntOk()&&Notification.permission==='granted')await ntInscrire()}catch(e){}finally{ntBusy=0}}
+/* Je viens de tout lire : le résumé du soir n'a plus rien à dire */
+function ntVu(){if(!ntReal()||!(S.nt&&S.nt.on)||document.visibilityState!=='visible')return;let n=0;Object.values(gmS().m).forEach(M=>M.forEach(m=>{if(m.at>n)n=m.at}));Object.values(dmS().convs).forEach(c=>{if((c.at||0)>n)n=c.at});
+ if(!n||n<=ntVuAt||dmUnread())return;ntVuAt=n;fsReq('PATCH','users/'+myUid()+'/push/_vu',fsJson(JSON.stringify({at:Date.now()}))).catch(()=>{ntVuAt=0})}
+setTimeout(ntCheck,4500);setInterval(()=>{try{ntVu()}catch(e){}},8000);
+
+/* ---------- L'écran ---------- */
+const NTLUNE='<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>';
+const ntH=h=>hm(h).replace(/\s?h\s?00$/,' h');
+function ntCarte(){const t=ntTel(),P='Notification' in window?Notification.permission:'';let k='',ti='',s='',b='';
+ if(n2Demo()){ti='Être prévenu(e) avec douceur';s='Dans votre vrai espace, l’accord se donne ici, en un geste.'}
+ else if(!ntOk()&&ntIos()&&!matchMedia('(display-mode: standalone)').matches){k='Une étape avant';ti='Ajoutez l’application à votre écran d’accueil';s='Dans Safari, touchez Partager, puis « Sur l’écran d’accueil ». Ouvrez-la ensuite depuis cette nouvelle icône et revenez ici.'}
+ else if(!ntOk()){ti='Pas d’avis possible ici';s='Ce navigateur ne sait pas prévenir. Vos réglages restent valables sur vos autres appareils.'}
+ else if(P==='denied'){ti='Les avis sont bloqués sur '+t;s='Pour les permettre, ouvrez les réglages du navigateur ou du téléphone, puis Notifications.'}
+ else if(ntDev()&&P==='granted'){k='C’est en place';ti=(t==='ce téléphone'?'Ce téléphone':t==='cette tablette'?'Cette tablette':'Cet appareil')+' vous prévient';s='Vous choisissez le rythme, conversation par conversation.';b='<button data-a="ntOff">Arrêter ici</button>'}
+ else{ti='Être prévenu(e) sur '+t;s='Un avis quand un message vous attend. Rien de plus.';b='<button class="on" data-a="ntOui">Oui, me prévenir</button>'}
+ return `<div class="n2pic dsimg sea ntca">${DSHILLS}<span class="dsov"></span><span class="dsin"><span class="n2k">${k||'Messages'}</span><span class="dstt">${esc(ti)}</span><span class="dsst">${esc(s)}</span>${b?`<span class="n2yn">${b}</span>`:''}</span></div>`}
+vN2Quiet=function(){if(!ntOn()){ui.view={type:'dm0'};return vN2Msgs()}dsTitle('Messages','Quand me déranger ?','chaque conversation à son rythme');const s=ntS(),L=ntConvs(),C=ntCultes();
+ const G=[['srv','Mes équipes'],['grp','Mes groupes'],['per','Les personnes']].map(([f,t])=>[t,L.filter(c=>c.f===f)]).filter(([,l])=>l.length);
+ const sw=(a,on,t,d)=>`<button class="ntsw" data-a="${a}" role="switch" aria-checked="${!!on}"><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true"></i></button>`;
+ return `<div class="n2full ntpg">${ntCarte()}
+ <div class="ntg"><div class="n2box ntav" aria-label="Exemple d’avis"><span class="ntk">Ce que l’on voit sur l’écran</span><div class="ntex"><img src="../icons/icon-192.png" alt=""><span><b>BIGGER MINISTRY</b><small>Un nouveau message vous attend.</small></span></div><p>Ni le message, ni le nom de la personne : rien de privé sur un écran verrouillé.</p></div>
+ <div class="n2box ntre"><span class="ntk">Mes temps de repos</span>${sw('ntNuit',s.calme,'La nuit',s.calme?'Tout attend le matin.':'Les avis arrivent à toute heure.')}${s.calme?`<div class="nthe"><label>De<input type="time" id="nt_a" value="${esc(s.calme[0])}"></label><label>à<input type="time" id="nt_b" value="${esc(s.calme[1])}"></label></div>`:''}${sw('ntCul',s.culte,'Pendant le culte',C.length?esc(C.slice(0,3).map(x=>JOURS[x.j]+' '+ntH(x.a)).join(', ')):'Dès que l’église aura noté ses horaires.')}</div></div>
+ ${G.map(([t,l])=>`<div class="dseb">${t}</div><div class="n2box n2kvs ntcv">${l.map(c=>`<button class="n2kv" data-a="ntCh" data-k="${esc(c.id)}"><span class="av ${c.c}">${esc(c.g||c.ti[0])}</span><span>${esc(c.ti)}</span><b>${ntL(ntVal(c))} <em aria-hidden="true">›</em></b></button>`).join('')}</div>`).join('')||'<div class="dsital n2pad">Vos conversations apparaîtront ici dès le premier message.</div>'}
+ <div class="n2note">Dans une équipe ou un groupe, si quelqu’un vous appelle avec @, vous êtes prévenu(e) tout de suite, sauf avec « Jamais » et pendant vos temps de repos.</div></div>`};
+{const f=modal0;modal0=function(){const M=ui.modal;if(!(M&&M.type==='ntCh'))return f();const c=ntConvs().find(x=>x.id===M.k);if(!c){ui.modal=null;return f()}const v=ntVal(c);
+ document.getElementById('modal').innerHTML=`<div class="ov" data-a="ovClose"><div class="sheet n2sheet" role="dialog" aria-modal="true" aria-label="${esc(c.ti)}"><span class="n2grip"></span><h2 class="n2t">${esc(c.ti)}</h2><div class="ntm" role="radiogroup" aria-label="Quand me prévenir">${NTM.map(([k,t,d])=>`<button role="radio" aria-checked="${v===k}" data-a="ntPut" data-k="${k}"><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true">${v===k?'✓':''}</i></button>`).join('')}</div></div></div>`}}
+Object.assign(A,{
+ ntCh:el=>{ui.modal={type:'ntCh',k:el.dataset.k};modal()},
+ ntPut:el=>{const c=ui.modal&&ntConvs().find(x=>x.id===ui.modal.k);if(!c)return;if(el.dataset.k===c.d)delete ntS().c[c.id];else ntS().c[c.id]=el.dataset.k;ui.modal=null;ntSave();render()},
+ ntNuit:()=>{const s=ntS();s.calme=s.calme?0:['22:00','07:00'];ntSave();render()},ntCul:()=>{const s=ntS();s.culte=s.culte?0:1;ntSave();render()},
+ /* L'accord se demande dans le geste lui-même : les navigateurs l'exigent */
+ ntOui:async()=>{if(ntBusy)return;let p;try{p=await Notification.requestPermission()}catch(e){p='denied'}if(p!=='granted'){render();if(p==='default')toast('Rien n’est changé. Vous pourrez le faire plus tard.');return}
+  ntBusy=1;toast('Un instant…');try{await ntInscrire();toast('C’est fait. Vous serez prévenu(e) ici.')}catch(e){toast('L’accord est donné, mais l’inscription n’a pas abouti. Vérifiez internet, puis réessayez.')}finally{ntBusy=0}render()},
+ ntOff:async()=>{await ntStop();render();toast('Plus aucun avis sur '+ntTel()+'.')},
+ ntTard:()=>{ntS().tard=T();save();render()},
+ n2quiet:()=>{ui.modal=null;ui.view={type:'n2quiet'};render();scrollTo(0,0)}});
+document.addEventListener('change',e=>{if(!/^nt_[ab]$/.test(e.target.id))return;const a=val('nt_a'),b=val('nt_b'),s=ntS();if(!a||!b||!s.calme)return;if(a===b){toast('Choisissez deux heures différentes');return}s.calme=[a,b];ntSave()});
+/* Une demande refusée, puis acceptée : les avis suivent */
+['dmRef','dmAcc'].forEach(k=>{const f=A[k];A[k]=function(){const r=f.apply(this,arguments);ntSave();return r}});
+
+/* ---------- Le chemin : la lune dans Messages, une invitation, « Où trouver » ---------- */
+{const f=vN2Msgs;vN2Msgs=function(){const h=f();if(!ntReal())return h;const q=document.querySelector('#top .bell[data-k="messagerie"]');if(q&&!document.querySelector('#top [data-a="n2quiet"]'))q.insertAdjacentHTML('beforebegin',`<button class="btn bell" data-a="n2quiet" aria-label="Quand me déranger ?">${N2(NTLUNE,20)}</button>`);
+ const P='Notification' in window?Notification.permission:'';if(ntDev()||(S.nt||{}).tard||P==='denied'||!ntOk()&&!ntIos())return h;
+ return h.replace('<div class="n2full"',`<div class="n2box n2gold ntin"><b>Être prévenu(e) quand on vous écrit ?</b><br>Vous choisissez le rythme, et la nuit reste calme.<div class="n2two" style="margin:12px 0 0"><button class="n2btn nv" data-a="n2quiet">Choisir</button><button class="n2btn ol" data-a="ntTard">Plus tard</button></div></div><div class="n2full"`)};vDm=vN2Msgs;vDm0=vN2Msgs}
+{const f=srchMods;srchMods=function(){const L=f();if(ntOn())L.push(['Quand me déranger ?','notification avis alerte son sonnerie silence nuit repos déranger prévenir rappel','n2quiet','',1]);return L}}
+
+/* ---------- Toucher un avis ouvre la conversation, seulement si elle est à moi ---------- */
+let ntGoN=0;
+function ntGo(g){g=String(g||'');ntGoN++;const me=ntGoN,fin=Date.now()+15000;const liste=()=>{ui.modal=null;ui.view={type:'dm0'};render();scrollTo(0,0)};
+ const essai=()=>{if(me!==ntGoN)return true;if(dmOn()&&dmS().convs[g]&&!dmNo(g)&&!dmReq(g)){ui.modal=null;A.dmOpen({dataset:{k:g}});return true}if(gmIds().some(c=>c.id===g)){ui.modal=null;A.n2dm({dataset:{k:g}});return true}return false};
+ if(dmOn()){dmPull(true);gmPull(true)}if(!g||g==='resume'||!dmOn()){liste();return}if(essai())return;liste();
+ /* La conversation peut être toute neuve : on la laisse arriver, sauf si la personne est partie ailleurs */
+ const t=setInterval(()=>{if(!(ui.view&&/^dm0?$/.test(ui.view.type))||ui.modal||Date.now()>fin||essai())clearInterval(t)},700)}
+try{if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const m=e.data||{};if(m.nt==='go')ntGo(m.g);else if(m.nt==='new'&&dmOn()){dmPull(true);gmPull(true);if(ui.view&&ui.view.type==='dmc')dmLoad(ui.view.cid)}})}catch(e){}
+{const u=new URL(location.href),g=u.searchParams.get('nt');if(g!==null){u.searchParams.delete('nt');history.replaceState(history.state,'',u.pathname+u.search+u.hash);setTimeout(()=>{if(dmOn())ntGo(g)},300)}}
 /* Fin de l'application : premier affichage, puis fermeture du bloc ouvert dans 01-socle.js. Toujours en dernier. */
 setTimeout(()=>{try{render()}catch(e){}},0);
 }
