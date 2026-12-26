@@ -47,7 +47,7 @@ function dsEspaces(){const L=[];const add=o=>{if(!L.some(x=>x.id===o.id))L.push(
  try{cellsS().filter(c=>c.status!=='fermee'&&cellIsIn(c)).forEach(c=>add({id:'c:'+c.id,t:c.name,e:cellIsLead(c)?'Responsable':'Cellule',s:(c.dow!=null?pd(addD('2026-01-04',+c.dow)).toLocaleDateString('fr-FR',{weekday:'long'}):'cellule')+(c.heure?' '+hm(c.heure):''),g:'green',a:'cellOpen',i0:c.id}))}catch(e){}
  try{if(isEvangeliste()||SV.some(x=>x.k==='evang'))add({id:'evg',t:'Évangélisation',e:'Service',s:'sorties, contacts, cours',g:'dawn',a:'evg'})}catch(e){}
  (S.progs||[]).filter(e=>(e.end_date||e.date)>=T()&&evRole(e)).forEach(e=>add({id:'e:'+e.id,t:e.name,e:'Événement',s:'je prépare · '+fmtS(e.date),g:'dawn',a:'evOpen',i0:e.id}));
- if(isMem()||R.some(r=>r!=='pasteur'))add({id:'vie',t:'Ma vie',e:'Parcours',s:'grandir, servir, donner',g:ESPG.vie,a:'dsEsp',k:'moi',r:isMem()?'':(R.find(r=>r!=='pasteur')||'')});
+ if(isMem()||R.some(r=>r!=='pasteur'))add({id:'vie',t:'Mon parcours',e:'Personnel',s:'grandir, servir, donner',g:ESPG.vie,a:'dsEsp',k:'moi',r:isMem()?'':(R.find(r=>r!=='pasteur')||'')});
  add({id:'quot',t:'Mon quotidien',e:'Chaque jour',s:'Bible, prière, agenda',g:'sea',a:'dsQuot'});
  if(!L.some(x=>x.a==='dsEsp'))add({id:'r:'+ui.role,t:'Mon service',e:'Service',s:'mes outils',g:'hall',a:'dsEsp',r:ui.role});
  const E=S.profile.esp||{};const im=mz().img;L.forEach(x=>{if((E.g||{})[x.id])x.g=E.g[x.id];if(im[x.id])x.i=im[x.id]});
@@ -63,7 +63,7 @@ const dsTile=(x,big)=>dsPic(x.g,x.i,`${x.n?'<span class="dspill"><span class="do
  try{f()}finally{if(!ui.view&&ui.tab==='jour'){ui.view=v;try{dsEspTop(v)}catch(e){console.warn(e)}}ui.inEsp=null}}}
 {const f=postRender;postRender=function(){f.apply(this,arguments);const v=ui.view&&ui.view.type;if(v==='hats'){const m=document.getElementById('main'),g=m&&m.querySelector('.n2grid');if(g)m.prepend(g.parentElement)}if(v==='prog'&&!ui.view.id){const m=document.getElementById('main'),b=m&&m.querySelector('[data-k="evtres"]');let c=b;while(c&&c.parentElement!==m)c=c.parentElement;const L=m&&m.querySelector('#dsEvL');if(c&&L&&L.parentElement===m)L.after(c)}if(v==='eglise')document.querySelectorAll('.rivers').forEach(r=>r.classList.add('n2off'))}}
 function dsEspTop(v){const top=document.getElementById('top');const h=top.querySelector('h1'),s=top.querySelector('.sub');if(h)h.textContent=v.t||'Mon espace';if(s)s.textContent='Mes espaces';if(!top.querySelector('.hb'))top.insertAdjacentHTML('afterbegin','<button class="hb" data-a="back" aria-label="Revenir à l’écran précédent">‹ Retour</button>');top.querySelectorAll('.seg[aria-label="Mes espaces"],.seg[aria-label="Espace"],.dsvz').forEach(x=>x.classList.add('dshide'))}
-A.dsEsp=el=>{const d=el.dataset;const x=dsEspaces().find(y=>y.id===d.esp)||{};ui.modal=null;ui.mode=null;ui.view={type:'dsEsp',r:d.r||'',k:d.k||'',t:x.t||(d.k==='moi'?'Ma vie':RSH[d.r]||'Mon espace')};render();scrollTo(0,0)};
+A.dsEsp=el=>{const d=el.dataset;const x=dsEspaces().find(y=>y.id===d.esp)||{};ui.modal=null;ui.mode=null;ui.view={type:'dsEsp',r:d.r||'',k:d.k||'',t:x.t||(d.k==='moi'?'Mon parcours':RSH[d.r]||'Mon espace')};render();scrollTo(0,0)};
 A.space=el=>{pushNav();A.dsEsp({dataset:{r:el.dataset.r||'',k:el.dataset.k==='moi'?'moi':'',esp:el.dataset.k==='moi'?'vie':'r:'+(el.dataset.r||ui.role)}})};
 {const f=A.hats;A.hats=function(){ui.modal=null;return f.apply(this,arguments)}}
 NAV.push('dsQuot','dsEsp','dsRang','mzOpen','mzMsg','mzAdd','mzNewGo','dsProfil','mdept');

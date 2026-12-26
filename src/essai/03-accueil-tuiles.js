@@ -1,11 +1,11 @@
 /* ---------- v5 : accueil en tuiles, espace personnel, objectifs, lecture ---------- */
 function vPerso(){const t=T();const nm=S.profile[profKey()]||'';
  if(!S.persoInit){S.persoInit=1;S.rdv=[{id:uid(),date:addD(t,1),time:'18:30',title:'Rencontre avec le pasteur',avec:S.profile.pasteur||'',lieu:'Bureau de l’église',note:'',status:'prévu'}];S.actions=[{id:uid(),title:'Relire le message de dimanche',prio:'Normal',done:false}];S.days={};S.sundays={};save()}
- if(ui.view?.type==='mods'){header('Tous mes modules','Ma vie');return vMods()}
- if(ui.view?.type==='mod'){header(modName(ui.view.k),'Ma vie');return vSemaine()}
+ if(ui.view?.type==='mods'){header('Tous mes modules','Mon parcours');return vMods()}
+ if(ui.view?.type==='mod'){header(modName(ui.view.k),'Mon parcours');return vSemaine()}
  const sun=ui.mode?ui.mode==='dim':false;const _bd=pd(t).getDay()===bDay();
  const seg='<div class="seg" role="group" aria-label="Vue" style="margin-top:8px"><button data-a="mode" data-k="jour" class="'+(!sun?'on':'')+'">Ma journée</button><button data-a="mode" data-k="dim" class="'+(sun?'on':'')+'">Ma semaine'+(_bd&&!sun?' <span class=\"tag t-blue\" style=\"margin-left:4px\">bilan</span>':'')+'</button></div>';
- header(sun?'Ma semaine':(nm?greetW()+' '+nm:'Ma vie'),fmtL(t).replace(/^./,c=>c.toUpperCase())+' · '+S.profile.eglise,'',spaceSeg()+seg);
+ header(sun?'Ma semaine':(nm?greetW()+' '+nm:'Mon parcours'),fmtL(t).replace(/^./,c=>c.toUpperCase())+' · '+S.profile.eglise,'',spaceSeg()+seg);
  return `<p class="reminder">${qm('mavie')} Avant d'être ${esc(roleLbl())}, vous êtes un enfant de Dieu et un membre de l'église. Cet espace est à vous seul.</p>`+(sun?vDimanche():vSemaine())+reqCard()}
 function vMods(){const L=layout();const on=L.filter(x=>x.on),off=L.filter(x=>!x.on);
  const row=x=>{const i=L.indexOf(x);return `<div class="sl" style="align-items:center"><button class="btn3" style="flex:1;justify-content:flex-start;text-align:left;color:var(--ink);font-weight:600" data-a="openMod" data-k="${esc(x.k)}">${esc(modName(x.k))} <span class="chev">›</span></button>${x.on?`<button class="btn2 mini" style="width:40px" data-a="modMove" data-k="${i}" data-d="-1" aria-label="Monter" ${i===0?'disabled':''}>↑</button><button class="btn2 mini" data-a="modOn" data-k="${esc(x.k)}">Retirer</button>`:`<button class="mini" data-a="modOn" data-k="${esc(x.k)}">+ Accueil</button>`}</div>`};

@@ -457,7 +457,7 @@ const A={
  modsAll:()=>{ui.tab='jour';ui.view={type:'mods'};render();scrollTo(0,0)},
  homeView:el=>{S.profile.homeView=el.dataset.k;save();render()},
  space:el=>{if(el.dataset.r){ui.role=el.dataset.r;ui.tab='jour';ui.view=null;ui.stack=[];try{localStorage.setItem('bm-role-'+WHOK,ui.role)}catch(e){}}if(el.dataset.k==='moi'&&ui.role==='pasteur'&&ME&&ME.roles){ui.role=ME.roles.find(r=>r!=='pasteur');ui.tab='jour'}ui.space=el.dataset.k;ui.view=null;ui.mode=null;try{localStorage.setItem('bm-space-'+(typeof WHOK!=='undefined'?WHOK:''),ui.space)}catch(e){}render();scrollTo(0,0)},
- preach:()=>{S.profile.preach=!S.profile.preach;save();render();toast(S.profile.preach?'« Mes prédications » ajouté à Ma vie':'« Mes prédications » retiré')},
+ preach:()=>{S.profile.preach=!S.profile.preach;save();render();toast(S.profile.preach?'« Mes prédications » ajouté à Mon parcours':'« Mes prédications » retiré')},
  objOk:el=>{const W=sunRec(el.dataset.w||wkKey());W.ok=W.ok||{};const k=el.dataset.k;const v=el.dataset.v||'oui';W.ok[k]=W.ok[k]===v?'':v;save();render()},
  objAct:el=>{const W=sunRec(wkKey());const t=W[el.dataset.k];if(!t)return;S.actions.push({id:uid(),title:'Objectif : '+t,prio:'Important',done:false});jlog('Action','Objectif transformé en action : '+t);save();render();toast('Ajouté à « Mes actions »')},
  objCarry:el=>{const from=sunRec(el.dataset.w),to=sunRec(el.dataset.k);from.ok=from.ok||{};let n=0;OBJ().forEach(([k])=>{if(from[k]&&from.ok[k]!=='oui'&&!to[k]){to[k]=from[k];n++}});save();render();toast(n?n+' objectif(s) reporté(s) à la semaine prochaine':'Rien à reporter')},
