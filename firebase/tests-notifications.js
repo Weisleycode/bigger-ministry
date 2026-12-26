@@ -1,0 +1,65 @@
+/* Essai de l'envoi des notifications, sur l'émulateur Firestore (port 8085), sans rien envoyer pour de vrai.
+   Lancer : NODE_PATH=<dossier où les dépendances de firebase/fonctions sont installées>/node_modules node firebase/tests-notifications.js */
+process.env.FIRESTORE_EMULATOR_HOST = process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8085';
+process.env.GOOGLE_CLOUD_PROJECT = 'bigger-ministry';
+const F = require('./fonctions/index.js'), { db } = F;
+let n = 0, bad = 0; const t = (k, a, b) => { n++; const ok = JSON.stringify(a) === JSON.stringify(b); if (!ok) bad++; console.log(ok ? '✓' : '✗', k, ok ? '' : JSON.stringify(b)); };
+const J = o => ({ json: JSON.stringify(o), at: 1 }), C = 'TEST-1';
+let L = []; F._poster(async (s, corps) => { if (/perdu/.test(s.endpoint)) throw Object.assign(new Error('x'), { statusCode: 410 }); L.push({ e: s.endpoint.split('/').pop(), ...JSON.parse(corps) }); });
+const tel = (u, id, ep) => db.doc(`users/${u}/push/${id}`).set(J({ sub: { endpoint: ep || 'https://fcm.googleapis.com/fcm/send/' + u + '-' + id, keys: { p256dh: 'a', auth: 'b' } } }));
+const reg = (u, o) => db.doc(`users/${u}/push/_reg`).set(J({ tz: 'Europe/Paris', ...o }));
+let q = 0; const MIDI = Date.parse('2026-12-28T11:00:00Z'), NUIT = Date.parse('2026-12-28T22:30:00Z'); /* lundi, 12 h et 23 h 30 à Paris */
+const ecrire = async (p, uid, o, quand = MIDI) => { L = []; const c = `pub/${C}/${p}/m/m${++q}`; await db.doc(c).set({ json: JSON.stringify(o), at: quand, uid }); await F.message(c, quand); return L.map(x => x.e).sort(); };
+(async () => {
+  for (const u of ['a', 'b', 'c', 'x']) { await db.doc(`pub/${C}/members/${u}`).set({ name: u, at: 1 }); await db.doc(`pub/${C}/events/join_${u}`).set(J({ ok: 1 })); await tel(u, 't1'); }
+  await db.doc(`pub/${C}/events/join_x`).set(J({ ok: 0 })); await db.doc(`churches/${C}`).set({ owner: 'chef', staff: [], staffUids: [] });
+  t('un message à deux prévient seulement l’autre', ['b-t1'], await ecrire('dm/a_b', 'a', { t: 'SECRET', n: 'Alice' }));
+  t('ni texte, ni nom dans l’avis', false, /SECRET|Alice/.test(JSON.stringify(L))); t('l’avis mène à la conversation', 'a_b', L[0].g);
+  t('une réaction ne dérange pas', [], await ecrire('dm/a_b', 'a', { rx: 'm1', r: 'Amen' }));
+  t('une personne suspendue ne reçoit rien', [], await ecrire('dm/a_x', 'a', { t: 'x' }));
+  t('un chemin inconnu ne fait rien', 0, await F.message('pub/' + C + '/feed/1', MIDI));
+  await tel('b', 't2'); await tel('b', 't3', 'https://fcm.googleapis.com/fcm/send/perdu'); await tel('b', 't4', 'https://exemple.com/vol');
+  t('tous les appareils, jamais une adresse étrangère', ['b-t1', 'b-t2'], await ecrire('dm/a_b', 'a', { t: 'x' }));
+  t('un appareil perdu est oublié', false, (await db.doc('users/b/push/t3').get()).exists);
+  for (const [e, r] of [['https://web.push.apple.com/x', true], ['https://updates.push.services.mozilla.com/x', true], ['https://db5p.notify.windows.com/x', true], ['http://fcm.googleapis.com/x', false], ['https://fcm.googleapis.com.vol.fr/x', false], ['https://169.254.169.254/', false], ['https://fcm.googleapis.com:8443/x', false]]) t('adresse ' + e, r, F.adresseOk(e));
+  /* Conversations */
+  await db.doc(`pub/${C}/acl/aud`).set({ min: ['a', 'b'], mr: [], mp: [], by: 'a', at: 1 });
+  t('ministres : prévenus tout de suite', ['b-t1', 'b-t2'], await ecrire('gm/min', 'a', { t: 'x' }));
+  const pl = (u, l, st = 'active') => db.doc(`org/${C}/place/accueil__${u}`).set({ k: 'accueil', u, l, st }); await pl('a', 'resp'); await pl('b', 'equipe'); await pl('c', 'equipe', 'ended');
+  t('équipe : résumé du soir par défaut', [], await ecrire('gm/s_accueil', 'a', { t: 'x' }));
+  t('gardé jusqu’à 19 h', '2026-12-28T18:00:00.000Z', new Date((await db.doc('notif/u_b').get()).data().due).toISOString());
+  t('place terminée : rien de gardé', false, (await db.doc('notif/u_c').get()).exists);
+  t('équipe : la personne responsable est prévenue', ['a-t1'], await ecrire('gm/s_accueil', 'b', { t: 'x' }));
+  t('« @ prénom » prévient tout de suite', ['b-t1', 'b-t2'], await ecrire('gm/s_accueil', 'a', { t: 'x', w: 'b' }));
+  t('« @ tous » par la personne responsable', ['b-t1', 'b-t2'], await ecrire('gm/s_accueil', 'a', { t: 'x', w: '*' }));
+  t('« @ tous » par une autre personne : sans effet spécial', ['a-t1'], await ecrire('gm/s_accueil', 'b', { t: 'x', w: '*' }));
+  t('la consigne épinglée prévient', ['b-t1', 'b-t2'], await ecrire('gm/s_accueil', 'a', { pin: 'Tenue sombre' }));
+  await db.doc(`pub/${C}/grp/g_1`).set({ ti: 'G', k: 'grp', by: 'a', mem: ['a', 'b'], inv: ['c'], at: 1 });
+  t('groupe : sans son par défaut, pas les invités', ['b-t1', 'b-t2'], await ecrire('grp/g_1', 'a', { t: 'x' })); t('et sans son', [1, 1], L.map(x => x.s));
+  await reg('b', { c: { g_1: 'jamais', 'a_b': 'jamais' } });
+  t('« jamais » est respecté', [], await ecrire('grp/g_1', 'a', { t: 'x', w: 'b' })); t('une demande refusée ne prévient plus', [], await ecrire('dm/a_b', 'a', { t: 'x' }));
+  /* Heures calmes et résumé */
+  await db.doc('notif/u_b').delete(); await reg('b', {});
+  t('la nuit, tout attend', [], await ecrire('dm/a_b', 'a', { t: 'x' }, NUIT)); L = [];
+  await db.doc('notif/u_b').update({ at: NUIT });
+  await F.resume(NUIT + 3600000); t('toujours rien à 0 h 30', 0, L.length);
+  await F.resume(Date.parse('2026-12-29T06:00:00Z')); t('un seul avis à 7 h', 2, L.length); t('texte du matin', 'Des messages vous attendent.', L[0].b);
+  L = []; await F.resume(Date.parse('2026-12-29T06:15:00Z')); t('jamais deux fois', 0, L.length);
+  await ecrire('dm/a_b', 'a', { t: 'x' }, NUIT); await db.doc('notif/u_b').update({ at: NUIT }); await db.doc('users/b/push/_vu').set(J({ at: NUIT + 1000 })); L = [];
+  await F.resume(Date.parse('2026-12-29T06:00:00Z')); t('déjà lu : aucun avis', 0, L.length);
+  await reg('b', { calme: 0, culte: [{ j: 0, a: '10:00', b: '12:30' }] });
+  t('pendant le culte, tout attend', [], await ecrire('dm/a_b', 'a', { t: 'x' }, Date.parse('2026-12-27T09:30:00Z')));
+  t('après le culte', '2026-12-27T11:30:00.000Z', new Date((await db.doc('notif/u_b').get()).data().due).toISOString());
+  t('sans heures calmes, la nuit passe', 2, (await ecrire('dm/a_b', 'a', { t: 'x' }, NUIT)).length);
+  await reg('b', { tz: 'America/Cayenne', calme: ['22:00', '07:00'] }); t('l’heure est celle de la personne', 2, (await ecrire('dm/a_b', 'a', { t: 'x' }, NUIT)).length);
+  await reg('b', { tz: 'n’importe/quoi', calme: 'x', culte: 'y', c: 'z' }); t('un réglage abîmé ne bloque pas', 2, (await ecrire('dm/a_b', 'a', { t: 'x' })).length);
+  /* La clé */
+  const pub = JSON.parse((await db.doc('pub/_app/events/cle').get()).data().json).k; t('clé publique lisible', true, /^[\w-]{80,}$/.test(pub));
+  const E = 'http://' + process.env.FIRESTORE_EMULATOR_HOST + '/v1/projects/bigger-ministry/databases/(default)/documents/';
+  const jw = u => { const b = o => Buffer.from(JSON.stringify(o)).toString('base64url'); return b({ alg: 'none' }) + '.' + b({ sub: u, user_id: u, iss: 'https://securetoken.google.com/bigger-ministry', aud: 'bigger-ministry', iat: 1, exp: 9999999999 }) + '.' };
+  const h = u => ({ headers: { 'content-type': 'application/json', authorization: 'Bearer ' + jw(u) } }), st = async (p, o) => (await fetch(E + p, o)).status;
+  t('la clé publique : tout le monde la lit', 200, await st('pub/_app/events/cle')); t('la clé d’envoi : fermée', 403, await st('notif/_cle', h('b'))); t('ce qui attend : fermé', 403, await st('notif/u_b', h('b')));
+  const corps = { body: JSON.stringify({ fields: { json: { stringValue: '{}' }, at: { integerValue: '1' } } }), method: 'PATCH' };
+  t('personne ne remplace la clé', 403, await st('pub/_app/events/cle', { ...h('b'), ...corps })); t('les appareils des autres : fermés', 403, await st('users/a/push/t1', h('b'))); t('je range le mien', 200, await st('users/b/push/t9', { ...h('b'), ...corps }));
+  console.log(bad ? `ÉCHECS ${bad}/${n}` : `TOUT OK ${n}`); process.exit(bad ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
