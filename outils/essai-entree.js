@@ -11,7 +11,7 @@ const lire=()=>{const P=c=>{const m=c.match(/[\d.]+/g).map(Number);return [m[0],
  if(document.querySelector('.obw').scrollWidth>innerWidth)out.push(['déborde']);return out};
 s.listen(0,async()=>{const b=await chromium.launch(),U=`http://127.0.0.1:${s.address().port}/essai/`;
  await Promise.all([['téléphone clair',390,844,'light'],['téléphone sombre',390,844,'dark'],['petit téléphone',360,640,'light'],['ordinateur',1440,900,'light']].map(async([nom,w,h,cs],q)=>{
-  const c=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:OUT?2:1,serviceWorkers:'block',reducedMotion:'reduce',locale:'fr-FR',colorScheme:cs});c.setDefaultTimeout(5000);await c.route(/googleapis|gstatic|open-meteo/,r=>r.abort());const p=await c.newPage();p.on('pageerror',e=>t(nom+' : erreur',false,e.message));
+  const c=await b.newContext({bypassCSP:true,viewport:{width:w,height:h},deviceScaleFactor:OUT?2:1,serviceWorkers:'block',reducedMotion:'reduce',locale:'fr-FR',colorScheme:cs});c.setDefaultTimeout(5000);await c.route(/googleapis|gstatic|open-meteo/,r=>r.abort());const p=await c.newPage();p.on('pageerror',e=>t(nom+' : erreur',false,e.message));
   const vu=async k=>{const v=await p.evaluate(lire);t(`${nom} : ${k} se lit`,!v.length,v);if(OUT)await p.screenshot({path:`${OUT}/${q}-${k.replace(/\W+/g,'-')}.png`})},go=async x=>{await p.locator(x).first().click();await p.waitForTimeout(250)};
   await p.goto(U);await p.waitForSelector('.en');await vu('accueil');
   await go('[data-k=signin]');await p.fill('#si_em','jean@example.com');await vu('connexion');t(nom+' : retour possible',await p.locator('.enr').count()===1);await go('.enr');t(nom+' : retour à la première page',await p.locator('.en0').count()===1);
