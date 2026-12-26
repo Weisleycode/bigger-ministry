@@ -1419,3 +1419,12 @@ html[data-ds] .en .ens:not(:has(#lg_mn:checked)) label.row2:has(#lg_pa):not(:has
 html[data-ds][data-ds] .en .ens [hidden]{display:none!important}
 html[data-ds][data-ds] .en .lead[style*="Source Serif"]{font-family:var(--ds-serif)!important;font-size:20px!important;color:var(--ink)!important}html[data-ds][data-ds] .en .obc>.small[style*="center"]{text-align:left!important}
 html[data-ds] .emtx{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15.5px;line-height:1.5;user-select:text;-webkit-user-select:text}
+
+/* Boutons ronds de l'en-tête : l'icône garde sa place ; le nom du lieu ne passe jamais dessous */
+html[data-ds][data-ds][data-ds][data-ds] :is(#top,#main) button.bell{padding:0!important}
+html[data-ds][data-ds] .bell svg{flex:none}
+@media (max-width:999px){html[data-ds][data-ds][data-ds] #top.aghd button.agl{position:absolute;top:14px;left:20px;margin:0}}
+/* Dans Plus, deux noms longs côte à côte ne se touchent plus */
+@media (max-width:420px){html[data-ds][data-ds] #main .n2rac.n2ptg{column-gap:10px}html[data-ds][data-ds] #main .n2rac.n2ptg>button{font-size:12.5px;letter-spacing:-.015em}}
+/* Dans « Mon Accueil », la première ligne laisse respirer le bandeau */
+html[data-ds] .dspwrap>.ouba{margin-bottom:16px!important}
