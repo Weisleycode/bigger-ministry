@@ -15,3 +15,5 @@ Le code de l'application d'essai n'est plus un seul fichier à modifier : il est
 ## Ce qui ne change pas
 - `essai/app.js` reste identique, octet pour octet : l'application fonctionne exactement comme avant.
 - La version en service (racine) et `stable/` ne sont pas touchées.
+
+`node outils/essai-touchable.js [largeurs] [profils] [dossier]` : ouvre 25 pages par profil et vérifie qu'aucun bouton n'est caché, même en partie, sous un autre.

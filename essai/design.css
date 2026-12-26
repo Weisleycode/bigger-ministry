@@ -1443,3 +1443,8 @@ html[data-ds][data-ds] #main #propBtn{grid-column:1/-1;column-span:all}
 
 /* Le code des notes confidentielles */
 #cfPorte .lock{text-align:left;background:none;padding:0;max-width:420px;margin:8px 0 0}#cfPorte .cft{font-size:16px;line-height:1.45}#cfPorte input{font-size:20px;letter-spacing:.2em}
+
+/* Le choix de l'église laisse leur place à la calculatrice et à la photo : rien n'est caché dessous */
+@media (max-width:999px){html[data-ds][data-ds] #top:has(.cxhb) .eglchip{width:calc(100% - 114px)}html[data-ds][data-ds] #top:has(.dsav):not(:has(.cxhb)) .eglchip{width:calc(100% - 60px)}html[data-ds][data-ds] .top .eglchip b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media (max-width:600px){html[data-ds] .eglchip .egch{display:none}}
+@media (max-width:999px){html[data-ds] #main:has(.dsfab){padding-bottom:92px}}

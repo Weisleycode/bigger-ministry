@@ -22,5 +22,7 @@ jobs:
         run: node outils/essai-fumee.js
       - name: Chercher à casser (données piégées dans tous les écrans)
         run: node outils/essai-casse.js 6
+      - name: Aucun bouton caché sous un autre
+        run: node outils/essai-touchable.js 390,1440 apotre-gabriel,pasteur-matthias,membre
       - name: Le code des notes confidentielles
         run: node outils/essai-notes.js
