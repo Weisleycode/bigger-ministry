@@ -202,7 +202,9 @@ service cloud.firestore {
       // Le Père, le ministre principal ou l'administrateur modifient ; seul le Père change le Père.
       allow update: if (isFather(s) || hasAny(s, ['mp', 'admin']))
         && request.resource.data.owner == resource.data.owner
-        && (isFather(s) || request.resource.data.get('father', '') == resource.data.get('father', ''));
+        && (isFather(s) || request.resource.data.get('father', '') == resource.data.get('father', '')
+          // Bloc 3 : le ministre principal reconnaît une seule fois le Père de la vision ; ensuite, seul le Père change.
+          || (has(s, 'mp') && resource.data.get('father', '') == '' && request.resource.data.father is string));
       allow delete: if false;
     }
 
@@ -244,18 +246,69 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // Consécrations : seulement le compte du Père (modèles A, B) ; modèle C : mention déclarative du ministre principal.
+    // Bloc 3 (26 déc. 2026) : ministères de consécration. Un seul par personne (id = compte de la personne, ou x… sans compte).
+    // Le ministère est public dans l'église. « confirme » : seulement le Père, jamais par délégation.
+    // « declare » : la personne elle-même, ou le ministre principal en modèle B ou C ; aucun droit n'en dépend.
+    // Ce que le Père a confirmé ne peut plus être changé que par lui.
+    function consecOk(s, id) {
+      return stamp()
+        && request.resource.data.keys().hasOnly(['u', 'n', 'm', 't', 'etat', 'by', 'at'])
+        && request.resource.data.m in ['apotre', 'prophete', 'evangeliste', 'pasteur', 'docteur']
+        && request.resource.data.n is string && request.resource.data.n.size() < 120
+        && ((request.resource.data.u == id) || (request.resource.data.u == '' && id.matches('x[a-z0-9]{6,20}')))
+        && ((request.resource.data.etat == 'confirme' && isFather(s))
+          || (request.resource.data.etat == 'declare'
+            && ((id == request.auth.uid && isMember(s)) || (has(s, 'mp') && org(s).model in ['B', 'C']))));
+    }
     match /org/{s}/consec/{id} {
-      allow read: if inOrg(s);
-      allow create: if stamp() && (isFather(s) || (org(s).model == 'C' && has(s, 'mp')));
-      allow update, delete: if false;
+      allow read: if isMember(s) || inOrg(s);
+      allow create: if consecOk(s, id);
+      allow update: if consecOk(s, id) && request.resource.data.u == resource.data.u
+        && (isFather(s) || resource.data.etat == 'declare');
+      allow delete: if false;
+    }
+
+    // Par qui, quand, où : lu par la personne, le ministre principal et le Père seulement.
+    function consecFree(s, id) {
+      return !exists(/databases/$(db)/documents/org/$(s)/consec/$(id))
+        || get(/databases/$(db)/documents/org/$(s)/consec/$(id)).data.etat == 'declare';
+    }
+    match /org/{s}/consecd/{id} {
+      allow read: if signed() && (request.auth.uid == id || isMpS(s));
+      allow create, update: if stamp()
+        && request.resource.data.keys().hasOnly(['par', 'd', 'lieu', 'by', 'at'])
+        && request.resource.data.par.size() < 120 && request.resource.data.lieu.size() < 120 && request.resource.data.d.size() < 12
+        && (isFather(s) || (consecFree(s, id)
+          && ((id == request.auth.uid && isMember(s)) || (has(s, 'mp') && org(s).model in ['B', 'C']))));
+      allow delete: if false;
+    }
+
+    // Appel exprimé : lu par la personne, le ministre principal et le Père. Jamais par l'administrateur ni l'église.
+    match /org/{s}/call/{u} {
+      allow read: if signed() && (request.auth.uid == u || isMpS(s));
+      // La personne le dit, le corrige ou le retire ; elle ne s'accorde aucun accompagnement.
+      allow create: if signed() && isMember(s) && request.auth.uid == u && stamp()
+        && request.resource.data.keys().hasOnly(['u', 'n', 'm', 'w', 'st', 'by', 'at'])
+        && request.resource.data.u == u && request.resource.data.st == 'dit'
+        && request.resource.data.n.size() < 120 && request.resource.data.w.size() < 1500;
+      allow update: if signed() && stamp() && request.resource.data.u == u && (
+        (request.auth.uid == u && request.resource.data.st in ['dit', 'retire']
+          && request.resource.data.keys().hasOnly(['u', 'n', 'm', 'w', 'st', 'by', 'at'])
+          && request.resource.data.n.size() < 120 && request.resource.data.w.size() < 1500)
+        || (request.auth.uid != u && isMpS(s) && resource.data.st != 'retire'
+          && request.resource.data.st in ['chemin', 'parler']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 'who', 'mot', 'by', 'at'])
+          && request.resource.data.get('who', '').size() < 120 && request.resource.data.get('mot', '').size() < 1500));
+      // La personne peut effacer complètement ce qu'elle a confié.
+      allow delete: if signed() && request.auth.uid == u;
     }
 
     // Fiche du ministre : la personne, le Père, ceux qu'il autorise. Jamais l'administrateur.
     match /people/{u}/ministry/{d} {
       allow read: if signed() && (request.auth.uid == u || request.auth.uid == resource.data.father
         || request.auth.uid in resource.data.get('allow', []));
-      allow create: if signed() && request.resource.data.father == request.auth.uid;
+      // {d} = le code de l'église : seul le Père reconnu de cette église ouvre une fiche.
+      allow create: if signed() && request.resource.data.father == request.auth.uid && isFather(d);
       allow update: if signed() && resource.data.father == request.auth.uid
         && request.resource.data.father == resource.data.father;
       allow delete: if false;
