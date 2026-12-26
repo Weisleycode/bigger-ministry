@@ -5292,7 +5292,7 @@ const dsIso=a=>{const d=new Date(a);return ds(d)+' '+d.toTimeString().slice(0,5)
 const n2Line=x=>`<button class="n2cv" ${x.a}><span class="av ${x.c}">${x.ic||esc(x.g)}</span><span class="tx"><b>${esc(x.ti)}</b><em>${esc(x.or)}</em><span>${esc(x.la)}</span></span><span class="rt"><small>${esc(x.h||'')}</small>${x.un?'<i class="dot"></i>':''}</span></button>`;
 function vN2Msgs(){const F0=ui.n2mf||'all';header('Messages','',n2Demo()?`<button class="btn bell" data-a="n2quiet" aria-label="Quand me déranger ?">${N2('<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',20)}</button>`:`<button class="btn bell" data-a="regles" data-k="messagerie" aria-label="Comment ça marche ?">?</button>`);const L=n2Msgs();
  const F=[['all','Tout'],['mz','Maison'],['srv','Mes services'],['grp','Groupes'],['per','Personnes']].filter(([k])=>k==='all'||L.some(x=>x.f===k));const V=L.filter(x=>F0==='all'||x.f===F0);if(F0==='srv')V.sort((a,b)=>/^Min/.test(b.or)-/^Min/.test(a.or)||/respons/.test(b.or)-/respons/.test(a.or)||a.or.localeCompare(b.or));
- const D=dmOn()?dmS():null;const Rq=D?Object.entries(D.convs).filter(([k])=>dmReq(k)):[];const q=norm(ui.q.dm||'');const M=D?(S.memList||[]).filter(m=>m.uid!==myUid()&&m.name&&q&&norm(m.name).includes(q)).slice(0,20):[];const No=D?Object.entries(D.convs).filter(([k])=>dmNo(k)):[];
+ const D=dmOn()?dmS():null;const Rq=D?Object.entries(D.convs).filter(([k])=>dmReq(k)):[];const q=norm(ui.q.dm||'');const M=D?q?nmSort((S.memList||[]).filter(m=>m.uid!==myUid()&&m.name),ui.q.dm,m=>m.name).slice(0,30):[]:[];const No=D?Object.entries(D.convs).filter(([k])=>dmNo(k)):[];
  return `<div class="n2full" data-keep="1">${D?dmErrHtml()+`<label class="n2find">${N2(N2TOOL['search|'],20)}<input data-q="dm" value="${esc(ui.q.dm||'')}" placeholder="Écrire à quelqu’un…" aria-label="Chercher une personne"></label>${M.map(m=>n2Row(`data-a="dmWith" data-k="${esc(m.uid)}" data-n="${esc(m.name)}"`,m.name,'')).join('')||(q?'<div class="n2note">Personne ne correspond.</div>':'')}`:''}
  ${Rq.map(([k,c])=>`<div class="n2box n2gold"><b>${esc(c.name||'Quelqu’un')} souhaite vous écrire</b><br>Son message s’ouvre seulement si vous acceptez.<div class="n2two" style="margin:12px 0 0"><button class="n2btn nv" data-a="dmAcc" data-k="${esc(k)}">Accepter</button><button class="n2btn ol" data-a="dmRef" data-k="${esc(k)}">Refuser</button></div></div>`).join('')}
  ${D?gmInv().filter(g=>g.k==='grp').map(g=>`<div class="n2box n2gold"><b>${esc(g.ti)}</b><br>${esc(gmName(g.by)||'Une personne de l’église')} vous invite dans ce groupe.<div class="n2two" style="margin:12px 0 0"><button class="n2btn nv" data-a="gmYes" data-k="${esc(g.id)}">Accepter</button><button class="n2btn ol" data-a="gmNo" data-k="${esc(g.id)}">Refuser</button></div></div>`).join(''):''}
@@ -5548,7 +5548,7 @@ const gmReal=f=>function(){return (n2Demo()?f[0]:f[1]).apply(this,arguments)};
  gmOut:async el=>{const c=n2Cur(),u=el.dataset.k;if(c&&await gmEdit(c.id,{mem:c.grp.mem.filter(x=>x!==u),inv:c.grp.inv.filter(x=>x!==u)}))modal()},
  gmQuit:async()=>{const c=n2Cur();if(c&&await gmEdit(c.id,{mem:c.grp.mem.filter(x=>x!==myUid()),inv:c.grp.inv})){ui.modal=null;ui.view={type:'dm0'};render();toast('Vous avez quitté le groupe')}}});
  const q=A.clOut;A.clOut=function(){try{localStorage.removeItem(gmK);gmK='';gmD=null}catch(e){}return q.apply(this,arguments)}}
-document.addEventListener('input',e=>{if(e.target.id!=='gmF')return;const q=norm(e.target.value);document.querySelectorAll('#gmP label').forEach(l=>{l.hidden=!!q&&!norm(l.textContent).includes(q)})});
+document.addEventListener('input',e=>{if(e.target.id!=='gmF')return;const B=document.getElementById('gmP');if(!B)return;const L=[...B.querySelectorAll('label')],V=nmSort(L,e.target.value,l=>l.textContent);L.forEach(l=>{l.hidden=!V.includes(l)});V.forEach(l=>B.append(l))});
 setTimeout(()=>{gmPull(true);cpPull(true)},6000);
 setInterval(()=>{try{if(document.visibilityState!=='visible'||!dmOn())return;const v=ui.view;if(v&&v.type==='n2dm')gmLoad(v.id).then(n=>{if(n)gmDraw()}).catch(()=>{});gmPull()}catch(e){}},7000);
 
@@ -5776,6 +5776,35 @@ document.addEventListener('input',e=>{if(e.target.id!=='mt_q')return;const q=nor
  if(ty==='mt'){const x=mtNow();if(!x){ui.modal=null;return f()}const t=T(),h=new Date().getHours();const R=[[t,0,'Ce matin',6,11],[t,0,'Cet après-midi',12,17],[t,0,'Ce soir',18,22],[addD(t,1),1,'Demain',7,22],[addD(t,2),1,fmtJ(addD(t,2)),7,22]].filter(r=>r[1]||r[4]>=h).map(r=>[r[2],mtSum(x.D.H.filter(y=>y.t.slice(0,10)===r[0]&&+y.t.slice(11,13)>=Math.max(r[3],r[1]?0:h)&&+y.t.slice(11,13)<=r[4]))]).filter(r=>r[1]);
   box(esc(x.n),`<div class="dsital">${esc(x.tip.join('. '))}.</div>${mtKids(x).map(k=>`<p class="mtkd"><b>${esc(k.n)}</b> : ${esc(k.t)}</p>`).join('')}<div class="n2kvs gmwh mtk">${R.map(([l,s])=>`<div class="n2kv"><span>${esc(l)}<small>${esc(s.w.replace(/^./,c=>c.toUpperCase()))}</small></span><b>${mtR(s)}</b></div>`).join('')}</div><button class="n2btn ol" data-a="mtPick">Changer de région</button><button class="dslk n2all" data-a="mtNo">Ne plus afficher la météo</button><p class="tkn">Prévisions de Météo-France, par <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>), résumées par l’application.</p>`);return}
  f()}}
+
+/* ==========================================================================
+   Chercher une personne : dès la première lettre (26 déc. 2026)
+   D'abord les prénoms qui commencent par ce qui est écrit, puis les noms, puis ceux qui le contiennent.
+   « Sœur », « Pasteur »… ne comptent qu'à partir de trois lettres, sinon « R » sortirait tous les « Frère ».
+   ========================================================================== */
+const nmN=s=>norm(String(s||'').replace(/œ/gi,'oe').replace(/['’.-]/g,' '));
+const NMT=new Set([...TITRES,...TITRES2,'Maman','Papa','Docteure','Révérend','Rév','Dr','M','Mme','Mlle','Famille'].map(nmN));
+function nmRank(name,q){const k=nmN(q);if(!k)return 0;const W=String(name||'').replace(/['’.-]/g,' ').split(/\s+/).map(nmN).filter(Boolean);const P=W.filter((w,i)=>!(NMT.has(w)&&i<W.length-1));
+ for(let i=0;i<P.length;i++)if(P.slice(i).join('').startsWith(k))return i?1:0;
+ if(k.length>=3&&W.join('').startsWith(k))return 2;return (k.length>=3?W:P).join('').includes(k)?3:-1}
+function nmSort(L,q,g=x=>x){const c=(a,b)=>String(a).localeCompare(String(b),'fr',{sensitivity:'base'});const key=n=>{const W=String(n).trim().split(/\s+/);while(W.length>1&&NMT.has(nmN(W[0])))W.shift();return W.join(' ')};
+ return L.map(x=>[nmRank(g(x),q),key(g(x)),x]).filter(x=>x[0]>=0).sort((a,b)=>a[0]-b[0]||c(a[1],b[1])).map(x=>x[2])}
+/* La liste proposée sous le champ, à la place de celle du navigateur qui ne range pas les noms */
+const NML=['tk_l','plist','plist2','ci_l','et_dl','et_dl2','cd_names','fn_names'];
+let nmI=null;
+const nmOff=()=>{const b=document.getElementById('nmB');if(b)b.remove();if(nmI){nmI.setAttribute('aria-expanded','false');nmI=null}};
+function nmShow(i){const dl=document.getElementById(i.dataset.nm);const q=i.value.trim();const V=dl&&q?nmSort([...new Set([...dl.options].map(o=>o.value))],q):[];if(!V.length||V.length===1&&V[0]===i.value){nmOff();return}
+ let b=document.getElementById('nmB');const neu=!b||nmI!==i;if(neu){nmOff();nmI=i;b=document.createElement('div');b.id='nmB';b.setAttribute('role','listbox');b.setAttribute('aria-label','Personnes proposées');(i.closest('.tkl')||i).insertAdjacentElement('afterend',b);i.setAttribute('role','combobox');i.setAttribute('aria-expanded','true');i.setAttribute('aria-controls','nmB')}
+ b.innerHTML=V.map(n=>`<button type="button" role="option" aria-selected="false" data-n="${esc(n)}">${esc(n)}</button>`).join('');b.scrollTop=0;if(neu){const s=i.closest('.sheet');if(s)s.scrollTop+=i.getBoundingClientRect().top-s.getBoundingClientRect().top-90}}
+function nmPick(n){const i=nmI;if(!i)return;nmOff();i.value=n;if(i.id==='tk_w'){A.tkW();return}i.dispatchEvent(new Event('input',{bubbles:true}));nmOff();i.dispatchEvent(new Event('change',{bubbles:true}))}
+document.addEventListener('focusin',e=>{const i=e.target;const l=i.getAttribute&&i.getAttribute('list');if(l&&NML.includes(l)){i.removeAttribute('list');i.dataset.nm=l;i.setAttribute('autocomplete','off')}if(nmI&&i!==nmI&&!(i.closest&&i.closest('#nmB')))nmOff()});
+document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.nm)nmShow(e.target)});
+document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('#nmB'))e.preventDefault()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#nmB button');if(b){e.preventDefault();e.stopPropagation();nmPick(b.dataset.n)}else if(nmI&&e.target!==nmI)nmOff()},true);
+document.addEventListener('keydown',e=>{const b=document.getElementById('nmB');if(!b||!nmI)return;const L=[...b.children],k=L.indexOf(document.activeElement);
+ if(e.key==='ArrowDown'){e.preventDefault();(L[k+1]||L[0]).focus()}else if(e.key==='ArrowUp'&&k>=0){e.preventDefault();k?L[k-1].focus():nmI.focus()}
+ else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();const i=nmI;nmOff();i.focus()}
+ else if(e.key==='Enter'&&e.target===nmI){e.preventDefault();e.stopPropagation();nmPick(L.map(x=>x.dataset.n).find(n=>nmN(n)===nmN(nmI.value))||L[0].dataset.n)}},true);
 /* Fin de l'application : premier affichage, puis fermeture du bloc ouvert dans 01-socle.js. Toujours en dernier. */
 setTimeout(()=>{try{render()}catch(e){}},0);
 }
