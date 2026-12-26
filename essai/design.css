@@ -1355,3 +1355,10 @@ html[data-ds][data-ds] .calnav b{text-transform:none}html[data-ds][data-ds] .cal
 @media (min-width:1000px){html[data-ds][data-ds][data-ds] #top .seg:not(.csseg):not(.dshide){display:flex;gap:0;background:rgba(160,125,60,.17);border-radius:999px;padding:4px;border:0}html[data-ds][data-ds][data-ds] #top .seg:not(.csseg) button{min-height:44px;padding:0 18px;border-radius:999px;font-size:15.5px;font-weight:500}html[data-ds][data-ds][data-ds] #top .seg:not(.csseg) button.on{background:#1A3A5C;color:#fff;font-weight:600}
  html[data-ds][data-ds] #main .agcn{justify-content:flex-start}html[data-ds][data-ds] #main .agcn b{flex:0 0 auto}}
 @media (max-width:999px){html[data-ds][data-ds] .agvc .row2{display:grid;gap:8px}html[data-ds][data-ds][data-ds] #main .seg button{padding:0 12px}html[data-ds][data-ds] #top .row2:has(>[data-a=newPerson]){flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;max-width:100%}html[data-ds][data-ds] #top .row2:has(>[data-a=newPerson])>*{flex:none;white-space:nowrap}html[data-ds][data-ds] .agvc .row2{grid-template-columns:minmax(0,1fr)}html[data-ds][data-ds] .agvc .row2>*{width:100%;text-align:center;box-sizing:border-box}}
+
+/* ---------- Alertes et secours : lisibles aussi la nuit ---------- */
+html[data-ds][data-ds][data-ds][data-look=b] :is(div,section,button)[style*="color:#7a1712"],html[data-ds][data-ds][data-ds][data-theme=dark]:not([data-look=o]) :is(div,section,button)[style*="color:#7a1712"]{background:#3D1D24!important;color:#FFD0C7!important}
+html[data-ds][data-ds][data-ds][data-look=b] span[style*="color:#7a1712"],html[data-ds][data-ds][data-ds][data-theme=dark]:not([data-look=o]) span[style*="color:#7a1712"]{color:#FFD0C7!important}
+@media (prefers-color-scheme:dark){
+html[data-ds][data-ds][data-ds]:not([data-theme=light]):not([data-look=o]) :is(div,section,button)[style*="color:#7a1712"]{background:#3D1D24!important;color:#FFD0C7!important}
+html[data-ds][data-ds][data-ds]:not([data-theme=light]):not([data-look=o]) span[style*="color:#7a1712"]{color:#FFD0C7!important}}
