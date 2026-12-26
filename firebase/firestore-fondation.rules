@@ -853,6 +853,60 @@ service cloud.firestore {
       allow delete: if signed() && resource.data.uid == request.auth.uid;
     }
 
+    // La clé de secours des notes confidentielles, en deux moitiés. BIGGER n'en tient qu'une et ne peut donc rien lire.
+    // bigger/equipe ne s'écrit que depuis la console : { uids: [...] }.
+    function isBigger() { return signed() && exists(/databases/$(db)/documents/bigger/equipe)
+      && request.auth.uid in get(/databases/$(db)/documents/bigger/equipe).data.uids; }
+    function now10(f) { return request.resource.data[f] is int && request.resource.data[f] > request.time.toMillis() - 600000
+      && request.resource.data[f] < request.time.toMillis() + 600000; }
+    function diff() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    // La clé publique d'une personne de confiance : elle sert à fermer, jamais à ouvrir.
+    match /clep/{u} {
+      allow get: if signed();
+      allow create, update: if signed() && request.auth.uid == u && okAt()
+        && request.resource.data.keys().hasOnly(['json', 'at']) && txt('json', 500);
+      allow delete: if signed() && request.auth.uid == u;
+    }
+    // Qui garde la moitié de qui ; « eb » est cette moitié, fermée pour la personne de confiance seule.
+    match /clef/{u} {
+      allow get: if signed() && (request.auth.uid == u || (resource != null && resource.data.cu == request.auth.uid) || isBigger());
+      allow list: if signed() && resource.data.cu == request.auth.uid;
+      allow create, update: if signed() && request.auth.uid == u && okAt()
+        && request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'cu', 'eb', 'st'])
+        && request.resource.data.uid == u && request.resource.data.cu != u && txt('cu', 128)
+        && txt('json', 1000) && txt('eb', 2000)
+        && (request.resource.data.st == 'inv' || (request.resource.data.st == 'oui' && resource != null
+          && resource.data.st == 'oui' && resource.data.cu == request.resource.data.cu));
+      // Elle accepte de la garder
+      allow update: if signed() && resource.data.cu == request.auth.uid && diff().hasOnly(['st']) && request.resource.data.st == 'oui';
+      allow delete: if signed() && (request.auth.uid == u || resource.data.cu == request.auth.uid);
+    }
+    // La moitié de BIGGER et le numéro à rappeler. Changer le numéro oblige à refaire les moitiés.
+    match /clefb/{u} {
+      allow get: if isBigger() || (signed() && request.auth.uid == u && exists(/databases/$(db)/documents/clefd/$(u)) && clefOuverte(get(/databases/$(db)/documents/clefd/$(u)).data));
+      allow create: if signed() && request.auth.uid == u && clefbOk();
+      allow update: if signed() && request.auth.uid == u && clefbOk() && request.resource.data.h != resource.data.h;
+      allow delete: if signed() && request.auth.uid == u;
+    }
+    function clefbOk() { return now10('at') && request.resource.data.keys().hasOnly(['h', 'tel', 'at'])
+      && txt('h', 100) && request.resource.data.h.size() > 40 && txt('tel', 30); }
+    // Une demande : deux accords, puis vingt-quatre heures comptées par le serveur. Chacun des trois peut l'arrêter.
+    function clefOuverte(d) { return d.keys().hasAll(['okc', 'okb']) && request.time.toMillis() > d.okc + 86400000 && request.time.toMillis() > d.okb + 86400000; }
+    match /clefd/{u} {
+      allow get: if signed() && (request.auth.uid == u || (resource != null && resource.data.cu == request.auth.uid) || isBigger());
+      allow list: if signed() && (resource.data.cu == request.auth.uid || isBigger());
+      allow create: if signed() && request.auth.uid == u && now10('at')
+        && request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'cu']) && request.resource.data.uid == u && txt('json', 1000)
+        && exists(/databases/$(db)/documents/clefb/$(u))
+        && get(/databases/$(db)/documents/clef/$(u)).data.cu == request.resource.data.cu
+        && get(/databases/$(db)/documents/clef/$(u)).data.st == 'oui';
+      allow update: if signed() && resource.data.cu == request.auth.uid && diff().hasOnly(['okc', 'hb'])
+        && !('okc' in resource.data) && now10('okc') && txt('hb', 2000);
+      allow update: if isBigger() && request.auth.uid != u && request.auth.uid != resource.data.cu
+        && diff().hasOnly(['okb']) && !('okb' in resource.data) && now10('okb');
+      allow delete: if signed() && (request.auth.uid == u || resource.data.cu == request.auth.uid || isBigger());
+    }
+
     // Tout le reste est fermé.
     match /{document=**} {
       allow read, write: if false;
