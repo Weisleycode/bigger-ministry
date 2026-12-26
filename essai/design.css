@@ -1501,3 +1501,7 @@ html[data-ds][data-ds][data-ds] .cumt button.on{color:var(--ink)}html[data-ds] .
 html[data-ds] .cumt i{width:28px;height:28px;border-radius:50%;border:2px solid #C9BFAE;display:grid;place-items:center;flex:none;box-sizing:border-box}html[data-ds] .cumt .on>i{background:#1A3A5C;border-color:#1A3A5C;color:#fff}html[data-ds] .cumt em{font-style:normal;font-weight:650;min-width:66px}html[data-ds] .cumt span{flex:1;min-width:0}
 html[data-ds] .cuto{padding-top:6px;padding-bottom:6px}
 @media (max-width:420px){html[data-ds] .n2cp{gap:20px}}
+/* Notes chiffrées : la clé écrite, les choix, la feuille imprimée */
+.cfcle{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}.cfcle span{padding:10px 0;border-radius:12px;background:var(--soft);color:var(--ink);text-align:center;font:600 18px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em}.cfcle.cfpa{grid-template-columns:1fr 1fr}.cfcle.cfpa span{font-size:24px}
+.cfrow{margin-top:12px}#cfPorte .cft+.cft{margin-top:10px}#cfPorte .cfch{margin-top:10px}#cf_k,#cf_v,#cf_a{font-family:ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase}html #cfPorte #cf_k{letter-spacing:.08em;font-size:18px}
+#cfprint{display:none}@media print{html.cfimp body>*{display:none!important}html.cfimp body>#cfprint{display:block!important;color:#000;font:16px/1.5 Georgia,serif;padding:20mm}#cfprint div{display:grid;grid-template-columns:repeat(4,1fr);gap:6mm;margin:10mm 0}#cfprint b{border:1px solid #000;border-radius:3mm;padding:4mm;text-align:center;font:700 20px monospace;letter-spacing:.1em}}
