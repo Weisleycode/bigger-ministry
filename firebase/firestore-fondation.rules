@@ -489,8 +489,9 @@ service cloud.firestore {
     function isMpS(s) { return has(s, 'mp') || isFather(s); }
     function placeOf(s, k, u) { return get(/databases/$(db)/documents/org/$(s)/place/$(k + '__' + u)).data; }
     function hasPlace(s, k, u) { return exists(/databases/$(db)/documents/org/$(s)/place/$(k + '__' + u)); }
+    // Une personne suspendue garde sa place en mémoire, sans pouvoir s'en servir (27 déc. 2026, audit).
     function isResp(s, k) {
-      return signed() && hasPlace(s, k, request.auth.uid)
+      return signed() && (approved(s) || isStaff(s))
         && placeOf(s, k, request.auth.uid).st == 'active' && placeOf(s, k, request.auth.uid).l == 'resp';
     }
     function propDoc(s, p) { return get(/databases/$(db)/documents/org/$(s)/prop/$(p)).data; }

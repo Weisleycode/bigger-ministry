@@ -668,7 +668,7 @@ function vSermon(s){header(s.title||'Nouveau sermon',fmtL(s.date));
  <section class="card"><h2>Références bibliques</h2><input data-f="ser:${esc(s.id)}:refs" value="${esc(s.refs)}" placeholder="Jean 10:11; Luc 15:4-7"><div id="refsOut" style="margin-top:6px">${refsBlock(s.refs,s.id)}</div></section>
  <section class="card"><h2>Mes notes liées</h2>${S.notes.filter(n=>n.sermonId===s.id).map(n=>nRow(n,true)).join('')||'<div class="muted">Aucune note liée à ce sermon.</div>'}<button class="btn2" style="width:100%;margin-top:8px" data-a="newNote" data-s="${esc(s.id)}">+ Note pour ce sermon</button></section>
  <section class="card"><h2>Plan</h2>${f('intro','Introduction',1)}${f('dev','Développement',1)}${f('concl','Conclusion',1)}${f('appel',"Appel à l'autel",1)}</section>
- <section class="card"><h2>Images et illustrations <span class="small">${s.imgs.length}</span></h2>${s.imgs.length?`<div class="gal">${s.imgs.map((id,i)=>`<div class="g"><img data-img="${esc(id)}" alt="Image ${i+1} du sermon"><button data-a="viewImg" data-id="${esc(id)}" aria-label="Agrandir l'image"></button><button class="x" data-a="delImg" data-id="${esc(s.id)}" data-k="${i}" aria-label="Retirer l'image">✕</button></div>`).join('')}</div>`:'<div class="muted">Photos, schémas, cartes… Elles apparaissent dans le prompteur et la projection.</div>'}
+ <section class="card"><h2>Images et illustrations <span class="small">${s.imgs.length}</span></h2>${ME&&ME.real?'<div class="small" style="margin-bottom:8px">Elles restent sur cet appareil : sur un autre, il faut les ajouter aussi.</div>':''}${s.imgs.length?`<div class="gal">${s.imgs.map((id,i)=>`<div class="g"><img data-img="${esc(id)}" alt="Image ${i+1} du sermon"><button data-a="viewImg" data-id="${esc(id)}" aria-label="Agrandir l'image"></button><button class="x" data-a="delImg" data-id="${esc(s.id)}" data-k="${i}" aria-label="Retirer l'image">✕</button></div>`).join('')}</div>`:'<div class="muted">Photos, schémas, cartes… Elles apparaissent dans le prompteur et la projection.</div>'}
   <label class="btn btn2 upl" style="width:100%;margin-top:10px">+ Ajouter des images ou des GIF<input type="file" accept="image/*" multiple data-up="${esc(s.id)}"></label></section>
  <section class="card"><h2>Le Dimanche partagé ${qm('partage')}</h2>
   <div class="muted">Le message continue dans la semaine : vous choisissez ce qui part, à qui, et les réponses reviennent à vous.</div>
@@ -2541,7 +2541,7 @@ A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le mot
 
 // ===== Mise à jour automatique : la page compare sa version à celle du site (version.json), toutes les 20 s et à chaque retour. =====
 // Le numéro vient de essai/sw.js ; outils/assembler.js le recopie ici et dans essai/version.json. Ne pas le changer à la main.
-const APPV='v167';
+const APPV='v168';
 /* Jamais pendant un vocal, ni si quelque chose est commencé dans un champ : la barre propose alors la mise à jour */
 function updPris(){try{if(voR)return true}catch(e){}return [...document.querySelectorAll('main textarea,main input:not([type]),main input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)}
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto;font-size:16px';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}
@@ -6141,7 +6141,7 @@ const ppIn=()=>!!(ME&&ME.real);
 /* La copie d'essai lit l'espace réel, mais range ses changements à part :
    rien de ce qu'on essaie ici ne modifie l'application en service. */
 {const f=stateKey;stateKey=function(){const k=f();return /\/states\/reel$/.test(k)?k+'-essai':k}}
-async function ppState(){const u='users/'+authGet().uid+'/states/';let d=null;try{d=fsRead(await fsReq('GET',u+'reel-essai'))}catch(e){if(e.code&&e.code!==404)throw e}return d&&d.json?d:fsRead(await fsReq('GET',u+'reel'))}
+async function ppState(){const u='users/'+authGet().uid+'/states/';let d=null;try{d=fsRead(await daClair(await fsReq('GET',u+'reel-essai')))}catch(e){if(e.code&&e.code!==404)throw e}return d&&d.json?d:fsRead(await fsReq('GET',u+'reel'))}
 /* Connecté(e), mais encore devant les exemples : ouvrir le vrai espace */
 let ppBusy=0;
 async function ppOpen(quiet){if(ppIn()||ppBusy||!CLOUD_OK||!signedIn())return false;ppBusy=1;
@@ -7062,7 +7062,12 @@ addEventListener('pagehide',()=>{if(CLOUD_OK&&signedIn()&&S)daMien()});
 /* Un texte en cours ou un formulaire ouvert : on attend avant de changer ce que l'écran utilise */
 function daOccupe(){const a=document.activeElement,c='input,textarea,select,[contenteditable]';return !!((a&&a!==document.body&&a.matches(c))||(ui.modal&&document.querySelector('#modal :is('+c+')')))}
 let daAttend=0;
-async function daLire(){const d=await fsReq('GET',stateKey());const r=fsRead(d);return r&&r.json?{json:r.json,at:r.at,ut:d.updateTime||''}:null}
+/* Des années de notes et de prédications : au-delà de ce qu'une fiche accepte, l'espace est envoyé compressé (gz). Une application plus ancienne ne sait pas le lire, et ne l'écrase pas. */
+const DA_GRAND=900000,daPoids=t=>new Blob([t]).size;
+async function daGz(js){const b=await new Response(new Blob([js]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();return cfB(new Uint8Array(b))}
+async function daClair(d){const z=d&&d.fields&&d.fields.gz&&d.fields.gz.bytesValue;if(z&&!(d.fields.json||{}).stringValue)d.fields.json={stringValue:await new Response(new Blob([Uint8Array.from(atob(z),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).text()};return d}
+async function daCorps(js){if(daPoids(js)<=DA_GRAND)return fsJson(js);const non=()=>{throw new Error('Votre espace est trop rempli pour être enregistré en ligne')};if(!window.CompressionStream)non();const z=await daGz(js);if(z.length*.75>1000000)non();const o=fsJson('');o.fields.gz={bytesValue:z};return o}
+async function daLire(){const d=await daClair(await fsReq('GET',stateKey()));const r=fsRead(d);return r&&r.json?{json:r.json,at:r.at,ut:d.updateTime||''}:null}
 /* Réunit ce qui est ici et ce qui est sur le serveur ; rend le texte à envoyer, ou '' si rien n'est à envoyer */
 function daReunir(d){const b=daBase(),ici=JSON.stringify(S),moi=(+S._at||0)>=(+d.at||0);const T0=JSON.parse(d.json),M=daUnir(b?JSON.parse(b.j):undefined,JSON.parse(ici),T0,moi);
  const js=JSON.stringify(M),neuf=js!==ici,envoi=daS({...M,_at:0})!==daS({...T0,_at:0});
@@ -7070,14 +7075,13 @@ function daReunir(d){const b=daBase(),ici=JSON.stringify(S),moi=(+S._at||0)>=(+d
  if(neuf){daDans(S,JSON.parse(js))}daAttend=0;
  return {js:envoi?js:'',apres:envoi?js:d.json,neuf}}
 /* Envoi refusé par le serveur si quelqu'un a écrit depuis la version « ut » ('' = rien n'existe encore) */
-async function daEcrire(js,ut){const t=await idToken();if(!t)throw new Error('non connecté');const base=FS.replace(/\/$/,'');
- const r=await fetch(base+':commit',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({writes:[{update:{name:base.slice(base.indexOf('projects/')).replace('%28default%29','(default)')+'/'+stateKey(),...fsJson(js)},currentDocument:ut?{updateTime:ut}:{exists:false}}]})});
+async function daEcrire(js,ut){const corps=await daCorps(js),t=await idToken();if(!t)throw new Error('non connecté');const base=FS.replace(/\/$/,'');
+ const r=await fetch(base+':commit',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({writes:[{update:{name:base.slice(base.indexOf('projects/')).replace('%28default%29','(default)')+'/'+stateKey(),...corps},currentDocument:ut?{updateTime:ut}:{exists:false}}]})});
  const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error((j.error&&j.error.message)||('HTTP '+r.status)),{code:r.status,st:(j.error||{}).status||''});return ((j.writeResults||[])[0]||{}).updateTime||j.commitTime||''}
 const daDepasse=e=>/FAILED_PRECONDITION|ALREADY_EXISTS|ABORTED|NOT_FOUND/.test(e.st||'')||e.code===409;
 async function daEnvoyer(){let fini=false,neuf=false,js=JSON.stringify(S),apres=js,ut=(daBase()||{}).ut||'';
  for(let i=0;i<6&&!fini;i++){let r='';
   if(!ut){const d=await daLire();if(d){const x=daReunir(d);neuf=neuf||!!x.neuf;if(!x.js){daPose(x.apres,daAttend?'':d.ut);fini=true;break}js=x.js;apres=x.apres;ut=d.ut}}
-  if(js.length>900000){cloud.err='Données trop lourdes pour la synchronisation';throw new Error(cloud.err)}
   try{r=await daEcrire(js,ut)}catch(e){if(!daDepasse(e))throw e;if(i>0)await new Promise(x=>setTimeout(x,150+Math.random()*500))}
   if(r){daPose(apres,daAttend?'':r);fini=true}else{ut='';apres=js=JSON.stringify(S)}}
  if(!fini)throw new Error('La synchronisation reprendra dans un instant');return neuf}
@@ -8601,7 +8605,9 @@ async function dirSuit(){const C=dirC;if(!C||C.w)return;C.w=1;const was=dirSig()
   /* Le téléphone qui anime s'est éteint : plus aucun signe depuis trois minutes, on ne garde pas l'écran dans le vide */
   if(C.bt!==o.bt){C.bt=o.bt;C.bv=Date.now()}else if(!C.h&&Date.now()-C.bv>18e4){dirQuit();o.bt=0;toast('Le direct s’est interrompu. S’il reprend, vous le verrez sur votre Accueil.');dirRe();return}
   if(C.h&&Date.now()-o.bt>45e3){await fsReq('PATCH',dirP(C.id)+'?updateMask.fieldPaths=bt',gmF({bt:Date.now()}));o.bt=Date.now()}
-  const v=await fsReq('GET',dirP(C.id,'v')+'?pageSize=12');if(dirC!==C)return;C.V=((v||{}).documents||[]).map(x=>({u:decodeURIComponent(x.name.split('/').pop()),...gmU(x)})).filter(x=>o.par.includes(x.u)).sort((a,b)=>o.par.indexOf(a.u)-o.par.indexOf(b.u));
+  /* Tant que chaque voix est bien reliée, on relit la liste une fois sur trois : deux fois moins de lectures pour l'église */
+  C.nv=(C.nv||0)+1;if(C.nv%3===1||o.par.some(u=>u!==dirMoi()&&!(C.J[u]&&C.J[u].ok))){const v=await fsReq('GET',dirP(C.id,'v')+'?pageSize=12');if(dirC!==C)return;C.V0=((v||{}).documents||[]).map(x=>({u:decodeURIComponent(x.name.split('/').pop()),...gmU(x)}))}
+  C.V=(C.V0||[]).filter(x=>o.par.includes(x.u)).sort((a,b)=>o.par.indexOf(a.u)-o.par.indexOf(b.u));
   const me=dirMoi();if(!C.h){const p=o.par.includes(me);if(p&&!C.p){C.m=0;fsReq('DELETE',dirP(C.id,'m/'+me)).catch(()=>{})}if(!p&&C.p){if(C.P)toast('La parole est revenue à la personne qui anime.');dirMuet()}C.p=p}
   Object.keys(C.J).forEach(u=>{if(!C.V.some(x=>x.u===u))dirVoixFin(u)});C.V.filter(x=>x.u!==me).forEach(x=>dirVoix(x.u,x.s));
   if(C.h){const m=await fsReq('GET',dirP(C.id,'m')+'?pageSize=30');if(dirC!==C)return;C.M=((m||{}).documents||[]).map(x=>({u:decodeURIComponent(x.name.split('/').pop()),...gmU(x)})).filter(x=>!o.par.includes(x.u)).sort((a,b)=>a.at-b.at)}}
@@ -9196,6 +9202,30 @@ for(const k of ['dirOuvre','dirReprend','dirPrend']){const f=A[k];A[k]=function(
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&deX&&dirC&&dirC.P)deX.resume().catch(()=>{})});
 /* Dans le menu de la photo, « Se déconnecter » vient en dernier */
 {const f=modal0;modal0=function(){const r=f.apply(this,arguments),b=document.querySelector('#modal .dsout');if(b)b.closest('.sheet').append(b);return r}}
+/* ============ SE DÉCONNECTER NE LAISSE RIEN DERRIÈRE SOI ============
+   Messages de groupe, agenda privé, photos, sons, clés et enregistrements quittent l'appareil avec la personne.
+   Seuls restent les choix de l'appareil lui-même : apparence, taille de la Bible, exemples. */
+const reGarde=k=>/^bm-(look|bible|emo|proto-banner|seenv|vue|who)$/.test(k)||/^bm-proto-v2(?!-reel)/.test(k);
+async function reVide(){Object.keys(localStorage).filter(k=>/^bm-/.test(k)&&!reGarde(k)).forEach(k=>localStorage.removeItem(k));localStorage.removeItem(K);
+ try{reStop();await caches.delete(REC)}catch(e){}
+ /* Vidés plutôt que supprimés : cela marche même si un autre onglet les tient ouverts */
+ const vide=async(o,n)=>{const d=await o();await new Promise(ok=>{const t=d.transaction(n,'readwrite');n.forEach(x=>t.objectStore(x).clear());t.oncomplete=t.onerror=t.onabort=()=>ok()})};
+ try{await vide(dgO,['m','c'])}catch(e){}try{await vide(cfDb,['c'])}catch(e){}
+ /* Les images sont rangées au même endroit que celles de l'application en service : on ne retire jamais les siennes */
+ try{const d=await idb(),I=await new Promise((ok,non)=>{const r=d.transaction('img').objectStore('img').getAllKeys();r.onsuccess=()=>ok(r.result);r.onerror=()=>non(r.error)});
+  const x=I.filter(i=>!window.__bmService||!window.__bmService(String(i)));await new Promise(ok=>{const t=d.transaction('img','readwrite');x.forEach(i=>t.objectStore('img').delete(i));t.oncomplete=t.onerror=t.onabort=()=>ok()})}catch(e){}}
+/* Ce qui n'existe que sur cet appareil : on le dit avant */
+async function reSeul(){const L=[];try{await dgLire();const n=dgL.filter(m=>!m.ok).length;if(n)L.push(n>1?n+' passages de direct':'un passage de direct')}catch(e){}
+ try{const I=[...new Set([...(S.notes||[]),...(S.sermons||[])].flatMap(x=>x.imgs||[]).filter(i=>i!=='demo-berger'))];let n=0;for(const i of I)if(await imgGet(i))n++;if(n)L.push(n>1?n+' images de vos notes':'une image de vos notes')}catch(e){}return L}
+{const f=A.outReal;A.outReal=async function(){if(dirC){toast('Quittez d’abord le direct.');return}ui.outL=await reSeul();return f.apply(this,arguments)}}
+{const f=modal0;modal0=function(){const r=f.apply(this,arguments);if(ui.modal&&ui.modal.type==='outReal'&&(ui.outL||[]).length){const b=document.querySelector('#modal [data-a=outRealOk]');if(b){b.textContent='Se déconnecter et les effacer';b.parentElement.insertAdjacentHTML('beforebegin',`<p class="reseul" role="alert">Gardé seulement ici : ${esc(ui.outL.join(' et '))}. ${ui.outL.length>1||/^\d/.test(ui.outL[0])?'Ils seront effacés.':'Cela sera effacé.'}</p>`)}}return r}}
+/* La sortie se fait d'abord proprement : l'espace est enregistré, puis tout part */
+A.outRealOk=async el=>{const force=el&&el.dataset&&el.dataset.k==='force';if(!force){toast('Enregistrement de vos données…');await cloudPush();if(cloud.state!=='ok'){const b=document.querySelector('#modal [data-a=outRealOk]');
+   if(b&&!document.querySelector('#modal .reforce')){b.textContent='Réessayer';b.parentElement.insertAdjacentHTML('beforebegin',`<p class="reseul reforce" role="alert">${/trop rempli/.test(cloud.err)?esc(cloud.err)+'. Téléchargez d’abord une copie dans Mon compte.':'Vos derniers changements ne sont pas encore enregistrés en ligne. Vérifiez Internet, puis réessayez.'}</p>`);b.insertAdjacentHTML('afterend','<button class="btn2" data-a="outRealOk" data-k="force">Partir quand même, sans ces changements</button>')}else toast('Toujours pas enregistré.');return}}
+ await ntStop();clearTimeout(saveT);clearTimeout(cloudT);rePart=1;await reVide();location.href=location.pathname+'?bienvenue'};
+/* Pendant le départ, plus rien ne s'écrit sur l'appareil */
+let rePart=0;addEventListener('pagehide',()=>{if(rePart)Object.keys(localStorage).filter(k=>/^bm-/.test(k)&&!reGarde(k)).forEach(k=>localStorage.removeItem(k))})
+{const f=accDelete;accDelete=async function(){const r=await f.apply(this,arguments);rePart=1;await reVide().catch(()=>{});return r}}
 /* Fin de l'application : premier affichage, puis fermeture du bloc ouvert dans 01-socle.js. Toujours en dernier. */
 setTimeout(()=>{try{render()}catch(e){}},0);
 }

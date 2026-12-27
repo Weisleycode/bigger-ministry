@@ -40,7 +40,12 @@ addEventListener('pagehide',()=>{if(CLOUD_OK&&signedIn()&&S)daMien()});
 /* Un texte en cours ou un formulaire ouvert : on attend avant de changer ce que l'écran utilise */
 function daOccupe(){const a=document.activeElement,c='input,textarea,select,[contenteditable]';return !!((a&&a!==document.body&&a.matches(c))||(ui.modal&&document.querySelector('#modal :is('+c+')')))}
 let daAttend=0;
-async function daLire(){const d=await fsReq('GET',stateKey());const r=fsRead(d);return r&&r.json?{json:r.json,at:r.at,ut:d.updateTime||''}:null}
+/* Des années de notes et de prédications : au-delà de ce qu'une fiche accepte, l'espace est envoyé compressé (gz). Une application plus ancienne ne sait pas le lire, et ne l'écrase pas. */
+const DA_GRAND=900000,daPoids=t=>new Blob([t]).size;
+async function daGz(js){const b=await new Response(new Blob([js]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();return cfB(new Uint8Array(b))}
+async function daClair(d){const z=d&&d.fields&&d.fields.gz&&d.fields.gz.bytesValue;if(z&&!(d.fields.json||{}).stringValue)d.fields.json={stringValue:await new Response(new Blob([Uint8Array.from(atob(z),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).text()};return d}
+async function daCorps(js){if(daPoids(js)<=DA_GRAND)return fsJson(js);const non=()=>{throw new Error('Votre espace est trop rempli pour être enregistré en ligne')};if(!window.CompressionStream)non();const z=await daGz(js);if(z.length*.75>1000000)non();const o=fsJson('');o.fields.gz={bytesValue:z};return o}
+async function daLire(){const d=await daClair(await fsReq('GET',stateKey()));const r=fsRead(d);return r&&r.json?{json:r.json,at:r.at,ut:d.updateTime||''}:null}
 /* Réunit ce qui est ici et ce qui est sur le serveur ; rend le texte à envoyer, ou '' si rien n'est à envoyer */
 function daReunir(d){const b=daBase(),ici=JSON.stringify(S),moi=(+S._at||0)>=(+d.at||0);const T0=JSON.parse(d.json),M=daUnir(b?JSON.parse(b.j):undefined,JSON.parse(ici),T0,moi);
  const js=JSON.stringify(M),neuf=js!==ici,envoi=daS({...M,_at:0})!==daS({...T0,_at:0});
@@ -48,14 +53,13 @@ function daReunir(d){const b=daBase(),ici=JSON.stringify(S),moi=(+S._at||0)>=(+d
  if(neuf){daDans(S,JSON.parse(js))}daAttend=0;
  return {js:envoi?js:'',apres:envoi?js:d.json,neuf}}
 /* Envoi refusé par le serveur si quelqu'un a écrit depuis la version « ut » ('' = rien n'existe encore) */
-async function daEcrire(js,ut){const t=await idToken();if(!t)throw new Error('non connecté');const base=FS.replace(/\/$/,'');
- const r=await fetch(base+':commit',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({writes:[{update:{name:base.slice(base.indexOf('projects/')).replace('%28default%29','(default)')+'/'+stateKey(),...fsJson(js)},currentDocument:ut?{updateTime:ut}:{exists:false}}]})});
+async function daEcrire(js,ut){const corps=await daCorps(js),t=await idToken();if(!t)throw new Error('non connecté');const base=FS.replace(/\/$/,'');
+ const r=await fetch(base+':commit',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({writes:[{update:{name:base.slice(base.indexOf('projects/')).replace('%28default%29','(default)')+'/'+stateKey(),...corps},currentDocument:ut?{updateTime:ut}:{exists:false}}]})});
  const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error((j.error&&j.error.message)||('HTTP '+r.status)),{code:r.status,st:(j.error||{}).status||''});return ((j.writeResults||[])[0]||{}).updateTime||j.commitTime||''}
 const daDepasse=e=>/FAILED_PRECONDITION|ALREADY_EXISTS|ABORTED|NOT_FOUND/.test(e.st||'')||e.code===409;
 async function daEnvoyer(){let fini=false,neuf=false,js=JSON.stringify(S),apres=js,ut=(daBase()||{}).ut||'';
  for(let i=0;i<6&&!fini;i++){let r='';
   if(!ut){const d=await daLire();if(d){const x=daReunir(d);neuf=neuf||!!x.neuf;if(!x.js){daPose(x.apres,daAttend?'':d.ut);fini=true;break}js=x.js;apres=x.apres;ut=d.ut}}
-  if(js.length>900000){cloud.err='Données trop lourdes pour la synchronisation';throw new Error(cloud.err)}
   try{r=await daEcrire(js,ut)}catch(e){if(!daDepasse(e))throw e;if(i>0)await new Promise(x=>setTimeout(x,150+Math.random()*500))}
   if(r){daPose(apres,daAttend?'':r);fini=true}else{ut='';apres=js=JSON.stringify(S)}}
  if(!fini)throw new Error('La synchronisation reprendra dans un instant');return neuf}

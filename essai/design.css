@@ -1700,3 +1700,4 @@ html[data-ds] .deq span{place-items:start;text-align:left;align-content:center;g
 html[data-ds] .dees{margin:6px 0 12px;width:100%}html[data-ds] .dece .n2pl{margin-top:10px;width:100%}.desh{text-align:center}.desh .dgbs{justify-content:center}
 html[data-ds][data-theme=dark] .deom.no{color:#F2A8A0}html[data-ds][data-theme=dark] .deo i{background:linear-gradient(180deg,#F2D27A,#5FB58C)}
 html[data-ds][data-ds] .dsout{display:block;grid-column:1/-1;width:100%;margin:14px 0 6px}
+html[data-ds] .reseul{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:rgba(201,162,39,.16);font-size:16px;line-height:1.45}
