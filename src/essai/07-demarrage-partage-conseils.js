@@ -26,7 +26,7 @@ async function feedPut(kind,id,obj){if(!shareOn()||!realMember())return;try{awai
 async function feedDel(id){if(!shareOn())return;try{const ck='bm-fc-'+chCode()+'-'+myUid();const C=JSON.parse(localStorage.getItem(ck)||'null');if(C&&C.d){delete C.d[id];localStorage.setItem(ck,JSON.stringify(C))}}catch(e){}try{await fsReq('DELETE','pub/'+chCode()+'/feed/'+encodeURIComponent(id))}catch(e){}}
 async function feedList(){const c=chCode(),ck='bm-fc-'+c+'-'+myUid();let C=null;try{C=JSON.parse(localStorage.getItem(ck)||'null')}catch(e){}if(!C||!C.d)C={t:0,full:0,d:{}};const rd=d=>{const f=d.fields||{};try{const x={id:decodeURIComponent(d.name.split('/').pop()),kind:f.kind.stringValue,uid:f.uid.stringValue,at:+f.at.integerValue,o:JSON.parse(f.json.stringValue)};C.d[x.id]=x;if(x.at>C.t&&x.at<Date.now()+600000)C.t=x.at}catch(e){}};
  if(Date.now()-(C.full||0)>6*3600e3){C.d={};C.t=0;let tok='';for(let i=0;i<5;i++){const j=await fsReq('GET','pub/'+c+'/feed?pageSize=300'+(tok?'&pageToken='+encodeURIComponent(tok):''));((j&&j.documents)||[]).forEach(rd);tok=j&&j.nextPageToken;if(!tok)break}C.full=Date.now()}
- else{(await fsQuery('feed',C.t-1)).forEach(rd)}
+ else{/* Dix minutes de recouvrement : l'horloge d'un autre téléphone peut retarder */(await fsQuery('feed',C.t-600000)).forEach(rd)}
  try{localStorage.setItem(ck,JSON.stringify(C))}catch(e){}return Object.values(C.d)}
 function pv(p){return p.votes.map((v,i)=>v+((p.sv||[])[i]||0))}
 async function feedPull(quiet){if(!shareOn()||feedBusy)return;feedBusy=1;let L;try{await feedJoin();L=await feedList()}catch(e){feedBusy=0;cloud.shareErr=e.message;cloud.shareAt=Date.now();return}feedBusy=0;cloud.shareErr='';cloud.shareAt=Date.now();

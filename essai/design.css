@@ -1301,6 +1301,8 @@ html[data-ds][data-ds][data-ds][data-ds] .mtr:has(small):not([hidden]){display:f
 /* Se repérer : le Planning, le haut des pages, ranger l'Accueil */
 html[data-ds][data-ds][data-ds] #top.aghd{padding-top:64px}html[data-ds][data-ds][data-ds] #top.aghd>.hb{position:absolute;top:14px;left:20px;margin:0}
 html[data-ds][data-ds][data-ds] #top.aghd .sub{position:absolute;top:14px;left:72px;right:72px;height:42px;line-height:42px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+/* Au téléphone, une page principale (sans « Retour ») commence comme l'Accueil : le nom de l'église juste au-dessus du titre */
+@media (max-width:999px){html[data-ds][data-ds][data-ds] #top.aghd:not(:has(>.hb)){padding-top:24px}html[data-ds][data-ds][data-ds] #top.aghd:not(:has(>.hb)) .sub{position:static;height:auto;line-height:1.4;text-align:left;margin:0 64px 2px 0}}
 html[data-ds][data-ds][data-ds] #top.aghd>.row>:first-child:not(.row2){padding-right:0}html[data-ds][data-ds][data-ds] #top.aghd h1{margin-top:0}
 @media (min-width:1000px){html[data-ds][data-ds][data-ds] #top.aghd{padding-top:58px}html[data-ds][data-ds][data-ds] #top.aghd>.hb{top:12px;left:18px}html[data-ds][data-ds][data-ds] #top.aghd .sub{top:12px;left:180px;right:180px}}
 html[data-ds][data-ds][data-ds] #top.aghd~#main{padding-top:6px}html[data-ds] #top .dsvz::first-letter{text-transform:uppercase}@media (min-width:1000px){html[data-ds][data-ds][data-ds] #top.aghd~#main{padding-top:12px}}html[data-ds][data-ds][data-ds] #top.aghd~#main>:first-child{margin-top:0}
@@ -1484,11 +1486,13 @@ html[data-ds] .cuiv .dphd{border-radius:24px;overflow:hidden}
 html[data-ds] .cul p{white-space:pre-line}html[data-ds] .cul a{color:var(--navy);font-weight:650;text-decoration:underline;text-underline-offset:3px}
 html[data-ds][data-ds] .cuts{display:flex;width:max-content;max-width:100%;overflow-x:auto;scrollbar-width:none;justify-self:start;padding:4px;background:rgba(160,125,60,.17);border-radius:999px}
 html[data-ds][data-ds][data-ds] .cuts button{all:unset;box-sizing:border-box;cursor:pointer;flex:0 0 auto;display:inline-flex;align-items:center;white-space:nowrap;min-height:44px;padding:0 16px;border-radius:999px!important;font-size:15.5px;font-weight:500;color:var(--ink)}
+/* Au téléphone, tous les onglets se voient d'un coup, sur deux lignes s'il le faut */
+@media (max-width:480px){html[data-ds][data-ds] .cuts:has(>:nth-child(4)){width:100%;box-sizing:border-box;flex-wrap:wrap;justify-content:center;border-radius:26px}html[data-ds][data-ds][data-ds] .cuts:has(>:nth-child(4)) button{padding:0 13px;flex:1 0 auto;justify-content:center}}
 html[data-ds][data-ds][data-ds] .cuts button.on{background:#1A3A5C;color:#fff;font-weight:600}html[data-ds] .cuts button:focus-visible{outline:3px solid #C9A227!important;outline-offset:-3px}html[data-ds] .cuts .n2d2{display:inline-block;margin:0 0 0 7px;position:static}
 html[data-ds] .cupr>.cul:first-child,html[data-ds] .cuse2>.cul:first-child{padding-top:2px}
 html[data-ds][data-ds][data-ds] .cuse2 .n2btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:12px 18px;font-weight:650}
 @media (min-width:1000px){html[data-ds][data-ds][data-ds] :is(.cuw .cuwr,.cuse2 .n2btn){justify-self:start;width:auto;min-width:260px;max-width:420px}}
-html[data-ds] .cuhd{display:grid;gap:14px;margin-bottom:14px}html[data-ds] .cuse2 .n2btn{margin-top:14px}
+html[data-ds] .cuhd{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:14px}html[data-ds] .cuse2 .n2btn{margin-top:14px}
 html[data-ds] .svt{display:grid;gap:4px;padding:16px 18px;border-radius:18px;background:var(--soft);margin:14px 0}html[data-ds] .svt b{font-family:Fraunces,Georgia,serif;font-size:21px;font-weight:600;line-height:1.25}html[data-ds] .svt span{font-size:16px;line-height:1.4}
 html[data-ds] .svc{display:grid;gap:10px;margin-top:14px}html[data-ds][data-ds] .svc .n2btn{margin:0}
 html[data-ds][data-ds][data-ds] .csln{text-align:left;background:none;color:var(--ink);box-shadow:none;border-radius:0}
@@ -1620,7 +1624,7 @@ html[data-ds] .mqh{display:flex;align-items:center;gap:9px;min-height:44px;margi
 html[data-ds] .mqb{min-height:0;margin:0;gap:7px}html[data-ds] .mqb .mqn{font-size:15px;color:#1A3A5C}
 html[data-ds] .mqf{display:flex!important;flex-direction:column;align-items:center;gap:6px;width:100%;background:none!important;border:0!important;box-shadow:none!important;padding:26px 0 18px!important;margin:10px 0 0;grid-column:1/-1}html[data-ds] .mqf small{font-size:14px;font-weight:500;color:var(--mute)}
 .mqo{position:fixed;inset:0;display:grid;place-items:center;z-index:9000;background:#F6F1E8}@media (prefers-color-scheme:dark){.mqo{background:#0E1B2C}}
-@media (min-width:1000px){html[data-ds] #top.mqtop .mqh{display:none}
+@media (min-width:1000px){
  html[data-ds][data-ds] nav.tabs::before{background:url(marque.svg) left center/26px 26px no-repeat;padding-left:33px;min-height:30px;line-height:30px;font-size:14.5px;letter-spacing:.01em;white-space:nowrap}}
 @media (max-width:360px){html[data-ds] #top .mqh{gap:7px;margin-right:96px}html[data-ds] #top .mqh .mqn{font-size:14px;letter-spacing:0;overflow:hidden;text-overflow:clip}html[data-ds] #top .mqh .mqs{width:26px;height:26px}}
 @media (max-width:360px){html[data-ds] .n2bas .n2tabs{gap:9px}html[data-ds][data-ds] .n2bas .n2tabs button:not(.dslk){font-size:15px}html[data-ds] .n2bas .n2tabs .dslk{font-size:14px;padding:0}html[data-ds] .n2bas .n2tabs .dslk svg{display:none}}

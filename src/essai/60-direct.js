@@ -61,6 +61,8 @@ async function dirSuit(){const C=dirC;if(!C||C.w)return;C.w=1;const was=dirSig()
  try{if(!dirReal())dirExSuit();else{
   const d=await fsReq('GET',dirP(C.id));if(dirC!==C)return;if(!d){dirQuit();toast('Le direct est terminé.');dirRe();return}const o=C.o=dirFrom(d);dirD.L=[o,...dirD.L.filter(x=>x.id!==o.id)];
   if(o.fin){dirQuit();toast('Le direct est terminé.');dirRe();return}
+  /* Le téléphone qui anime s'est éteint : plus aucun signe depuis trois minutes, on ne garde pas l'écran dans le vide */
+  if(C.bt!==o.bt){C.bt=o.bt;C.bv=Date.now()}else if(!C.h&&Date.now()-C.bv>18e4){dirQuit();o.bt=0;toast('Le direct s’est interrompu. S’il reprend, vous le verrez sur votre Accueil.');dirRe();return}
   if(C.h&&Date.now()-o.bt>45e3){await fsReq('PATCH',dirP(C.id)+'?updateMask.fieldPaths=bt',gmF({bt:Date.now()}));o.bt=Date.now()}
   const v=await fsReq('GET',dirP(C.id,'v')+'?pageSize=12');if(dirC!==C)return;C.V=((v||{}).documents||[]).map(x=>({u:decodeURIComponent(x.name.split('/').pop()),...gmU(x)})).filter(x=>o.par.includes(x.u)).sort((a,b)=>o.par.indexOf(a.u)-o.par.indexOf(b.u));
   const me=dirMoi();if(!C.h){const p=o.par.includes(me);if(p&&!C.p){C.m=0;fsReq('DELETE',dirP(C.id,'m/'+me)).catch(()=>{})}if(!p&&C.p){if(C.P)toast('La parole est revenue à la personne qui anime.');dirMuet()}C.p=p}

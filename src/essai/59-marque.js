@@ -12,9 +12,8 @@ const mqNom=()=>`<span class="mqn">${esc(MARQUE.a)}${MARQUE.b?`<i>·</i>${esc(MA
 const mqLigne=z=>`${mqSigne(z)}${mqNom()}`;
 /* À l'ordinateur : en haut du menu, le signe avant le nom */
 document.documentElement.style.setProperty('--mq-nom',JSON.stringify(MARQUE.a+(MARQUE.b?'·'+MARQUE.b:'')));
-/* Au téléphone : une ligne en haut de l'Accueil. Sous Plus, une signature qui ouvre « Ce que dit notre logo ». */
-{const f=postRender;postRender=function(){f.apply(this,arguments);try{const top=document.getElementById('top'),m=document.getElementById('main'),v=ui.view&&ui.view.type;if(!top||!m||cpageParam())return;
- const acc=ui.tab==='jour'&&!ui.view&&!ui.inEsp;top.classList.toggle('mqtop',acc);const l=top.querySelector('.mqh');if(acc&&!l)top.insertAdjacentHTML('afterbegin',`<div class="mqh">${mqLigne(30)}</div>`);else if(!acc&&l)l.remove();
+/* Au téléphone, rien en haut : la place est précieuse. Sous Plus, une signature qui ouvre « Ce que dit notre logo ». */
+{const f=postRender;postRender=function(){f.apply(this,arguments);try{const m=document.getElementById('main'),v=ui.view&&ui.view.type;if(!m||cpageParam())return;
  if(v==='plus'&&!m.querySelector('.mqf'))m.insertAdjacentHTML('beforeend',`<button class="mqf n2full" data-a="logo">${mqSigne(44)}${mqNom()}<small>Ce que dit notre logo →</small></button>`)}catch(e){}}}
 /* L'ouverture : le logo seul, retiré dès que l'application est prête */
 setTimeout(()=>{const o=document.querySelector('.mqo');if(o)o.remove()},0);

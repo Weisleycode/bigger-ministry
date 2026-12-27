@@ -31,7 +31,7 @@ service cloud.firestore {
       return request.resource.data.keys().hasOnly(['json', 'at'])
         && request.resource.data.json is string
         && request.resource.data.json.size() < 20000
-        && request.resource.data.at is int;
+        && okAt();
     }
     function validFeed() {
       return request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'kind'])
@@ -40,7 +40,7 @@ service cloud.firestore {
         && request.resource.data.json.size() < 20000
         && request.resource.data.kind is string
         && request.resource.data.kind.size() < 20
-        && request.resource.data.at is int;
+        && okAt();
     }
 
     // v114 : listes des annonces réservées (pub/{c}/acl/aud : min = ministres, mr = responsables, mp = ministres principaux).
@@ -49,6 +49,7 @@ service cloud.firestore {
     function inMin(c) { return isMember(c) && request.auth.uid in aclDoc(c).get('min', []); }
     function inMr(c) { return isMember(c)
       && (request.auth.uid in aclDoc(c).get('min', []) || request.auth.uid in aclDoc(c).get('mr', [])); }
+    function aclMoi(c) { return !(request.auth.uid in request.resource.data.mp) || church(c).owner == request.auth.uid || isMpS(c); }
     function validAcl() {
       return request.resource.data.keys().hasOnly(['min', 'mr', 'mp', 'by', 'at'])
         && request.resource.data.min is list && request.resource.data.min.size() <= 300
@@ -73,7 +74,8 @@ service cloud.firestore {
         && request.resource.data.get('staffUids', []).size() <= 50;
       allow update: if signed()
         && resource.data.owner == request.auth.uid
-        && request.resource.data.owner == resource.data.owner
+        // Le créateur garde l'espace, ou le confie à une personne déjà dans l'équipe (avant de supprimer son compte, par exemple).
+        && (request.resource.data.owner == resource.data.owner || request.resource.data.owner in resource.data.get('staffUids', []))
         && request.resource.data.staff.size() <= 50
         && request.resource.data.get('staffUids', []).size() <= 50;
       allow delete: if false;
@@ -132,8 +134,10 @@ service cloud.firestore {
     // l'église (admin, sur instruction) ou par un ministre principal déjà inscrit dans la liste mp.
     match /pub/{c}/acl/aud {
       allow read: if isMember(c);
-      allow create: if isStaff(c) && validAcl();
-      allow update: if (isStaff(c) || (isMember(c) && request.auth.uid in resource.data.get('mp', []))) && validAcl();
+      // Personne ne s'inscrit soi-même ministre principal : le créateur de l'espace ou un ministre principal déjà reconnu le fait.
+      allow create: if isStaff(c) && validAcl() && aclMoi(c);
+      allow update: if (isMember(c) && request.auth.uid in resource.data.get('mp', []) && validAcl())
+        || (isStaff(c) && validAcl() && aclMoi(c));
       allow delete: if false;
     }
 
@@ -188,8 +192,10 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.json is string
         && request.resource.data.json.size() < 8000
-        && request.resource.data.at is int;
-      allow update, delete: if false;
+        && okAt();
+      allow update: if false;
+      // Seulement quand la personne supprime son compte : elle reprend ce qu'elle a écrit.
+      allow delete: if signed() && resource.data.uid == request.auth.uid;
     }
     // Liste des conversations de chacun : lue seulement par son propriétaire,
     // mise à jour par l'un des deux membres de la conversation.
@@ -199,8 +205,8 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['json', 'at'])
         && request.resource.data.json is string
         && request.resource.data.json.size() < 2000
-        && request.resource.data.at is int;
-      allow delete: if false;
+        && okAt();
+      allow delete: if signed() && request.auth.uid == uid;
     }
 
 
@@ -282,7 +288,9 @@ service cloud.firestore {
     // Historique : ajout seul, jamais modifié ni effacé.
     match /org/{s}/hist/{id} {
       allow read: if isFather(s) || hasAny(s, ['mp', 'admin']) || resource.data.get('who', '') == request.auth.uid;
-      allow create: if (inOrg(s) || isMember(s)) && stamp() && request.resource.data.nature is string;
+      // Un membre n'écrit que sur lui-même ; un responsable, que sur son service (k).
+      allow create: if stamp() && request.resource.data.nature is string
+        && (inOrg(s) || (isMember(s) && (request.resource.data.get('who', '') == request.auth.uid || isResp(s, request.resource.data.get('k', '')))));
       allow update, delete: if false;
     }
 
@@ -397,9 +405,9 @@ service cloud.firestore {
       // sauf la dépense du ministre principal en modèle A avec le visa du témoin.
       allow create: if inOrg(s) && stamp()
         && (request.resource.data.status == 'demande'
-            || (request.resource.data.status == 'validé' && hasAny(s, ['tres', 'mp'])
+            || (request.resource.data.status == 'validé' && has(s, 'mp')
                 && request.resource.data.get('benef', '') != request.auth.uid
-                && (request.resource.data.get('benef', '') != 'mp' || request.resource.data.get('witness', '') != '')));
+                && request.resource.data.get('witness', '') != ''));
       // Valider : trésorier ou ministre principal, jamais sur sa propre demande ni à son profit.
       allow update: if hasAny(s, ['tres', 'mp'])
         && resource.data.by != request.auth.uid
@@ -482,7 +490,9 @@ service cloud.firestore {
         && (l == 'resp' || propDoc(s, p).get('ok', {}).get('st', '') == 'oui');
     }
     match /org/{s}/place/{id} {
-      allow read: if isMember(s) || inOrg(s);
+      // Une place terminée porte un motif : elle se lit seulement par la personne, le responsable du service, le ministre principal et le Père.
+      allow read: if (isMember(s) || inOrg(s)) && (resource.data.st == 'active' || resource.data.u == request.auth.uid
+        || isMpS(s) || isResp(s, resource.data.k));
       allow create, update: if signed()
         && request.resource.data.keys().hasOnly(['k', 'u', 'l', 'st', 'by', 'at', 'src', 'n', 'why', 'motif', 'prop'])
         && id == request.resource.data.k + '__' + request.resource.data.u
@@ -560,7 +570,8 @@ service cloud.firestore {
     match /pub/{c}/gm/{gid}/m/{mid} {
       allow read: if inGm(c, gid);
       allow create: if inGm(c, gid) && validMsg();
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if signed() && resource.data.uid == request.auth.uid;
     }
     // Groupes libres et cellules : { ti, k (grp | cell), cell, by, mem (dedans), inv (invités), at }.
     // On n'entre jamais sans l'avoir accepté : un membre invite, la personne accepte ou refuse.
@@ -608,7 +619,8 @@ service cloud.firestore {
     match /pub/{c}/grp/{gid}/m/{mid} {
       allow read: if inGrp(c, gid);
       allow create: if inGrp(c, gid) && validMsg();
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if signed() && resource.data.uid == request.auth.uid;
     }
 
     // Communauté : les publications. st = pub (visible), att (à relire), cache (masquée).

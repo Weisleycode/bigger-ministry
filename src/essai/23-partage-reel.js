@@ -133,6 +133,6 @@ function cpShrink(u){return new Promise((res,rej)=>{const im=new Image();im.oner
  R('modUndo',(el,f)=>(S.cposts||[]).some(x=>x.id===el.dataset.id)?A.cpOk(el):f(el));
  R('cpMode',async(el,f)=>{const mode=el.dataset.k;try{await fsReq('PATCH',cpP('acl/cp'),gmF({mode,by:myUid(),at:Date.now()}));f(el)}catch(e){cpFail(e)}});
  let del='';A.cpDel=async el=>{const id=el.dataset.id;if(del!==id){del=id;toast('Touchez encore une fois pour retirer cette publication');setTimeout(()=>{if(del===id)del=''},5000);return}del='';const x=S.cposts.find(y=>y.id===id);try{if(x&&x.ph)await fsReq('DELETE',cpP('cpimg/'+id)).catch(()=>{});await fsReq('DELETE',cpP('cpost/'+id));ui.modal=null;await cpPull(true);render();toast('Publication retirée')}catch(e){cpFail(e)}}}
-/* Compte supprimé : ses publications, photos et mots partent, il sort des groupes. Les messages déjà envoyés restent, comme les messages privés. */
+/* Compte supprimé : ses publications, photos et mots partent, il sort des groupes. Ses messages partent avec accVide. */
 async function gmWipe(c,u){const p='pub/'+c;for(const col of ['cpimg','cpost','cword'])try{for(let i=0;i<10;i++){const L=await gmQ(p,col,'uid','EQUAL',u);for(const d of L)await fsReq('DELETE',p+'/'+col+'/'+d.id);if(L.length<100)break}}catch(e){}
  for(const f of ['mem','inv'])try{for(const g of await gmQ(p,'grp',f,'ARRAY_CONTAINS',u)){const x={mem:g.mem.filter(y=>y!==u),inv:g.inv.filter(y=>y!==u),at:Date.now()};await fsReq('PATCH',p+'/grp/'+g.id+gmMask(x),gmF(x))}}catch(e){}}

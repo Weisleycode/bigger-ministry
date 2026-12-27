@@ -32,7 +32,7 @@ const G=g=>`pub/${C}/grp/${g}`,P=i=>`pub/${C}/cpost/${i}`;
  t('sans_compte_lit',403,await req('GET',T+'/m/a',null));
  t('signer_pour_un_autre',403,await req('PATCH',T+'/m/c','uMarie',msg('uResp')));
  t('modifier_un_message',403,await req('PATCH',T+'/m/a','uMarie',msg('uMarie',{json:'{"t":"autre"}'})));
- t('effacer_un_message',403,await req('DELETE',T+'/m/a','uMarie'));
+ t('effacer_le_message_d_un_autre',403,await req('DELETE',T+'/m/a','uResp'));
  t('heure_dans_le_futur',403,await req('PATCH',T+'/m/d','uMarie',msg('uMarie',{at:now+9e6})));
  t('message_trop_long',403,await req('PATCH',T+'/m/e','uMarie',msg('uMarie',{json:'x'.repeat(8001)})));
  t('conversation_inventee',403,await req('PATCH',`pub/${C}/gm/tous/m/a`,'uMarie',msg('uMarie')));

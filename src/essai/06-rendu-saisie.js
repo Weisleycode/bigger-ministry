@@ -298,6 +298,8 @@ const A={
  clOut:()=>{ntStop();authSet(null);ui.clMode='login';cloud.state='off';ui.church=null;toast('Déconnecté(e). Vos données restent aussi sur cet appareil.');render()},
  clClaim:async()=>{try{await churchSave([authGet().email],true);await refreshChurch();await pubEventsCloud();toast('Église activée ✔');render()}catch(e){toast('Impossible : '+e.message);await refreshChurch()}},
  clStaffAdd:async()=>{const em=val('cl_st').trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return toast('Adresse e-mail incomplète');const st=[...new Set([...(ui.church.staff||[]),em])];try{await churchSave(st);await refreshChurch();toast(em+' ajouté(e) à l’équipe')}catch(e){toast('Impossible : '+e.message)}},
+ clConf:()=>{ui.modal={type:'clConf'};modal()},
+ clConfOk:async()=>{const r=document.querySelector('input[name=cf_u]:checked');if(!r){toast('Choisissez la personne');return}try{const g=await churchGet();if(!g||g.owner!==myUid())throw new Error('Cet espace n’est plus géré par votre compte');await churchSave(g.staff||[],false,[...new Set([...(g.staffUids||[]),myUid()])],r.value);ui.modal=null;modal();await refreshChurch();render();toast('L’espace est confié. Vous restez dans l’équipe.')}catch(e){toast('Pas confié : '+fbMsg(e.message))}},
  clStaffRm:async el=>{const st=(ui.church.staff||[]).filter(x=>x!==el.dataset.k);try{await churchSave(st);await refreshChurch()}catch(e){toast('Impossible : '+e.message)}},
  aeOk:()=>{const v=val('ae_e').trim();ui.modal=null;modal();if(window.__askEmail)window.__askEmail(v)},
  txSize:el=>{S.profile.tx=el.dataset.k;save();applyTheme();render()},
