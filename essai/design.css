@@ -1691,3 +1691,12 @@ html[data-ds][data-ds] #main section.card.n2one .small{white-space:normal;-webki
 @media (max-width:379px){html[data-ds][data-ds][data-ds] .n2grid .n2eb{letter-spacing:0;font-size:13.5px;padding-left:9px;padding-right:9px;white-space:nowrap;max-width:calc(100% - 20px)}}
 html[data-ds][data-ds] #main>.rgtr{column-span:all;grid-column:1/-1;margin:18px 0 0}html[data-ds][data-ds] #main>section.card:has([data-f^="give:"]) .small{-webkit-line-clamp:unset;display:block}
 html[data-ds][data-ds] .bdr .bdk{font-size:16px;font-weight:600}html[data-ds][data-ds] .bdr .bdn{font:600 44px/1.15 var(--serif,Fraunces),serif;margin:2px 0}html[data-ds][data-ds] .bdr.neg .bdn{color:var(--warn)}html[data-ds][data-ds] .bdr .bdn~.rrow:first-of-type{margin-top:12px}
+/* Mes passages gardés */
+.dgp{padding:14px 0;border-top:1px solid var(--line)}.dgp:first-of-type{border-top:0;padding-top:4px}.dgp b{display:block;font-size:17px;overflow-wrap:anywhere}.dgp>span{display:block;font-size:14px;opacity:.75;margin-top:2px}.dgbs{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+/* Le direct de l'église : l'onde du micro, le choix du direct, ce qui se lit avant d'entrer */
+.deo{display:flex;align-items:center;justify-content:center;gap:5px;height:74px;margin:16px auto 0;max-width:320px}.deo i{flex:1;max-width:7px;height:100%;border-radius:4px;background:linear-gradient(180deg,#D9B544,#1F6B4A);transform:scaleY(.09);transition:transform .09s linear}@media (prefers-reduced-motion:reduce){.deo i{transition:none}}
+html[data-ds] .deom{margin:8px auto 0;max-width:34ch;font-size:16.5px;line-height:1.4;font-weight:650;color:var(--ink)}html[data-ds] .deom.no{color:#A93B3B}html[data-ds] .deom+.diret{margin-top:6px;font-size:15px}
+html[data-ds] .deq span{place-items:start;text-align:left;align-content:center;gap:4px;padding:12px 14px}html[data-ds] .deq b{font-size:16px;font-weight:650}html[data-ds] .deq small{font-size:14px;line-height:1.35;color:var(--mute)}@media (max-width:420px){html[data-ds] .deq{grid-template-columns:1fr}}
+html[data-ds] .dees{margin:6px 0 12px;width:100%}html[data-ds] .dece .n2pl{margin-top:10px;width:100%}.desh{text-align:center}.desh .dgbs{justify-content:center}
+html[data-ds][data-theme=dark] .deom.no{color:#F2A8A0}html[data-ds][data-theme=dark] .deo i{background:linear-gradient(180deg,#F2D27A,#5FB58C)}
+html[data-ds][data-ds] .dsout{display:block;grid-column:1/-1;width:100%;margin:14px 0 6px}
