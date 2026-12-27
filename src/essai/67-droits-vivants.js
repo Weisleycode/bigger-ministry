@@ -14,6 +14,7 @@ plEsp=function(){if(!dvReel())return;const me=myUid(),SV=Object.values(SRVMAP),o
  else{if(placeOn()){const veut=P.filter(p=>p.st==='active'&&LRANK[p.l]>=LRANK.adj).map(p=>p.k==='finances'?'tresorier':p.k).filter(k=>SV.includes(k)),fini=P.filter(p=>p.st==='ended').map(p=>p.k==='finances'?'tresorier':p.k);
    F=F.filter(r=>!SV.includes(r)||veut.includes(r)||iAmMp()&&!fini.includes(r));veut.forEach(k=>{if(!F.includes(k))F.push(k)})}
   else (ME.parPlace||[]).forEach(k=>{if(!F.includes(k))F.push(k)});
+  /* Inscrit(e) comme assistant(e) par le ministre principal : l'espace vient avec */if(quR(me).includes('as')&&!F.includes('assistant'))F.push('assistant');
   if(S.acl){const m=[...(S.acl.min||[]),...dvMpL()].includes(me);if(m){S.dvMin=1;if(!F.includes('pasteur'))F.unshift('pasteur')}else if(S.dvMin)F=F.filter(r=>r!=='pasteur')}}
  F=[...new Set(F)];if(F.length>1)F=F.filter(r=>r!=='membre');if(!F.length)F=['membre'];
  const A0=ME.roles||[ME.role],def=(k,v)=>Object.defineProperty(ME,k,{value:v,enumerable:false,configurable:true});def('_or',o);def('parPlace',F.filter(r=>SV.includes(r)));
