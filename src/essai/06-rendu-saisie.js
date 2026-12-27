@@ -40,7 +40,7 @@ function render0(){tabs();const main=document.getElementById('main');let h='';
  if(ui.view?.type==='treso'){main.innerHTML=vTreso();modal();return}
  if(ui.view?.type==='ev'){const e=(S.progs||[]).find(x=>x.id===ui.view.id);if(e){main.innerHTML=vEv(e);modal();hydrate();return}}
  if(ui.view?.type==='eglise'){main.innerHTML=vEglise();modal();hydrate();return}
- if(ui.view?.type==='mv'){main.innerHTML=vMemView(ui.view.k);modal();hydrate();return}
+ if(ui.view?.type==='mv'||ui.view?.type==='mesdons'){main.innerHTML=vMemView(ui.view.k);modal();hydrate();return}
  if(simpleRole()&&ui.tab==='moi'&&!ui.view){main.innerHTML=vMoi();header('Moi','Mon compte et mes réglages');modal();hydrate();return}
  if(simpleRole()){if(!['jour','sermons','bible','carnet','eglise'].includes(ui.tab))ui.tab='jour';if(!(inPerso()&&ui.tab==='jour'&&['mod','mods'].includes(ui.view?.type)))ui.view=null;
   if(inPerso()&&ui.tab==='jour'){main.innerHTML=withFirst(vPerso());modal();micSetup();hydrate();return}
@@ -415,7 +415,7 @@ const A={
  reallocNew:el=>{ui.modal={type:'realloc',id:el.dataset.id};modal()},
  reallocOk:()=>{const c=S.cotis.find(x=>x.id===ui.modal.id);const a=+val('ra_a');if(!(a>0)){toast('Montant');return}S.realloc.unshift({date:T(),from:c.name,to:val('ra_to'),amount:a,by:myName(),why:val('ra_w')});if(c.type==='libre')c.got=Math.max(0,c.got-a);jlog('Finances','Réallocation de '+eur(a)+' : '+c.name+' → '+val('ra_to'));ui.modal=null;save();render();toast('Réallocation notée, visible de tous les ayants droit')},
  invSave:()=>{const m=ui.modal;const a=parseFloat(val('iv_a').replace(',','.'));const l=val('iv_l');if(!l||!(a>0)){toast('Libellé et montant');return}const d=val('iv_d');S.fin.entries.push({id:'f'+Date.now(),date:val('iv_dt')||T(),type:'depense',cat:'Matériel',amount:a,label:l,by:myName(),witness:'',status:isTres()&&a<=S.fin.seuil?'validé':'en attente',motif:'',dept:d,sub:val('iv_s'),img:m.img});jlog('Finances','Facture signalée : '+l+' '+eur(a)+' par '+myName());ui.modal=null;save();render();toast(isTres()?'Ligne créée':'Envoyée à la trésorerie pour validation')},
- memGo:el=>{const k=el.dataset.k;if(k==='prog'){ui.view={type:'prog'}}else if(k==='eglise'){ui.tab='eglise';ui.view=null}else ui.view={type:'mv',k};render();scrollTo(0,0)},
+ memGo:el=>{const k=el.dataset.k;if(k==='give')return A.mesDons();if(k==='prog'){ui.view={type:'prog'}}else if(k==='eglise'){ui.tab='eglise';ui.view=null}else ui.view={type:'mv',k};render();scrollTo(0,0)},
  cvNew:()=>{ui.modal={type:'cvNew'};modal()},
  cvPick:()=>{const v=val('cv_s');if(!v)return;const [ref,text]=JSON.parse(v);document.getElementById('cv_r').value=ref;document.getElementById('cv_t').value=text},
  cvSave:()=>{const ref=val('cv_r'),text=val('cv_t');if(!ref||!text){toast('Passage et texte');return}const du=val('cv_d');S.cverse={ref,text,mot:val('cv_m'),by:fullName()||headName(),from:T(),until:du==='jour'?T():du==='semaine'?addD(T(),6):val('cv_u')||addD(T(),6)};jlog('Verset','Verset donné à l’église : '+ref);ui.modal=null;save();render();toast('Vos fidèles le voient en ouvrant l’application')},

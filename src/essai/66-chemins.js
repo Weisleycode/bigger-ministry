@@ -1,0 +1,29 @@
+/* ============ TROUVER SANS CHERCHER ============
+   « Gérer l'église » a une porte dans Mes espaces et dans la barre de gauche. « Mes dons » appartient à la vie de chacun, quelle que soit sa casquette. */
+const chDir=()=>{const R=(ME&&ME.roles)||[ui.homeR?ui.homeR[0]:ui.role];return ['pasteur','assistant'].find(r=>R.includes(r))||''};
+{const f=dsEspaces;dsEspaces=function(){const L=f(),r=chDir();if(!r||L.some(x=>x.id==='gere'))return L;const O=((S.profile.esp||{}).ord)||[],E=S.profile.esp||{},x={id:'gere',t:'Gérer l’église',e:'Direction',s:'décider, organiser, les comptes',g:(E.g||{}).gere||'dawn',i:(mz().img||{}).gere,a:'gere'};
+ const p=O.indexOf('gere'),i=L.findIndex(y=>y.id==='r:'+r);L.splice(p>=0?Math.min(p,L.length):i+1,0,x);return L}}
+A.gere=()=>{const r=chDir();if(ui.homeR){[ui.role,ui.space]=ui.homeR;ui.homeR=null}if(r)ui.role=r;ui.space='service';ui.modal=null;ui.view=null;ui.mode=null;ui.tab='equipe';render();scrollTo(0,0)};
+NAV.push('gere','mesDons');
+/* Mes dons : le même endroit pour le fidèle, la trésorerie et le ministre principal */
+A.mesDons=()=>{ui.modal=null;ui.view={type:'mesdons',k:'give'};render();scrollTo(0,0)};
+E5.find(x=>x.k==='plus').fam.push('mesdons');
+{const f=vMemView;vMemView=function(k){const h=f(k);if(k==='give'){const s=document.querySelector('#top .sub');if(s)s.textContent='Mon parcours'}return h}}
+function mdSt(){return ME&&ME.real?'ce que j’ai donné':'donner, mes reçus'}
+const mdAn=()=>T().slice(0,4),mdL=()=>(S.myGifts||[]).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+memGiveCard=function(){const L=mdL(),y=mdAn(),Y=L.filter(x=>String(x.at).startsWith(y)),tot=Y.reduce((a,x)=>a+(+x.amount||0),0),vr=!!(ME&&ME.real);
+ const li=x=>`<div class="sl"><span style="flex:1;min-width:0"><b>${esc(x.fund)}</b><span class="small" style="display:block">${fmtS(x.at)} · ${esc(x.method)}${x.note?' · noté par moi':''}</span></span><b style="white-space:nowrap">${eur(x.amount)}</b>${x.note?`<button class="btn3 mini" data-a="mdnDel" data-k="${esc(x.id)}" aria-label="Retirer ce don noté : ${esc(x.fund)}">Retirer</button>`:''}</div>`;
+ return `<section class="card bdr" data-noclip="1">${tot?`<div class="bdk">Ce que j’ai donné en ${y}</div><div class="bdn">${eur(tot)}</div>`:`<div class="bdk">Mes dons de ${y}</div>`}<div class="small">${vr?'Cette page est à vous. Ce que vous notez ici ne part ni à la trésorerie, ni aux responsables.':'Visible par vous et la trésorerie de l’église.'}</div>
+ <div class="row2" style="margin-top:14px">${vr?'<button data-a="mdnNew">Noter un don</button>':`<button data-a="give">Faire un don</button>${Y.length?'<button class="btn2" data-a="myRecu">Mon reçu fiscal</button>':''}`}</div>${vr?'<div class="small" style="margin-top:10px">Donner directement dans l’application n’est pas encore ouvert.</div>':''}</section>
+ <section class="card" data-noclip="1"><h2>Mes derniers dons</h2>${L.slice(0,ui.mdTout?999:6).map(li).join('')||'<div class="muted">Dîme, offrande, soutien, projet : vos dons apparaîtront ici.</div>'}${L.length>6&&!ui.mdTout?'<div class="row2" style="margin-top:8px"><button class="btn2" data-a="mdnTout">Tout voir</button></div>':''}</section>
+ ${!vr&&memProgCard()?`<section class="card" data-noclip="1"><h2>Mes cotisations</h2>${memProgCard()}</section>`:''}`};
+A.mdnTout=()=>{ui.mdTout=1;render()};
+A.mdnNew=()=>{ui.modal={type:'mdn'};modal()};
+A.mdnOk=()=>{formClr();const a=evNum(val('mdn_a'));if(!(a>0)){formErr('Écrivez un montant, par exemple 20.','mdn_a');return}(S.myGifts||(S.myGifts=[])).unshift({id:uid(),fund:val('mdn_f'),amount:a,method:val('mdn_m'),at:val('mdn_d')||T(),note:1});ui.modal=null;save();modal();render();toast('Noté, pour vous seulement')};
+A.mdnDel=el=>{const x=(S.myGifts||[]).find(y=>y.id===el.dataset.k&&y.note);if(!x)return;S.myGifts=S.myGifts.filter(y=>y!==x);save();render();toast('Retiré de vos notes')};
+{const f=modal0;modal0=function(){const m=ui.modal,e=document.getElementById('modal');if(!m||m.type!=='mdn'||!e)return f.apply(this,arguments);
+ const h=`<div class="hd"><b>Noter un don</b><button class="btn3" data-a="close">Fermer</button></div><div class="small">Pour vous souvenir de ce que vous avez donné. Personne d’autre ne le lit.</div><label class="f" for="mdn_f">Pour</label><select id="mdn_f">${['Dîme','Offrande','Contribution','Soutien','Projet','Cotisation','Action de grâce'].map(x=>`<option>${x}</option>`).join('')}</select><label class="f" for="mdn_a">Montant (€)</label><input id="mdn_a" inputmode="decimal" placeholder="20"><label class="f" for="mdn_m">Comment</label><select id="mdn_m">${['Au culte','Virement','Chèque','Carte','Téléphone','Autre'].map(x=>`<option>${x}</option>`).join('')}</select><label class="f" for="mdn_d">Quand</label><input id="mdn_d" type="date" value="${T()}" max="${T()}"><div class="row2" style="margin-top:14px"><button data-a="mdnOk">Garder</button></div>`;e.innerHTML=`<div class="ov" data-a="ovClose"><div class="sheet" role="dialog" aria-modal="true" aria-label="Noter un don">${h}</div></div>`}}
+/* Dans Mon parcours et dans Plus › Moi, pour tout le monde */
+const mdTile=()=>`<button class="tile" data-a="mesDons" data-k="give"><span class="bar"></span><span>Mes dons</span><span class="ts">${mdSt()}</span></button>`;
+{const f=menuSheet;menuSheet=function(){const h=f();if(h.includes('data-a="mesDons"'))return h;const i=h.indexOf('<div class="mgrp2">Moi</div><div class="mgrid">');if(i<0)return h;const j=i+'<div class="mgrp2">Moi</div><div class="mgrid">'.length;return h.slice(0,j)+`<button class="mtile" data-a="mesDons" data-k=""><span class="mti">${SVG(ERI.coin)}</span><span class="mtl">Mes dons</span></button>`+h.slice(j)}}
+{const f=vSemaine;vSemaine=function(){const h=f.apply(this,arguments);return inPerso()&&!ui.view?h.replace('<div class="tiles">',()=>'<div class="tiles">'+mdTile()):h}}
