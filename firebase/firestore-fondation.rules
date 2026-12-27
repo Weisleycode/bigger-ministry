@@ -762,6 +762,19 @@ service cloud.firestore {
       allow update: if resource.data.uid == request.auth.uid && partOk(c);
       allow delete: if signed() && resource.data.uid == request.auth.uid;
     }
+    // Le message à réécouter : le son, en morceaux, derrière la même porte que la page. Jamais de liste.
+    // Seuls ceux qui peuvent partager avec toute l'église déposent un enregistrement ; seul son auteur le retire.
+    match /pub/{c}/part/{id}/s/{p} {
+      allow get: if (signed() && resource.data.uid == request.auth.uid)
+        || partDoc(c, id).lien == 1 || partSee(c, partDoc(c, id));
+      allow create: if isMember(c) && okAt() && request.resource.data.uid == request.auth.uid
+        && id.matches('[a-z0-9]{16,40}') && p.matches('[a-z0-9]{8,20}_[0-5]?[0-9]')
+        && request.resource.data.keys().hasOnly(['d', 'at', 'uid'])
+        && request.resource.data.d is bytes && request.resource.data.d.size() <= 1000000
+        && (isStaff(c) || inMin(c) || isMpS(c))
+        && (!exists(/databases/$(db)/documents/pub/$(c)/part/$(id)) || partDoc(c, id).uid == request.auth.uid);
+      allow delete: if signed() && resource.data.uid == request.auth.uid;
+    }
     // Les réponses : lues par l'auteur du message, et par la personne qui a répondu.
     match /pub/{c}/part/{id}/r/{rid} {
       allow read: if signed() && ((resource.data.uid != '' && resource.data.uid == request.auth.uid) || (isMember(c) && partDoc(c, id).uid == request.auth.uid));
