@@ -93,7 +93,11 @@ function vCgB(){dsTitle('BIGGER','Demandes de clé','on rappelle, on écoute, on
 const cgNote=async(id,r)=>{const o=cgB.find(x=>x.q.id===id);await fsReq('PATCH','clefj/'+Date.now().toString(36)+uid(),gmF({json:JSON.stringify({n:o?o.n:'',no:await cgNum(id),r}),at:Date.now(),uid:myUid(),u:id}))};
 A.cgBGo=()=>{cgB=null;ui.view={type:'cfgb'};render();scrollTo(0,0)};NAV.push('cgBGo');
 A.cgBOui=cfUn(async el=>{const id=el.dataset.id;await cgEch('clefd/'+id,{okb:Date.now()});await cgNote(id,'oui');await cgBLit()});A.cgBNon=cfUn(async el=>{const id=el.dataset.id;await fsReq('DELETE','clefd/'+id);await cgNote(id,'non');await cgBLit()});
-{const f=render0;let vu=0;render0=function(){if(!vu&&/[?&]bigger\b/.test(location.search)&&cfNet()){vu=1;ui.modal=null;ui.view={type:'cfgb'}}const t=ui.view&&ui.view.type;if(t==='cfg'||t==='cfgb'){tabs();document.getElementById('main').innerHTML=t==='cfg'?vCfg():vCgB();modal();postRender();return}return f.apply(this,arguments)}}
+/* L'adresse ?bigger n'ouvre la page qu'une fois : on l'enlève de la barre, pour que recharger ou toucher Accueil ramène bien à l'Accueil */
+let cgVeut=/[?&]bigger\b/.test(location.search);if(cgVeut)try{const u=new URL(location.href);u.searchParams.delete('bigger');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}catch(e){}
+{const f=A.tab;A.tab=function(){cgVeut=false;return f.apply(this,arguments)}}
+{const f=srchMods;srchMods=function(){const L=f();if(localStorage.getItem('bm-bigger')===myUid()&&myUid())L.push(['Demandes de clé','bigger cle notes rappel pasteur secours','cgBGo','',1]);return L}}
+{const f=render0;render0=function(){if(cgVeut&&cfNet()){cgVeut=false;ui.modal=null;ui.view={type:'cfgb'}}const t=ui.view&&ui.view.type;if(t==='cfg'||t==='cfgb'){tabs();document.getElementById('main').innerHTML=t==='cfg'?vCfg():vCgB();modal();postRender();return}return f.apply(this,arguments)}}
 {const f=dsAtt;dsAtt=function(R){const L=[];try{if(cfNet()){for(const x of cgD.L){const q=cgD.Q.find(y=>y.id===x.id);if(q&&!q.okc)L.push({t:cgNom(x)+' a besoin de vous pour rouvrir ses notes',a:'data-a="cgPage"',l:'Aider'});else if(x.st==='inv')L.push({t:cgNom(x)+' vous choisit comme personne de confiance',a:'data-a="cgPage"',l:'Lire'})}
  if(cgD.B)L.unshift({t:'Un pasteur attend votre rappel pour sa clé',a:'data-a="cgBGo"',l:'Voir'});if(cgD.dem)L.push({t:'Une demande est en cours pour rouvrir vos notes',a:'data-a="cgMoi"',l:'Voir'})}}catch(e){}return [...L,...f(R)]}}
 A.cgMoi=()=>{ui.view={type:'cfk'};ui.cfm='conf';render();scrollTo(0,0);cgSuivre()};NAV.push('cgMoi');

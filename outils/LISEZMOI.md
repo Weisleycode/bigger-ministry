@@ -24,3 +24,5 @@ Le code de l'application d'essai n'est plus un seul fichier à modifier : il est
 `node outils/essai-culte.js` : l'exemple du culte de Noël, vu par sept places. Vérifie ce que chacun lit, et surtout ce qu'il ne lit pas.
 
 Avec l'émulateur : `firebase/tests-culte-prive.js` (règles) et `firebase/tests-culte-prive-app.js` (l'application, cinq comptes témoins et un invité).
+
+`node outils/essai-mise-a-jour.js` : une nouveauté arrive dans les pages déjà ouvertes, sans perdre un texte commencé ; et les premières pages, encore vides. Le numéro de version se change à un seul endroit, `essai/sw.js` : `assembler.js` le recopie.
