@@ -1,7 +1,7 @@
 /* L'entrée dans l'application, sans rien envoyer : première page, créer son église, profil, bienvenue, connexion.
    Ce que l'on tape doit se lire, clair et sombre, téléphone et ordinateur. Lancer : node outils/essai-entree.js [dossier des captures] */
 const http=require('http'),fs=require('fs'),path=require('path');const {chromium}=require('playwright');const R=path.join(__dirname,'..'),OUT=process.argv[2]||'';if(OUT)fs.mkdirSync(OUT,{recursive:true});
-const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.png':'image/png'};
+const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2','.png':'image/png'};
 const s=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';const f=path.join(R,p);if(!f.startsWith(R)||!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[path.extname(f)]||'application/octet-stream'});r.end(fs.readFileSync(f))});
 let n=0,bad=0;const t=(k,ok,v)=>{n++;if(!ok)bad++;console.log(ok?'✓':'✗',k,ok?'':'→ '+JSON.stringify(v))};
 /* Contraste des champs et des textes visibles de l'entrée */

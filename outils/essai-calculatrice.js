@@ -1,7 +1,7 @@
 // Essai de la calculatrice : les calculs, le petit format, le grand, le montant posé dans un champ, le trésorier.
 // Usage : node outils/essai-calculatrice.js   (aucun accès au serveur)
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');const R=path.join(__dirname,'..');
-const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.png':'image/png'};
+const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2','.png':'image/png'};
 const s=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';let b;try{b=fs.readFileSync(path.join(R,p))}catch(e){r.writeHead(404);return r.end()}if(p.endsWith('essai/app.js')){b=b.toString();const i=b.lastIndexOf('}');b=b.slice(0,i)+';window.__bmDbg=c=>eval(c);'+b.slice(i)}r.writeHead(200,{'content-type':T[path.extname(p)]||'application/octet-stream'});r.end(b)}).listen(0);
 let ok=0,n=0;const t=(l,v,x)=>{n++;if(v===x||v instanceof RegExp&&v.test(x)){ok++;console.log('✓',l)}else console.log('✗',l,'→',JSON.stringify(x))};
 (async()=>{await new Promise(r=>s.once('listening',r));const b=await chromium.launch();const c=await b.newContext({bypassCSP:true,viewport:{width:390,height:844},serviceWorkers:'block',reducedMotion:'reduce',locale:'fr-FR'});await c.route(/googleapis|gstatic|open-meteo/,r=>r.abort());

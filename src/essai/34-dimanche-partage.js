@@ -16,9 +16,9 @@ const dpRe=/\S*\?message=([\w%-]+?)(?:~|%7E)([a-z0-9]{16,40})/i;
 /* Mes annotations : ce que j'ai noté sur les passages de ce sermon */
 function dpNotes(s){const K=String(s.refs||'').split(/[;\n]/).concat(dpSh(s).verset||'').map(x=>x.trim()).filter(Boolean).map(rk).filter(Boolean);return (S.revel||[]).filter(v=>v.sermonId===s.id||K.some(k=>overlap(k,rk(v.ref))))}
 function dpOut(s){const h=dpSh(s),no=h.no||{};const v=lookup(h.verset||'');const g=k=>no[k]?'':String(h[k]||'').trim();
- return {t:s.title||'Message',d:s.date||'',by:dpReal()?dmMe():S.profile.pasteur||meFull(),ch:S.profile.eglise||'',vr:h.verset||'',vt:v&&!v.missing?v.verses.map(x=>x[1]).join(' ').slice(0,3000).trim().replace(/[,;:]$/,''):'',rs:g('resume').slice(0,3000),pt:g('points').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,12).map(x=>x.slice(0,400)),ex:g('exp').slice(0,14000),an:dpNotes(s).filter(x=>(h.ann||[]).includes(x.id)).slice(0,12).map(x=>({r:x.ref,t:String(x.text||'').slice(0,1500)})),md:g('meditation').slice(0,120),...(h.so?{so:h.so}:{})}}
+ return {t:s.title||'Message',d:s.date||'',by:dpReal()?dmMe():S.profile.pasteur||meFull(),ch:S.profile.eglise||'',vr:h.verset||'',vt:v&&!v.missing?v.verses.map(x=>x[1]).join(' ').slice(0,3000).trim().replace(/[,;:]$/,''):'',rs:g('resume').slice(0,3000),pt:g('points').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,12).map(x=>x.slice(0,400)),ex:g('exp').slice(0,14000),an:dpNotes(s).filter(x=>(h.ann||[]).includes(x.id)).slice(0,12).map(x=>({r:x.ref,t:String(x.text||'').slice(0,1500)})),md:g('meditation').slice(0,120),...(h.so&&!reFini(h.so)?{so:h.so}:{})}}
 const dpSig=s=>JSON.stringify(dpOut(s));
-const dpSafe=o=>{const z=(v,n)=>String(v==null?'':v).slice(0,n);o=o&&typeof o==='object'?o:{};return {t:z(o.t,200),d:/^\d{4}-\d\d-\d\d$/.test(o.d)?o.d:'',by:z(o.by,120),ch:z(o.ch,120),vr:z(o.vr,80),vt:z(o.vt,3000),rs:z(o.rs,3000),pt:(Array.isArray(o.pt)?o.pt:[]).slice(0,12).map(x=>z(x,400)),ex:z(o.ex,14000),an:(Array.isArray(o.an)?o.an:[]).slice(0,12).map(x=>({r:z(x&&x.r,80),t:z(x&&x.t,1500)})),md:z(o.md,120),so:reSafe(o.so)}};
+const dpSafe=o=>{const z=(v,n)=>String(v==null?'':v).slice(0,n);o=o&&typeof o==='object'?o:{};return {t:z(o.t,200),d:/^\d{4}-\d\d-\d\d$/.test(o.d)?o.d:'',by:z(o.by,120),ch:z(o.ch,120),vr:z(o.vr,80),vt:z(o.vt,3000),rs:z(o.rs,3000),pt:(Array.isArray(o.pt)?o.pt:[]).slice(0,12).map(x=>z(x,400)),ex:z(o.ex,14000),an:(Array.isArray(o.an)?o.an:[]).slice(0,12).map(x=>({r:z(x&&x.r,80),t:z(x&&x.t,1500)})),md:z(o.md,120),so:(x=>reFini(x)?undefined:x)(reSafe(o.so))}};
 const dpFrom=d=>{const o=gmU(d);let j={};try{j=JSON.parse(o.json)}catch(e){}return {id:decodeURIComponent(d.name.split('/').pop()),uid:o.uid,at:o.at,a:o.a,lien:o.lien,...dpSafe(j)}};
 const dpP=x=>'pub/'+chCode()+'/part'+(x?'/'+x:'');
 /* Les exemples : un message partagé, et des réponses inventées */
@@ -70,8 +70,8 @@ A.dpAnn=el=>{const h=dpSh(sermon(ui.view.id));const L=h.ann||[];h.ann=L.includes
 const dpGrp=()=>{if(!dpReal())return [{id:'x1',ti:'Équipe louange',who:['a','b']},{id:'x2',ti:'Ministres de l’église',who:['c']}];return gmIds().map(c=>({id:c.id,ti:c.ti,who:(c.id==='min'?(S.acl||{}).min||[]:c.dep?Object.values(S.places||{}).filter(p=>p.k===c.dep&&p.st==='active').map(p=>p.u):c.grp.mem).filter(u=>u!==myUid())})).filter(c=>c.who.length)};
 /* Le serveur accepte aussi l'équipe qui tient l'espace (son créateur et ceux qu'il a désignés), même si la liste des ministres
    n'est pas encore faite. Lui seul le sait : la fiche de l'église ne s'ouvre qu'à cette équipe. */
-let dpEq={k:'',v:0,at:0};const dpEqK=()=>myUid()+'|'+chCode();
-async function dpEqVoir(){const k=dpEqK();if(!dmOn()||dpEq.k===k&&(dpEq.v||Date.now()-dpEq.at<60000))return;dpEq={k,v:0,at:Date.now()};let v=0;try{v=await fsReq('GET','churches/'+chCode())?1:0}catch(e){if(dmDenied(e))dpEq.at=Date.now()+36e5}
+let dpEq={k:'',v:0,o:0,at:0};const dpEqK=()=>myUid()+'|'+chCode();
+async function dpEqVoir(){const k=dpEqK();if(!dmOn()||dpEq.k===k&&(dpEq.v||Date.now()-dpEq.at<60000))return;dpEq={k,v:0,o:0,at:Date.now()};let v=0;try{const d=await fsReq('GET','churches/'+chCode());v=d?1:0;if(d&&dpEq.k===k)dpEq.o=((d.fields||{}).owner||{}).stringValue===myUid()?1:0}catch(e){if(dmDenied(e))dpEq.at=Date.now()+36e5}
  if(!v||dpEq.k!==k)return;dpEq.v=1;const a=document.activeElement;if(ui.view&&ui.view.type==='dpart'&&!ui.modal&&!(a&&/INPUT|TEXTAREA/.test(a.tagName))){const y=scrollY;render();scrollTo(0,y)}}
 {const f=postRender;postRender=function(){f.apply(this,arguments);if(dpReal()&&!cpageParam())dpEqVoir()}}
 const dpCanE=()=>!dpReal()||iAmMp()||aclMin()||aclHas('mp')||dpEq.k===dpEqK()&&!!dpEq.v;
@@ -137,7 +137,7 @@ const dpParam=()=>{try{const m=String(new URLSearchParams(location.search).get('
 const dpAsk=()=>new URLSearchParams(location.search).has('message');
 {const f=cpageParam;cpageParam=function(){return f()||(dpAsk()?'__m':null)}}
 function vDpPub(){const q=dpParam(),top=document.getElementById('top');document.getElementById('tabs').innerHTML='';if(ui.dpPub===undefined){ui.dpPub=null;if(!q)ui.dpPub={no:1};else(async()=>{let d=null,net=0;for(const an of signedIn()?[false,true]:[true])try{d=await fsReq('GET','pub/'+q.c+'/part/'+q.id,null,an);if(d)break}catch(e){net=!e.code}if(d){dpD.pub={...dpFrom(d),code:q.c};if(signedIn()&&dpD.pub.uid===myUid())dpD.pub.mien=1;ui.dpPub=dpD.pub}else ui.dpPub={no:1,net};render()})()}
- const o=ui.dpPub;top.innerHTML=`<div class="sub">BIGGER MINISTRY</div><h1>${esc(o&&!o.no?'Dimanche partagé':'Le message')}</h1>`;
+ const o=ui.dpPub;top.innerHTML=`<div class="mqh">${mqLigne(30)}</div><h1>${esc(o&&!o.no?'Dimanche partagé':'Le message')}</h1>`;
  if(!o||o.no)return `<div class="n2full prw" data-keep="1">${o?prPic('hall','Dimanche partagé',o.net?'Pas de connexion':'Ce message n’est plus ouvert',o.net?'Réessayez dans un instant.':'Demandez un nouveau lien à la personne qui vous l’a envoyé.'):csNo('Le message arrive…')}</div>`;
  return `<div class="n2full prw" data-keep="1"><div class="prg dpg2"><div>${dpPage(o,{nu:1})}</div><div class="dpst">${dpAns(o)}<p class="prno">${N2(ERI.home,18)}<span><a href="${location.pathname}">Ouvrir BIGGER MINISTRY</a></span></p></div></div></div>`}
 /* Une page ouverte par un lien (message, sermon public, page d'église) n'est pas l'Accueil : rien ne doit la recouvrir */

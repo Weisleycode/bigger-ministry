@@ -790,6 +790,65 @@ service cloud.firestore {
     }
 
     // ================================================================
+    // LES COURS (27 déc. 2026)
+    // crp = le cours proposé, lu par son auteur et par le ministre principal. crs = le cours publié, lu par l'église.
+    // Personne ne publie son propre cours, sauf le ministre principal ; il publie le texte relu, au mot près.
+    // Tant que l'église n'a inscrit aucun ministre principal, la personne qui a créé l'espace publie.
+    // ================================================================
+    function crsPub(c) {
+      return mpC(c) || (exists(/databases/$(db)/documents/churches/$(c)) && church(c).owner == request.auth.uid
+        && (!hasAcl(c) || aclDoc(c).get('mp', []).size() == 0));
+    }
+    function crsHas(c, id) { return exists(/databases/$(db)/documents/pub/$(c)/crs/$(id)); }
+    function crsDoc(c, id) { return get(/databases/$(db)/documents/pub/$(c)/crs/$(id)).data; }
+    function crpHas(c, id) { return exists(/databases/$(db)/documents/pub/$(c)/crp/$(id)); }
+    function crpDoc(c, id) { return get(/databases/$(db)/documents/pub/$(c)/crp/$(id)).data; }
+    function crsMine(c, id) { return !crsHas(c, id) || crsDoc(c, id).uid == request.auth.uid; }
+    match /pub/{c}/crp/{id} {
+      allow read: if isMember(c) && (resource.data.uid == request.auth.uid || crsPub(c));
+      allow create: if isMember(c) && okAt() && id.matches('[a-z0-9]{16,40}')
+        && request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'st', 'mot'])
+        && request.resource.data.uid == request.auth.uid && txt('json', 200000)
+        && request.resource.data.st == 'att' && request.resource.data.mot == ''
+        && (isStaff(c) || inMin(c) || isMpS(c)) && crsMine(c, id);
+      allow update: if isMember(c) && (
+          // L'auteur envoie un texte corrigé : il repart à la relecture
+          (resource.data.uid == request.auth.uid && okAt() && txt('json', 200000)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['json', 'at', 'st', 'mot'])
+            && request.resource.data.st == 'att' && request.resource.data.mot == '')
+          // Le ministre principal répond ; il ne touche jamais au texte
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 'mot'])
+            && request.resource.data.st in ['rev', 'ok'] && txt('mot', 2000) && crsPub(c)));
+      allow delete: if signed() && (resource.data.uid == request.auth.uid || (isMember(c) && crsPub(c)));
+    }
+    match /pub/{c}/crs/{id} {
+      allow read: if isMember(c);
+      allow create, update: if isMember(c) && okAt() && id.matches('[a-z0-9]{16,40}')
+        && request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'by'])
+        && request.resource.data.by == request.auth.uid && txt('json', 200000)
+        && (resource == null || resource.data.uid == request.resource.data.uid)
+        && (request.resource.data.uid == request.auth.uid
+          || (crpHas(c, id) && crpDoc(c, id).uid == request.resource.data.uid && crpDoc(c, id).st == 'att'
+            && crpDoc(c, id).json == request.resource.data.json))
+        && crsPub(c);
+      allow delete: if signed() && (resource.data.uid == request.auth.uid || (isMember(c) && crsPub(c)));
+    }
+    // Le son d'une leçon, en morceaux. Un son déjà relu ou publié ne se remplace pas sous le même nom : il faut un nouveau son.
+    match /pub/{c}/crs/{id}/s/{p} {
+      allow get: if (signed() && resource.data.uid == request.auth.uid)
+        || (isMember(c) && (crsHas(c, id) || crsPub(c)));
+      allow create: if isMember(c) && okAt() && request.resource.data.uid == request.auth.uid
+        && id.matches('[a-z0-9]{16,40}') && p.matches('[a-z0-9]{8,20}_[0-5]?[0-9]')
+        && request.resource.data.keys().hasOnly(['d', 'at', 'uid'])
+        && request.resource.data.d is bytes && request.resource.data.d.size() <= 1000000
+        // Un cours déjà proposé : son auteur seulement. Le serveur ouvre dix fiches au plus par demande, on ne vérifie donc pas tout deux fois.
+        && (crpHas(c, id) ? (crpDoc(c, id).uid == request.auth.uid && crpDoc(c, id).json.split(p.split('_')[0]).size() == 1)
+          : (isStaff(c) || inMin(c) || isMpS(c)))
+        && (!crsHas(c, id) || (crsDoc(c, id).uid == request.auth.uid && crsDoc(c, id).json.split(p.split('_')[0]).size() == 1));
+      allow delete: if signed() && (resource.data.uid == request.auth.uid || (isMember(c) && crsPub(c)));
+    }
+
+    // ================================================================
     // LE CULTE, LES ANNONCES D'ÉQUIPE, LES MOMENTS OCCUPÉS (27 déc. 2026)
     // ================================================================
     // Le serveur compte chaque vérification (1 000 au plus) : l'appartenance à l'église n'est donc vérifiée qu'une fois, dans chaque règle.

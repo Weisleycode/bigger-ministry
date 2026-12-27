@@ -1,6 +1,6 @@
 // Essai de la météo : mise à jour seule, position, déplacement signalé, ville cherchée. Réponses simulées, aucun accès au réseau.
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');const R=path.join(__dirname,'..');
-const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2'};
+const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2'};
 const s=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';let b;try{b=fs.readFileSync(path.join(R,p))}catch(e){r.writeHead(404);return r.end()}if(p.endsWith('essai/app.js')){b=b.toString();const i=b.lastIndexOf('}');b=b.slice(0,i)+';window.__bmDbg=c=>eval(c);'+b.slice(i)}r.writeHead(200,{'content-type':T[path.extname(p)]||'application/octet-stream'});r.end(b)}).listen(0);
 let ok=0,n=0;const t=(l,v,x)=>{n++;if(v===x||v instanceof RegExp&&v.test(x)){ok++;console.log('✓',l)}else console.log('✗',l,'→',JSON.stringify(x))};
 (async()=>{await new Promise(r=>s.once('listening',r));const b=await chromium.launch();const c=await b.newContext({bypassCSP:true,viewport:{width:390,height:844},serviceWorkers:'block',reducedMotion:'reduce',locale:'fr-FR',geolocation:{latitude:50.6312,longitude:3.0571},permissions:['geolocation']});

@@ -26,3 +26,7 @@ Le code de l'application d'essai n'est plus un seul fichier à modifier : il est
 Avec l'émulateur : `firebase/tests-culte-prive.js` (règles) et `firebase/tests-culte-prive-app.js` (l'application, cinq comptes témoins et un invité).
 
 `node outils/essai-mise-a-jour.js` : une nouveauté arrive dans les pages déjà ouvertes, sans perdre un texte commencé ; et les premières pages, encore vides. Le numéro de version se change à un seul endroit, `essai/sw.js` : `assembler.js` le recopie.
+
+`node outils/essai-marque.js` : le logo se voit à l’ouverture, à l’entrée, en haut de l’Accueil, dans le menu de l’ordinateur et sous Plus. Le dessin est dans `essai/marque.svg`, le nom dans `src/essai/59-marque.js`.
+
+`node outils/essai-cours.js` : les cours, de la liste à la publication. Avec l’émulateur : `firebase/tests-cours.js`.
