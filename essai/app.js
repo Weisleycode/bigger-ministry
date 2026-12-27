@@ -8473,13 +8473,13 @@ setTimeout(()=>{const o=document.querySelector('.mqo');if(o)o.remove()},0);
    Le son passe par le service de Cloudflare ; cloudflare/direct/worker.js vérifie qui peut parler.
    Rien n'est enregistré, et l'application ne note ni ne montre jamais qui écoute.
    DIRW vide = le service n'est pas encore relié : dans une vraie église, rien ne paraît. */
-const DIRW='';
+const DIRW='https://direct.biggerministry.workers.dev/';
 const DIRQ=[['mes','Culte ou enseignement','dawn','book'],['pri','Prière','night','hand'],['lou','Louange','sea','son'],['mot','Un mot','green','son']];
 const DIRI={mic:VOI.mic,mu:'<path d="M9 9v2a3 3 0 0 0 4.600 2.500M15 11V6a3 3 0 0 0-5.700-1.300M5.500 11.500a6.500 6.500 0 0 0 10 5.500M18.500 11.500a6.500 6.500 0 0 1-.6 2.700M12 18v3M4 4l16 16"/>',main:'<path d="M8 12V6.500a1.500 1.500 0 0 1 3 0V11M11 10.500V5a1.500 1.500 0 0 1 3 0v5.500M14 11V6.500a1.500 1.500 0 0 1 3 0V14a6 6 0 0 1-6 6c-2.500 0-4-1-5.200-3L4 13.800a1.500 1.500 0 0 1 2.500-1.600L8 14"/>',x:REI.x,onde:'<path d="M12 11.500v.01M8.500 15a5 5 0 0 1 0-7M15.500 8a5 5 0 0 1 0 7M5.800 17.700a9 9 0 0 1 0-12.400M18.200 5.300a9 9 0 0 1 0 12.400"/><circle cx="12" cy="11.500" r="1.400" fill="currentColor"/>'};
 var dirD={L:[],on:null,at:0,busy:0};
 /* Le direct que j'écoute ou que j'anime. J = mes liaisons d'écoute, une par voix ; P = ma propre voix */
 let dirC=null;
-const dirReal=()=>dpReal(),dirUrl=()=>window.__dirw||DIRW,dirOk=()=>!dirReal()||!!dirUrl()&&dirD.on!==0;
+const dirReal=()=>dpReal(),dirUrl=()=>window.__dirw??DIRW,dirOk=()=>!dirReal()||!!dirUrl()&&dirD.on!==0;
 const dirMoi=()=>dirReal()?myUid():'moi',dirPeut=()=>dirOk()&&(dirReal()?dpCanE():ui.role==='pasteur');
 const dirP=(id,x)=>'pub/'+chCode()+'/dir'+(id?'/'+id:'')+(x?'/'+x:'');
 const dirFrom=d=>{const o=gmU(d);let j={};try{j=JSON.parse(o.json)||{}}catch(e){}return {id:decodeURIComponent(d.name.split('/').pop()),uid:o.uid,at:+o.at||0,bt:+o.bt||0,fin:+o.fin||0,par:Array.isArray(o.par)?o.par:[],t:String(j.t||'').slice(0,120)||'Un direct',by:String(j.by||'').slice(0,120),q:DIRQ.some(x=>x[0]===j.q)?j.q:'mot'}};
