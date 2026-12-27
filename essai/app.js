@@ -8529,11 +8529,10 @@ const MARQUE={a:'BIGGER',b:'MINISTRY',img:'marque.svg'};
 const mqSigne=z=>`<img class="mqs" src="${MARQUE.img}" width="${z}" height="${z}" alt="">`;
 const mqNom=()=>`<span class="mqn">${esc(MARQUE.a)}${MARQUE.b?`<i>·</i>${esc(MARQUE.b)}`:''}</span>`;
 const mqLigne=z=>`${mqSigne(z)}${mqNom()}`;
-/* À l'ordinateur : en haut du menu, le signe avant le nom */
-document.documentElement.style.setProperty('--mq-nom',JSON.stringify(MARQUE.a+(MARQUE.b?'·'+MARQUE.b:'')));
+/* Une fois connecté : le signe seul, sans le nom, en haut du menu de l'ordinateur (design.css) et sous Plus */
 /* Au téléphone, rien en haut : la place est précieuse. Sous Plus, une signature qui ouvre « Ce que dit notre logo ». */
 {const f=postRender;postRender=function(){f.apply(this,arguments);try{const m=document.getElementById('main'),v=ui.view&&ui.view.type;if(!m||cpageParam())return;
- if(v==='plus'&&!m.querySelector('.mqf'))m.insertAdjacentHTML('beforeend',`<button class="mqf n2full" data-a="logo">${mqSigne(44)}${mqNom()}<small>Ce que dit notre logo →</small></button>`)}catch(e){}}}
+ if(v==='plus'&&!m.querySelector('.mqf'))m.insertAdjacentHTML('beforeend',`<button class="mqf n2full" data-a="logo">${mqSigne(44)}<small>Ce que dit notre logo →</small></button>`)}catch(e){}}}
 /* L'ouverture : le logo seul, retiré dès que l'application est prête */
 setTimeout(()=>{const o=document.querySelector('.mqo');if(o)o.remove()},0);
 /* ---------- Le direct audio de l'église (27 déc. 2026) ----------
