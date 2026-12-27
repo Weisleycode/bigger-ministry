@@ -32,3 +32,7 @@ jobs:
         run: node outils/essai-culte.js
       - name: Une nouveauté arrive dans les pages déjà ouvertes
         run: node outils/essai-mise-a-jour.js
+      - name: Le logo, aux bons endroits
+        run: node outils/essai-marque.js
+      - name: Les cours (suivre, écrire, relire)
+        run: node outils/essai-cours.js

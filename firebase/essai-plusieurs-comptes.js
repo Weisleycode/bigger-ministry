@@ -2,7 +2,7 @@
 // Usage : node firebase/essai-plusieurs-comptes.js [dossier des captures]
 const http=require('http'),fs=require('fs'),path=require('path');const {chromium}=require('playwright');
 const R=path.join(__dirname,'..'),OUT=process.argv[2]||'';
-const T={'.js':'text/javascript','.html':'text/html','.css':'text/css','.json':'application/json','.woff2':'font/woff2','.png':'image/png'};
+const T={'.js':'text/javascript','.html':'text/html','.css':'text/css','.svg':'image/svg+xml','.json':'application/json','.woff2':'font/woff2','.png':'image/png'};
 const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';const f=path.join(R,p);if(!f.startsWith(R)||!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[path.extname(f)]||'application/octet-stream'});if(f.endsWith('essai/app.js')){const a=fs.readFileSync(f,'utf8'),i=a.lastIndexOf('}');return r.end(a.slice(0,i)+'\nwindow.__bmDbg=c=>eval(c);\n'+a.slice(i))}fs.createReadStream(f).pipe(r)});
 const b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
 const tok=u=>{const n=Math.floor(Date.now()/1000);return b64({alg:'none'})+'.'+b64({sub:u,user_id:u,aud:'bigger-ministry',iss:'https://securetoken.google.com/bigger-ministry',iat:n,exp:n+3600,auth_time:n,email:u+'@x.com',email_verified:false,firebase:{sign_in_provider:'password'}})+'.'};

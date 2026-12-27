@@ -7,6 +7,7 @@
 <title>BIGGER MINISTRY — prototype</title>
 <meta name="claude:search" content="Prototype d'application mobile pour pasteurs : journée du pasteur, bilan du dimanche, carnet de sermons avec versets bibliques, carnet du berger pour suivre les fidèles, et liste hebdomadaire des personnes à recontacter. Interface bleu marine sur fond clair, avec barre d'onglets en bas comme une application de téléphone. Données de démonstration gardées dans le navigateur.">
 <meta name="theme-color" content="#1A3A5C">
+<link rel="icon" type="image/svg+xml" href="marque.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icons/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -24,9 +25,9 @@
 </head>
 <body>
 <div class="app">
-  <header class="top" id="top"><div class="sub">BIGGER MINISTRY</div><h1>Chargement…</h1></header>
+  <header class="top" id="top"></header>
   <div class="proto" id="proto"><span style="flex:1"><b>Version d’essai</b> : rien de confidentiel ici.</span><button class="px" id="protoX" aria-label="Masquer ce bandeau">OK</button></div>
-  <main id="main"></main>
+  <main id="main"><div class="mqo" role="status" aria-label="BIGGER MINISTRY s’ouvre"><img src="marque.svg" width="96" height="96" alt=""></div></main>
 </div>
 <nav class="tabs"><div class="in" id="tabs"></div></nav>
 <div id="modal"></div>

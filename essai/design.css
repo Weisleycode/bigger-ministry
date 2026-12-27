@@ -114,7 +114,7 @@ html[data-ds][data-ds] nav.tabs button.on{color:var(--navy);font-weight:700}
 html[data-ds][data-ds] nav.tabs .in>button{position:relative}
 html[data-ds][data-ds] nav.tabs .in>button.on::after{content:"";position:absolute;bottom:6px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--ds-gold)}
 html[data-ds][data-ds] nav.tabs svg{width:22px;height:22px}
-@media (min-width:1000px){html[data-ds][data-ds] nav.tabs::before{content:'BIGGER·MINISTRY';font-family:var(--ds-serif);font-weight:600;letter-spacing:.03em;font-size:17px;color:var(--navy)}
+@media (min-width:1000px){html[data-ds][data-ds] nav.tabs::before{content:var(--mq-nom,'BIGGER·MINISTRY');font-family:var(--ds-serif);font-weight:600;letter-spacing:.03em;font-size:17px;color:var(--navy)}
  html[data-ds][data-ds] nav.tabs .in>button{border-radius:var(--r-ctl)}html[data-ds][data-ds] nav.tabs .in>button.on::after{display:none}}
 
 /* ---------- « Pour vous aujourd'hui » ---------- */
@@ -1411,8 +1411,8 @@ html[data-ds] .en .ent b{font-size:42px}html[data-ds] .en .ent span{font-size:20
 html[data-ds][data-ds] .en .obc{height:100vh;max-width:none;width:100%;overflow:auto;padding:32px max(40px,calc((50vw - 560px)/2))}
 html[data-ds][data-ds] .en0 .obc{display:flex;flex-direction:column;justify-content:center}
 html[data-ds] .en .enn{display:none}html[data-ds][data-ds] .en h1,html[data-ds][data-ds] .en h2{font-size:36px}}
-@media (max-width:899px) and (max-height:760px){html[data-ds][data-ds] .en .enh{height:220px}html[data-ds] .en .ent>svg{width:48px;height:48px}}
-@media (max-width:899px){html[data-ds][data-ds] .en .enh{height:208px}html[data-ds] .en .ent{gap:2px}html[data-ds] .en .ent>svg{width:46px;height:46px}html[data-ds] .en .ent b{margin-top:6px;font-size:26px}html[data-ds][data-ds] .en0 .obc{padding-top:10px}html[data-ds][data-ds] .en0 .obc>.lead{margin-bottom:12px}html[data-ds][data-ds] .en .enc{padding:12px 14px;gap:12px;min-height:72px}html[data-ds] .en .enc small{font-size:14px}html[data-ds] .en .enc b{font-size:16.5px}html[data-ds][data-ds] .en0 .obb{margin-top:12px!important}}
+@media (max-width:899px) and (max-height:760px){html[data-ds][data-ds] .en .enh{height:220px}html[data-ds] .en .ent>.mqs{width:48px;height:48px}}
+@media (max-width:899px){html[data-ds][data-ds] .en .enh{height:208px}html[data-ds] .en .ent{gap:2px}html[data-ds] .en .ent>.mqs{width:46px;height:46px}html[data-ds] .en .ent b{margin-top:6px;font-size:26px}html[data-ds][data-ds] .en0 .obc{padding-top:10px}html[data-ds][data-ds] .en0 .obc>.lead{margin-bottom:12px}html[data-ds][data-ds] .en .enc{padding:12px 14px;gap:12px;min-height:72px}html[data-ds] .en .enc small{font-size:14px}html[data-ds] .en .enc b{font-size:16.5px}html[data-ds][data-ds] .en0 .obb{margin-top:12px!important}}
 html[data-ds][data-ds][data-ds] .en select{appearance:none;-webkit-appearance:none;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238794A3' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important}
 html[data-ds][data-ds] .en label.row2 .btn3{display:inline;text-align:left}
 html[data-ds] .en .ens:not(:has(#lg_mn:checked)) label.row2:has(#lg_pa):not(:has(:checked)){display:none!important}
@@ -1604,3 +1604,23 @@ html[data-ds][data-ds][data-ds] #rebar button{border:0;margin:0;padding:0;backgr
 .reon #main{padding-bottom:170px!important}.reon .toast{bottom:164px!important}@media (min-width:1000px){#rebar{left:auto;right:28px;bottom:24px;width:360px}.reon #main{padding-bottom:110px!important}.reon .toast{bottom:92px!important}}
 html[data-ds] .redh{display:grid;grid-template-columns:1fr 1fr;gap:12px}html[data-ds] .redh input{margin-top:6px;width:100%;box-sizing:border-box;min-height:50px;font-size:16.5px}html[data-ds] .resh .ntsw{margin-top:14px}
 html[data-ds][data-ds][data-ds] .redh input{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:0 12px;font-weight:500}
+/* Les cours */
+html[data-ds] .crls{display:grid;gap:10px}html[data-ds][data-ds][data-ds] .crl{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:12px 14px;border:1.5px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink)}
+html[data-ds] .crl>i{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;font-style:normal;font-size:17px;font-weight:650;background:color-mix(in srgb,#C9A227 24%,var(--card));color:var(--ink)}html[data-ds] .crl>i.ok{background:#2F6B4F;color:#fff}html[data-ds] .crl>span{flex:1;min-width:0}html[data-ds] .crl b{display:block;font-size:16.5px;line-height:1.3;font-weight:650;overflow-wrap:anywhere}html[data-ds] .crl small{display:block;font-size:14.5px;line-height:1.4;color:var(--mute)}html[data-ds] .crl>u{text-decoration:none;color:var(--mute);font-size:18px}
+html[data-ds][data-ds][data-ds] .crl:focus-visible{outline:3px solid #C9A227;outline-offset:2px}html[data-ds] .crnx{margin-top:4px}html[data-ds][data-ds] .n2btn.crgo{margin:16px 0 0;width:100%}html[data-ds] .dpst>.crgo{margin-top:0}
+html[data-ds] .crrf{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:16.5px}html[data-ds][data-ds] .crrf .n2pl{width:auto;margin:0;min-height:46px;padding:0 18px}
+html[data-ds] .crso{border-radius:18px;overflow:hidden}html[data-ds][data-ds] .crle{scroll-margin-top:14px}html[data-ds][data-ds][data-ds] .prf label.n2in2{border:0;background:none;box-shadow:none;padding:0;min-height:0;margin:18px 0 8px;font-size:16px;font-weight:650;color:var(--ink);display:block}
+html[data-ds] .crou{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}html[data-ds][data-ds] .crou .n2pl{width:auto;margin:0;min-height:46px;padding:0 16px;display:inline-flex;align-items:center;gap:8px}html[data-ds][data-ds] :is(.crplus,.crco){width:100%;min-height:54px;margin:0;justify-content:center}html[data-ds][data-ds] .crco{margin-top:12px}
+html[data-ds] .crmo{border-left:4px solid #C9A227}html[data-ds] .refi .rect small{min-height:0}
+html[data-ds] .crst{display:grid;gap:14px;align-content:start}html[data-ds][data-ds] .crst>*{margin-top:0!important;margin-bottom:0!important}html[data-ds] .crst>.dslk{justify-self:start;min-height:44px}html[data-ds][data-ds] .crsp .ergs{margin-top:0}html[data-ds][data-ds] .crsp>.dssec{margin-bottom:0;padding-bottom:0}
+/* ---------- Le logo (le dessin est dans marque.svg, le nom dans 59-marque.js) ---------- */
+html[data-ds] .mqs{display:block;flex:none;border-radius:50%;object-fit:contain}
+html[data-ds] .mqn{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:16px;letter-spacing:.03em;color:var(--navy);white-space:nowrap}html[data-ds] .mqn i{font-style:normal;color:var(--ds-gold-ink)}
+html[data-ds] .mqh{display:flex;align-items:center;gap:9px;min-height:44px;margin:0 0 10px}
+html[data-ds] .mqb{min-height:0;margin:0;gap:7px}html[data-ds] .mqb .mqn{font-size:15px;color:#1A3A5C}
+html[data-ds] .mqf{display:flex!important;flex-direction:column;align-items:center;gap:6px;width:100%;background:none!important;border:0!important;box-shadow:none!important;padding:26px 0 18px!important;margin:10px 0 0;grid-column:1/-1}html[data-ds] .mqf small{font-size:14px;font-weight:500;color:var(--mute)}
+.mqo{position:fixed;inset:0;display:grid;place-items:center;z-index:9000;background:#F6F1E8}@media (prefers-color-scheme:dark){.mqo{background:#0E1B2C}}
+@media (min-width:1000px){html[data-ds] #top.mqtop .mqh{display:none}
+ html[data-ds][data-ds] nav.tabs::before{background:url(marque.svg) left center/26px 26px no-repeat;padding-left:33px;min-height:30px;line-height:30px;font-size:14.5px;letter-spacing:.01em;white-space:nowrap}}
+@media (max-width:360px){html[data-ds] #top .mqh{gap:7px;margin-right:96px}html[data-ds] #top .mqh .mqn{font-size:14px;letter-spacing:0;overflow:hidden;text-overflow:clip}html[data-ds] #top .mqh .mqs{width:26px;height:26px}}
+@media (max-width:360px){html[data-ds] .n2bas .n2tabs{gap:9px}html[data-ds][data-ds] .n2bas .n2tabs button:not(.dslk){font-size:15px}html[data-ds] .n2bas .n2tabs .dslk{font-size:14px;padding:0}html[data-ds] .n2bas .n2tabs .dslk svg{display:none}}

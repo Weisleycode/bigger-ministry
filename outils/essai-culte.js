@@ -1,7 +1,7 @@
 /* « Le culte, pour chaque place » : ce que chacun lit, et surtout ce qu'il ne lit pas.
    Lancer : node outils/essai-culte.js */
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');const R=path.join(__dirname,'..');
-const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2'};
+const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2'};
 const s=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';let b;try{b=fs.readFileSync(path.join(R,p))}catch(e){r.writeHead(404);return r.end()}if(p.endsWith('essai/app.js')){b=b.toString();const i=b.lastIndexOf('}');b=b.slice(0,i)+';window.__bmDbg=c=>eval(c);'+b.slice(i)}r.writeHead(200,{'content-type':T[path.extname(p)]||'application/octet-stream'});r.end(b)});
 const ENF=/préparé en secret/,SUR=/Un moment surprise/,TEM=/Témoignage d’une famille/,HAB=/Habillage de la chorale/,CHA=/L’ordre des chants/,PLA=/Plan de placement/,PAR=/Partitions/,DIR=/Annoncer le culte sur les pages/,INV=/invités à la porte B/;
 /* profil : onglets du Conducteur, ce qu'il y lit, ce qu'il n'y lit pas ; son équipe, ce qu'il y lit, ce qu'il n'y lit pas */
