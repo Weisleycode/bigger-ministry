@@ -8542,8 +8542,10 @@ const dirSig=()=>{const C=dirC;return C?JSON.stringify([C.o.par,C.V.map(x=>[x.u,
 /* Dans les exemples : une main se lève, sans aucun son ni aucun envoi */
 function dirExSuit(){const C=dirC;C.n=(C.n||0)+1;const o=C.o;C.V=o.par.map(u=>({u,n:u==='moi'?meFull():u==='x1'?o.by:'Sœur Ruth',mi:u==='moi'&&C.P?C.P.mi:0}));if(C.h&&C.n===1&&!C.ref)C.M=[{u:'x2',n:'Sœur Ruth',at:1}];if(!C.h&&C.m&&C.n>C.mn){C.m=0;C.p=true;o.par.push('moi')}}
 /* Un anneau doré autour de la personne qui parle, et rien pendant les silences */
-async function dirAnneau(){const C=dirC;if(!C||document.hidden||!document.querySelector('.dirv'))return;const S={};for(const u in C.J){const r=C.J[u].r,x=r&&r.getSynchronizationSources&&r.getSynchronizationSources()[0];if(x&&x.audioLevel>.012)S[u]=1}
- const P=C.P;if(P&&!P.mi&&P.tr)try{(await P.tr.sender.getStats()).forEach(x=>{if(x.type==='media-source'&&x.audioLevel>.012)S[dirMoi()]=1})}catch(e){}if(!dirReal()&&C.V[0])S[C.V[Math.floor(Date.now()/4000)%C.V.length].u]=Date.now()%4000<3000?1:0;
+async function dirAnneau(){const C=dirC;if(!C||document.hidden||!document.querySelector('.dirv'))return;const S={};
+ /* On compare l'énergie du son entre deux regards : même une parole très brève se voit */
+ const bruit=async(o,src,type)=>{if(src)try{(await src.getStats()).forEach(x=>{if(x.type!==type||x.kind!=='audio'||!(x.totalSamplesDuration>=0))return;const e=x.totalAudioEnergy||0,d=x.totalSamplesDuration,l=o.nrj;o.nrj=[e,d];if(l&&d>l[1]&&Math.sqrt(Math.max(0,e-l[0])/(d-l[1]))>.01)o.par=1;else o.par=0})}catch(e){}return o.par};
+ await Promise.all(Object.keys(C.J).map(async u=>{if(await bruit(C.J[u],C.J[u].r,'inbound-rtp'))S[u]=1}));const P=C.P;if(P&&!P.mi&&P.tr&&await bruit(P,P.tr.sender,'media-source'))S[dirMoi()]=1;if(!dirReal()&&C.V[0])S[C.V[Math.floor(Date.now()/4000)%C.V.length].u]=Date.now()%4000<3000?1:0;
  const now=Date.now();document.querySelectorAll('.dirv[data-u]').forEach(e=>{if(S[e.dataset.u])e._p=now;e.classList.toggle('on',now-(e._p||0)<700)})}
 function dirEntre(o,h){dirQuit();dirC={id:o.id,c:chCode(),o,h,J:{},V:[],M:[],P:null,p:h||o.par.includes(dirMoi())&&dirReal(),m:0};try{reStop();voStop();if(voR)voJette()}catch(e){}dirOuvreSon();dirC.i=setInterval(dirSuit,dirReal()?5000:2500);dirC.r=setInterval(dirAnneau,250);dirSuit();
  const m=navigator.mediaSession;if(m&&window.MediaMetadata)try{m.metadata=new MediaMetadata({title:o.t,artist:o.by,album:MARQUE.a+' '+MARQUE.b})}catch(e){}}
