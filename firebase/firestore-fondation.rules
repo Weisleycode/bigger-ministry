@@ -49,7 +49,11 @@ service cloud.firestore {
     function inMin(c) { return isMember(c) && request.auth.uid in aclDoc(c).get('min', []); }
     function inMr(c) { return isMember(c)
       && (request.auth.uid in aclDoc(c).get('min', []) || request.auth.uid in aclDoc(c).get('mr', [])); }
-    function aclMoi(c) { return !(request.auth.uid in request.resource.data.mp) || church(c).owner == request.auth.uid || isMpS(c); }
+    // La liste des ministres principaux : seuls le créateur de l'espace et un ministre principal la changent. L'équipe tient le reste.
+    function aclMoi(c) {
+      return church(c).owner == request.auth.uid || isMpS(c)
+        || request.resource.data.mp == (resource == null ? [] : resource.data.get('mp', []));
+    }
     function validAcl() {
       return request.resource.data.keys().hasOnly(['min', 'mr', 'mp', 'by', 'at'])
         && request.resource.data.min is list && request.resource.data.min.size() <= 300
@@ -153,7 +157,9 @@ service cloud.firestore {
         && request.resource.data.r is list && request.resource.data.r.size() <= 4
         && request.resource.data.r.hasOnly(['mp', 'ps', 'as', 'ad'])
         && request.resource.data.by == request.auth.uid && request.resource.data.at is int
-        && (isMember(c) && (mpOf(c) || (isStaff(c) && uid == request.auth.uid)));
+        && (isMember(c) && (mpOf(c) || (isStaff(c) && uid == request.auth.uid
+          // Une personne de l'équipe ne se dit pas ministre principal elle-même ; le créateur de l'espace, oui.
+          && (!('mp' in request.resource.data.r) || church(c).owner == request.auth.uid))));
       allow delete: if isMember(c) && (mpOf(c) || church(c).owner == request.auth.uid || uid == request.auth.uid);
     }
 
@@ -288,9 +294,15 @@ service cloud.firestore {
     // Historique : ajout seul, jamais modifié ni effacé.
     match /org/{s}/hist/{id} {
       allow read: if isFather(s) || hasAny(s, ['mp', 'admin']) || resource.data.get('who', '') == request.auth.uid;
-      // Un membre n'écrit que sur lui-même ; un responsable, que sur son service (k).
-      allow create: if stamp() && request.resource.data.nature is string
-        && (inOrg(s) || (isMember(s) && (request.resource.data.get('who', '') == request.auth.uid || isResp(s, request.resource.data.get('k', '')))));
+      // Un membre n'écrit que sur lui-même, et la ligne le dit (src « moi ») ; un responsable, que sur son service (k).
+      // Une ligne d'histoire ne donne aucun droit : pour l'afficher, dire toujours qui l'a écrite (by).
+      allow create: if stamp()
+        && request.resource.data.keys().hasOnly(['nature', 'txt', 'who', 'k', 'by', 'at', 'src'])
+        && request.resource.data.nature in ['place', 'proposition', 'retrait', 'consécration', 'direction']
+        && request.resource.data.get('txt', '') is string && request.resource.data.get('txt', '').size() < 600
+        && (inOrg(s) || (isMember(s) && (isResp(s, request.resource.data.get('k', ''))
+          || (request.resource.data.get('who', '') == request.auth.uid && request.resource.data.get('src', '') == 'moi'
+            && request.resource.data.nature in ['place', 'retrait', 'consécration']))));
       allow update, delete: if false;
     }
 

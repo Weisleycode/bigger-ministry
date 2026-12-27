@@ -21,7 +21,10 @@ async function envPart(){if(envBusy||!prReal()||!dmOn())return;envBusy=1;let ch=
   try{await feedJoin();await fsReq('PATCH',svPath(t.u,x.id)+'?currentDocument.exists=false',gmF({json:JSON.stringify({en:x.k,w:x.w,ti:x.ti,d:x.d||'',h:x.h||'',n:dmMe()}),at:Date.now(),uid:myUid(),st:'env'}));t.ok=1;ch=1}
   catch(e){if(e.code===409||/ALREADY_EXISTS/.test(String(e&&e.message))){t.ok=1;ch=1}else if(dmDenied(e)){t.ok=-1;ch=1}}}}finally{envBusy=0}if(ch)save()}
 async function envEnv(k,L,o){const x={id:'en'+envNow(),k,ti:envS(o.ti,160),w:envS(o.w,3500),d:o.d||'',h:o.h||'',ref:o.ref||'',at:Date.now(),c:chCode(),to:L.map(u=>({u,n:envNm(u),ok:0}))};S.envSor=[x,...envOut()].slice(0,80);save();await envPart();envRe();return x.to.some(t=>t.ok===1)?1:x.to.every(t=>t.ok===-1)?-1:0}
-const envDit=(L,p,non)=>toast(p===1?'Envoyé à '+envNms(L)+'.':p===0?'Pas encore parti : cela partira dès que le réseau revient.':non||'Le serveur a refusé cet envoi. C’est gardé sur votre appareil.');
+/* On ne nomme que ceux qui ont vraiment reçu ; les autres sont nommés aussi, avec ce qui les attend */
+function envDit(L,p,non){const x=envOut().find(y=>y.to.length===L.length&&y.to.every((t,i)=>t.u===L[i])),N=k=>x?x.to.filter(t=>t.ok===k).map(t=>t.u):[],at=N(0),re=N(-1);
+ if(p===1)return toast('Envoyé à '+envNms(N(1))+'.'+(at.length?' Pas encore parti chez '+envNms(at)+' : cela partira dès que le réseau revient.':'')+(re.length?' Le serveur a refusé l’envoi à '+envNms(re)+' : prévenez de vive voix.':''));
+ toast(p===0?'Pas encore parti : cela partira dès que le réseau revient.':non||'Le serveur a refusé cet envoi. C’est gardé sur votre appareil.')}
 /* Remplace un ancien message « envoyé » : l'action se fait, puis le vrai résultat est dit */
 function envSur(k,re,f){const g=A[k];if(!g)return;A[k]=function(){if(!prReal())return g.apply(this,arguments);const t0=toast;let L=[],r;toast=m=>{L.push(m)};try{r=g.apply(this,arguments)}finally{toast=t0}
  L.forEach(m=>{if(!re.test(m))return toast(m);const t=typeof f==='function'?f(m,arguments[0]):f;if(t&&t.then)t.catch(()=>toast('Gardé sur votre appareil. Pas encore envoyé.'));else if(t)toast(t)});return r}}

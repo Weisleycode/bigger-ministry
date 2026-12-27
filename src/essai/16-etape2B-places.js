@@ -93,7 +93,7 @@ async function placesPull(force){if(!(ME&&ME.real)||!shareOn()||!realMember()||!
   try{await propPull()}catch(e){}
  }catch(e){if(S.placesOn){S.placesOn=false;save()}}finally{plBusy=0}}
 async function plWrite(o){const c=chCode();const d=Object.assign({},o,{by:myUid(),at:Date.now()});await fsReq('PATCH','org/'+encodeURIComponent(c)+'/place/'+encodeURIComponent(o.k+'__'+o.u),fsDoc(d));S.places=S.places||{};S.places[o.k+'__'+o.u]=d;save();return d}
-async function plHist(nature,txt,who,k){try{const c=chCode();const id='h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await fsReq('PATCH','org/'+encodeURIComponent(c)+'/hist/'+id+'?currentDocument.exists=false',fsDoc({nature,txt,who:who||'',k:k||'',by:myUid(),at:Date.now()}))}catch(e){}}
+async function plHist(nature,txt,who,k){try{const c=chCode();const id='h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await fsReq('PATCH','org/'+encodeURIComponent(c)+'/hist/'+id+'?currentDocument.exists=false',fsDoc({nature,txt:String(txt||'').slice(0,590),who:who||'',k:k||'',by:myUid(),at:Date.now(),...(who&&who===myUid()?{src:'moi'}:{})}))}catch(e){}}
 /* Avec le serveur : la place vient seulement du document « place », pas de ce que chacun déclare */
 /* Qui répond : équipier et adjoint = le responsable du service ; responsable = le ministre principal.
    Si le service n'a pas encore de responsable, le ministre principal répond à sa place. */

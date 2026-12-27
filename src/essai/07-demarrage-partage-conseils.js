@@ -15,7 +15,7 @@ document.addEventListener('touchend',e=>{if(!edge)return;const t=e.changedTouche
 try{if('serviceWorker' in navigator&&window.top===window&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 /* ---------- démarrage ---------- */
 const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))ui.tab=h;
-window.addEventListener('hashchange',()=>{const hm=location.hash.match(/^#v(\d+)$/);const hd=hm?+hm[1]:0;if(hd<(ui.hdepth||0)){var yy=0;while(ui.stack.length>hd){yy=popNav(true)}ui.modal=null;render();scrollTo(0,yy||0);return}if(hm){return}const k=location.hash.slice(1);if(TABS.some(t=>t[0]===k)&&k!==ui.tab){ui.tab=k;ui.view=null;render()}});
+window.addEventListener('hashchange',()=>{const hm=location.hash.match(/^#v(\d+)$/);const hd=hm?+hm[1]:0;if(hd<(ui.hdepth||0)){if(rtFen()){rtFerme();try{location.hash='v'+ui.hdepth}catch(e){}return}var yy=0;while(ui.stack.length>hd){yy=popNav(true)}ui.modal=null;render();scrollTo(0,yy||0);return}if(hm){return}const k=location.hash.slice(1);if(TABS.some(t=>t[0]===k)&&k!==ui.tab){ui.tab=k;ui.view=null;render()}});
 
 // ===== v31 : partage réel entre testeurs dans « Mon église » (annonces, nouvelles, sondages, votes, prières, mots) =====
 function shareOn(){return CLOUD_OK&&signedIn()}
@@ -110,7 +110,7 @@ function vAdmPlus(){applyDepts();const c=churchCfg();const AC=(S.accessCases||[]
  <label class="f">Nom de l’église</label><input id="ch_n" value="${esc(S.profile.eglise||'')}">
  <label class="f">Logo</label><div class="row2">${c.logo?churchLogo(56):'<span class="small">Pas encore de logo.</span>'}<input type="file" id="ch_l" accept="image/*" style="flex:1">${c.logo?'<button class="btn3 mini" data-a="chLogoRm">Retirer</button>':''}</div>
  <label class="f">Horaires des cultes</label>${c.cultes.map((x,i)=>`<div class="sl"><span style="flex:1"><b>${esc(x.j)} ${esc(hh(x.h))}</b> · ${esc(x.n)}</span><button class="btn3 danger mini" data-a="cuRm" data-k="${i}" aria-label="Retirer ce culte">✕</button></div>`).join('')||'<div class="muted">Aucun horaire.</div>'}
- <div class="grid2" style="margin-top:6px"><select id="cu_j">${JOURS.map(j=>`<option>${j}</option>`).join('')}</select><input id="cu_h" type="time" value="10:00"></div><div class="row2" style="margin-top:6px"><input id="cu_n" placeholder="Ex. Culte de célébration, prière du matin…" style="flex:1"><button class="btn2 mini" data-a="cuAdd">Ajouter</button></div>
+ <div class="grid2" style="margin-top:6px"><select id="cu_j" aria-label="Jour du culte">${JOURS.map(j=>`<option>${j}</option>`).join('')}</select><input id="cu_h" aria-label="Heure du culte" type="time" value="10:00"></div><div class="row2" style="margin-top:6px"><input id="cu_n" placeholder="Ex. Culte de célébration, prière du matin…" style="flex:1"><button class="btn2 mini" data-a="cuAdd">Ajouter</button></div>
  <label class="f" for="ch_a">Adresse de l’église</label><div class="row2" style="flex-wrap:wrap"><input id="ch_a" value="${esc(c.adresse||'')}" placeholder="Rue, ville" autocomplete="off" style="flex:1 1 100%"><button class="btn2 mini" data-a="chAdr">Enregistrer l’adresse</button></div>
  <div class="row2" style="margin-top:10px"><button data-a="chSave">Enregistrer le nom et le logo</button><button class="btn2" data-a="cpOpen">Voir mon église ›</button></div></section>
  <section class="card"><h2>Départements et services</h2><div class="small">Créer ou renommer. Qui dirige quoi reste une décision du pasteur : vous l’enregistrez.</div>${DK.map(k=>`<div class="sl"><span style="flex:1">${esc(DEPTS[k])}${S.deptX&&S.deptX[k]&&S.deptX[k].svc?' <span class="small">(service)</span>':''}${DEPTNOTE[k]?`<span class="small" style="display:block">${esc(DEPTNOTE[k])}</span>`:''}</span><button class="btn3 mini" data-a="dpEd" data-k="${k}">Renommer</button></div>`).join('')}
@@ -268,7 +268,7 @@ A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le mot
 
 // ===== Mise à jour automatique : la page compare sa version à celle du site (version.json), toutes les 20 s et à chaque retour. =====
 // Le numéro vient de essai/sw.js ; outils/assembler.js le recopie ici et dans essai/version.json. Ne pas le changer à la main.
-const APPV='v162';
+const APPV='v163';
 /* Jamais pendant un vocal, ni si quelque chose est commencé dans un champ : la barre propose alors la mise à jour */
 function updPris(){try{if(voR)return true}catch(e){}return [...document.querySelectorAll('main textarea,main input:not([type]),main input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)}
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto;font-size:16px';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}
