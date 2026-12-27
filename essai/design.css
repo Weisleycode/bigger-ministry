@@ -1691,3 +1691,5 @@ html[data-ds][data-ds] #main section.card.n2one .small{white-space:normal;-webki
 @media (max-width:379px){html[data-ds][data-ds][data-ds] .n2grid .n2eb{letter-spacing:0;font-size:13.5px;padding-left:9px;padding-right:9px;white-space:nowrap;max-width:calc(100% - 20px)}}
 html[data-ds][data-ds] #main>.rgtr{column-span:all;grid-column:1/-1;margin:18px 0 0}html[data-ds][data-ds] #main>section.card:has([data-f^="give:"]) .small{-webkit-line-clamp:unset;display:block}
 html[data-ds][data-ds] .bdr .bdk{font-size:16px;font-weight:600}html[data-ds][data-ds] .bdr .bdn{font:600 44px/1.15 var(--serif,Fraunces),serif;margin:2px 0}html[data-ds][data-ds] .bdr.neg .bdn{color:var(--warn)}html[data-ds][data-ds] .bdr .bdn~.rrow:first-of-type{margin-top:12px}
+/* Mes passages gardés */
+.dgp{padding:14px 0;border-top:1px solid var(--line)}.dgp:first-of-type{border-top:0;padding-top:4px}.dgp b{display:block;font-size:17px;overflow-wrap:anywhere}.dgp>span{display:block;font-size:14px;opacity:.75;margin-top:2px}.dgbs{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}

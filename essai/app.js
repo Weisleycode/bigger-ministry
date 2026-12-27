@@ -2541,7 +2541,7 @@ A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le mot
 
 // ===== Mise à jour automatique : la page compare sa version à celle du site (version.json), toutes les 20 s et à chaque retour. =====
 // Le numéro vient de essai/sw.js ; outils/assembler.js le recopie ici et dans essai/version.json. Ne pas le changer à la main.
-const APPV='v165';
+const APPV='v166';
 /* Jamais pendant un vocal, ni si quelque chose est commencé dans un champ : la barre propose alors la mise à jour */
 function updPris(){try{if(voR)return true}catch(e){}return [...document.querySelectorAll('main textarea,main input:not([type]),main input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)}
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto;font-size:16px';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}
@@ -7157,7 +7157,7 @@ let quT0=0;
 async function quLire(){if(Date.now()-quT0<50000&&S.qui)return;try{const M={};let tok='';for(let i=0;i<3;i++){const j=await fsReq('GET','pub/'+chCode()+'/qui?pageSize=300'+(tok?'&pageToken='+encodeURIComponent(tok):''));((j&&j.documents)||[]).forEach(d=>{const o={};Object.entries(d.fields||{}).forEach(([k,v])=>o[k]=fsV(v));M[d.name.split('/').pop()]={n:o.n||'',r:(o.r||[]).filter(r=>QU.includes(r))}});tok=j&&j.nextPageToken;if(!tok)break}S.qui=M;quT0=Date.now()}catch(e){S.qui=S.qui||{}}}
 /* Je m'inscris moi-même, avec la charge que l'église m'a donnée ; le serveur refuse si ce n'est pas le cas */
 let quRef='';
-async function quMoi(){if(!(ME&&ME.real)||!shareOn()||!realMember()||!chCode())return;const R=[ui.role,ME.role,...(ME.roles||[]),...accRoles()],r=[iAmMp()?'mp':'',R.includes('pasteur')||R.includes('ministre')?'ps':'',R.includes('assistant')?'as':'',isAdm()||R.includes('admin')?'ad':''].filter(Boolean),u=myUid(),n=String((ME.prenom?dmMe():actorName()||meFull())||'').slice(0,110),v=(S.qui||{})[u];
+async function quMoi(){if(!(ME&&ME.real)||!shareOn()||!realMember()||!chCode())return;const R=[ui.role,ME.role,...(ME.roles||[]),...accRoles()],r=[iAmMp()||dvMpDit()&&!dvMpL().length?'mp':'',R.includes('pasteur')||R.includes('ministre')?'ps':'',R.includes('assistant')?'as':'',isAdm()||R.includes('admin')?'ad':''].filter(Boolean),u=myUid(),n=String((ME.prenom?dmMe():actorName()||meFull())||'').slice(0,110),v=(S.qui||{})[u];
  const js=JSON.stringify([n,r]);if(js===JSON.stringify([(v||{}).n||'',(v||{}).r||[]])||(!r.length&&!v)||quRef===js)return;
  try{await feedJoin();if(r.length)await fsReq('PATCH','pub/'+chCode()+'/qui/'+u,fsDoc({n,r,by:u,at:Date.now()}));else await fsReq('DELETE','pub/'+chCode()+'/qui/'+u);S.qui=S.qui||{};if(r.length)S.qui[u]={n,r};else delete S.qui[u]}catch(e){if(e.code===403)quRef=js}}
 {const f=feedList;feedList=async function(){const L=await f();if(!(ME&&ME.real))return L;await quLire();await quMoi();try{await memberSync()}catch(e){}return quFiltre(L)}}
@@ -8959,6 +8959,143 @@ const chIci=k=>{const v=ui.inEsp;return !v||v.k!=='moi'&&!(DEPTS[v.r]&&v.r!==k)&
   const r=v.r;v.r='';try{return f.call(this,v,t)}finally{v.r=r}}return f.apply(this,arguments)}}
 /* La gouvernance se tient chez ceux qui en ont la charge */
 {const f=menuSheet;menuSheet=function(){const h=f();return rgGere()||govCan()?h:h.replace(/<button class="mtile" data-a="menuGo" data-k="gov">(?:(?!<\/button>)[\s\S])*<\/button>/,'')}}
+/* ============ LES DROITS SUIVENT LES NOMINATIONS ============
+   Une place donnée, changée, suspendue ou terminée ouvre et ferme les espaces toute seule, sans rouvrir l'application.
+   Rien n'est cru sur parole : les places viennent de org/{c}/place, les ministres de pub/{c}/acl/aud, l'accès de events/join_{uid}. */
+const dvReel=()=>!!(ME&&ME.real),dvSus=()=>dvReel()&&!!S.account&&S.account.status==='suspendu';
+const dvMpL=()=>((S.acl||{}).mp)||[],dvMpDit=()=>accRoles().some(r=>MPK.includes(r));
+/* Ministre principal : la liste du serveur d'abord. Sans liste, la personne qui a ouvert l'espace, ou celle que le serveur a inscrite. */
+iAmMp=function(){if(!dvReel()||dvSus())return false;const L=dvMpL(),u=myUid();if(L.length)return L.includes(u);return dvMpDit()&&(!!(S.account||{}).creator||quR(u).includes('mp'))};
+/* Suspendue, la personne garde ses places en mémoire, sans pouvoir s'en servir */
+{const f=mySvc;mySvc=function(){return dvSus()?[]:f()}}
+{const f=plA;plA=function(u,k){return dvSus()&&u===myUid()?null:f(u,k)}}
+/* Les casquettes d'une vraie personne, recalculées à chaque changement ; ce qui est enregistré dans son compte ne bouge pas */
+plEsp=function(){if(!dvReel())return;const me=myUid(),SV=Object.values(SRVMAP),o=ME._or||{role:ME.role,roles:ME.roles};let F=(o.roles||[o.role]).slice();const P=Object.values(S.places||{}).filter(p=>p.u===me);
+ if(dvSus())F=['membre'];
+ else{if(placeOn()){const veut=P.filter(p=>p.st==='active'&&LRANK[p.l]>=LRANK.adj).map(p=>p.k==='finances'?'tresorier':p.k).filter(k=>SV.includes(k)),fini=P.filter(p=>p.st==='ended').map(p=>p.k==='finances'?'tresorier':p.k);
+   F=F.filter(r=>!SV.includes(r)||veut.includes(r)||iAmMp()&&!fini.includes(r));veut.forEach(k=>{if(!F.includes(k))F.push(k)})}
+  else (ME.parPlace||[]).forEach(k=>{if(!F.includes(k))F.push(k)});
+  if(S.acl){const m=[...(S.acl.min||[]),...dvMpL()].includes(me);if(m){S.dvMin=1;if(!F.includes('pasteur'))F.unshift('pasteur')}else if(S.dvMin)F=F.filter(r=>r!=='pasteur')}}
+ F=[...new Set(F)];if(F.length>1)F=F.filter(r=>r!=='membre');if(!F.length)F=['membre'];
+ const A0=ME.roles||[ME.role],def=(k,v)=>Object.defineProperty(ME,k,{value:v,enumerable:false,configurable:true});def('_or',o);def('parPlace',F.filter(r=>SV.includes(r)));
+ def('toJSON',function(){const x=Object.assign({},this);x.role=o.role;if(o.roles)x.roles=o.roles;else delete x.roles;return x});
+ if(F.length===A0.length&&F.every(r=>A0.includes(r)))return;
+ ME.role=F.includes(ME.role)?ME.role:F[0];if(F.length>1)ME.roles=F;else delete ME.roles;dvPlace()};
+/* La page ouverte n'est plus à cette personne : retour à l'Accueil */
+function dvPlace(){const R=ME.roles||[ME.role],v=ui.view;let hors=false;if(ui.homeR&&!R.includes(ui.homeR[0]))ui.homeR=null;if(!R.includes(ui.role)){ui.role=ME.role;hors=!!(v&&(v.type==='dsEsp'||v.type==='eq'||v.type==='treso'))}
+ if(v&&v.type==='dsEsp'&&v.r&&!R.includes(v.r)||v&&v.type==='mdept'&&v.k&&!deptAvail().includes(v.k)||hors){ui.view=null;ui.tab='jour'}
+ if(!ui.modal&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))render()}
+/* Dire ce qui a changé, une fois, avec des mots simples */
+const dvNm=k=>k==='pasteur'?'Mon ministère':k==='admin'?'Administration':k==='assistant'?'Assistance':k==='tresorier'||k==='finances'?'Trésorerie':RSH[k]||DEPTS[k]||k;
+function dvEtat(){const o={};(ME.roles||[ME.role]).forEach(r=>{if(r!=='membre'&&!DEPTS[r])o[r]='oui'});if(!dvSus())mySvc().forEach(x=>{if(DEPTS[x.k]&&x.k!=='finances')o[x.k]=x.l||'equipe'});return o}
+function dvDire(){if(!dvReel()||!placeOn()&&!dvSus())return;const n=dvEtat(),v=S.dvVu,j=JSON.stringify(n);if(v&&JSON.stringify(v)===j)return;S.dvVu=n;save();if(!v||dvSus())return;const M=[];
+ Object.keys(n).forEach(k=>{if(!v[k])M.push('Votre espace «\u00a0'+dvNm(k)+'\u00a0» est ouvert.');else if(v[k]!==n[k])M.push(dvNm(k)+' : vous êtes maintenant '+svLv[n[k]]+'.')});Object.keys(v).forEach(k=>{if(!n[k])M.push('Votre espace «\u00a0'+dvNm(k)+'\u00a0» est fermé.')});if(M.length)toast(M.slice(0,3).join(' '))}
+{const f=placesPull;placesPull=async function(){const r=await f.apply(this,arguments);try{plEsp();dvDire()}catch(e){}return r}}
+/* Une vérification légère : seulement ce qui concerne cette personne. Le reste n'est relu que si quelque chose a changé. */
+let dvB=0,dvT=0;
+async function dvSuivi(force){if(!dvReel()||!shareOn()||!chCode()||dvB||!force&&Date.now()-dvT<20000)return;dvB=1;dvT=Date.now();try{
+  const s0=(S.account||{}).status;if(s0==='en attente')await joinCheck();else if(!(S.account||{}).creator)await suspCheck();if(s0!==(S.account||{}).status){plEsp();dvPlace()}
+  if(!realMember())return;const me=myUid(),a0=JSON.stringify(S.acl||0);await aclLoad();if(a0!==JSON.stringify(S.acl||0)){save();plEsp();dvPlace()}
+  if(S.placesOn){const j=await fsReq('POST','org/'+encodeURIComponent(chCode())+':runQuery',{structuredQuery:{from:[{collectionId:'place'}],where:{fieldFilter:{field:{fieldPath:'u'},op:'EQUAL',value:{stringValue:me}}},limit:40}});
+   const sg=L=>L.map(p=>[p.k,p.l,p.st,p.src].join()).sort().join('|'),N=(Array.isArray(j)?j:[]).filter(x=>x.document).map(x=>{const o={};Object.entries(x.document.fields||{}).forEach(([k,z])=>o[k]=fsV(z));return o});
+   if(sg(N)!==sg(Object.values(S.places||{}).filter(p=>p.u===me)))await placesPull(true)}else await placesPull();
+  await dvTient();await dvOuvre();plEsp();dvDire()}catch(e){}finally{dvB=0}}
+setInterval(()=>{if(document.visibilityState==='visible')dvSuivi()},45000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')dvSuivi()});addEventListener('online',()=>dvSuivi());setTimeout(()=>dvSuivi(true),6000);
+/* Administrateur nommé ou retiré : tout de suite, sans recharger la page */
+admApplyMe=function(on){if(!dvReel())return;const o=ME._or||{role:ME.role,roles:ME.roles};let R=(o.roles||[o.role]).slice();if(on===R.includes('admin')||!on&&(S.account||{}).creator)return;
+ R=on?[...R,'admin']:R.filter(r=>r!=='admin');if(R.length>1)R=R.filter(r=>r!=='membre');if(!R.length)R=['membre'];const n={role:R[0],roles:R.length>1?R:undefined};Object.defineProperty(ME,'_or',{value:n,enumerable:false,configurable:true});
+ try{const P=JSON.parse(localStorage.getItem('bm-real')||'null');if(P){P.role=n.role;if(n.roles)P.roles=n.roles;else delete P.roles;localStorage.setItem('bm-real',JSON.stringify(P))}}catch(e){}plEsp();dvDire();save()};
+/* ---------- Tenir la liste : accueillir un ministre l'y inscrit, suspendre ferme aussi l'accès de l'équipe ---------- */
+async function dvListe(fn){await aclLoad();const me=myUid(),a=S.acl,o=a?{min:a.min.slice(),mr:a.mr.slice(),mp:a.mp.slice()}:{min:Object.keys(S.qui||{}).filter(u=>quA(u,'mp','ps')),mr:[],mp:Object.keys(S.qui||{}).filter(u=>quR(u).includes('mp'))};
+ if(!a){if(isMinistreC()&&!o.min.includes(me))o.min.push(me);if(dvMpDit()&&!o.mp.includes(me))o.mp.push(me)}const av=JSON.stringify(o);fn(o);if(a&&av===JSON.stringify(o))return;const L=v=>({arrayValue:{values:[...new Set(v)].map(s=>({stringValue:s}))}});
+ await fsReq('PATCH','pub/'+chCode()+'/acl/aud',{fields:{min:L(o.min),mr:L(o.mr),mp:L(o.mp.slice(0,10)),by:{stringValue:me},at:{integerValue:String(Date.now())}}});S.acl={...o,by:me,at:Date.now()};ui.aclD=null;save()}
+{const f=realAccept;realAccept=function(x){const r=f.apply(this,arguments);const t=String((x||{}).role||''),mp=/(^|, )(Ministre principal|Co-ministre principal|Co-fondateur|Fondateur)/.test(t),mi=mp||/(^|, )(Ministre consacré|Ancien berger)/.test(t);
+ if(dvReel()&&x&&x.uid&&mi&&((S.account||{}).creator||iAmMp()))dvListe(o=>{if(!o.min.includes(x.uid))o.min.push(x.uid);o.mr=o.mr.filter(u=>u!==x.uid);if(mp&&!o.mp.includes(x.uid))o.mp.push(x.uid)}).then(()=>dvTient(true)).catch(()=>toast(x.name+' est accueilli(e). La liste des ministres n’a pas pu être mise à jour : Gouvernance, puis « Qui reçoit les annonces réservées ».'));return r}}
+async function dvEquipe(u,remet){const g=await churchGet();if(!g||g.denied||g.owner!==myUid()||u===g.owner)return;const us=g.staffUids||[],dedans=us.includes(u);if(!remet&&dedans){const m=((S.joinReqs||[]).find(x=>x.uid===u)||{}).email||'';(S.dvStaff||(S.dvStaff={}))[u]=m;save();await churchSave((g.staff||[]).filter(e=>e!==m),false,us.filter(x=>x!==u))}
+ else if(remet&&(S.dvStaff||{})[u]!==undefined){const m=S.dvStaff[u];await churchSave(m?[...new Set([...(g.staff||[]),m])]:g.staff||[],false,[...us,u]);delete S.dvStaff[u];save()}}
+{const f=A.memSuspOk;A.memSuspOk=function(){const u=(ui.modal||{}).uid;const r=f.apply(this,arguments);if(u&&(S.revoked||{})[u])dvEquipe(u).catch(()=>toast('L’accès d’équipe reste à retirer : réessayez.'));return r}}
+{const f=A.memBack;A.memBack=function(el){const u=el.dataset.k;const r=f.apply(this,arguments);dvEquipe(u,1).catch(()=>{});return r}}
+/* ---------- Avant l'arrivée du ministre principal ----------
+   La personne qui a ouvert l'espace reçoit les services qu'elle a demandés, jamais la trésorerie. À son arrivée, le ministre principal reçoit la charge et confirme. */
+const dvMpAbs=()=>!dvMpL().length&&!Object.keys(S.qui||{}).some(u=>quR(u).includes('mp'));
+const dvRole=async u=>{const j=await fsReq('GET','org/'+encodeURIComponent(chCode())+'/roles/'+encodeURIComponent(u)).catch(()=>null);const o={};Object.entries((j&&j.fields)||{}).forEach(([k,z])=>o[k]=fsV(z));return o};
+const dvRoleW=(u,f,st)=>fsReq('PATCH','org/'+encodeURIComponent(chCode())+'/roles/'+encodeURIComponent(u),fsDoc({f,state:st||'active',by:myUid(),at:Date.now()}));
+let dvTs='';
+async function dvOuvre(){const a=S.account||{};if(!a.creator||iAmMp()||dvSus()||!placeOn()||!S.acl&&!S.qui||!dvMpAbs())return;const L=myPend().filter(x=>DEPTS[x.k]&&!['finances','tresorier'].includes(x.k)&&!((S.places||{})[x.k+'__'+myUid()]||{}).motif);if(!L.length)return;
+ const c=encodeURIComponent(chCode()),me=myUid(),g=await churchGet();if(!g||g.owner!==me)return;let r=await dvRole(me);
+ if(!r.f){const o=await fsReq('GET','org/'+c).catch(e=>e.code===403?null:'x');if(o==='x')return;if(!o)await fsReq('PATCH','org/'+c+'?currentDocument.exists=false',fsDoc({owner:me,model:({A:'A',B:'B',C:'C'})[(govS().m||'').toUpperCase()]||'B',name:S.profile.eglise||''})).catch(()=>{});await dvRoleW(me,['mp','admin']);r=await dvRole(me)}
+ if(r.state!=='active'||!(r.f||[]).includes('mp'))return;
+ for(const x of L){await plWrite({k:x.k,u:me,l:x.l,st:'active',src:'attente',n:meFull()});plHist('place','Ouvert en attendant le ministre principal : '+meFull()+' · '+LVLN[x.l]+' · '+DEPTS[x.k],me,x.k)}await placesPull(true)}
+/* La charge sur le serveur suit la liste, si la liste a été tenue par qui en a le droit */
+async function dvTient(force){const a=S.account||{};if(!dvReel()||!dvMpL().length||!(a.creator||iAmMp()))return;const me=myUid(),k=JSON.stringify(dvMpL());if(!force&&dvTs===k)return;const moi=await dvRole(me);if(moi.state!=='active'||!(moi.f||[]).includes('mp')){dvTs=k;return}
+ const g=a.creator?await churchGet():null,by=S.acl.by;if(!(by===me||g&&g.owner===by||((await dvRole(by)).f||[]).includes('mp')))return;
+ for(const u of dvMpL())if(u!==me){const r=await dvRole(u);if(r.state!=='active'||!(r.f||[]).includes('mp'))await dvRoleW(u,[...new Set([...(r.state==='active'?r.f||[]:[]),'mp'])])}
+ const T1=await fsReq('GET','org/'+encodeURIComponent(chCode())+'/roles?pageSize=100').catch(()=>null);for(const d of (T1&&T1.documents)||[]){const u=d.name.split('/').pop(),f=fsV(d.fields.f)||[];if(u!==me&&fsV(d.fields.state)==='active'&&f.includes('mp')&&!dvMpL().includes(u)){const n=f.filter(x=>x!=='mp');await dvRoleW(u,n,n.length?'active':'ended')}}
+ if(!dvMpL().includes(me)){const n=(moi.f||[]).filter(x=>x!=='mp');await dvRoleW(me,n,n.length?'active':'ended')}dvTs=k}
+{const f=A.aclSave;A.aclSave=async function(){const r=await f.apply(this,arguments);try{await dvTient(true);plEsp()}catch(e){}return r}}
+DS_TODAY.unshift(['dvConf','Des services ouverts sont à confirmer',1]);
+const dvAtt=()=>Object.values(S.places||{}).filter(p=>p.st==='active'&&p.src==='attente');
+function dvCard(){if(!dvReel()||!placeOn())return '';const me=myUid(),L=dvAtt();if(iAmMp()){const O=L.filter(p=>p.u!==me);if(!O.length)return '';
+  return `<section class="card" id="dvConf" data-noclip="1"><h2>Ouvert avant votre arrivée</h2><div class="small">Ces services ont été ouverts pour que le travail commence. À vous de confirmer.</div>${O.map(p=>`<div class="pn" style="margin-top:10px"><div><b>${esc(p.n||'')}</b></div><div class="small">${esc(LVLN[p.l])} · ${esc(DEPTS[p.k])}</div><div class="row2" style="margin-top:8px"><button data-a="dvOk" data-u="${esc(p.u)}" data-k="${esc(p.k)}">Confirmer</button><button class="btn2" data-a="retOpen" data-k="${esc(p.k)}" data-u="${esc(p.u)}" data-n="${esc(p.n||'')}" data-l="${esc(p.l)}" data-s="place">Mettre fin</button></div></div>`).join('')}</section>`}
+ const M=L.filter(p=>p.u===me);return M.length?`<section class="card" id="dvConf" data-noclip="1"><h2>En attendant le ministre principal</h2><div class="small">${esc(mtAnd(M.map(p=>DEPTS[p.k])))} : ouvert pour vous dès maintenant. Le ministre principal confirmera à son arrivée.</div></section>`:''}
+A.dvOk=async el=>{const d=el.dataset,p=(S.places||{})[d.k+'__'+d.u];if(!p||!iAmMp())return;try{await plWrite({k:p.k,u:p.u,l:p.l,st:'active',src:'confirmation',n:p.n||''});plHist('place','Place confirmée : '+(p.n||'')+' · '+LVLN[p.l]+' · '+DEPTS[p.k],p.u,p.k);render();toast('Confirmé : '+(p.n||'')+', '+DEPTS[p.k])}catch(e){toast('Le serveur a refusé. Réessayez dans un instant.')}};
+{const f=fnInsert;fnInsert=function(){f.apply(this,arguments);const m=document.getElementById('main'),v=ui.view;if(!m||m.querySelector('#dvConf')||!(!v&&ui.tab==='jour'&&iAmMp()||v&&(v.type==='gov'&&iAmMp()||v.type==='hats'&&!v.serv)))return;const h=dvCard();if(!h)return;const p=!v&&m.querySelector('.pins');if(p)p.insertAdjacentHTML('afterend',h);else m.insertAdjacentHTML('afterbegin',h)}}
+setTimeout(()=>{try{plEsp()}catch(e){}},0);
+/* ============ LE DIRECT N'EST PLUS PERDU ============
+   La voix de la personne qui parle est gardée sur son propre appareil, morceau par morceau, dès la première seconde : une page fermée ou une coupure n'efface rien.
+   Chacun garde seulement sa voix, jamais celle des autres. À la fin, un culte ou un enseignement va dans ses Prédications, où personne d'autre ne l'entend avant le partage. */
+const DGMAX=56e6,DGJ=14*864e5;let dgDb=null,dgR=null,dgL=[],dgE='',dgLu=0;
+const dgO=()=>dgDb||(dgDb=new Promise((ok,non)=>{const r=indexedDB.open('bm-essai-direct',1);r.onupgradeneeded=()=>{r.result.createObjectStore('m',{keyPath:'id'});r.result.createObjectStore('c')};r.onsuccess=()=>ok(r.result);r.onerror=()=>{dgDb=null;non(r.error)}}));
+const dgT=async(s,w,f)=>{const d=await dgO();return new Promise((ok,non)=>{const t=d.transaction(s,w?'readwrite':'readonly'),r=f(t.objectStore(s));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>non(t.error)})};
+const dgMeta=m=>dgT('m',1,o=>o.put(m)),dgZone=id=>IDBKeyRange.bound(id+'|',id+'|~');
+const dgOn=()=>ui.dgN===undefined?dirPeut():!!ui.dgN,dgMoi=m=>m.u===dirMoi()&&m.eg===(dirReal()?chCode():'ex');
+async function dgLire(){try{dgL=((await dgT('m',0,o=>o.getAll()))||[]).filter(dgMoi).sort((a,b)=>b.at-a.at);for(const m of dgL)if(m.ok&&Date.now()-m.ok>DGJ)await dgOte(m.id)}catch(e){dgL=[]}dgLu=1}
+async function dgOte(id){await dgT('c',1,o=>o.delete(dgZone(id)));await dgT('m',1,o=>o.delete(id));dgL=dgL.filter(m=>m.id!==id)}
+const dgSon=async m=>{const L=await dgT('c',0,o=>o.getAll(dgZone(m.id)));return new Blob(L||[],{type:m.ty})};
+/* ---------- Garder ---------- */
+function dgDebut(st){const C=dirC;if(!C||!dirReal()&&!window.__dgEx||!voPeut()||!dgOn()||!st.getAudioTracks().length)return;if(dgR&&dgR.st===st&&dgR.d===C.id)return;dgFin();
+ const ty=voTy();let r;try{r=new MediaRecorder(new MediaStream(st.getAudioTracks()),{...(ty?{mimeType:ty}:{}),audioBitsPerSecond:C.o.q==='lou'?96000:VOBITS})}catch(e){toast('Votre voix ne peut pas être gardée sur cet appareil. Lancez aussi un dictaphone.');return}
+ const m={id:prId(),d:C.id,t:C.o.t,q:C.o.q,at:Date.now(),u:dirMoi(),eg:dirReal()?chCode():'ex',ty:(r.mimeType||ty||'audio/mp4').split(';')[0],n:0,z:0,s:0,fin:0},G=dgR={st,d:C.id,r,m,f:Promise.resolve(),t0:Date.now(),s0:0,ko:0};
+ const pas=()=>{m.s=Math.round(G.s0+(G.r.state==='recording'?(Date.now()-G.t0)/1000:0))};
+ r.ondataavailable=e=>{if(!e.data||!e.data.size)return;const k=m.id+'|'+String(m.n++).padStart(6,'0'),b=e.data;m.z+=b.size;pas();G.f=G.f.then(async()=>{await dgT('c',1,o=>o.put(b,k));await dgMeta(m)}).catch(()=>{if(!G.ko){G.ko=1;toast('Il n’y a plus de place sur cet appareil : la suite n’est pas gardée. Lancez un dictaphone.');dirRe()}});if(m.z>DGMAX&&dgR===G)dgDebut2(G)};
+ r.onpause=()=>{G.s0+=(Date.now()-G.t0)/1000};r.onresume=()=>{G.t0=Date.now()};r.onerror=()=>{if(dgR===G)dgFin()};
+ G.stop=new Promise(ok=>{r.onstop=()=>ok()});dgMeta(m).catch(()=>{});if(navigator.locks)navigator.locks.request('bm-dg-'+m.id,()=>G.stop).catch(()=>{});r.start(5000);if(C.P&&C.P.mi)r.pause();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}
+/* Un fichier plein : le suivant commence aussitôt */
+function dgDebut2(G){dgFin();dgDebut(G.st)}
+function dgFin(){const G=dgR;if(!G)return Promise.resolve();dgR=null;const s=G.s0+(G.r.state==='recording'?(Date.now()-G.t0)/1000:0);if(G.r.state!=='inactive')G.r.stop();
+ return G.fini=(async()=>{await Promise.race([G.stop,new Promise(r=>setTimeout(r,4000))]);await G.f;G.m.s=Math.round(s);G.m.fin=Date.now();if(!G.m.z||G.m.s<3)await dgOte(G.m.id).catch(()=>{});else await dgMeta(G.m).catch(()=>{});await dgLire()})()}
+{const f=dirParle;dirParle=async function(st){dgDebut(st);return f.apply(this,arguments)}}
+{const f=dirMuet;dirMuet=function(garde){const C=dirC,P=C&&C.P,r=f.apply(this,arguments);if(!garde&&P)dgFin().then(()=>{if(!dirC)dgRange();else dirRe()});return r}}
+{const f=A.dirMi;A.dirMi=function(){const r=f.apply(this,arguments),P=dirC&&dirC.P,g=dgR&&dgR.r;if(P&&g)try{if(P.mi&&g.state==='recording')g.pause();else if(!P.mi&&g.state==='paused')g.resume()}catch(e){}return r}}
+/* ---------- Ranger dans mes Prédications ---------- */
+const dgPeut=()=>!dirReal()||dpCanE()&&dmOn();
+async function dgRange(){if(dirC||!dgPeut())return;if(!dgLu)await dgLire();const m=dgL.find(x=>x.fin&&!x.ok&&!x.non&&x.q==='mes'&&x.s>=30);if(m)await dgMettre(m)}
+async function dgMettre(m){if(dgE||reE||m.ok)return;dgE=m.id;m.er=0;dirRe();let er=1;
+ try{const b=await dgSon(m);if(b.size){let s=S.sermons.find(x=>x.id===m.ser);if(!s){const k=dgL.filter(x=>x.d===m.d).sort((a,b)=>a.at-b.at).indexOf(m);s={id:uid(),title:m.t+(k>0?' ('+(k+1)+'e partie)':''),date:ds(new Date(m.at)),lieu:'',occasion:'En direct',serie:'',tags:[],refs:'',intro:'',dev:'',concl:'',appel:'',ames:0,preached:true,share:{on:false,verset:'',resume:'',points:'',meditation:''},responses:[],imgs:[]};S.sermons.push(s);m.ser=s.id;save();await dgMeta(m)}
+  const h=dpSh(s),id=prId().replace(/[^a-z0-9]/g,'').slice(0,16),n=Math.ceil(b.size/REPART),R=dirReal(),c=chCode();if(!h.pid||R&&h.code!==c){h.pid=prId();if(R)h.code=c}const E=reE={s:s.id,r:b.size,x:0};try{er=R?await reMonte('pub/'+c+'/part/'+h.pid+'/s/'+id+'_',{b},E):0}finally{reE=null}
+  if(!er){h.so={k:'fic',p:R?h.pid:'exempleexemple00',id,n,ty:m.ty,du:m.s,mo:[]};reUrl.set(id,URL.createObjectURL(b));m.ok=Date.now();await dgMeta(m);save();toast('Votre message est dans vos Prédications. Vous seul(e) l’entendez, tant que vous ne le partagez pas.')}}}catch(e){er=e||1}
+ dgE='';if(er){m.er=1;await dgMeta(m).catch(()=>{})}await dgLire();dirRe();if(!er)dgRange()}
+A.dgMet=el=>{const m=dgL.find(x=>x.id===el.dataset.id);if(m){m.non=0;dgMettre(m)}};
+A.dgVoir=el=>{const m=dgL.find(x=>x.id===el.dataset.id),s=m&&S.sermons.find(x=>x.id===m.ser);if(s){pushNav();A.dpOpen({dataset:{id:s.id,t:'prep'}})}};
+const dgNom=m=>(m.t||'Direct').replace(/[\\/:*?"<>|]/g,' ').slice(0,60).trim()+' '+ds(new Date(m.at))+(/webm/.test(m.ty)?'.webm':/ogg/.test(m.ty)?'.ogg':'.m4a');
+A.dgFic=async el=>{const m=dgL.find(x=>x.id===el.dataset.id);if(!m)return;const b=await dgSon(m),f=new File([b],dgNom(m),{type:m.ty});if(voTel()&&navigator.canShare&&navigator.canShare({files:[f]}))try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)};
+A.dgOte=el=>{ui.dgX=el.dataset.id;crMsg('Effacer cet enregistrement ?',(dgL.find(m=>m.id===ui.dgX)||{}).ok?'Il quitte cet appareil. Celui de vos Prédications reste.':'Il n’est gardé que sur cet appareil. Il ne pourra pas être retrouvé.','Effacer','dgOteOk')};
+A.dgOteOk=async()=>{const id=ui.dgX;ui.modal=null;modal();await dgOte(id).catch(()=>{});dirRe();if(ui.view&&ui.view.type==='dir')reRe()};
+A.dgN=()=>{ui.dgN=dgOn()?0:1;if(dirC&&dirC.P&&dirReal()){if(ui.dgN)dgDebut(dirC.P.st);else dgFin()}reRe();const b=document.querySelector('[data-a=dgN]');if(b)b.focus()};
+NAV.push('dgVoir');
+/* ---------- À l'écran ---------- */
+const dgDu=s=>s<60?s+' secondes':reDit(s);
+const dgSw=()=>voPeut()?`<button class="ntsw dirnt" data-a="dgN" role="switch" aria-checked="${dgOn()}"><span><b>Garder ma voix</b><small>${dgOn()?'Elle est gardée sur cet appareil'+(dgPeut()?', puis dans vos Prédications':'')+'. Vous seul(e) pourrez la réécouter.':'Rien ne sera gardé.'}</small></span><i aria-hidden="true"></i></button>`:'<p class="prs">Cet appareil ne peut pas garder votre voix. Lancez aussi un dictaphone.</p>';
+function dgCarte(){const L=dgL.filter(m=>m.fin);if(!L.length)return '';return `<section class="cs prf" id="dgc"><h3>Mes passages gardés</h3>${L.slice(0,6).map(m=>{const w=dgE===m.id,ser=m.ok&&S.sermons.some(s=>s.id===m.ser);return `<div class="dgp"><b>${esc(m.t)}</b><span>${esc(fmtL(ds(new Date(m.at))))} · ${esc(dgDu(m.s))}</span><p class="prs">${w?'Il part vers vos Prédications. Gardez cette page ouverte.':ser?'Il est dans vos Prédications.':m.er?'Il n’est pas encore parti, mais il est bien gardé ici.':'Il est gardé sur cet appareil.'}</p>${w?'':`<div class="dgbs">${ser?`<button class="n2pl nv" data-a="dgVoir" data-id="${m.id}">Le réécouter</button>`:dgPeut()?`<button class="n2pl nv" data-a="dgMet" data-id="${m.id}">Mettre dans mes Prédications</button>`:''}<button class="n2pl" data-a="dgFic" data-id="${m.id}">Enregistrer le fichier</button><button class="dslk" data-a="dgOte" data-id="${m.id}">Effacer</button></div>`}</div>`}).join('')}</section>`}
+{const f=vDir;vDir=function(){let h=f.apply(this,arguments);const C=dirC,parle=C&&(C.h||C.p);
+ if(h.includes('data-a="dirOuvre"'))h=h.replace('<p class="prs">Toute l’église pourra écouter.',()=>dgSw()+'<p class="prs">Toute l’église pourra écouter.');
+ if(parle){const n=dgR?'Votre voix est gardée depuis le début. Si la page se ferme, ce qui est dit reste ici.':'Seule votre voix est gardée, jamais celle des autres.';h=h.replace(/<p class="prs">(Rien n’est enregistré ici\.|Vous pouvez aller lire)[^<]*<\/p>/,()=>dgSw()+`<p class="prs">${dgOn()?n:'Si vous changez d’avis, la suite sera gardée à partir de ce moment.'}</p>`)}
+ if(!C){const c=dgCarte(),i=h.lastIndexOf('</div></div></div>');if(c&&i>0)h=h.slice(0,i)+c+h.slice(i)}return h}}
+/* Une page fermée pendant le direct : ce qui était gardé est retrouvé à la prochaine ouverture */
+async function dgRetrouve(){await dgLire();const K=navigator.locks?((await navigator.locks.query()).held||[]).map(x=>x.name):null;for(const m of dgL)if(!m.fin&&!(dgR&&dgR.m.id===m.id)&&(K?!K.includes('bm-dg-'+m.id):Date.now()-m.at-m.s*1000>12e4)){if(!m.z||m.s<3)await dgOte(m.id).catch(()=>{});else{m.fin=Date.now();await dgMeta(m).catch(()=>{})}}if(dgL.length&&ui.view&&ui.view.type==='dir')dirRe();dgRange()}
+/* Une autre page de l'application peut être en train de garder un direct : on ne touche jamais au sien */
+setTimeout(()=>{if(!cpageParam()&&typeof indexedDB!=='undefined')dgRetrouve().catch(()=>{})},4000);
+{const f=updPris;updPris=function(){return !!dgE||f.apply(this,arguments)}}
 /* Fin de l'application : premier affichage, puis fermeture du bloc ouvert dans 01-socle.js. Toujours en dernier. */
 setTimeout(()=>{try{render()}catch(e){}},0);
 }
