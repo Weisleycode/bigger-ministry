@@ -9131,7 +9131,8 @@ function deVoix(){const M=deM,C=dirC;if(!M||!M.c||!C)return;for(const u in M.v){
 
 /* ---------- L'onde à l'écran ---------- */
 const DEN=25,deOnde=()=>`<div class="deo" aria-hidden="true">${'<i></i>'.repeat(DEN)}</div>`;
-const deMot=()=>{const P=dirC&&dirC.P;if(!P)return '';if(P.mi)return 'Micro coupé : rien ne part.';if(!dirReal())return 'Un exemple : l’onde suivra votre voix.';if(!deAn)return P.e==='ok'?'Votre voix part vers le direct.':'';const cap=Date.now()-deCap<7000,env=P.e==='ok'&&Date.now()-deEnv<6000;
+const dePris=P=>{try{return !!P.st.getAudioTracks()[0].muted}catch(e){return false}};
+const deMot=()=>{const P=dirC&&dirC.P;if(!P)return '';if(P.mi)return 'Micro coupé : rien ne part.';if(dirReal()&&dePris(P))return 'On ne capte rien : le micro sert ailleurs, pour un appel peut-être.';if(!dirReal())return 'Un exemple : l’onde suivra votre voix.';if(!deAn)return P.e==='ok'?'Votre voix part vers le direct.':'';const cap=Date.now()-deCap<7000,env=P.e==='ok'&&Date.now()-deEnv<6000;
  return cap?env?'Votre micro vous capte et votre voix part bien.':'Votre micro vous capte. La liaison se fait…':deAn.t0&&Date.now()-deAn.t0<4000?'Parlez : l’onde doit bouger.':'On ne capte rien. Parlez, ou rapprochez le micro.'};
 let deTk=0;
 function deTic(){const C=dirC,P=C&&C.P,T9=ui.modal&&ui.modal.type==='deMic'?ui.modal:null;if(!P&&!T9){if(deAn)deFinAn();return}
@@ -9226,6 +9227,13 @@ A.outRealOk=async el=>{const force=el&&el.dataset&&el.dataset.k==='force';if(!fo
 /* Pendant le départ, plus rien ne s'écrit sur l'appareil */
 let rePart=0;addEventListener('pagehide',()=>{if(rePart)Object.keys(localStorage).filter(k=>/^bm-/.test(k)&&!reGarde(k)).forEach(k=>localStorage.removeItem(k))})
 {const f=accDelete;accDelete=async function(){const r=await f.apply(this,arguments);rePart=1;await reVide().catch(()=>{});return r}}
+/* ============ UN APPEL PENDANT LE DIRECT ============
+   Un appel, ou un passage dans une autre application, peut prendre le micro. On le dit au retour, et combien de temps. */
+{const f=dirParle;dirParle=function(st){const tk=st&&st.getAudioTracks&&st.getAudioTracks()[0];
+ if(tk&&!tk._suivi){tk._suivi=1;let t0=0;const moi=()=>dirC&&dirC.P&&dirC.P.st===st&&!dirC.P.mi;
+  tk.addEventListener('mute',()=>{t0=moi()?Date.now():0});
+  tk.addEventListener('unmute',()=>{const s=t0?Math.round((Date.now()-t0)/1000):0;t0=0;if(s<3||!moi())return;const d=s<90?s+' secondes':Math.round(s/60)+' minutes';const dit=()=>toast('Votre micro a été pris ailleurs pendant '+d+'. Il est revenu : reprenez là où vous étiez.');if(document.hidden)document.addEventListener('visibilitychange',dit,{once:true});else dit()})}
+ return f.apply(this,arguments)}}
 /* Fin de l'application : premier affichage, puis fermeture du bloc ouvert dans 01-socle.js. Toujours en dernier. */
 setTimeout(()=>{try{render()}catch(e){}},0);
 }
