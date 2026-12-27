@@ -14,6 +14,8 @@ let ntKey=(ntJ('bm-nt-key')||''),ntBusy=0,ntRegT=0,ntVuAt=0;
 const ntDev=()=>{const d=ntJ('bm-nt');return d&&d.uid===myUid()?d:null};
 const ntSet=d=>{if(d)localStorage.setItem('bm-nt',JSON.stringify(d));else localStorage.removeItem('bm-nt')};
 const ntS=()=>{const s=S.nt||(S.nt={});if(!s.c)s.c={};if(s.calme===undefined)s.calme=['22:00','07:00'];if(s.culte===undefined)s.culte=1;return s};
+/* La personne a dit oui sur cet appareil : son choix revient tout seul après une déconnexion ou un nettoyage du navigateur */
+const ntVeut=v=>{const L=ntJ('bm-nt-oui')||[],u=myUid();if(v===undefined)return L.includes(u);localStorage.setItem('bm-nt-oui',JSON.stringify([...L.filter(x=>x!==u),...(v&&u?[u]:[])].slice(-5)))};
 const ntReal=()=>!!(ntKey&&dmOn());
 const ntOn=()=>n2Demo()||ntReal();
 const ntOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
@@ -33,7 +35,8 @@ function ntReg(){const s=ntS(),c={...s.c};if(dmOn())Object.keys(dmS().no||{}).fo
  return JSON.stringify({tz,calme:s.calme||0,culte:s.culte?ntCultes():[],c})}
 /* Envoyer les réglages seulement s'ils ont changé */
 async function ntPush(){if(!ntReal()||!S.nt||!S.nt.on)return;const j=ntReg(),k=myUid()+' '+j;if(localStorage.getItem('bm-nt-reg')===k)return;try{await fsReq('PATCH','users/'+myUid()+'/push/_reg',fsJson(j));localStorage.setItem('bm-nt-reg',k)}catch(e){}}
-const ntSave=()=>{save();clearTimeout(ntRegT);ntRegT=setTimeout(ntPush,700)};
+/* Un réglage choisi vaut réponse : l'invitation ne revient plus sur cet appareil */
+const ntSave=seul=>{if(!seul)localStorage.setItem('bm-nt-rep','1');save();clearTimeout(ntRegT);ntRegT=setTimeout(ntPush,700)};
 
 /* ---------- Cet appareil ---------- */
 const ntWait=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('lent')),ms))]);
@@ -52,7 +55,7 @@ async function ntStop(){const d=ntJ('bm-nt'),a=authGet();ntSet(null);localStorag
 async function ntCheck(){if(!dmOn()||ntBusy)return;ntBusy=1;try{const o=ntJ('bm-nt');if(o&&o.uid!==myUid())await ntStop();
   const r=fsRead(await fsReq('GET','pub/_app/events/cle',null,true));let k='';try{k=JSON.parse(r.json).k}catch(e){}if(!/^[\w-]{80,100}$/.test(k))k='';
   if(k!==ntKey){ntKey=k;if(k)localStorage.setItem('bm-nt-key',JSON.stringify(k));else localStorage.removeItem('bm-nt-key');if(!ui.modal&&ui.view&&/^(dm|dm0|n2quiet)$/.test(ui.view.type))gmDraw()}
-  if(ntKey&&ntDev()&&ntOk()&&Notification.permission==='granted')await ntInscrire()}catch(e){}finally{ntBusy=0}}
+  if(ntKey&&(ntDev()||ntVeut())&&ntOk()&&Notification.permission==='granted'){ntVeut(1);await ntInscrire()}}catch(e){}finally{ntBusy=0}}
 /* Je viens de tout lire : le résumé du soir n'a plus rien à dire */
 function ntVu(){if(!ntReal()||!(S.nt&&S.nt.on)||document.visibilityState!=='visible')return;let n=0;Object.values(gmS().m).forEach(M=>M.forEach(m=>{if(m.at>n)n=m.at}));Object.values(dmS().convs).forEach(c=>{if((c.at||0)>n)n=c.at});
  if(!n||n<=ntVuAt||dmUnread())return;ntVuAt=n;fsReq('PATCH','users/'+myUid()+'/push/_vu',fsJson(JSON.stringify({at:Date.now()}))).catch(()=>{ntVuAt=0})}
@@ -70,7 +73,7 @@ function ntCarte(){const t=ntTel(),P='Notification' in window?Notification.permi
  else{ti='Être prévenu(e) sur '+t;s='Un avis quand un message vous attend. Rien de plus.';b='<button class="on" data-a="ntOui">Oui, me prévenir</button>'}
  return `<div class="n2pic dsimg sea ntca">${DSHILLS}<span class="dsov"></span><span class="dsin"><span class="n2k">${k||'Messages'}</span><span class="dstt">${esc(ti)}</span><span class="dsst">${esc(s)}</span>${b?`<span class="n2yn">${b}</span>`:''}</span></div>`}
 vN2Quiet=function(){if(!ntOn()){ui.view={type:'dm0'};return vN2Msgs()}dsTitle('Messages','Quand me déranger ?','chaque conversation à son rythme');const s=ntS(),L=ntConvs(),C=ntCultes();
- const G=[['srv','Mes équipes'],['grp','Mes groupes'],['per','Les personnes']].map(([f,t])=>[t,L.filter(c=>c.f===f)]).filter(([,l])=>l.length);
+ const G=[['srv','Mes équipes'],['grp','Mes groupes'],['per','Les personnes'],['cul','Le culte']].map(([f,t])=>[t,L.filter(c=>c.f===f)]).filter(([,l])=>l.length);
  const sw=(a,on,t,d)=>`<button class="ntsw" data-a="${a}" role="switch" aria-checked="${!!on}"><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true"></i></button>`;
  return `<div class="n2full ntpg">${ntCarte()}
  <div class="ntg"><div class="n2box ntav" aria-label="Exemple d’avis"><span class="ntk">Ce que l’on voit sur l’écran</span><div class="ntex"><img src="../icons/icon-192.png" alt=""><span><b>BIGGER MINISTRY</b><small>Un nouveau message vous attend.</small></span></div><p>Ni le message, ni le nom de la personne : rien de privé sur un écran verrouillé.</p></div>
@@ -84,19 +87,20 @@ Object.assign(A,{
  ntPut:el=>{const c=ui.modal&&ntConvs().find(x=>x.id===ui.modal.k);if(!c)return;if(el.dataset.k===c.d)delete ntS().c[c.id];else ntS().c[c.id]=el.dataset.k;ui.modal=null;ntSave();render()},
  ntNuit:()=>{const s=ntS();s.calme=s.calme?0:['22:00','07:00'];ntSave();render()},ntCul:()=>{const s=ntS();s.culte=s.culte?0:1;ntSave();render()},
  /* L'accord se demande dans le geste lui-même : les navigateurs l'exigent */
- ntOui:async()=>{if(ntBusy)return;let p;try{p=await Notification.requestPermission()}catch(e){p='denied'}if(p!=='granted'){render();if(p==='default')toast('Rien n’est changé. Vous pourrez le faire plus tard.');return}
-  ntBusy=1;toast('Un instant…');try{await ntInscrire();toast('C’est fait. Vous serez prévenu(e) ici.')}catch(e){toast('L’accord est donné, mais l’inscription n’a pas abouti. Vérifiez internet, puis réessayez.')}finally{ntBusy=0}render()},
- ntOff:async()=>{await ntStop();render();toast('Plus aucun avis sur '+ntTel()+'.')},
+ ntOui:async()=>{let p;try{p=await Notification.requestPermission()}catch(e){p='denied'}/* L'ouverture de l'application vérifie déjà l'inscription : on attend son tour au lieu de ne rien faire */
+  for(let i=0;ntBusy&&i<50;i++)await new Promise(r=>setTimeout(r,200));if(p!=='granted'){render();if(p==='default')toast('Rien n’est changé. Vous pourrez le faire plus tard.');return}
+  ntBusy=1;ntVeut(1);toast('Un instant…');try{await ntInscrire();toast('C’est fait. Vous serez prévenu(e) ici.')}catch(e){toast('L’accord est donné, mais l’inscription n’a pas abouti. Vérifiez internet, puis réessayez.')}finally{ntBusy=0}render()},
+ ntOff:async()=>{ntVeut(0);await ntStop();render();toast('Plus aucun avis sur '+ntTel()+'.')},
  ntTard:()=>{ntS().tard=T();save();render()},
  n2quiet:()=>{ui.modal=null;ui.view={type:'n2quiet'};render();scrollTo(0,0)}});
 document.addEventListener('change',e=>{if(!/^nt_[ab]$/.test(e.target.id))return;const a=val('nt_a'),b=val('nt_b'),s=ntS();if(!a||!b||!s.calme)return;if(a===b){toast('Choisissez deux heures différentes');return}s.calme=[a,b];ntSave()});
 /* Une demande refusée, puis acceptée : les avis suivent */
-['dmRef','dmAcc'].forEach(k=>{const f=A[k];A[k]=function(){const r=f.apply(this,arguments);ntSave();return r}});
+['dmRef','dmAcc'].forEach(k=>{const f=A[k];A[k]=function(){const r=f.apply(this,arguments);ntSave(1);return r}});
 
 /* ---------- Le chemin : la lune dans Messages, une invitation, « Où trouver » ---------- */
-{const f=vN2Msgs;vN2Msgs=function(){const h=f();if(!ntReal())return h;const q=document.querySelector('#top .bell[data-k="messagerie"]');if(q&&!document.querySelector('#top [data-a="n2quiet"]'))q.insertAdjacentHTML('beforebegin',`<button class="btn bell" data-a="n2quiet" aria-label="Quand me déranger ?">${N2(NTLUNE,20)}</button>`);if(q&&innerWidth<1000)q.remove();
- const P='Notification' in window?Notification.permission:'';if(ntDev()||(S.nt||{}).tard||P==='denied'||!ntOk()&&!ntIos())return h;
- return h.replace('<div class="n2full"',`<div class="n2box n2gold ntin"><b>Être prévenu(e) quand on vous écrit ?</b><br>Vous choisissez le rythme, et la nuit reste calme.<div class="n2two" style="margin:12px 0 0"><button class="n2btn nv" data-a="n2quiet">Choisir</button><button class="n2btn ol" data-a="ntTard">Plus tard</button></div></div><div class="n2full"`)};vDm=vN2Msgs;vDm0=vN2Msgs}
+{const f=vN2Msgs;vN2Msgs=function(){const h=f();if(!ntReal())return h;const q=document.querySelector('#top .bell[data-k="messagerie"]');if(q&&!document.querySelector('#top [data-a="n2quiet"]'))q.insertAdjacentHTML('beforebegin',`<button class="btn bell" data-a="n2quiet" aria-label="Quand me déranger ?">${N2(NTLUNE,20)}</button>`);/* « Comment ça marche ? » est déjà au bas de la page, au téléphone comme à l'ordinateur */if(q)q.remove();
+ const P='Notification' in window?Notification.permission:'';if(ntDev()||(S.nt||{}).tard||localStorage.getItem('bm-nt-rep')||P==='denied'||!ntOk()&&!ntIos())return h;
+ return h.replace(/<div class="n2full"[^>]*>/,x=>x+`<div class="n2box n2gold ntin"><b>Être prévenu(e) quand on vous écrit ?</b><br>Vous choisissez le rythme, et la nuit reste calme.<div class="n2two" style="margin:12px 0 0"><button class="n2btn nv" data-a="n2quiet">Choisir</button><button class="n2btn ol" data-a="ntTard">Plus tard</button></div></div>`)};vDm=vN2Msgs;vDm0=vN2Msgs}
 {const f=srchMods;srchMods=function(){const L=f();if(ntOn())L.push(['Quand me déranger ?','notification avis alerte son sonnerie silence nuit repos déranger prévenir rappel','n2quiet','',1]);return L}}
 
 /* ---------- Toucher un avis ouvre la conversation, seulement si elle est à moi ---------- */

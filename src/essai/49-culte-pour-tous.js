@@ -125,4 +125,4 @@ A.chAdr=()=>{churchCfg().adresse=cuZS(val('ch_a').trim(),200);save();egPub().the
 A.cuHeu=()=>{A.dsEsp({dataset:{r:'admin'}});A.n2sec({dataset:{k:'notreeglise'}})};NAV.push('cuHeu');
 /* ---------- L'avis reçu : on arrive sur la page du culte ; chacun peut le couper dans « Quand me déranger ? » ---------- */
 {const f=ntGo;ntGo=function(g){if(String(g)!=='culte'||!dmOn())return f(g);A.cuCom()}}
-{const f=ntConvs;ntConvs=function(){const L=f();if(!L.some(x=>x.id==='culte'))L.push({id:'culte',ti:'Le culte, si une information change',f:'per',g:'C',c:'bl',d:'toujours'});return L}}
+{const f=ntConvs;ntConvs=function(){const L=f();if(!L.some(x=>x.id==='culte'))L.push({id:'culte',ti:'Si une information change',f:'cul',g:'C',c:'bl',d:'toujours'});return L}}

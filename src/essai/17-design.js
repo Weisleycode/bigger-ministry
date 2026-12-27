@@ -68,8 +68,10 @@ const DSI={
  '⏳':'<path d="M5 22h14M5 2h14M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4a2 2 0 0 0 .6-1.4V2"/>',
  '✎':'<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>'
 };
+/* Ce que les personnes écrivent garde ses émojis, tels quels */
+const DSI_GENS='.n2conv,.n2cvs,.emop,.gmq,.gmrx,.gmre,.cptx,.cpwords,.prt';
 const DSI_RE=new RegExp('('+Object.keys(DSI).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\\uFE0F?','gu');
-function dsIcons(root){if(!root)return;try{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;if(!p||p.closest('textarea,input,select,script,style,[contenteditable],.dsnoi'))return NodeFilter.FILTER_REJECT;DSI_RE.lastIndex=0;return DSI_RE.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP}});const L=[];while(w.nextNode())L.push(w.currentNode);
+function dsIcons(root){if(!root)return;try{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;if(!p||p.closest('textarea,input,select,script,style,[contenteditable],.dsnoi,'+DSI_GENS))return NodeFilter.FILTER_REJECT;DSI_RE.lastIndex=0;return DSI_RE.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP}});const L=[];while(w.nextNode())L.push(w.currentNode);
  for(const n of L){const sp=document.createElement('span');sp.className='dsic-wrap';sp.innerHTML=esc(n.nodeValue).replace(DSI_RE,(m,k)=>`<svg class="dsi" viewBox="0 0 24 24" aria-hidden="true">${DSI[k]}</svg>`);n.replaceWith(...sp.childNodes)}}catch(e){}}
 {const f=postRender;postRender=function(){f();try{dsIcons(document.getElementById('main'));dsIcons(document.getElementById('top'))}catch(e){}}}
 {const f=modal0;modal0=function(){f();try{dsIcons(document.getElementById('modal'))}catch(e){}}}
