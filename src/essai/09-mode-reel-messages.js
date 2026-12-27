@@ -100,6 +100,7 @@ async function accDelete(pw){const a=authGet();if(!a)throw new Error('Non connec
  if(c){try{const ch=await fsReq('GET','churches/'+c);const o=ch&&ch.fields&&ch.fields.owner&&ch.fields.owner.stringValue;if(o===u)throw new Error('STOP')}catch(e){if(e.message==='STOP')throw new Error('Vous êtes responsable de l’église '+c+' : confiez-la d’abord à quelqu’un d’autre, puis supprimez votre compte.')}
   try{let tok='';for(let p=0;p<20;p++){const r=await fsReq('GET','pub/'+c+'/feed?pageSize=300'+(tok?'&pageToken='+encodeURIComponent(tok):''));const D=(r&&r.documents)||[];for(const d of D){if(d.fields&&d.fields.uid&&d.fields.uid.stringValue===u){try{await fsReq('DELETE',d.name.split('/documents/')[1])}catch(e){}}}tok=r&&r.nextPageToken;if(!tok)break}}catch(e){}
   try{await gmWipe(c,u)}catch(e){}
+  try{await fsReq('DELETE','pub/'+c+'/pho/'+u)}catch(e){}
   try{await fsReq('DELETE','pub/'+c+'/members/'+u)}catch(e){}}
  await ntStop();try{const r=await fsReq('GET','users/'+u+'/push?pageSize=50');for(const d of ((r&&r.documents)||[])){try{await fsReq('DELETE',d.name.split('/documents/')[1])}catch(e){}}}catch(e){}
  try{const r=await fsReq('GET','users/'+u+'/states?pageSize=50');for(const d of ((r&&r.documents)||[])){try{await fsReq('DELETE',d.name.split('/documents/')[1])}catch(e){}}}catch(e){}

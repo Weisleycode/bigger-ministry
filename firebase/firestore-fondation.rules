@@ -152,6 +152,22 @@ service cloud.firestore {
       allow delete: if isMember(c) && (mpOf(c) || church(c).owner == request.auth.uid || uid == request.auth.uid);
     }
 
+    // Photo de profil : la personne choisit qui la voit. egl = son église, tous = tout compte BIGGER, pers = les personnes de « who ».
+    // Une photo se lit une par une ; personne ne peut faire la liste.
+    match /pub/{c}/pho/{uid} {
+      allow get: if signed() && (uid == request.auth.uid || resource.data.a == 'tous'
+        || (isMember(c) && (resource.data.a == 'egl' || request.auth.uid in resource.data.who)));
+      allow create, update: if isMember(c) && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['img', 'at', 'a', 'who']) && request.resource.data.at is int
+        && request.resource.data.img is string && request.resource.data.img.size() < 60000
+        && request.resource.data.img.matches('data:image/jpeg;base64,.*')
+        && request.resource.data.a in ['egl', 'tous', 'pers']
+        && request.resource.data.who is list && request.resource.data.who.size() <= 100
+        && (request.resource.data.a == 'pers' || request.resource.data.who.size() == 0);
+      // La personne la reprend quand elle veut ; la direction peut retirer une photo qui ne convient pas.
+      allow delete: if signed() && (uid == request.auth.uid || (isMember(c) && (isStaff(c) || mpOf(c))));
+    }
+
     // Messages privés (v90) : seuls les deux membres de la conversation lisent et écrivent.
     // Un message envoyé ne peut être ni modifié ni effacé.
     match /pub/{c}/dm/{cid}/m/{mid} {
