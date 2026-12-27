@@ -1,7 +1,8 @@
 /* BIGGER MINISTRY : envoi des notifications (deux points d'entrée, un seul fichier).
    - message : à chaque message créé dans pub/{c}/{genre}/{conv}/m/{mid} (dm, gm, grp),
      à chaque demande confiée à une personne (dem),
-     et quand une information du culte change (cula : toute l'église) ;
+     quand une information du culte change (cula : toute l'église),
+     et quand un direct commence (dir : toute l'église) ;
    - resume  : appelé toutes les 15 minutes, envoie ce qui attendait (heures calmes, culte, résumé du soir).
    Rien de privé dans l'avis : ni le texte, ni le nom de la personne, ni celui du groupe.
    Aucun secret à copier : la clé d'envoi est créée ici au premier appel, dans notif/_cle, fermé à tous par les règles. */
@@ -47,8 +48,8 @@ async function membre(c, u) {
 async function personnes(c, genre, conv) {
   /* Une demande confiée : seulement la personne choisie. */
   if (genre === 'dem') return [{ u: conv, d: 'toujours' }];
-  /* Le culte : toute l'église, sauf qui l'a coupé dans ses réglages. */
-  if (genre === 'cula') { const q = await db.collection(`pub/${c}/members`).select().limit(3000).get(); return q.docs.map(d => ({ u: d.id, d: 'toujours' })); }
+  /* Le culte, un direct : toute l'église, sauf qui l'a coupé dans ses réglages. */
+  if (genre === 'cula' || genre === 'dir') { const q = await db.collection(`pub/${c}/members`).select().limit(3000).get(); return q.docs.map(d => ({ u: d.id, d: 'toujours' })); }
   if (genre === 'dm') { const L = conv.split('_'); return L.length === 2 ? L.map(u => ({ u, d: 'toujours' })) : []; }
   if (genre === 'gm' && conv === 'min') {
     const a = await db.doc(`pub/${c}/acl/aud`).get();
@@ -94,14 +95,14 @@ function apres(R, t, soir) {
 
 /* ---------- Envoyer ---------- */
 let poster = (sub, corps, opt) => webpush.sendNotification(sub, corps, opt);
-async function envoyer(u, appareils, o) {
+async function envoyer(u, appareils, o, duree = 86400) {
   const k = await cle(); let n = 0;
   await Promise.all(appareils.map(async d => {
     const s = lire(d.data().json).sub;
     if (!s || !s.keys || !adresseOk(s.endpoint)) return;
     try {
       await poster({ endpoint: s.endpoint, keys: { p256dh: String(s.keys.p256dh), auth: String(s.keys.auth) } }, JSON.stringify(o), {
-        TTL: 86400, urgency: o.s ? 'normal' : 'high', timeout: 10000,
+        TTL: duree, urgency: o.s ? 'normal' : 'high', timeout: 10000,
         topic: crypto.createHash('sha256').update(u + o.g).digest('base64url').slice(0, 32),
         vapidDetails: { subject: SITE, publicKey: k.pub, privateKey: k.priv } });
       n++;
@@ -126,10 +127,33 @@ async function garder(u, due, at, muet, cu) {
   });
 }
 
+/* Un direct commence : la personne qui l'ouvre pose une marque à son nom dans dir/{id}/m. Les autres marques sont des mains levées.
+   Un avis par direct, et un seul par église toutes les dix minutes. Un direct ne s'annonce pas après coup : la nuit, rien ne part ;
+   aux heures du culte, l'avis arrive sans bruit. */
+async function direct(c, id, u, maintenant) {
+  const R0 = db.doc(`pub/${c}/dir/${id}`), d = await R0.get(), x = d.exists ? d.data() : null;
+  if (!x || x.uid !== u || x.fin !== 0 || Date.now() - d.createTime.toMillis() > 600000 || !(await membre(c, u))) return 0;
+  const neuf = await db.runTransaction(async t => {
+    const r = db.doc('notif/dir_' + c), y = (await t.get(r)).data() || {};
+    if (y.id === id || maintenant - (y.at || 0) < 600000) return false;
+    t.set(r, { id, at: maintenant }); return true;
+  });
+  if (!neuf) return 0;
+  let n = 0; const L = (await personnes(c, 'dir', id)).filter(p => p.u !== u);
+  for (let i = 0; i < L.length; i += 40) await Promise.all(L.slice(i, i + 40).map(async p => {
+    const b = await boite(p.u); if (!b.ap.length) return;
+    const R = reglages(b.reg), choix = R.c.direct;
+    if (choix === 'jamais' || calme({ ...R, culte: [] }, maintenant) || !(await membre(c, p.u))) return;
+    n += await envoyer(p.u, b.ap, { b: 'Un direct commence dans votre église.', g: 'direct', k: 'dir', c, s: choix === 'muet' || calme(R, maintenant) ? 1 : 0 }, 1800);
+  }));
+  return n;
+}
+
 async function message(chemin, maintenant = Date.now()) {
-  const m = /^pub\/([^/]+)\/(dm|gm|grp|dem|cula)\/([^/]+)\/m\/([^/]+)$/.exec(chemin); if (!m) return 0;
+  const m = /^pub\/([^/]+)\/(dm|gm|grp|dem|cula|dir)\/([^/]+)\/m\/([^/]+)$/.exec(chemin); if (!m) return 0;
   await cle();
   const [, c, genre, conv] = m, d = await db.doc(chemin).get(); if (!d.exists) return 0;
+  if (genre === 'dir') return direct(c, conv, m[4], maintenant);
   const x = d.data(), o = lire(x.json);
   /* Une réaction, une réponse à un moment ou un choix ne dérange personne. */
   if (o.rs || o.rx || o.vt || !(o.t || o.po || o.mo || o.pin || (genre === 'dem' && o.w))) return 0;
