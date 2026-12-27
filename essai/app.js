@@ -7838,7 +7838,7 @@ const cuIInv=i=>i.inv===2&&i.nom?'Avec '+i.nom:i.inv?'Avec un invité surprise':
 /* L'heure de ce culte : celle de la fiche, sinon celle de l'agenda, sinon l'horaire habituel */
 function cuHs(d,i){if(i&&i.h)return [i.h];const c=cuList().find(x=>x.d===d),e=egHs(d);return c&&c.h&&!e.includes(c.h)?[c.h]:e.length?e:[]}
 const cuMn=h=>+h.slice(0,2)*60+ +h.slice(3),cuHh=m=>{m=(m+1440)%1440;return pad(m/60|0)+':'+pad(m%60)};
-const cuNow=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
+function cuNow(){const n=new Date();return n.getHours()*60+n.getMinutes()}
 /* De la veille à 18 h jusqu'à la fin du culte */
 function cuFen(d,i){const m=cuNow();if(d===addD(T(),1))return m>=1080;if(d!==T())return false;const H=cuHs(d,i);return !H.length||m<cuMn(H[H.length-1])+150}
 

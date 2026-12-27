@@ -2,7 +2,7 @@
 // BIGGER MINISTRY : fonctionne hors connexion. Réseau d'abord pour la page (mises à jour), cache en secours.
 // Les Bibles sont gardées dans leur propre cache : chacune n'est téléchargée qu'une fois, même après une mise à jour.
 const C='bm-essai-v168';const CB='bm-bibles-1';
-const FILES=["./", "index.html", "style.css", "design.css", "fonts/fraunces-latin-500-normal.woff2", "fonts/fraunces-latin-600-normal.woff2", "fonts/fraunces-latin-400-italic.woff2", "qrcode.js", "marque.svg", "app.js", "manifest.webmanifest", "../icons/icon-192.png", "../icons/icon-512.png", "../icons/icon-180.png"];
+const FILES=["./", "index.html", "style.css", "design.css", "fonts/inter-latin.woff2", "fonts/source-serif-latin.woff2", "fonts/fraunces-latin-500-normal.woff2", "fonts/fraunces-latin-600-normal.woff2", "fonts/fraunces-latin-400-italic.woff2", "qrcode.js", "marque.svg", "app.js", "manifest.webmanifest", "../icons/icon-192.png", "../icons/icon-512.png", "../icons/icon-180.png"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x.startsWith('bm-essai-')).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;if(/version\.json/.test(r.url))return;
