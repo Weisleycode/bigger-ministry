@@ -7,6 +7,11 @@ function rtFerme(){if(rtBi())A.biOff();else A.close({dataset:{}},{})}
 function rtRepere(){if(ui.hdepth||!rtFen()||(history.state||{}).bmf)return;try{history.pushState({bmf:1},'',location.href)}catch(e){}}
 {const f=modal;modal=function(){const r=f.apply(this,arguments);rtRepere();return r}}
 {const f=A.biOpen;A.biOpen=function(){const r=f.apply(this,arguments);rtRepere();return r}}
-addEventListener('popstate',e=>{if(!ui.hdepth&&!(e.state||{}).bmf&&rtFen())rtFerme()});
+/* Fenêtre fermée par la croix : le repère s'en va aussi, pour que le prochain retour serve tout de suite */
+let rtT=0,rtVa=0;
+function rtRange(){clearTimeout(rtT);rtT=setTimeout(()=>{if(ui.hdepth||rtFen()||!(history.state||{}).bmf)return;rtVa=1;history.back();setTimeout(()=>{rtVa=0},1000)},450)}
+{const f=modal;modal=function(){const r=f.apply(this,arguments);if(!rtFen())rtRange();return r}}
+{const f=A.biOff;A.biOff=function(){const r=f.apply(this,arguments);rtRange();return r}}
+addEventListener('popstate',e=>{if(rtVa){rtVa=0;rtRepere();return}if(!ui.hdepth&&!(e.state||{}).bmf&&rtFen())rtFerme()});
 {const f=A.back;A.back=function(){return rtFen()?rtFerme():f.apply(this,arguments)}}
 

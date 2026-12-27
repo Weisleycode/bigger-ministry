@@ -11,6 +11,8 @@ let ok=0,n=0;const t=(l,v,x)=>{n++;if(v===x||v instanceof RegExp&&v.test(x)){ok+
  /* Première page */
  await D('ui.modal=null;modal();A.tkNew({dataset:{}});1');await p.fill('#tk_t','Appeler Noah');await bk();L('Accueil : le retour ferme la fenêtre',0,await ouv());L('et l’on reste sur l’Accueil','jour',await D('ui.tab'));L('dans l’application',/essai/,p.url());
  await D('A.tkNew({dataset:{}});1');L('le texte est revenu','Appeler Noah',await p.inputValue('#tk_t'));await p.locator('#modal [data-a=brVide]').click();L('« Recommencer » vide','',await p.inputValue('#tk_t'));await bk();
+ await D('A.tkNew({dataset:{}});1');L('un repère est posé',true,await D('!!(history.state||{}).bmf'));await p.locator('#modal .shx').click();await W(700);L('fermée par la croix : le repère s’en va',false,await D('!!(history.state||{}).bmf'));
+ await D('A.tkNew({dataset:{}});A.close({dataset:{}},{});1');await W(449);await D('A.tkNew({dataset:{}});1');await W(500);L('rouverte aussitôt : elle reste ouverte',1,await ouv());L('avec son repère',true,await D('!!(history.state||{}).bmf'));await bk();L('et le retour la ferme',0,await ouv());
  /* Une page plus loin */
  await D("pushNav();ui.view={type:'cal'};render();1");await W();const v=await D('JSON.stringify([ui.view,ui.stack.length])');await D('A.tkNew({dataset:{}});1');await p.fill('#tk_t','Visiter Léa');await bk();L('agenda : le retour ferme la fenêtre',0,await ouv());L('et l’on reste sur l’agenda',v,await D('JSON.stringify([ui.view,ui.stack.length])'));
  await D('A.tkNew({dataset:{}});1');L('le texte est revenu là aussi','Visiter Léa',await p.inputValue('#tk_t'));await D('A.close({dataset:{}},{});1');await bk();await W(420);L('sans fenêtre, le retour change bien de page',0,await D('ui.stack.length'));
