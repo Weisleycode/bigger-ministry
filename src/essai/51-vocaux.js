@@ -3,7 +3,10 @@
    Le son est rangé à côté, derrière la même porte que la conversation, en trois morceaux au plus.
    Il s'efface après quatre-vingt-dix jours, sauf si quelqu'un le garde. Son auteur peut l'effacer quand il veut.
    Jamais de « écouté » : on ne dit pas qui a entendu quoi. */
-const VOMAX=180,VOBITS=32000,VOPART=700000,VOJ=7776e6,VOTY=['audio/mp4;codecs=mp4a.40.2','audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'];
+/* 56 000 : à 32 000, Chrome sur Mac coupe tout ce qui dépasse 9 000 Hz et la voix devient sourde ; trois minutes tiennent encore en trois morceaux.
+   À l'ordinateur, pas d'annulation d'écho : elle abîme la voix, et rien ne joue pendant qu'on enregistre. */
+const voTel=()=>/iPhone|iPad|Android/i.test(navigator.userAgent)||navigator.maxTouchPoints>1;
+const VOMAX=180,VOBITS=56000,VOPART=700000,VOJ=7776e6,VOTY=['audio/mp4;codecs=mp4a.40.2','audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'];
 const voT=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'),voLis=v=>{const m=/^(\d{1,3})\|([0-9a-z]{1,40})\|([1-3])$/.exec(v||'');return m?{s:+m[1],w:m[2],n:+m[3]}:{s:0,w:'1',n:1}};
 const VOI={mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>',play:'<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>',pause:'<path d="M8.5 6v12M15.5 6v12" stroke-width="3"/>',stop:'<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>'};
 const voConv=()=>{const v=ui.view||{};return v.type==='dmc'?v.cid:v.type==='n2dm'?v.id:''},voBase=()=>ui.view.type==='dmc'?'pub/'+chCode()+'/dm/'+ui.view.cid:gmBase(ui.view.id),voRef=(b,id,i)=>b+'/v/'+id+(i?'_'+i:'');
@@ -28,7 +31,7 @@ const voPeut=()=>!!(window.MediaRecorder&&navigator.mediaDevices&&navigator.medi
 function voLache(r){clearInterval(r.i);if(r.st)r.st.getTracks().forEach(t=>t.stop());if(r.cx)r.cx.close().catch(()=>{});r.st=r.cx=null}
 function voJette(){const r=voR;if(!r)return;voR=null;voLache(r);if(r.m&&r.m.state!=='inactive')r.m.stop();if(r.u){if(voP.id==='essai')voStop();URL.revokeObjectURL(r.u)}}
 function voForme(P){const n=36,L=P.length?P:[0],o=[],M=Math.max(.05,...L);for(let i=0;i<n;i++){const a=Math.floor(i*L.length/n),b=Math.max(a+1,Math.floor((i+1)*L.length/n));o.push(Math.round(Math.max(...L.slice(a,b),0)/M*35).toString(36))}return o.join('')}
-async function voDebut(){if(voR)return;voStop();const r=voR={c:voConv(),e:'ask',P:[],B:[],z:0,t:0};voRe();try{r.st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}})}catch(e){if(voR===r){voR=null;voRe()}toast(/NotAllowed|Security/.test(e.name)?'Le micro est fermé pour cette application. Autorisez-le dans les réglages de votre appareil.':'Aucun micro trouvé sur cet appareil.');return}
+async function voDebut(){if(voR)return;voStop();const r=voR={c:voConv(),e:'ask',P:[],B:[],z:0,t:0};voRe();try{r.st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:voTel(),noiseSuppression:true,autoGainControl:true,channelCount:1}})}catch(e){if(voR===r){voR=null;voRe()}toast(/NotAllowed|Security/.test(e.name)?'Le micro est fermé pour cette application. Autorisez-le dans les réglages de votre appareil.':'Aucun micro trouvé sur cet appareil.');return}
  if(voR!==r){voLache(r);return}const ty=voTy();try{r.m=new MediaRecorder(r.st,{...(ty?{mimeType:ty}:{}),audioBitsPerSecond:VOBITS})}catch(e){voLache(r);voR=null;voRe();toast('Cet appareil ne permet pas d’enregistrer.');return}
  const AC=window.AudioContext||window.webkitAudioContext;let an,bf;try{r.cx=new AC();an=r.cx.createAnalyser();an.fftSize=1024;bf=new Uint8Array(1024);r.cx.createMediaStreamSource(r.st).connect(an)}catch(e){}
  r.m.ondataavailable=e=>{if(e.data&&e.data.size){r.B.push(e.data);r.z+=e.data.size;if(r.z>1480000)voFin()}};r.m.onstop=()=>{voLache(r);if(voR!==r)return;if(r.t<1||!r.z){voR=null;voRe();toast('Trop court. Touchez le micro, parlez, puis arrêtez.');return}r.b=new Blob(r.B,{type:(r.m.mimeType||ty||'audio/mp4').replace(/\s/g,'')});r.u=URL.createObjectURL(r.b);r.w=voForme(r.P);r.e='pret';voRe()};
