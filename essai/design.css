@@ -1716,3 +1716,6 @@ html[data-ds] .dsdock .rm::after{content:'';position:absolute;inset:-11px -8px -
 @media (max-width:379px){html[data-ds][data-ds][data-ds] #top:not(.aghd):has(h1.n2long) .sub{max-width:180px!important;white-space:normal!important;line-height:18px;min-height:40px;display:flex;align-items:center}html[data-ds][data-ds] #top:has(h1.n2long) h1.n2long{margin-top:8px}}
 html[data-ds] .apc b{margin-left:1px;margin-right:0;font-size:15px}
 @media (max-width:379px){html[data-ds] .apg{grid-template-columns:1fr}html[data-ds][data-ds][data-ds] .apc{display:grid;grid-template-columns:72px 1fr;grid-template-rows:auto auto;column-gap:12px;align-content:center;padding:8px}html[data-ds] .apc .apv{grid-row:1/3}html[data-ds] .apc b{align-self:end;margin-top:0;font-size:16px}html[data-ds] .apc small{margin-left:1px}}
+/* Quand la vie change le plan */
+html[data-ds] .evann{margin:0 0 16px;padding:16px 18px;border-radius:18px;background:rgba(161,69,47,.12);color:var(--ink)}html[data-ds] .evann b{font-size:17px}html[data-ds] .evann p{margin:6px 0 0;font-size:16px;line-height:1.45}html[data-ds] .evann .n2pl{margin-top:12px}
+html[data-ds] .evannb{display:flex;justify-content:center;margin:22px 0 8px}html[data-ds] .evannb .dslk{min-height:44px;font-size:15px;color:var(--mute)}

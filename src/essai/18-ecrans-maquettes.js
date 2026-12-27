@@ -39,7 +39,7 @@ A.dsRest=()=>{ui.fo=ui.fo||{};const k='dsRest:'+ui.role;ui.fo[k]=!ui.fo[k];const
 dsFoldHome=function(){try{dsJournal()}catch(e){console.warn(e)}};
 
 /* ===== Événements (maquette écrans 4, 2, 3, 5) ===== */
-function dsEvSt(e){const end=e.end_date||e.date;return e.st==='prop'?'draft':end<T()?'past':e.date<=T()?'now':'next'}
+function dsEvSt(e){const end=e.end_date||e.date;return e.st==='ann'?'ann':e.st==='prop'?'draft':end<T()?'past':e.date<=T()?'now':'next'}
 function dsEvMine(e){const my=(S.myRegs||[]).find(x=>x.ev===e.id&&x.status!=='annulée');if(my)return my.status==='inscrite'?['ok','Inscrit(e)']:['g','En attente'];if(evRole(e))return ['g','Je sers'];return null}
 function dsEvN(e){return (e.regs||[]).filter(r=>r.status==='inscrite').reduce((a,r)=>a+(+r.n||1),0)}
 function dsEvCard(e){const m=dsEvMine(e);return `<button class="dsev" data-a="evOpen" data-id="${esc(e.id)}"><span class="dsimg ${dsGrad(e.id)}">${e.img?`<img data-img="${esc(e.img)}" alt="">`:DSHILLS}</span><span class="m"><b>${esc(e.name)}</b>${esc(fmtS?fmtS(e.date):e.date)}<br>${m?`<span class="dsst ${m[0]}">● ${m[1]}</span>`:`<span>${e.prix||e.places?'Sur inscription':'Tout le monde'}</span>`}</span></button>`}
@@ -54,7 +54,7 @@ function dsProgList(){const m=document.getElementById('main');if(!m||ui.view?.ty
  old.forEach(b=>b.remove());if(crtRow)crtRow.remove();const gf=m.querySelector(':scope > .gfoot');if(gf)gf.insertAdjacentHTML('beforebegin',h);else m.insertAdjacentHTML('beforeend',h);hydrate&&hydrate()}
 A.dsEvF=el=>{ui.evf=el.dataset.k;render()};
 /* Page d'un événement : grande photo, onglets Programme · Journal · Photos · Lieu (+ Organiser) */
-function dsEvHero(e){const st=dsEvSt(e);const pl={next:'À venir · '+dsWhen(e.date).toLowerCase(),now:'En cours',past:'Terminé',draft:'Brouillon'}[st];const n=dsEvN(e);
+function dsEvHero(e){const st=dsEvSt(e);const pl={next:'À venir · '+dsWhen(e.date).toLowerCase(),now:'En cours',past:'Terminé',ann:'Annulé',draft:'Brouillon'}[st];const n=dsEvN(e);
  return `<div class="dsevh dsimg ${dsGrad(e.id)}">${e.img?`<img data-img="${esc(e.img)}" alt="">`:DSHILLS}<span class="dsov"></span><div class="dsin"><span class="dspill" style="position:static"><span class="dot"></span>${esc(pl)}</span><span class="dstt">${esc(e.name)}</span><span class="dsst">${esc(fmtL(e.date))}${e.time?' · '+esc(e.time):''}${n?' · '+n+' inscrit'+(n>1?'s':''):''}</span></div></div>`}
 function dsEvProg(e,cta){const d=pd(e.date);const mo=d.toLocaleDateString('fr-FR',{month:'short'}).replace('.','');const left=e.places?Math.max(0,e.places-dsEvN(e)):null;
  const sp=(e.speakers||[]);let mine='';try{mine=evMineCard(e)}catch(x){}
@@ -72,7 +72,7 @@ function dsEvPhotos(e){const P=dsJr(e).filter(x=>x.img&&(x.ok||x.aud!=='eglise')
 function dsEvLieu(e){const q=encodeURIComponent(e.lieu||'');return `<section class="card"><h2>${esc(e.lieu||'Lieu à préciser')}</h2><div class="small">${esc(fmtL(e.date))}${e.time?' · '+esc(e.time):''}${e.end?' à '+esc(e.end):''}</div>${e.lieu?`<div class="row2" style="margin-top:10px"><a class="btn btn2" target="_blank" rel="noopener" href="https://www.openstreetmap.org/search?query=${q}">Voir sur le plan</a></div>`:''}</section>`}
 {const f=vEv;vEv=function(e){evS(e);const can=evCan(e);let t=ui.dsEvT&&ui.dsEvT[0]===e.id?ui.dsEvT[1]:'prog';if(t==='org'&&!can)t='prog';
  let body='';if(t==='org'){if(!ui.evTab||ui.evTab==='info')ui.evTab='prep';body=f(e)}else if(t!=='prog')body=t==='jr'?dsEvJournal(e):t==='ph'?dsEvPhotos(e):dsEvLieu(e);
- const my=(S.myRegs||[]).find(x=>x.ev===e.id&&x.status!=='annulée');const left=e.places?Math.max(0,e.places-dsEvN(e)):null;const cta=t==='prog'&&dsEvSt(e)!=='past'?(my?`<button class="dscta" data-a="dsTicket" data-id="${esc(e.id)}">Mon billet</button>`:`<button class="dscta" data-a="evReg" data-id="${esc(e.id)}" ${left===0?'disabled':''}>${left===0?'Complet':e.prix?'Je m’inscris · '+eur(e.prix):'Je m’inscris'}</button>`):'';
+ const my=(S.myRegs||[]).find(x=>x.ev===e.id&&x.status!=='annulée');const left=e.places?Math.max(0,e.places-dsEvN(e)):null;const cta=t==='prog'&&!['past','ann'].includes(dsEvSt(e))?(my?`<button class="dscta" data-a="dsTicket" data-id="${esc(e.id)}">Mon billet</button>`:`<button class="dscta" data-a="evReg" data-id="${esc(e.id)}" ${left===0?'disabled':''}>${left===0?'Complet':e.prix?'Je m’inscris · '+eur(e.prix):'Je m’inscris'}</button>`):'';
  if(t==='prog')body=dsEvProg(e,cta);return `<div class="dsev-page" data-t="${t}">${dsEvHero(e)}<div class="dsevb">${dsEvTabsH(e,t)}${body}</div></div>`}}
 A.dsEvT=el=>{ui.dsEvT=[ui.view.id,el.dataset.k];if(el.dataset.k==='org'&&(!ui.evTab||ui.evTab==='info'))ui.evTab='prep';render()};
 A.dsJrNew=el=>{ui.modal={type:'dsJr',id:el.dataset.id};modal()};

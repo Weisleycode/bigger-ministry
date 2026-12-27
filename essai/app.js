@@ -2450,7 +2450,7 @@ function seeLvl(){return isMem()?1:2}
 function visTag(v){return `<span class="tag ${v==='public'?'t-ok':v==='membres'?'t-blue':''}">${({public:'Public',membres:'Membres',equipe:'Équipe'})[v]||v}</span>`}
 function visSel(id,v){return `<select id="${id}" aria-label="Qui peut voir" style="flex:0 0 150px">${VIS.map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${l}</option>`).join('')}</select>`}
 /* Les prochains rendez-vous de l'église, sur sa page (pas sur la page publique ouverte par un lien) */
-function cpEvs(lvl){if(cpageParam()||lvl<1)return '';const t=T(),L=(S.progs||[]).filter(e=>e.st!=='prop'&&e.date&&(e.end_date||e.date)>=t).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))).slice(0,4);return `<section class="card"><h2>Nos prochains événements</h2><div class="cpev">${L.map(e=>csLn(`data-a="evOpen" data-id="${esc(e.id)}"`,e.name,fmtL(e.date)+(e.time?' · '+hm(e.time):''))).join('')||'<div class="small">Rien d’annoncé pour le moment.</div>'}</div></section>`}
+function cpEvs(lvl){if(cpageParam()||lvl<1)return '';const t=T(),L=(S.progs||[]).filter(e=>evOuv(e)&&e.date&&(e.end_date||e.date)>=t).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))).slice(0,4);return `<section class="card"><h2>Nos prochains événements</h2><div class="cpev">${L.map(e=>csLn(`data-a="evOpen" data-id="${esc(e.id)}"`,e.name,fmtL(e.date)+(e.time?' · '+hm(e.time):''))).join('')||'<div class="small">Rien d’annoncé pour le moment.</div>'}</div></section>`}
 function pageHtml(c,lvl,name,code){const ok=v=>VISR[v||'public']<=lvl;const ph=(c.photos||[]).filter(p=>ok(p.vis));const po=(c.posts||[]).filter(p=>ok(p.vis)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
  const ini=String(name).split(/\s+/).filter(w=>w.length>2).slice(0,2).map(w=>w[0].toUpperCase()).join('');const cnl=(c.council||[]);const gcl=(c.gcouncil||[]);
  return `<section class="card" style="text-align:center;padding:0 0 22px;overflow:hidden">${c.cover&&ok(c.vis.cover)?`<img src="${c.cover}" alt="Photo de ${esc(name)}" style="width:100%;height:170px;object-fit:cover;display:block">`:`<div class="dsimg dawn cpciel" aria-hidden="true">${DSHILLS}</div>`}${c.logo&&ok(c.vis.logo)?`<img src="${c.logo}" alt="Logo de ${esc(name)}" style="width:104px;height:104px;border-radius:50%;object-fit:cover;display:block;margin:-52px auto 10px;position:relative;border:4px solid var(--card);background:var(--card)">`:`<div style="width:104px;height:104px;border-radius:50%;margin:-52px auto 10px;position:relative;border:4px solid var(--card);background:var(--card);box-shadow:0 0 0 1px var(--line);color:var(--navy);display:flex;align-items:center;justify-content:center;font-size:34px;font-family:'Cormorant Garamond',Georgia,serif">${esc(ini)}</div>`}<div style="padding:0 18px"><h2 style="justify-content:center;font-size:26px;margin:0">${esc(name)}</h2>${c.devise&&ok(c.vis.devise)?`<div class="scripture" style="font-style:italic;margin-top:6px">${esc(c.devise)}</div>`:''}${code&&ok(c.vis.code)?`<div class="small" style="margin-top:8px">Numéro d’identité : <b style="letter-spacing:.06em">${esc(code)}</b></div>`:''}</div></section>
@@ -2544,7 +2544,7 @@ A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le mot
 
 // ===== Mise à jour automatique : la page compare sa version à celle du site (version.json), toutes les 20 s et à chaque retour. =====
 // Le numéro vient de essai/sw.js ; outils/assembler.js le recopie ici et dans essai/version.json. Ne pas le changer à la main.
-const APPV='v168';
+const APPV='v169';
 /* Jamais pendant un vocal, ni si quelque chose est commencé dans un champ : la barre propose alors la mise à jour */
 function updPris(){try{if(voR)return true}catch(e){}return [...document.querySelectorAll('main textarea,main input:not([type]),main input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)}
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto;font-size:16px';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}
@@ -3323,6 +3323,7 @@ function evEditOk(e){return (!e._sh&&canProg())||(isAdm()&&!!e.admHelp)}
 function evRole(e,r){const me=norm(meFull());return (e.team||[]).some(t=>(!r||t.r===r)&&norm(t.n)===me)}
 function evHasTres(e){return (e.team||[]).some(t=>t.r==='Trésorier')}
 function evTres(e){return evRole(e,'Trésorier')||isTres()||(!evHasTres(e)&&(evEditOk(e)||evRole(e,EV_ROLES[0])))}
+const evOuv=e=>e.st!=='prop'&&e.st!=='ann';
 function evCan(e){return evEditOk(e)||evRole(e)||isTres()||gP()||isAdm()}
 function evDay(e,j){return addD(e.date,j)}
 function evJ(j){return j===0?'Jour J':j<0?'J'+j:'J+'+j}
@@ -3333,7 +3334,7 @@ function evPaid(e){return e.regs.filter(r=>r.status==='inscrite'&&r.paid).reduce
 function evCash(e){return e.regs.filter(r=>r.paid&&(r.status==='inscrite'||r.status==='annulée')).reduce((a,r)=>a+P(e)*(+r.n||1)-(r.status==='annulée'&&r.refund?+r.refund.a||0:0),0)}
 function evTot(e,k){return e.bud.filter(b=>b.k===k).reduce((a,b)=>a+b.q*b.u,0)}
 function evSpent(e){return e.exp.filter(x=>x.st==='ok').reduce((a,x)=>a+(+x.a||0),0)}
-function evPub(e){return {id:e.id,name:e.name,type:e.type,date:e.date,time:e.time,end:e.end,lieu:e.lieu,desc:e.desc,prix:e.prix,places:e.places,auto:e.auto,colors:e.colors,eglise:S.profile.eglise,by:e.by||'',speakers:(e.speakers||[]).map(x=>({id:x.id,name:x.name,role:x.role,bio:x.bio||''})),team:e.team||[],tasks:e.tasks||[],bud:e.bud||[],exp:(e.exp||[]),after:{bilan:(e.after||{}).bilan||'',walk:+e.walk||0},st:e.st||'ok',rb:e.rb||null,admHelp:e.admHelp||null,okNote:e.okNote||'',regs:(e.regs||[]).filter(r=>r.status!=='refusée').map(r=>({id:r.id,name:r.name,n:r.n,status:r.status,paid:!!r.paid,refund:r.refund||null})),ck:(e.ck||[]).map(x=>x.id)}}
+function evPub(e){return {id:e.id,name:e.name,type:e.type,date:e.date,time:e.time,end:e.end,lieu:e.lieu,desc:e.desc,prix:e.prix,places:e.places,auto:e.auto,colors:e.colors,eglise:S.profile.eglise,by:e.by||'',speakers:(e.speakers||[]).map(x=>({id:x.id,name:x.name,role:x.role,bio:x.bio||''})),team:e.team||[],tasks:e.tasks||[],bud:e.bud||[],exp:(e.exp||[]),after:{bilan:(e.after||{}).bilan||'',walk:+e.walk||0},st:e.st||'ok',rb:e.rb||null,admHelp:e.admHelp||null,okNote:e.okNote||'',regs:(e.regs||[]).filter(r=>r.status!=='refusée').map(r=>({id:r.id,/* le nom ne part que si une équipe d'accueil en a besoin à l'entrée */name:(e.team||[]).length?r.name:'',n:r.n,status:r.status,paid:!!r.paid,refund:r.refund||null})),ck:(e.ck||[]).map(x=>x.id)}}
 let evShT=0;function evShareSoon(){clearTimeout(evShT);evShT=setTimeout(evShareAll,1500)}
 function evShareAll(){if(!(ME&&ME.real))return;try{(S.progs||[]).forEach(e=>{if(e._sh||e.demo)return;evS(e);const js=JSON.stringify(evPub(e));const k='bm-evh-'+e.id;if(localStorage.getItem(k)===js)return;feedPut('prog','prog_'+e.id,evPub(e)).then(()=>{if(!cloud.shareErr)try{localStorage.setItem(k,js)}catch(x){}})});(S.progs||[]).forEach(e=>{if(e._sh&&e._fix){e._fix=0;feedPut('evfix','evfix_'+e.id+'_'+myUid(),{ev:e.id,by:meFull(),fix:{name:e.name,type:e.type,date:e.date,time:e.time,end:e.end,lieu:e.lieu,desc:e.desc,prix:e.prix,places:e.places,team:e.team,tasks:e.tasks,bud:e.bud,rb:e.rb||null}})}});(S.progs||[]).forEach(e=>{if(!e._sh)return;evS(e);const ck=e.ck.map(x=>x.id),w=+e.walk||0;const js=JSON.stringify([ck,w]);const k='bm-evck-'+e.id;if(localStorage.getItem(k)===js||(!ck.length&&!w))return;feedPut('evck','evck_'+e.id+'_'+myUid(),{ev:e.id,ids:ck,walk:w}).then(()=>{try{localStorage.setItem(k,js)}catch(x){}})})}catch(x){}}
 function progApply(L){const me=myUid();S.progs=S.progs||[];let ch=0;
@@ -3455,6 +3456,7 @@ vInscr=function(id){let e=evLoadPub(id);const top=document.getElementById('top')
  const tk=TKP||(ui.regDone&&ui.regDone.id);top.innerHTML=`<div class="sub">${esc(e.eglise||'')}</div><h1>${tk?'Mon billet':'Inscription'}</h1>`;if(tk)return vTicket(e,tk);
  const head=`${poster({...e,speakers:e.speakers||[]},1)}<section class="card" data-noclip="1" style="margin-top:12px"><h2>${esc(e.name)}</h2><div class="small">${esc(fmtL(e.date).replace(/^./,c=>c.toUpperCase()))} · ${esc(e.time||'')} · ${esc(e.lieu||'')}</div><div style="margin-top:6px;white-space:pre-wrap">${esc(e.desc||'')}</div>`;
  if(e.st==='prop')return head+'<div class="pn" style="margin-top:10px">Les inscriptions ouvriront très bientôt. Revenez sur ce lien dans quelques jours.</div></section>';
+ if(e.st==='ann')return head+'<div class="pn" style="margin-top:10px"><b>Cet événement est annulé.</b> Merci de votre intérêt, et à bientôt.</div></section>';
  if(e.date<T())return head+'<div class="pn" style="margin-top:10px">Cet événement est passé. Merci !</div></section>';
  const left=e.places?(e.left==null?e.places:e.left):null;if(left===0)return head+'<div class="pn" style="margin-top:10px">C’est complet. Contactez l’église si une place se libère.</div></section>';
  const mx=Math.min(10,left||10);const P0=+e.prix||0;
@@ -3497,7 +3499,7 @@ Object.assign(A,{
 });
 {const f=A.evSave;A.evSave=(...a)=>{const n0=(S.progs||[]).length;const r=f(...a);if((S.progs||[]).length>n0){const e=S.progs[S.progs.length-1];e.st=gP()?'ok':'prop';if(e.st==='prop'){jlog('Programme','Événement proposé, en attente de l’accord du ministre principal : '+e.name);setTimeout(()=>toast('Envoyé au ministre principal pour accord. En attendant, préparez l’équipe et le budget.'),50)}save();pubEvents()}return r}}
 function evApply2(L){const me=myUid();let ch=0;
- L.filter(x=>x.kind==='evok'&&x.uid!==me).sort((a,b)=>(a.o.at||0)-(b.o.at||0)).forEach(x=>{const o=x.o||{};const e=(S.progs||[]).find(y=>y.id===o.ev);if(!e||e._sh)return;const k=o.ok?'ok':'prop';if(e.st===k&&(e.okNote||'')===(o.note||''))return;e.st=k;e.okNote=o.ok?'':(o.note||'');e.okBy=o.by;jlog('Programme',o.ok?'Accord du ministre principal ('+o.by+') : '+e.name:'Changement demandé par '+o.by+' : '+o.note);ch++});
+ L.filter(x=>x.kind==='evok'&&x.uid!==me).sort((a,b)=>(a.o.at||0)-(b.o.at||0)).forEach(x=>{const o=x.o||{};const e=(S.progs||[]).find(y=>y.id===o.ev);if(!e)return;/* Annuler ou maintenir : le ministre principal le dit à toute l'église, même si la personne qui prépare n'a pas rouvert l'application */if(o.ann!=null&&((S.acl||{}).mp||[]).includes(x.uid)){const k=o.ann?'ann':'ok',m=o.ann?String(o.note||'').slice(0,300):'';if(e.st===k&&(e.okNote||'')===m||!o.ann&&e.st!=='ann')return;e.st=k;e.okNote=m;ch++;return}if(e._sh||o.ann!=null)return;const k=o.ok?'ok':'prop';if(e.st===k&&(e.okNote||'')===(o.note||''))return;e.st=k;e.okNote=o.ok?'':(o.note||'');e.okBy=o.by;jlog('Programme',o.ok?'Accord du ministre principal ('+o.by+') : '+e.name:'Changement demandé par '+o.by+' : '+o.note);ch++});
  L.filter(x=>x.kind==='evhelp'&&x.uid!==me).sort((a,b)=>(a.o.at||0)-(b.o.at||0)).forEach(x=>{const o=x.o||{};const e=(S.progs||[]).find(y=>y.id===o.ev);if(!e||e._sh)return;const on=!!o.on;if(!!e.admHelp===on)return;e.admHelp=on?{by:o.by,at:T()}:null;jlog('Programme',(on?'Aide de l’administrateur demandée par ':'Fin de l’aide, par ')+o.by);ch++});
  L.filter(x=>x.kind==='evfix'&&x.uid!==me).sort((a,b)=>a.at-b.at).forEach(x=>{const o=x.o||{};const e=(S.progs||[]).find(y=>y.id===o.ev);if(!e||e._sh||!e.admHelp)return;const k='bm-evfx-'+x.uid+'-'+e.id;const js=JSON.stringify(o.fix||{});if(localStorage.getItem(k)===js)return;try{localStorage.setItem(k,js)}catch(z){}Object.assign(e,o.fix||{});jlog('Programme','Modifié par '+o.by+' (aide de l’administrateur) : '+e.name);ch++});
  if(ch){save();pubEvents();evShareSoon()}return ch}
@@ -4691,7 +4693,7 @@ A.dsRest=()=>{ui.fo=ui.fo||{};const k='dsRest:'+ui.role;ui.fo[k]=!ui.fo[k];const
 dsFoldHome=function(){try{dsJournal()}catch(e){console.warn(e)}};
 
 /* ===== Événements (maquette écrans 4, 2, 3, 5) ===== */
-function dsEvSt(e){const end=e.end_date||e.date;return e.st==='prop'?'draft':end<T()?'past':e.date<=T()?'now':'next'}
+function dsEvSt(e){const end=e.end_date||e.date;return e.st==='ann'?'ann':e.st==='prop'?'draft':end<T()?'past':e.date<=T()?'now':'next'}
 function dsEvMine(e){const my=(S.myRegs||[]).find(x=>x.ev===e.id&&x.status!=='annulée');if(my)return my.status==='inscrite'?['ok','Inscrit(e)']:['g','En attente'];if(evRole(e))return ['g','Je sers'];return null}
 function dsEvN(e){return (e.regs||[]).filter(r=>r.status==='inscrite').reduce((a,r)=>a+(+r.n||1),0)}
 function dsEvCard(e){const m=dsEvMine(e);return `<button class="dsev" data-a="evOpen" data-id="${esc(e.id)}"><span class="dsimg ${dsGrad(e.id)}">${e.img?`<img data-img="${esc(e.img)}" alt="">`:DSHILLS}</span><span class="m"><b>${esc(e.name)}</b>${esc(fmtS?fmtS(e.date):e.date)}<br>${m?`<span class="dsst ${m[0]}">● ${m[1]}</span>`:`<span>${e.prix||e.places?'Sur inscription':'Tout le monde'}</span>`}</span></button>`}
@@ -4706,7 +4708,7 @@ function dsProgList(){const m=document.getElementById('main');if(!m||ui.view?.ty
  old.forEach(b=>b.remove());if(crtRow)crtRow.remove();const gf=m.querySelector(':scope > .gfoot');if(gf)gf.insertAdjacentHTML('beforebegin',h);else m.insertAdjacentHTML('beforeend',h);hydrate&&hydrate()}
 A.dsEvF=el=>{ui.evf=el.dataset.k;render()};
 /* Page d'un événement : grande photo, onglets Programme · Journal · Photos · Lieu (+ Organiser) */
-function dsEvHero(e){const st=dsEvSt(e);const pl={next:'À venir · '+dsWhen(e.date).toLowerCase(),now:'En cours',past:'Terminé',draft:'Brouillon'}[st];const n=dsEvN(e);
+function dsEvHero(e){const st=dsEvSt(e);const pl={next:'À venir · '+dsWhen(e.date).toLowerCase(),now:'En cours',past:'Terminé',ann:'Annulé',draft:'Brouillon'}[st];const n=dsEvN(e);
  return `<div class="dsevh dsimg ${dsGrad(e.id)}">${e.img?`<img data-img="${esc(e.img)}" alt="">`:DSHILLS}<span class="dsov"></span><div class="dsin"><span class="dspill" style="position:static"><span class="dot"></span>${esc(pl)}</span><span class="dstt">${esc(e.name)}</span><span class="dsst">${esc(fmtL(e.date))}${e.time?' · '+esc(e.time):''}${n?' · '+n+' inscrit'+(n>1?'s':''):''}</span></div></div>`}
 function dsEvProg(e,cta){const d=pd(e.date);const mo=d.toLocaleDateString('fr-FR',{month:'short'}).replace('.','');const left=e.places?Math.max(0,e.places-dsEvN(e)):null;
  const sp=(e.speakers||[]);let mine='';try{mine=evMineCard(e)}catch(x){}
@@ -4724,7 +4726,7 @@ function dsEvPhotos(e){const P=dsJr(e).filter(x=>x.img&&(x.ok||x.aud!=='eglise')
 function dsEvLieu(e){const q=encodeURIComponent(e.lieu||'');return `<section class="card"><h2>${esc(e.lieu||'Lieu à préciser')}</h2><div class="small">${esc(fmtL(e.date))}${e.time?' · '+esc(e.time):''}${e.end?' à '+esc(e.end):''}</div>${e.lieu?`<div class="row2" style="margin-top:10px"><a class="btn btn2" target="_blank" rel="noopener" href="https://www.openstreetmap.org/search?query=${q}">Voir sur le plan</a></div>`:''}</section>`}
 {const f=vEv;vEv=function(e){evS(e);const can=evCan(e);let t=ui.dsEvT&&ui.dsEvT[0]===e.id?ui.dsEvT[1]:'prog';if(t==='org'&&!can)t='prog';
  let body='';if(t==='org'){if(!ui.evTab||ui.evTab==='info')ui.evTab='prep';body=f(e)}else if(t!=='prog')body=t==='jr'?dsEvJournal(e):t==='ph'?dsEvPhotos(e):dsEvLieu(e);
- const my=(S.myRegs||[]).find(x=>x.ev===e.id&&x.status!=='annulée');const left=e.places?Math.max(0,e.places-dsEvN(e)):null;const cta=t==='prog'&&dsEvSt(e)!=='past'?(my?`<button class="dscta" data-a="dsTicket" data-id="${esc(e.id)}">Mon billet</button>`:`<button class="dscta" data-a="evReg" data-id="${esc(e.id)}" ${left===0?'disabled':''}>${left===0?'Complet':e.prix?'Je m’inscris · '+eur(e.prix):'Je m’inscris'}</button>`):'';
+ const my=(S.myRegs||[]).find(x=>x.ev===e.id&&x.status!=='annulée');const left=e.places?Math.max(0,e.places-dsEvN(e)):null;const cta=t==='prog'&&!['past','ann'].includes(dsEvSt(e))?(my?`<button class="dscta" data-a="dsTicket" data-id="${esc(e.id)}">Mon billet</button>`:`<button class="dscta" data-a="evReg" data-id="${esc(e.id)}" ${left===0?'disabled':''}>${left===0?'Complet':e.prix?'Je m’inscris · '+eur(e.prix):'Je m’inscris'}</button>`):'';
  if(t==='prog')body=dsEvProg(e,cta);return `<div class="dsev-page" data-t="${t}">${dsEvHero(e)}<div class="dsevb">${dsEvTabsH(e,t)}${body}</div></div>`}}
 A.dsEvT=el=>{ui.dsEvT=[ui.view.id,el.dataset.k];if(el.dataset.k==='org'&&(!ui.evTab||ui.evTab==='info'))ui.evTab='prep';render()};
 A.dsJrNew=el=>{ui.modal={type:'dsJr',id:el.dataset.id};modal()};
@@ -4953,7 +4955,7 @@ const mzNew=()=>{const m=mzM();return !!m&&(mzSig().length>0||!m.seen&&(m.msg||[
 const mzMom=()=>((mzM()||{}).mom||[]).filter(x=>x.d>=T()).sort((a,b)=>(a.d+a.h).localeCompare(b.d+b.h));
 {const f=A.reset;if(f)A.reset=function(){f.apply(this,arguments);const p=pending;if(p)pending=()=>{try{localStorage.removeItem(mzKey())}catch(e){}MZ0=null;return p()}}}
 /* Les moments de la famille sont dans mon agenda ; ils n'en sortent pas */
-function dsAgenda(a,b){let L=[];try{L=calItems(a,b)}catch(e){}(S.progs||[]).forEach(e=>{if(e.st!=='prop'&&e.date>=a&&e.date<=b)L.push({d:e.date,time:e.time,title:e.name,kind:'evt',id:e.id,src:'prog'})});((mzM()||{}).mom||[]).forEach(x=>{if(x.d>=a&&x.d<=b)L.push({d:x.d,time:x.h,title:x.t,kind:'mz',id:x.id,src:'mz'})});return L.sort((x,y)=>(x.d+(x.time||'')).localeCompare(y.d+(y.time||'')))}
+function dsAgenda(a,b){let L=[];try{L=calItems(a,b)}catch(e){}(S.progs||[]).forEach(e=>{if(e.st!=='prop'&&e.date>=a&&e.date<=b)L.push({d:e.date,time:e.time,title:(e.st==='ann'?'Annulé : ':'')+e.name,kind:'evt',id:e.id,src:'prog'})});((mzM()||{}).mom||[]).forEach(x=>{if(x.d>=a&&x.d<=b)L.push({d:x.d,time:x.h,title:x.t,kind:'mz',id:x.id,src:'mz'})});return L.sort((x,y)=>(x.d+(x.time||'')).localeCompare(y.d+(y.time||'')))}
 function dsAct(x){return x.src==='mz'?'data-a="mzOpen"':x.src==='mis'?`data-a="misOpen" data-id="${esc(x.id)}"`:x.src==='rdv'?`data-a="openRdv" data-id="${esc(x.id)}"`:x.src==='ser'?`data-a="openSermon" data-id="${esc(x.id)}"`:x.src==='p'?`data-a="openPerson" data-id="${esc(x.id)}"`:x.src==='prog'?`data-a="evOpen" data-id="${esc(x.id)}"`:x.src==='evg'?'data-a="evg"':`data-a="calEv" data-id="${esc(x.id)}" data-k="${esc(x.d)}"`}
 
 /* ---------- Mes espaces : un lieu né d'une appartenance ---------- */
@@ -5036,7 +5038,7 @@ function dsJour(){const t=T(),d=ui.dsD&&ui.dsD.t===t?ui.dsD.d:t;const now=new Da
  <div class="dsweek">${wd.map(x=>`<button data-a="dsDay" data-k="${x}" class="${x===d?'on':x===t?'td':''}" aria-pressed="${x===d}" aria-label="${esc(fmtL(x))}">${pd(x).toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','').replace(/^./,c=>c.toUpperCase())}<b>${+x.slice(8)}</b><i class="${all.some(y=>y.d===x)?'':'no'}"></i></button>`).join('')}</div>
  <div class="n2jl">${V.map(x=>`<button class="n2jr ${past(x)?'ps':d===t&&x===nx?'nx':''}" ${dsAct(x)}><em>${x.time?hm(x.time):'journée'}</em><span>${esc(x.title)}</span><u>→</u></button>`).join('')}${T0.slice(0,3).map(tkRow).join('')}${V.length||T0.length?'':`<div class="dsital">${d===t?'Rien de prévu. Un temps libre est aussi un don.':'Rien de prévu ce jour-là.'}</div>`}
  <div class="n2jf">${d>=t?`<button class="dslk" data-a="calAdd" data-k="${d}">+ Rendez-vous</button><button class="dslk" data-a="tkNew" data-k="${d}">+ Tâche</button>`:''}${G.length>V.length||T0.length>3?'<button class="dslk" data-a="menuGo" data-k="cal">Tout voir →</button>':''}</div></div>`}
-function dsUne2(){const L=(S.progs||[]).filter(e=>e.date&&e.st!=='prop'&&(e.end_date||e.date)>=T()&&dsDays(T(),e.date)<=21).sort((a,b)=>a.date.localeCompare(b.date));const e=L[0];if(!e)return '';
+function dsUne2(){const L=(S.progs||[]).filter(e=>e.date&&evOuv(e)&&(e.end_date||e.date)>=T()&&dsDays(T(),e.date)<=21).sort((a,b)=>a.date.localeCompare(b.date));const e=L[0];if(!e)return '';
  return dsPic(dsGrad(e.id),'',`${e.img?`<img data-img="${esc(e.img)}" alt="">`:''}<span class="dsin"><span class="dspill n2in"><span class="dot"></span>${esc(dsWhen(e.date))}</span><span class="dstt">${esc(e.name)}</span><span class="dsst">${esc(fmtL(e.date))}${e.time?' · '+hm(e.time):''}${e.lieu?' · '+esc(e.lieu):''}</span></span>`,'n2une',`data-a="evOpen" data-id="${esc(e.id)}"`)}
 function dsBas(){const E=S.profile.esp||{};if(E.hide)return '';const t=ui.dsBas||'esp';const L=dsEspOn();const P=pinList().slice(0,6);
  return `<div class="n2bas"><div class="n2tabs" role="tablist"><button role="tab" aria-selected="${t==='esp'}" class="${t==='esp'?'on':''}" data-a="dsBasT" data-k="esp">Mes espaces</button><button role="tab" aria-selected="${t==='rac'}" class="${t==='rac'?'on':''}" data-a="dsBasT" data-k="rac">Mes raccourcis</button><button class="dslk" data-a="dsRang" data-k="${t}">Ranger →</button></div>
@@ -5467,7 +5469,7 @@ function csPlan(m){const c=ui.cal,t=T(),d=c.d,ws=wkStart(d),we=addD(ws,6);const 
 function csEv(m){const el=m.querySelector('#dsEvL');if(!el)return;const t=T();const ch=el.querySelector('.dschips');const cr=canProg()?'<button class="n2btn gd" data-a="evNew">+ Créer un événement</button>':'';const it=el.querySelector('.dsital');if(it)it.remove();
  const h=document.querySelector('#top h1'),s=document.querySelector('#top .sub');if(s)s.textContent='';if(h&&!document.querySelector('#top .dsvz'))h.insertAdjacentHTML('afterend','<div class="dsvz">Ce que nous vivons ensemble.</div>');csHead(cr);if(ch)document.querySelector('#top .csact').prepend(ch);
  el.querySelectorAll('.dsempty').forEach(x=>x.remove());if((ui.evf||'all')!=='all')return;
- const L=(S.progs||[]).filter(e=>e.st!=='prop').sort((a,b)=>a.date.localeCompare(b.date));const up=L.filter(e=>(e.end_date||e.date)>=t),past=L.filter(e=>(e.end_date||e.date)<t).reverse();const e0=up[0];
+ const L=(S.progs||[]).filter(e=>e.st!=='prop').sort((a,b)=>a.date.localeCompare(b.date));const up=L.filter(e=>(e.end_date||e.date)>=t&&evOuv(e)),past=L.filter(e=>(e.end_date||e.date)<t).reverse();const e0=up[0];
  const mine=up.filter(e=>dsEvMine(e));const inv=(S.invIn||[]).filter(x=>x.status==='en attente');const iv=inv[0];const sv=up.filter(e=>evRole(e));
  const more=dsAgenda(t,addD(t,45)).filter(x=>x.src!=='prog'&&x.src!=='mz'&&['culte','evt','reunion'].includes(x.kind)&&!L.some(e=>e.date===x.d)).filter((x,i,a)=>a.findIndex(y=>y.title===x.title)===i);
  const cards=[...up.slice(1).map(e=>{const q=dsEvMine(e);return {d:e.date,h:`<button class="cs cspc" data-a="evOpen" data-id="${esc(e.id)}"><span class="dsimg ${dsGrad(e.id)}">${e.img?`<img data-img="${esc(e.img)}" alt="">`:DSHILLS}</span><span class="m"><b>${esc(e.name)}</b><span>${esc(fmtL(e.date))}${e.time?' · '+hm(e.time):''}</span><em class="${q?'ok':''}">${q?esc(q[1]):e.prix||e.places?'Sur inscription':'Tout le monde'}</em></span></button>`}}),
@@ -9238,6 +9240,51 @@ let rePart=0;addEventListener('pagehide',()=>{if(rePart)Object.keys(localStorage
   tk.addEventListener('mute',()=>{t0=moi()?Date.now():0});
   tk.addEventListener('unmute',()=>{const s=t0?Math.round((Date.now()-t0)/1000):0;t0=0;if(s<3||!moi())return;const d=s<90?s+' secondes':Math.round(s/60)+' minutes';const dit=()=>toast('Votre micro a été pris ailleurs pendant '+d+'. Il est revenu : reprenez là où vous étiez.');if(document.hidden)document.addEventListener('visibilitychange',dit,{once:true});else dit()})}
  return f.apply(this,arguments)}}
+/* ============ QUAND LA VIE CHANGE LE PLAN ============
+   Un événement s'annule sans disparaître : chacun lit pourquoi, et peut le voir maintenu si tout s'arrange.
+   Une personne qui sert chaque semaine peut manquer une seule date, sans quitter le service. */
+
+/* ---------- Annuler un événement ---------- */
+const evPeutAnn=e=>e.st!=='prop'&&(e.end_date||e.date)>=T()&&(evEditOk(e)||gP());
+function evAnnDit(e,on,note){e.st=on?'ann':'ok';e.okNote=on?note:'';
+ if(on)(e.regs||[]).forEach(r=>{if(r.paid&&+e.prix&&r.status==='inscrite'&&!r.refund)r.refund={a:Math.round(+e.prix*(+r.n||1)*100)/100,st:'à faire',ann:1}});else (e.regs||[]).forEach(r=>{if(r.refund&&r.refund.ann&&r.refund.st!=='fait')r.refund=null});
+ jlog('Programme',(on?'Événement annulé : ':'Événement maintenu : ')+e.name);if(gP()&&ME&&ME.real)feedPut('evok','evok_'+e.id,{ev:e.id,ann:on?1:0,note:e.okNote,by:meFull(),at:Date.now()});evShareSoon();pubEvents();save()}
+A.evAnn=el=>{ui.modal={type:'evAnn',id:el.dataset.id};modal()};
+A.evAnnM=el=>{const x=document.getElementById('ea_m');if(x)x.value=el.dataset.k};
+A.evAnnOk=()=>{const e=(S.progs||[]).find(x=>x.id===ui.modal.id);if(!e||!evPeutAnn(e))return;evAnnDit(e,1,val('ea_m').trim().slice(0,300));ui.modal=null;render();toast('Annulé. Chacun le lira sur son Accueil.')};
+A.evMain=el=>{const e=(S.progs||[]).find(x=>x.id===el.dataset.id);if(!e||!evPeutAnn(e))return;evAnnDit(e,0,'');render();toast('L’événement est maintenu.')};
+{const f=modal0;modal0=function(){const M=ui.modal;if(M&&M.type==='evAnn'){const e=(S.progs||[]).find(x=>x.id===M.id);if(!e)return f.apply(this,arguments);
+ document.getElementById('modal').innerHTML=`<div class="ov" data-a="ovClose"><div class="sheet n2sheet" role="dialog" aria-modal="true" aria-label="Annuler l’événement"><span class="n2grip"></span><h2 class="n2t">Annuler l’événement</h2><p class="lead">« ${esc(e.name)} », ${esc(fmtL(e.date))}. Toute l’église le lira sur son Accueil. Rien n’est effacé, et vous pourrez le maintenir plus tard.</p><label class="f" for="ea_m">Un mot pour expliquer, si vous le souhaitez</label><div class="gmrx" role="group">${['La salle n’est plus disponible','La météo ne le permet pas','Nous le ferons à une autre date'].map(t=>`<button data-a="evAnnM" data-k="${esc(t)}">${t}</button>`).join('')}</div><textarea id="ea_m" rows="2" maxlength="300"></textarea>${+e.prix&&(e.regs||[]).some(r=>r.paid)?'<p class="prs">Les places payées passent dans les remboursements à faire.</p>':''}<button class="n2btn nv" data-a="evAnnOk">Annuler l’événement</button><button class="n2btn ol" data-a="close">Le garder</button></div></div>`;return}return f.apply(this,arguments)}}
+{const f=vEv;vEv=function(e){let h=f(e);const p=evPeutAnn(e);if(e.st==='ann')h=h.replace(/<div class="dsevb">/,m=>`${m}<section class="evann" role="status"><b>Cet événement est annulé</b>${e.okNote?`<p>${esc(e.okNote)}</p>`:''}${p?`<button class="n2pl" data-a="evMain" data-id="${esc(e.id)}">Le maintenir finalement</button>`:''}</section>`);
+ else if(p)h=h.replace(/<\/div><\/div>\s*$/,m=>`<div class="evannb"><button class="dslk" data-a="evAnn" data-id="${esc(e.id)}">Annuler l’événement</button></div>${m}`);return h}}
+{const f=dsTicketH;dsTicketH=function(e){return e.st==='ann'?`<div class="dstk-wrap"><div class="dstk-h">Événement annulé</div><div class="dstk-s">${esc(e.okNote||'Votre billet ne sert plus.')}</div><div class="row2 dstk-b"><button data-a="close">Fermer</button></div></div>`:f(e)}}
+{const f=evMineCard;evMineCard=function(e){return e.st==='ann'?'':f(e)}}
+A.evAnnVu=el=>{(S.annVu=S.annVu||{})[el.dataset.id]=1;save();A.evOpen(el)};NAV.push('evAnnVu');
+
+/* ---------- Une date en moins, le service continue ---------- */
+const svNon=x=>((S.svX||{})[x.id]||[]).filter(d=>d>=T());
+const svDates=x=>{if(!(x.dow>=0))return [];const L=[];let d=x.de>T()?x.de:T();for(let n=0;n<40&&L.length<5;n++,d=addD(d,1))if(pd(d).getDay()===x.dow)L.push(d);return L};
+A.svAbs=el=>{const M=ui.modal,x=M&&M.x,d=el.dataset.k;if(!x||!svDates(x).includes(d))return;const X=S.svX=S.svX||{},L=X[x.id]||[],on=!L.includes(d);const pl=(S.plannings||[]).find(p=>p.id===x.pl);
+ if(svReal()&&!pl){toast('Ce planning n’est pas encore arrivé ici. Réessayez dans un instant.');feedPull(true);return}
+ X[x.id]=on?[...L,d].sort():L.filter(y=>y!==d);if(pl&&x.wn){((pl.st=pl.st||{})[d]=pl.st[d]||{})[x.wn]=on?'non':'ok';planAnsPush(pl,d,x.wn,on?'non':'ok')}
+ save();modal();render();toast(on?x.n+' le saura. Vous servez toujours les autres fois.':'Noté : vous serez là.')};
+{const f=svSh;svSh=function(M){const h=f(M),x=M.x;if(x.v!=='ok'||M.k||!(x.dow>=0))return h;const N=svNon(x);
+ return h.replace('<div class="svc">',m=>`<h3>Absent une seule fois ?</h3><p class="prs">Touchez la date. Vous gardez votre place pour les autres.</p><div class="gmrx svab" role="group" aria-label="Mes absences">${svDates(x).map(d=>`<button data-a="svAbs" data-k="${d}" class="${N.includes(d)?'on':''}" aria-pressed="${N.includes(d)}">${esc(fmtS(d))}</button>`).join('')}</div>${m}`)}}
+{const f=calItems;calItems=function(a,b){const X=S.svX||{};return f(a,b).filter(x=>!(x.src==='sv'&&(X[x.id]||[]).includes(x.d)))}}
+/* Chez la personne qui prépare le planning : qui manquera, et quand */
+const svAbsL=()=>{const L=[];(S.plannings||[]).forEach(pl=>{if(pl._sh||pl.type!=='permanent')return;Object.entries(pl.st||{}).forEach(([d,o])=>{if(d==='tous'||d<T()||d>addD(T(),35))return;Object.entries(o).forEach(([w,v])=>{if(v==='non'&&pl.postes.some(p=>p.who.includes(w)))L.push({pl,d,w,k:pl.id+'|'+d+'|'+w})})})});return L.sort((a,b)=>a.d.localeCompare(b.d))};
+A.svAbsVu=el=>{(S.absVu=S.absVu||{})[el.dataset.k]=1;save();A.plOpen(el)};NAV.push('svAbsVu');
+{const f=dsAtt;dsAtt=function(R){const L=[];try{(S.progs||[]).filter(e=>e.st==='ann'&&e.date>=T()&&!(S.annVu||{})[e.id]&&!(!e._sh&&evEditOk(e))).slice(0,2).forEach(e=>L.push({t:'« '+e.name+' » est annulé',a:`data-a="evAnnVu" data-id="${esc(e.id)}"`,l:'Lire'}));
+ svAbsL().filter(x=>!(S.absVu||{})[x.k]).slice(0,2).forEach(x=>L.push({t:x.w+' ne pourra pas servir le '+fmtL(x.d),a:`data-a="svAbsVu" data-id="${esc(x.pl.id)}" data-k="${esc(x.k)}"`,l:'Voir'}))}catch(e){}return [...L,...f(R)]}}
+
+/* ---------- La date, l'heure ou le lieu ont changé : la personne inscrite l'apprend ---------- */
+const evOu=e=>[e.date,e.time||'',e.lieu||''].join('|');
+const evInsc=e=>e._sh&&evOuv(e)&&e.date>=T()&&(S.myRegs||[]).some(x=>x.ev===e.id&&x.status!=='annulée');
+{const f=progApply;progApply=function(L){const r=f.apply(this,arguments);let ch=0;(S.progs||[]).filter(evInsc).forEach(e=>{const V=S.evLu=S.evLu||{};if(!V[e.id]){V[e.id]=evOu(e);ch=1}});if(ch)save();return r}}
+{const f=A.evRegOk;A.evRegOk=function(){const id=ui.modal&&ui.modal.id,r=f.apply(this,arguments),e=(S.progs||[]).find(x=>x.id===id);if(e){(S.evLu=S.evLu||{})[id]=evOu(e);save()}return r}}
+const evChg=e=>{const a=String((S.evLu||{})[e.id]||'').split('|'),b=evOu(e).split('|');if(a.length<3||a.join()===b.join())return '';return a[0]!==b[0]?'aura lieu le '+fmtL(e.date):a[1]!==b[1]?'commence maintenant à '+hm(e.time):'change de lieu : '+e.lieu};
+A.evChgVu=el=>{const e=(S.progs||[]).find(x=>x.id===el.dataset.id);if(e){(S.evLu=S.evLu||{})[e.id]=evOu(e);save()}A.evOpen(el)};NAV.push('evChgVu');
+{const f=dsAtt;dsAtt=function(R){const L=[];try{(S.progs||[]).filter(e=>evInsc(e)&&evChg(e)).slice(0,2).forEach(e=>L.push({t:'« '+e.name+' » '+evChg(e),a:`data-a="evChgVu" data-id="${esc(e.id)}"`,l:'Voir'}))}catch(x){}return [...L,...f(R)]}}
 /* Fin de l'application : premier affichage, puis fermeture du bloc ouvert dans 01-socle.js. Toujours en dernier. */
 setTimeout(()=>{try{render()}catch(e){}},0);
 }
