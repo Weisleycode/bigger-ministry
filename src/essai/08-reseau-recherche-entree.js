@@ -116,7 +116,7 @@ Object.assign(A,{
 /* ---------- v53 : barre du bas au choix ---------- */
 ICON.planning='<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 13h3M8 17h3M14 13h2M14 17h2"/>';
 ICON.agenda=ICON.cal;ICON.search='<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>';
-function barBase(){let TL=(isMem()?[['jour','Accueil'],['eglise','Mon église'],['sermons','Prédications'],['bible','Bible']]:isTres()?[['jour','Accueil'],['sermons','Opérations'],['bible','Bible']]:isChant()?[['jour','Accueil'],['sermons','Répertoire'],['bible','Bible']]:isEco()?[['jour','Accueil'],['carnet','Enfants'],['bible','Bible']]:isAcc()?[['jour','Accueil'],['carnet','Visiteurs'],['bible','Bible']]:isComm()?[['jour','Accueil'],['sermons','Annonces'],['bible','Bible']]:isGen()?[['jour','Accueil'],['bible','Bible']]:isAdm()?[['jour','Accueil'],['eglise','Mon église'],['bible','Bible']]:TABS);if(simpleRole())TL=TL.concat([['moi','Moi']]);return TL}
+function barBase(){let TL=(isMem()?[['jour','Accueil'],['eglise','Communauté'],['sermons','Prédications'],['bible','Bible']]:isTres()?[['jour','Accueil'],['sermons','Opérations'],['bible','Bible']]:isChant()?[['jour','Accueil'],['sermons','Répertoire'],['bible','Bible']]:isEco()?[['jour','Accueil'],['carnet','Enfants'],['bible','Bible']]:isAcc()?[['jour','Accueil'],['carnet','Visiteurs'],['bible','Bible']]:isComm()?[['jour','Accueil'],['sermons','Annonces'],['bible','Bible']]:isGen()?[['jour','Accueil'],['bible','Bible']]:isAdm()?[['jour','Accueil'],['eglise','Communauté'],['bible','Bible']]:TABS);if(simpleRole())TL=TL.concat([['moi','Moi']]);return TL}
 function barLock(){return simpleRole()?'moi':'equipe'}
 function barPool(){const B=barBase().map(([k,l])=>({k,l,tab:1}));const has=k=>B.some(x=>x.k===k);const X=[];if(!has('eglise'))X.push({k:'eglise',l:'Communauté',a:'eglise'});X.push({k:'agenda',l:'Mon agenda',a:'cal'});if(canPlan())X.push({k:'planning',l:'Équipes',a:'planning'});X.push({k:'search',l:'Chercher',a:'search'});return B.concat(X)}
 function barItems(){const P=barPool();const b=S.profile.bar||{};const lk=barLock();let L;
@@ -154,7 +154,7 @@ A.plDisc=el=>{const pl=S.plannings.find(x=>x.id===el.dataset.id);pl.discreet=pl.
 /* ---------- v56 : recherche universelle ---------- */
 function srchMods(){const P=ui.role==='pasteur'||ui.role==='assistant';const L=[
  ['Accueil','accueil maison début','tab','jour',1],['Bible','bible verset lecture parole','tab','bible',1],
- ['Sermons et messages','sermon message prédication prêcher','tab','sermons',!isTres()&&!isGen()&&!isAdm()],
+ ['Prédications','sermons sermon messages prédication prêcher','tab','sermons',!isTres()&&!isGen()&&!isAdm()],
  ['Carnet du berger','carnet brebis fiches personnes membres suivi','tab','carnet',P||isEco()||isAcc()],
  ['Communauté','église nouvelles annonces fil actualité naissance deuil','eglise','',1],
  ['Mon église','page horaires cultes adresse équipe conseil église logo photo devise présentation publique','cpOpen','',1],
@@ -162,7 +162,7 @@ function srchMods(){const P=ui.role==='pasteur'||ui.role==='assistant';const L=[
  ['Programme et événements','programme événement invitation inscription billet conférence','prog','',1],
  ['Calendrier','calendrier agenda date jour semaine mois','cal','',1],
  ['Messages privés','message privé discussion écrire conversation chat messagerie','dm','',typeof dmOn==='function'&&dmOn()],
- ['Alertes','alerte prière urgence pastorale urgent secours aide détresse deuil','alerts','',1],
+ ['Prier ensemble','alertes alerte prière urgence pastorale urgent secours aide détresse deuil','alerts','',1],
  ['Comment ça marche ?','règles fonctionnement pourquoi aide comment marche explication','regles','',1],
  ['Cellules','cellule maison groupe rencontre quartier hôte devenir église','cells','',1],
  ['Messages publiés sur BIGGER','messages publiés public sermon prédication découvrir réseau','disc','',1],
@@ -201,7 +201,7 @@ function vSearch(){header('Rechercher','Tout : modules, personnes, conversations
  res+=grp('Conversations et annonces',conv,'c');
  if(canPlan())res+=grp('Plannings',(typeof myPlans==='function'?myPlans():[]).filter(pl=>norm((pl.name||'')+' '+pl.postes.map(x=>x.p+' '+x.who.join(' ')).join(' ')).includes(n)).map(pl=>it('plOpen',pl.id,pl.name,(PDEPT()[pl.dept]||'')+' · '+plH(pl).join('–'))),'pl');
  if(typeof canNet==='function'&&canNet())res+=grp('Églises du réseau',S.org.eglises.filter(e=>norm(e.name+' '+(e.ville||'')+' '+(e.pasteur||'')).includes(n)).map(e=>it('eglSet','',e.name,(e.pasteur||'')+' · '+(e.ville||''),e.id)),'e');
- if(P||isChant())res+=grp('Sermons',S.sermons.filter(x=>norm(x.title+' '+x.serie+' '+x.tags.join(' ')+' '+x.refs+' '+(ui.role==='pasteur'?x.intro+x.dev+x.concl:'')).includes(n)).map(x=>it(isChant()?'noop':'openSermon',x.id,x.title||'Sans titre',fmtL(x.date)+(x.refs?' · '+x.refs:''))),'s');
+ if(P||isChant())res+=grp('Prédications',S.sermons.filter(x=>norm(x.title+' '+x.serie+' '+x.tags.join(' ')+' '+x.refs+' '+(ui.role==='pasteur'?x.intro+x.dev+x.concl:'')).includes(n)).map(x=>it(isChant()?'noop':'openSermon',x.id,x.title||'Sans titre',fmtL(x.date)+(x.refs?' · '+x.refs:''))),'s');
  if(isMem())res+=grp('Messages prêchés',S.sermons.filter(x=>(x.preached||x.share?.on)&&norm(x.title+' '+x.refs).includes(n)).map(x=>it('mread',x.id,x.title,fmtL(x.date))),'s');
  if(ui.role==='pasteur')res+=grp('Mes notes',S.notes.filter(x=>norm(x.title+' '+x.body).includes(n)).map(x=>it('openNote',x.id,x.title||'Sans titre',dayLbl(x.updated))),'n');
  if(isChant())res+=grp('Chants',S.songs.filter(x=>norm(x.title+' '+x.author).includes(n)).map(x=>it('noop','',x.title,x.key?'Tonalité '+x.key:'')),'ch');

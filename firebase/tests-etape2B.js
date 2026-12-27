@@ -71,7 +71,23 @@ const pl=(k,u,l,by,x={})=>Object.assign({k,u,l,st:'active',by,at,src:'demande',n
  t('T46_proposition_lue_par_etranger',403,await req('GET',`org/${C}/prop/p1`,'uMarie'));
  t('T47_proposition_effacee',403,await req('DELETE',`org/${C}/prop/p1`,'uMp'));
  // 7. Historique : ajouté par un responsable, jamais modifié
- t('T48_hist_par_resp',200,await req('PATCH',`org/${C}/hist/h1?currentDocument.exists=false`,'uResp',{nature:'place',by:'uResp',at}));
+ t('T48_hist_par_resp',200,await req('PATCH',`org/${C}/hist/h1?currentDocument.exists=false`,'uResp',{nature:'place',by:'uResp',k:'accueil',at}));
+ t('T48b_hist_autre_service',403,await req('PATCH',`org/${C}/hist/h1b?currentDocument.exists=false`,'uResp',{nature:'place',by:'uResp',k:'chant',at}));
+ t('T48c_membre_sur_soi',200,await req('PATCH',`org/${C}/hist/h1c?currentDocument.exists=false`,'uRuth',{nature:'retrait',txt:'Ruth quitte l’accueil',who:'uRuth',src:'moi',by:'uRuth',at}));
+ t('T48d_membre_sans_dire_moi',403,await req('PATCH',`org/${C}/hist/h1d?currentDocument.exists=false`,'uRuth',{nature:'place',txt:'Ruth, ministre principale',who:'uRuth',by:'uRuth',at}));
+ t('T48e_membre_nature_direction',403,await req('PATCH',`org/${C}/hist/h1e?currentDocument.exists=false`,'uRuth',{nature:'direction',txt:'x',who:'uRuth',src:'moi',by:'uRuth',at}));
+ t('T48f_membre_sur_un_autre',403,await req('PATCH',`org/${C}/hist/h1f?currentDocument.exists=false`,'uRuth',{nature:'place',txt:'x',who:'uJonas',src:'moi',by:'uRuth',at}));
+ // Liste des ministres principaux : l'équipe tient les ministres et responsables, jamais les ministres principaux
+ const ac=(min,mr,mp,by)=>({min,mr,mp,by,at}),AU=`pub/${C}/acl/aud`;
+ const ch0=await req('PATCH',`churches/${C}?updateMask.fieldPaths=staffUids`,'OWNER',{staffUids:['uAdj']});t('T60_prep',200,ch0);
+ await req('PATCH',`pub/${C}/members/uAdj`,'OWNER',{name:'Adjointe',at:1});await req('PATCH',AU,'OWNER',ac(['uMp'],[],['uMp'],'uMp'));
+ t('T61_equipe_ajoute_un_ministre',200,await req('PATCH',AU,'uAdj',ac(['uMp','uRuth'],['uJonas'],['uMp'],'uAdj')));
+ t('T62_equipe_inscrit_une_complice',403,await req('PATCH',AU,'uAdj',ac(['uMp','uRuth'],[],['uMp','uRuth'],'uAdj')));
+ t('T63_equipe_retire_le_ministre_principal',403,await req('PATCH',AU,'uAdj',ac(['uRuth'],[],[],'uAdj')));
+ t('T64_equipe_s_inscrit',403,await req('PATCH',AU,'uAdj',ac(['uMp'],[],['uMp','uAdj'],'uAdj')));
+ t('T66_equipe_se_dit_ministre_principal',403,await req('PATCH',`pub/${C}/qui/uAdj`,'uAdj',{n:'Adjointe',r:['ad','mp'],by:'uAdj',at}));
+ t('T67_equipe_se_dit_administratrice',200,await req('PATCH',`pub/${C}/qui/uAdj`,'uAdj',{n:'Adjointe',r:['ad'],by:'uAdj',at}));
+ t('T65_ministre_principal_en_ajoute_un',200,await req('PATCH',AU,'uMp',ac(['uMp','uRuth'],[],['uMp','uRuth'],'uMp')));
  t('T49_hist_modifie',403,await req('PATCH',`org/${C}/hist/h1`,'uResp',{nature:'autre',by:'uResp',at}));
  t('T50_hist_par_etranger',403,await req('PATCH',`org/${C}/hist/h2?currentDocument.exists=false`,'uEtranger',{nature:'place',by:'uEtranger',at}));
  // 8. Champs en trop refusés (ex. une « attestation » qui donnerait une place)

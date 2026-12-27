@@ -117,15 +117,15 @@ function cpShrink(u){return new Promise((res,rej)=>{const im=new Image();im.oner
 {const f=vEglise;vEglise=function(){cpPull();return f()}}
 {const f=hydrate;hydrate=function(){f();document.querySelectorAll('img[data-img^="cps-"]').forEach(async el=>{const id=el.dataset.img;if(URLS.has(id)||el.dataset.w)return;el.dataset.w=1;try{if(await imgGet(id))return;const d=await fsReq('GET',cpP('cpimg/'+id.slice(4)));const u=d&&gmU(d).d;if(!u||!/^data:image\/jpeg;base64,[\w+/=]+$/.test(u)){el.remove();return}await imgPut(id,await (await fetch(u)).blob());f()}catch(e){el.remove()}})}}
 {const o={...A};const R=(k,g)=>{const f=o[k];A[k]=function(el){return cpOn()?g(el,f):f.apply(this,arguments)}};let sending=0;
- R('cpSend',async()=>{if(sending)return;const v=((document.getElementById('cp_x')||{}).value||'').trim();if(v.length<3){toast('Écris quelques mots avant de partager.');return}const d=ui.cpd||{t:'dieu'};sending=1;
+ R('cpSend',async()=>{if(sending)return;const v=((document.getElementById('cp_x')||{}).value||'').trim();if(v.length<3){toast('Écrivez quelques mots avant de partager.');return}const d=ui.cpd||{t:'dieu'};sending=1;
   try{let im='';if(d.phu)try{im=await cpShrink(d.phu)}catch(e){toast('Cette photo ne peut pas partir. Retirez-la ou choisissez-en une autre.');return}
    const at=Date.now(),id=(9e12-at).toString(36)+uid(),st=cpMode()==='relu'&&!S.cpV?'att':'pub';
    await fsReq('PATCH',cpP('cpost/'+id)+'?currentDocument.exists=false',gmF({json:cpJson({t:d.t,sub:d.sub,txt:v.slice(0,6000),ph:im}),at,uid:myUid(),st}));
    if(im)try{await fsReq('PATCH',cpP('cpimg/'+id),gmF({d:im,at,uid:myUid()}))}catch(e){toast('Le texte est parti, pas la photo.')}
-   ui.modal=null;ui.cpt='e';ui.cpf='all';await cpPull(true);render();toast(st==='pub'?'Partagé avec ton église':'Envoyé : un veilleur le relit avant qu’il paraisse')}catch(e){cpFail(e)}finally{sending=0}});
+   ui.modal=null;ui.cpt='e';ui.cpf='all';await cpPull(true);render();toast(st==='pub'?'Partagé avec votre église':'Envoyé : un veilleur le relit avant qu’il paraisse')}catch(e){cpFail(e)}finally{sending=0}});
  R('cpWordSave',async()=>{const v=((document.getElementById('cpw_x')||{}).value||'').trim();const M=ui.modal;const x=(S.cposts||[]).find(y=>y.id===(M||{}).id);if(!v||!x)return;
   if(M.priv){ui.modal=null;A.dmWith({dataset:{k:x.uid,n:x.by}});const t=document.getElementById('dm_t');if(t){t.value=v.slice(0,2000);await A.dmSend()}return}
-  const at=Date.now();try{await fsReq('PATCH',cpP('cword/w'+at.toString(36)+uid())+'?currentDocument.exists=false',gmF({json:JSON.stringify({text:v.slice(0,1000),n:dmMe()}),at,uid:myUid(),p:x.id}));ui.modal=null;await cpPull(true);render();toast('Ton mot est ajouté')}catch(e){cpFail(e)}});
+  const at=Date.now();try{await fsReq('PATCH',cpP('cword/w'+at.toString(36)+uid())+'?currentDocument.exists=false',gmF({json:JSON.stringify({text:v.slice(0,1000),n:dmMe()}),at,uid:myUid(),p:x.id}));ui.modal=null;await cpPull(true);render();toast('Votre mot est ajouté')}catch(e){cpFail(e)}});
  R('cpAnsSave',async()=>{const v=((document.getElementById('cpa_x')||{}).value||'').trim();const x=(S.cposts||[]).find(y=>y.id===(ui.modal||{}).id);if(!v||!x)return;const st=cpMode()==='relu'&&!S.cpV?'att':x.st;if(await cpSet(x.id,{json:cpJson({...x,ans:{txt:v.slice(0,3000),ms:Date.now()}}),st})){ui.modal=null;render();toast('Gloire à Dieu ! Ceux qui ont prié le verront.')}});
  const no=()=>{ui.modal=null};
  R('cpHide',async el=>{no();if(await cpSet(el.dataset.id,{st:'cache',why:'À revoir avec un veilleur.',vby:myUid()}))toast('Publication masquée. Rien n’est effacé.')});
@@ -133,6 +133,6 @@ function cpShrink(u){return new Promise((res,rej)=>{const im=new Image();im.oner
  R('modUndo',(el,f)=>(S.cposts||[]).some(x=>x.id===el.dataset.id)?A.cpOk(el):f(el));
  R('cpMode',async(el,f)=>{const mode=el.dataset.k;try{await fsReq('PATCH',cpP('acl/cp'),gmF({mode,by:myUid(),at:Date.now()}));f(el)}catch(e){cpFail(e)}});
  let del='';A.cpDel=async el=>{const id=el.dataset.id;if(del!==id){del=id;toast('Touchez encore une fois pour retirer cette publication');setTimeout(()=>{if(del===id)del=''},5000);return}del='';const x=S.cposts.find(y=>y.id===id);try{if(x&&x.ph)await fsReq('DELETE',cpP('cpimg/'+id)).catch(()=>{});await fsReq('DELETE',cpP('cpost/'+id));ui.modal=null;await cpPull(true);render();toast('Publication retirée')}catch(e){cpFail(e)}}}
-/* Compte supprimé : ses publications, photos et mots partent, il sort des groupes. Les messages déjà envoyés restent, comme les messages privés. */
+/* Compte supprimé : ses publications, photos et mots partent, il sort des groupes. Ses messages partent avec accVide. */
 async function gmWipe(c,u){const p='pub/'+c;for(const col of ['cpimg','cpost','cword'])try{for(let i=0;i<10;i++){const L=await gmQ(p,col,'uid','EQUAL',u);for(const d of L)await fsReq('DELETE',p+'/'+col+'/'+d.id);if(L.length<100)break}}catch(e){}
  for(const f of ['mem','inv'])try{for(const g of await gmQ(p,'grp',f,'ARRAY_CONTAINS',u)){const x={mem:g.mem.filter(y=>y!==u),inv:g.inv.filter(y=>y!==u),at:Date.now()};await fsReq('PATCH',p+'/grp/'+g.id+gmMask(x),gmF(x))}}catch(e){}}

@@ -95,7 +95,7 @@ A.dueSave=()=>{const M=ui.modal;const x=M&&dueAll().find(y=>y.key===M.key);if(!x
  const mot=val('du_m').trim();const o={...a,at:Date.now(),by:meFull(),w:myUid(),byU:myUid(),mot};delete o.demo;let t;
  if(M.v==='tenu'){t=a.st==='eng'?'engagement tenu':'accompagnement terminé';Object.assign(o,{st:'ok',tn:1,engTo:'',accTo:''})}
  else{const d=val('du_d');formClr();if(!d||d<=T()){formErr('Choisissez une date à venir.','#du_d');return}t='nouvelle date, '+fmtL(d);if(a.st==='eng')o.engTo=d;else o.accTo=d;o.tn=0}
- S.facc=S.facc||{};S.facc[x.key]=o;jlog('Équipe',n+' · '+(DEPTS[x.k]||x.k)+' : '+t);if(placeOn())plHist('place',n+' · '+(LVLN[a.l]||'')+' · '+(DEPTS[x.k]||x.k)+' : '+t,x.u);
+ S.facc=S.facc||{};S.facc[x.key]=o;jlog('Équipe',n+' · '+(DEPTS[x.k]||x.k)+' : '+t);if(placeOn())plHist('place',n+' · '+(LVLN[a.l]||'')+' · '+(DEPTS[x.k]||x.k)+' : '+t,x.u,x.k);
  ui.modal=null;save();try{faccShare()}catch(e){}render();toast(n+' : '+t+'.')};
 
 /* ---------- Les feuilles ---------- */

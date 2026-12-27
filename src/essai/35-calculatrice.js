@@ -73,7 +73,12 @@ document.addEventListener('keydown',e=>{const big=ui.view&&ui.view.type==='calc'
 {const f=render0;render0=function(){if(ui.view&&ui.view.type==='calc'&&!cpageParam()){tabs();document.getElementById('main').innerHTML=vCalc();modal();return}return f.apply(this,arguments)}}
 
 /* ---------- Les chemins : l'Accueil, Plus, la recherche, chaque montant à écrire ---------- */
-{const f=postRender;postRender=function(){f.apply(this,arguments);try{cxFields();const a=document.querySelector('#top .row2 .dsav');if(a&&!ui.view&&!ui.inEsp&&ui.tab==='jour'&&innerWidth<1000&&!cpageParam()&&!document.querySelector('.cxhb'))a.insertAdjacentHTML('beforebegin',`<button class="cxhb" data-a="calc" aria-label="Calculatrice">${N2(CXI,21)}</button>`)}catch(e){console.warn('cx',e)}}}
+{const f=postRender;postRender=function(){f.apply(this,arguments);try{cxFields();const a=document.querySelector('#top .row2 .dsav');if(a&&innerWidth<1000&&!cpageParam()&&!FICHE&&!INSCR&&(ui.view||ui.tab!=='bible')&&!document.querySelector('.bihb'))a.insertAdjacentHTML('beforebegin',biBt())}catch(e){console.warn('cx',e)}}}
 {const f=modal;modal=function(){const r=f.apply(this,arguments);try{cxFields()}catch(e){}return r}}
-{const f=vPlus;vPlus=function(){const h=f();const b=`<button data-a="calc" data-k=""><span>${N2(CXI,24)}</span>Calculatrice</button>`;const i=h.indexOf('<b>Mes outils</b>');if(i<0)return h;const j=h.indexOf('</div>',h.indexOf('<div class="n2rac">',i));return h.slice(0,j)+b+h.slice(j)}}
-{const f=srchMods;srchMods=function(){const L=f();L.push(['Calculatrice','calculer compter addition pourcentage tva ht ttc repartir partager euros francs cfa monnaie','calc','',1]);return L}}
+/* Au téléphone, la calculatrice reste avec la trésorerie ; à l'ordinateur, tout le monde l'a */
+const cxPour=()=>innerWidth>=1000||cxTre();
+{const f=vPlus;vPlus=function(){const h=f();if(!cxPour())return h;const b=`<button data-a="calc" data-k=""><span>${N2(CXI,24)}</span>Calculatrice</button>`;const i=h.indexOf('<b>Mes outils</b>');if(i<0)return h;const j=h.indexOf('</div>',h.indexOf('<div class="n2rac">',i));return h.slice(0,j)+b+h.slice(j)}}
+/* La Trésorerie garde la calculatrice à portée de main ; en haut de l'Accueil, c'est la Bible */
+const cxLigne=()=>csLn('data-a="calc"','Calculatrice','compter, convertir, partager une somme');
+{const f=n2Money;n2Money=function(){const h=f.apply(this,arguments);return h?h+`<div class="n2grp cxtr">${cxLigne()}</div>`:h}}
+{const f=srchMods;srchMods=function(){const L=f();if(cxPour())L.push(['Calculatrice','calculer compter addition pourcentage tva ht ttc repartir partager euros francs cfa monnaie','calc','',1]);return L}}

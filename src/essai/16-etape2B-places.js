@@ -84,12 +84,16 @@ const fsDoc=o=>({fields:Object.fromEntries(Object.entries(o).filter(([k,v])=>v!=
 function plResp(k){return Object.values(S.places||{}).filter(p=>p.k===k&&p.st==='active'&&p.l==='resp')}
 var plBusy=0,plLast=0;
 async function placesPull(force){if(!(ME&&ME.real)||!shareOn()||!realMember()||!chCode()||plBusy)return;if(!force&&Date.now()-plLast<60000)return;plBusy=1;plLast=Date.now();
- try{const c=chCode();const M={};let tok='';for(let i=0;i<5;i++){const j=await fsReq('GET','org/'+encodeURIComponent(c)+'/place?pageSize=300'+(tok?'&pageToken='+encodeURIComponent(tok):''));(j&&j.documents||[]).forEach(d=>{const o={};Object.entries(d.fields||{}).forEach(([k,x])=>o[k]=fsV(x));if(o.k&&o.u)M[o.k+'__'+o.u]=o});tok=j&&j.nextPageToken;if(!tok)break}
+ try{const M={},me=myUid(),pose=o=>{if(o.k&&o.u)M[o.k+'__'+o.u]=o};
+  /* Les places ouvertes, pour toute l'église ; une place terminée porte un motif : le serveur ne la donne qu'aux personnes concernées */
+  const q=async(f,v)=>{for(let i=0;i<5;i++){const j=await fsReq('POST','org/'+encodeURIComponent(chCode())+':runQuery',{structuredQuery:{from:[{collectionId:'place'}],where:{fieldFilter:{field:{fieldPath:f},op:'EQUAL',value:{stringValue:v}}},limit:300,offset:i*300}});const D=(Array.isArray(j)?j:[]).filter(x=>x.document);D.forEach(x=>{const o={};Object.entries(x.document.fields||{}).forEach(([k,z])=>o[k]=fsV(z));pose(o)});if(D.length<300)break}};
+  const a=await Promise.allSettled([q('st','active'),q('u',me)]);if(a[0].status==='rejected')throw a[0].reason;
+  if(iAmMp())await q('st','ended').catch(()=>{});else await Promise.all(Object.values(M).filter(p=>p.u===me&&p.st==='active'&&p.l==='resp').map(p=>q('k',p.k).catch(()=>{})));
   const was=JSON.stringify(S.places||{})+!!S.placesOn;S.places=M;S.placesOn=true;if(was!==JSON.stringify(M)+true){save();try{render()}catch(e){}}
   try{await propPull()}catch(e){}
  }catch(e){if(S.placesOn){S.placesOn=false;save()}}finally{plBusy=0}}
 async function plWrite(o){const c=chCode();const d=Object.assign({},o,{by:myUid(),at:Date.now()});await fsReq('PATCH','org/'+encodeURIComponent(c)+'/place/'+encodeURIComponent(o.k+'__'+o.u),fsDoc(d));S.places=S.places||{};S.places[o.k+'__'+o.u]=d;save();return d}
-async function plHist(nature,txt,who){try{const c=chCode();const id='h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await fsReq('PATCH','org/'+encodeURIComponent(c)+'/hist/'+id+'?currentDocument.exists=false',fsDoc({nature,txt,who:who||'',by:myUid(),at:Date.now()}))}catch(e){}}
+async function plHist(nature,txt,who,k){try{const c=chCode();const id='h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await fsReq('PATCH','org/'+encodeURIComponent(c)+'/hist/'+id+'?currentDocument.exists=false',fsDoc({nature,txt:String(txt||'').slice(0,590),who:who||'',k:k||'',by:myUid(),at:Date.now(),...(who&&who===myUid()?{src:'moi'}:{})}))}catch(e){}}
 /* Avec le serveur : la place vient seulement du document « place », pas de ce que chacun déclare */
 /* Qui répond : équipier et adjoint = le responsable du service ; responsable = le ministre principal.
    Si le service n'a pas encore de responsable, le ministre principal répond à sa place. */
@@ -106,7 +110,7 @@ fnDemoReqs=function(){const now=Date.now();let D=[];
 {const f=fnQItem;fnQItem=function(x){const o=f(x);const q=(S.fnQ||{})[x.k]||{};if(q.l===x.l&&q.auto)o.auto=1;return o}}
 {const f=A.fnSend;A.fnSend=function(){const m=ui.modal;if(m){const w=document.getElementById('fn_w');const l=val('fn_l')||m.l;if(w&&!w.value.trim()){w.value=fnDefWhy(m.k,l);ui.fnAuto=1}else ui.fnAuto=0}const k=m&&m.k;const r=f.apply(this,arguments);try{if(k&&S.fnQ&&S.fnQ[k]&&ui.fnAuto){S.fnQ[k].auto=1;save()}}catch(e){}return r}}
 {const f=fnDecide;fnDecide=function(u,k,l,n,st,X){X=X||{};if(!X.mot){X.mot=FNMOT[st]||'';X.motAuto=1}const r=f(u,k,l,n,st,X);
- if(placeOn()&&fnIsOk(st)){plWrite({k,u,l,st:'active',src:'demande',n}).then(()=>{plHist('place',(LVLN[l]||l)+' · '+(DEPTS[k]||k)+' : '+n+', '+fnLc(fnStTxt(st,X)),u)}).catch(e=>{try{delete S.facc[u+'|'+k];save();render()}catch(x){}toast('Le serveur a refusé : '+(l==='resp'?'seul le ministre principal nomme un responsable.':'seul le responsable de ce service accueille dans son équipe.'))})}
+ if(placeOn()&&fnIsOk(st)){plWrite({k,u,l,st:'active',src:'demande',n}).then(()=>{plHist('place',(LVLN[l]||l)+' · '+(DEPTS[k]||k)+' : '+n+', '+fnLc(fnStTxt(st,X)),u,k)}).catch(e=>{try{delete S.facc[u+'|'+k];save();render()}catch(x){}toast('Le serveur a refusé : '+(l==='resp'?'seul le ministre principal nomme un responsable.':'seul le responsable de ce service accueille dans son équipe.'))})}
  return r}}
 /* Après l'accueil d'un équipier ou d'un adjoint par le responsable : rappel bienveillant d'informer le ministre principal */
 {const f=A.fnDecSave;A.fnDecSave=function(){const m=ui.modal;const st=(document.querySelector('input[name=fn_d]:checked')||{}).value||'ok';const r=f.apply(this,arguments);
@@ -193,7 +197,7 @@ Object.assign(A,{
  retSave:async()=>{const m=ui.modal;if(!m)return;formClr();const mo=(document.querySelector('input[name=rt_m]:checked')||{}).value;const why=val('rt_w').trim();
   if(!mo){formErr('Choisissez le motif.','[name=rt_m]');return}if(mo==='changement'){formErr('Un changement d’équipe se fait avec son accord : proposez-lui la nouvelle équipe.','#rt_w');return}if(why.length<10){formErr('Écrivez une justification (au moins quelques mots).','#rt_w');return}
   if(!canRet(m.k,{uid:m.u,l:m.l}))return;
-  if(placeOn()&&m.u&&(S.places||{})[m.k+'__'+m.u]){try{await plWrite({k:m.k,u:m.u,l:m.l,st:'ended',motif:mo,why,src:(S.places[m.k+'__'+m.u]||{}).src||'demande',n:m.n});plHist('retrait',m.n+' · '+(LVLN[m.l]||'')+' · '+(DEPTS[m.k]||m.k)+' : '+RETM[mo]+'. '+why,m.u)}catch(e){toast('Le serveur a refusé : '+(m.l==='resp'?'seul le ministre principal met fin à une place de responsable.':'seul le responsable de ce service retire un membre de son équipe.'));return}}
+  if(placeOn()&&m.u&&(S.places||{})[m.k+'__'+m.u]){try{await plWrite({k:m.k,u:m.u,l:m.l,st:'ended',motif:mo,why,src:(S.places[m.k+'__'+m.u]||{}).src||'demande',n:m.n});plHist('retrait',m.n+' · '+(LVLN[m.l]||'')+' · '+(DEPTS[m.k]||m.k)+' : '+RETM[mo]+'. '+why,m.u,m.k)}catch(e){toast('Le serveur a refusé : '+(m.l==='resp'?'seul le ministre principal met fin à une place de responsable.':'seul le responsable de ce service retire un membre de son équipe.'));return}}
   const D=dptS(m.k);D.team.filter(t=>(m.i&&t.id===m.i)||(m.u&&t.uid===m.u)||(!m.u&&!m.i&&norm(t.n)===norm(m.n))).forEach(t=>{t.del=1;t.u=dNow();t.ub=myUid()});
   if(m.s==='demo'){S.demoRet=S.demoRet||{};S.demoRet[m.k+'|'+norm(m.n)]=1}
   if(m.u){S.facc=S.facc||{};S.facc[m.u+'|'+m.k]={l:m.l,st:'ret',at:Date.now(),n:m.n,by:meFull(),w:myUid(),byU:myUid(),motif:mo,why}}
@@ -246,3 +250,11 @@ Object.assign(A,{
 {const f=fnInsert;fnInsert=function(){f();try{const m=document.getElementById('main');if(m&&ui.view&&ui.view.type==='gov'&&!m.querySelector('#plMig')){const h=plMigCard();if(h)m.insertAdjacentHTML('afterbegin',h)}if(m&&!ui.view&&ui.tab==='jour'&&!m.querySelector('#plMig')){const h=plMigCard();if(h)m.insertAdjacentHTML('afterbegin',h)}}catch(e){}}}
 
 
+/* Une place donnée ouvre le même espace qu'une place choisie à l'inscription ; une place terminée le referme */
+function plEsp(){if(!placeOn()||!ME)return;const me=myUid(),R=(ME.roles||[ME.role]).slice(),mis=ME.parPlace||[],veut=Object.values(S.places||{}).filter(p=>p.u===me&&p.st==='active'&&LRANK[p.l]>=LRANK.adj).map(p=>p.k==='finances'?'tresorier':p.k).filter(k=>Object.values(SRVMAP).includes(k));
+ const N=R.filter(r=>!mis.includes(r)||veut.includes(r)),plus=veut.filter(k=>!N.includes(k));if(!plus.length&&N.length===R.length)return;let F=[...N,...plus];const par=[...mis.filter(k=>veut.includes(k)),...plus];if(F.length>1)F=F.filter(r=>r!=='membre');if(!F.length)F=['membre'];
+ const orig=ME._or||{role:ME.role,roles:ME.roles};/* rien n'est écrit dans le compte : la place vient du serveur à chaque ouverture */Object.defineProperty(ME,'_or',{value:orig,enumerable:false,configurable:true});Object.defineProperty(ME,'parPlace',{value:par,enumerable:false,configurable:true});
+ Object.defineProperty(ME,'toJSON',{value:function(){const o=Object.assign({},this);o.role=orig.role;if(orig.roles)o.roles=orig.roles;else delete o.roles;return o},enumerable:false,configurable:true});
+ ME.role=F[0];if(F.length>1)ME.roles=F;else delete ME.roles;if(!F.includes(ui.role))ui.role=F[0];if(!ui.modal&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))render()}
+{const f=placesPull;placesPull=async function(){const r=await f.apply(this,arguments);try{plEsp()}catch(e){console.warn('espace',e)}return r}}
+setTimeout(()=>{try{plEsp()}catch(e){}},0);
