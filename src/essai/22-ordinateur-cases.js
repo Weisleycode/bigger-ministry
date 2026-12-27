@@ -108,7 +108,7 @@ function csCom(m){const w=m.querySelector('.cpwrap');if(!w)return;const tab=ui.c
 
 /* ---------- Messages : la liste à gauche, la conversation à droite ---------- */
 function csMsg(m){const v=ui.view;const cur=v.type==='dsMz'?'mzMsg':v.id||v.cid||'';if(!cur){m.insertAdjacentHTML('beforeend',`<div class="csvide">${N2(CPI.msg,34)}<b>Choisissez une conversation</b><span>Elle s’ouvrira ici.</span></div>`);return}
- m.insertAdjacentHTML('afterbegin',`<aside class="n2cvs">${n2Msgs().map(x=>n2Line(x).replace('class="n2cv"',x.a.includes(`"${cur}"`)?'class="n2cv on" aria-current="true"':'class="n2cv"')).join('')}</aside>`)}
+ m.insertAdjacentHTML('afterbegin',`<aside class="n2cvs">${(L=>n2Tri(L)+(k=>L.filter(x=>k==='all'||x.f===k))(n2F0(L)).map(x=>n2Line(x).replace('class="n2cv"',x.a.includes(`"${cur}"`)?'class="n2cv on" aria-current="true"':'class="n2cv"')).join(''))(n2Msgs())}</aside>`)}
 
 /* ---------- La barre de gauche : ce qui va avec la page, puis moi ---------- */
 dskNav=function(){const n=document.querySelector('nav.tabs');if(!n)return;let d=n.querySelector('.dsk');if(!csOn()){if(d)d.remove();return}if(!d){d=document.createElement('div');d.className='dsk';n.appendChild(d)}
