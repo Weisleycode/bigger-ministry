@@ -909,7 +909,7 @@ html[data-ds][data-ds] .csmz{color:var(--ci,#4F2354)}
 html[data-ds] #top .row{flex-wrap:wrap;row-gap:6px}
 html[data-ds] #top .row:has(>.csact)>:first-child{flex:1 1 auto!important}
 html[data-ds] #top .row:has(>.csact) .sub{white-space:nowrap}
-html[data-ds] .cs3 b,html[data-ds] .cs3 span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}html[data-ds] .cs3 span{-webkit-line-clamp:1}
+html[data-ds] .cs3 b,html[data-ds] .cs3 span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}html[data-ds] .cs3 span{-webkit-line-clamp:2}
 html[data-ds][data-ds] .cstx>em,html[data-ds][data-ds] .cs em.ok,html[data-ds][data-ds] .cspc .m em.ok{color:color-mix(in srgb,#3F9A45 78%,var(--ink))}
 html[data-ds] #main.cs2>aside .n2cv.on{border-radius:14px!important}
 html[data-ds] #main>.seg,html[data-ds] #top .seg:not(.csseg){width:fit-content;max-width:100%}
@@ -1427,7 +1427,7 @@ html[data-ds][data-ds][data-ds][data-ds] :is(#top,#main) button.bell{padding:0!i
 html[data-ds][data-ds] .bell svg{flex:none}
 @media (max-width:999px){html[data-ds][data-ds][data-ds] #top.aghd button.agl{position:absolute;top:14px;left:auto;right:126px;margin:0}html[data-ds][data-ds][data-ds] #top.aghd:not(:has(>.hb)) .sub{margin-right:114px}html[data-ds][data-ds][data-ds] #top.aghd:has(button.agl) .sub{margin-right:164px}html[data-ds][data-ds][data-ds] #top.aghd .sub.aglf{text-align:left}}
 /* Dans Plus, deux noms longs côte à côte ne se touchent plus */
-@media (max-width:420px){html[data-ds][data-ds] #main .n2rac.n2ptg{column-gap:10px}html[data-ds][data-ds] #main .n2rac.n2ptg>button{font-size:12.5px;letter-spacing:-.015em}}
+@media (max-width:420px){html[data-ds][data-ds] #main .n2rac.n2ptg{column-gap:10px}html[data-ds][data-ds] #main .n2rac.n2ptg>button{letter-spacing:-.015em}}
 /* Dans « Mon Accueil », la première ligne laisse respirer le bandeau */
 html[data-ds] .dspwrap>.ouba{margin-bottom:16px!important}
 /* Confidentialité et conditions : une page claire, en cases */
@@ -1671,3 +1671,22 @@ html[data-ds][data-ds] #biBox :is(button,input,.bico):focus-visible{outline:3px 
 @media (min-width:1000px){html[data-ds] #biBox{left:auto;width:0}html[data-ds][data-ds] #biBox .bifo{display:none}html[data-ds] :is(#biBox,.va)>section{left:auto;right:20px;top:20px;bottom:20px;width:440px;height:auto;border-radius:28px;border:1px solid var(--line);box-shadow:0 18px 60px rgba(15,27,44,.24);animation-name:bidr}html[data-ds] .va>section{transform:translateX(480px)!important}html[data-ds] .bigr{display:none}}@keyframes bidr{from{transform:translateX(480px)}}
 html[data-ds] .csme:has(.bidk){flex-wrap:wrap}html[data-ds] .bidk{display:flex;gap:6px;width:100%;margin-bottom:6px}html[data-ds][data-ds][data-ds] .bidk button{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:5px;width:auto;min-width:0;min-height:42px;margin:0;padding:0 5px;white-space:nowrap;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--navy);font-size:14px;font-weight:500}html[data-ds][data-ds][data-ds] .bidk button:first-child{flex:0 0 auto}html[data-ds] .bidk span{letter-spacing:-.02em}html[data-ds] .bidk svg{flex:none;width:18px;height:18px}
 @media (max-width:350px){html[data-ds][data-ds][data-ds] #top.aghd .eglchip{width:auto}html[data-ds][data-ds][data-ds] #top.aghd .eglchip b{display:none}}
+html[data-ds] .rgc{margin:22px 0 0}html[data-ds] .rgc>h3{margin:0 0 10px;font:600 20px/1.3 var(--ds-serif);color:var(--ink)}
+html[data-ds][data-ds] .rgc>.tiles{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}@media (max-width:999px){html[data-ds][data-ds] .rgc>.tiles{grid-template-columns:1fr 1fr}html[data-ds][data-ds] .rgc>.tiles>.tile:last-child:nth-child(odd){grid-column:1/-1;min-height:0}}
+/* Petits défauts (27 déc. 2026) : rien sous 14 px, sauf la barre du bas ; petits téléphones */
+html[data-ds][data-ds][data-ds] :is(.n2cv .tx em,.dscap,.dsdock>div,.bars .b>span,.erav,.eb,.n2k,.n2eb,.n2eb2,.n2rac button,.dspill,.dsweek button,.csev span,.csev b,.seg button,.dsday .dd,header.top .sub){font-size:14px}
+html[data-ds][data-ds][data-ds] :is(.n2k,.n2eb,.n2eb2,.eb,header.top .sub){letter-spacing:.06em}
+html[data-ds][data-ds][data-ds] .dsdock>div{width:auto;flex:1 1 0;min-width:0;overflow-wrap:anywhere;font-size:14px}
+html[data-ds] .n2ft>span{flex:1 1 auto}html[data-ds] .n2ft{gap:4px 18px}
+@media (max-width:999px){html[data-ds][data-ds] #main .n2plusp .n2rac{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1000px){html[data-ds][data-ds] #main .n2plusp>.n2rac:not(.n2ptg){grid-template-columns:repeat(7,110px)}}
+@media (max-width:379px){html[data-ds][data-ds][data-ds] header.top .sub{letter-spacing:0;font-size:13.5px}html[data-ds][data-ds] .n2tabs button:not(.dslk){font-size:15px}html[data-ds] .n2tabs{gap:10px;overflow-x:auto;scrollbar-width:none}html[data-ds] .n2tabs>*{flex:none}html[data-ds][data-ds][data-ds] #top.aghd h1{margin-top:8px}}
+@media (max-width:379px){html[data-ds][data-ds] .n2jf{gap:0 9px}html[data-ds][data-ds] .n2jf .dslk{min-height:44px;letter-spacing:-.01em}html[data-ds][data-ds] .n2tabs .dslk{font-size:14px;letter-spacing:-.03em}html[data-ds][data-ds] #main .n2tabs:has(>.dslk){gap:7px}html[data-ds][data-ds] #main .n2tabs:has(>.dslk) button:not(.dslk){font-size:14px}}
+/* Une phrase se lit en entier : deux lignes plutôt que trois petits points */
+html[data-ds][data-ds] .n2une .dsst{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;line-height:1.35}
+html[data-ds][data-ds] .csmz span{white-space:normal;line-height:1.3}
+html[data-ds][data-ds] #main section.card.n2one .small{white-space:normal;-webkit-line-clamp:unset}
+@media (max-width:379px){html[data-ds][data-ds][data-ds] #top.aghd .sub{white-space:normal;line-height:17px;display:flex;align-items:center}}
+@media (max-width:379px){html[data-ds][data-ds][data-ds] .n2grid .n2eb{letter-spacing:0;font-size:13.5px;padding-left:9px;padding-right:9px;white-space:nowrap;max-width:calc(100% - 20px)}}
+html[data-ds][data-ds] #main>.rgtr{column-span:all;grid-column:1/-1;margin:18px 0 0}html[data-ds][data-ds] #main>section.card:has([data-f^="give:"]) .small{-webkit-line-clamp:unset;display:block}
+html[data-ds][data-ds] .bdr .bdk{font-size:16px;font-weight:600}html[data-ds][data-ds] .bdr .bdn{font:600 44px/1.15 var(--serif,Fraunces),serif;margin:2px 0}html[data-ds][data-ds] .bdr.neg .bdn{color:var(--warn)}html[data-ds][data-ds] .bdr .bdn~.rrow:first-of-type{margin-top:12px}

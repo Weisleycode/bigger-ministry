@@ -101,7 +101,7 @@ function setField(el){const [kind,a,b]=el.dataset.f.split(':');const v=el.type==
  else if(kind==='mod'){S.moder[a]=v}
  else if(kind==='slnote'){(S.slotNotes=S.slotNotes||{})[a]=v}
  else if(kind==='ev'){const e=S.progs.find(x=>x.id===a);if(e){e[b]=v;pubEvents()}}
- else if(kind==='bud'){const B=budOf(a);const x=B&&B.subs.find(y=>y.k===b);if(x)x.b=+String(v).replace(',','.')||0}
+ else if(kind==='bud'){const B=budOf(a);const x=B&&B.subs.find(y=>y.k===b);if(x){x.b=+String(v).replace(',','.')||0;delete dptS(a).alloc}}
  else if(kind==='legal'){(S.legal||(S.legal={}))[a]=v;if(a==='type'){render();return save()}}
  else if(kind==='give'){const G=S.give||(S.give={prov:'Stripe',funds:[]});if(a==='funds')G.funds=v.split(',').map(x=>x.trim()).filter(Boolean);else G[a]=v}
  else if(kind==='less'){const [d,g]=a.split('|');((S.lessons[d]||(S.lessons[d]={}))[g]||(S.lessons[d][g]={}))[b]=v}

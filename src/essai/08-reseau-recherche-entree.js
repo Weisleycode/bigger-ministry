@@ -126,7 +126,7 @@ function tabs(){const L=barItems();const cur=ui.view?.type;document.getElementBy
 function barSeg(){const b=S.profile.bar||{};const m=b.m||'orig';const P=barPool();const lk=barLock();const L=(b.L&&b.L.length?b.L:P.filter(x=>x.tab).map(x=>x.k));
  return `<label class="f">Ma barre du bas</label><div class="seg light" role="group" aria-label="Barre du bas">${[['orig','D’origine'],['simple','Simple (3)'],['perso','À ma façon']].map(([k,l])=>`<button data-a="barMode" data-k="${k}" class="${m===k?'on':''}">${l}</button>`).join('')}</div>
  ${m==='perso'?`<div class="small" style="margin:6px 0 4px">Choisissez jusqu’à 5 boutons et leur ordre. « ${esc((P.find(x=>x.k===lk)||{}).l||'')} » reste toujours, pour retrouver vos réglages.</div>${L.filter(k=>P.some(x=>x.k===k)).map((k,i)=>{const x=P.find(y=>y.k===k);return `<div class="rrow" style="padding:6px 0"><span class="grow"><b style="font-weight:600">${i+1}. ${esc(x.l)}</b></span>${i?`<button class="btn3 mini" data-a="barUp" data-k="${k}" aria-label="Monter ${esc(x.l)}">↑</button>`:''}${k!==lk?`<button class="btn3 mini" data-a="barTog" data-k="${k}" aria-label="Retirer ${esc(x.l)}">Retirer</button>`:'<span class="small">toujours</span>'}</div>`}).join('')}
- ${P.filter(x=>!L.includes(x.k)).length?`<div class="row2" style="gap:6px;margin-top:6px">${P.filter(x=>!L.includes(x.k)).map(x=>`<button class="btn2 mini" data-a="barTog" data-k="${esc(x.k)}">+ ${esc(x.l)}</button>`).join('')}</div>`:''}`:`<div class="small" style="margin-top:4px">${m==='simple'?'Seulement Accueil, Bible et '+esc((P.find(x=>x.k===lk)||{}).l||'')+'. Tout le reste est dans le menu ☰.':'Les boutons prévus pour votre rôle. Vous pouvez aussi choisir les vôtres.'}</div>`}`}
+ ${P.filter(x=>!L.includes(x.k)).length?`<div class="row2" style="gap:6px;margin-top:6px">${P.filter(x=>!L.includes(x.k)).map(x=>`<button class="btn2 mini" data-a="barTog" data-k="${esc(x.k)}">+ ${esc(x.l)}</button>`).join('')}</div>`:''}`:`<div class="small" style="margin-top:4px">${m==='simple'?'Seulement Accueil, Bible et '+esc((P.find(x=>x.k===lk)||{}).l||'')+'. Tout le reste est dans Plus.':'Les boutons prévus pour votre rôle. Vous pouvez aussi choisir les vôtres.'}</div>`}`}
 Object.assign(A,{
  barMode:el=>{const b=S.profile.bar=S.profile.bar||{};b.m=el.dataset.k;if(b.m==='perso'&&!(b.L&&b.L.length))b.L=barPool().filter(x=>x.tab).map(x=>x.k);save();render();toast(b.m==='simple'?'Barre simple':b.m==='perso'?'Barre à votre façon':'Barre d’origine')},
  barTog:el=>{const b=S.profile.bar;const k=el.dataset.k;if(k===barLock())return;const i=b.L.indexOf(k);if(i>=0)b.L.splice(i,1);else{if(b.L.length>=5){toast('5 boutons au maximum : retirez-en un d’abord');return}b.L.push(k)}save();render()},
@@ -174,7 +174,7 @@ function srchMods(){const P=ui.role==='pasteur'||ui.role==='assistant';const L=[
  ['Missions confiées','mission déléguer tâche','eqGo','missions',P],
  ['Annonces de l’église (annonces)','annonce info général valider','eqGo','ann',P],
  ['Groupes et cellules','groupe cellule discussion conversation','eqGo','groups',P],
- ['Finances et dons','finances dons dîme offrande budget reçu fiscal','eqGo','fin',P],
+ ['Dépenses et dons','finances dons dîme offrande budget reçu fiscal','eqGo','fin',P],
  ['Mon abonnement','abonnement prix paiement','eqGo','abo',P],
  ['Changer d’église','changer église réseau succursale','eglPick','',typeof canNet==='function'&&canNet()],
  ['Journal d’activité','journal historique activité trace','journal','',!isMem()],
