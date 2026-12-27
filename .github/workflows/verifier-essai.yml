@@ -30,3 +30,5 @@ jobs:
         run: node outils/essai-sortie.js 12
       - name: Le culte de Noël, place par place
         run: node outils/essai-culte.js
+      - name: Une nouveauté arrive dans les pages déjà ouvertes
+        run: node outils/essai-mise-a-jour.js
