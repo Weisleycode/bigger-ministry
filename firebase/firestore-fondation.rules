@@ -3,9 +3,11 @@ service cloud.firestore {
   match /databases/{db}/documents {
     function signed() { return request.auth != null; }
     function church(c) { return get(/databases/$(db)/documents/churches/$(c)).data; }
+    // Le serveur ouvre dix fiches au plus par demande, et compte exists() puis get() pour deux. Quand une fiche absente veut dire
+    // « non », on la lit donc directement : si elle manque, la lecture échoue et le droit est refusé.
+    // exists() ne reste que là où l'absence compte (« ! » ou « ? : »). Essais : firebase/tests-sans-liste.js.
     function isStaff(c) {
       return signed()
-        && exists(/databases/$(db)/documents/churches/$(c))
         && (church(c).owner == request.auth.uid
             || request.auth.uid in church(c).get('staffUids', [])
             || (request.auth.token.email_verified == true
@@ -14,8 +16,7 @@ service cloud.firestore {
     // Une place n'est accordée que si l'équipe l'a validée (events/join_{uid} avec "ok":1),
     // ou pour l'équipe elle-même, ou dans l'église d'exemple des testeurs.
     function approved(c) {
-      return exists(/databases/$(db)/documents/pub/$(c)/events/$('join_' + request.auth.uid))
-        && get(/databases/$(db)/documents/pub/$(c)/events/$('join_' + request.auth.uid)).data.json.matches('.*"ok":1[,}].*');
+      return get(/databases/$(db)/documents/pub/$(c)/events/$('join_' + request.auth.uid)).data.json.matches('.*"ok":1[,}].*');
     }
     // Membre = a sa place ET n'est pas suspendu (validation toujours active), sauf équipe et église d'exemple.
     function isMember(c) {
@@ -45,8 +46,8 @@ service cloud.firestore {
     // v114 : listes des annonces réservées (pub/{c}/acl/aud : min = ministres, mr = responsables, mp = ministres principaux).
     function aclDoc(c) { return get(/databases/$(db)/documents/pub/$(c)/acl/aud).data; }
     function hasAcl(c) { return exists(/databases/$(db)/documents/pub/$(c)/acl/aud); }
-    function inMin(c) { return isMember(c) && hasAcl(c) && request.auth.uid in aclDoc(c).get('min', []); }
-    function inMr(c) { return isMember(c) && hasAcl(c)
+    function inMin(c) { return isMember(c) && request.auth.uid in aclDoc(c).get('min', []); }
+    function inMr(c) { return isMember(c)
       && (request.auth.uid in aclDoc(c).get('min', []) || request.auth.uid in aclDoc(c).get('mr', [])); }
     function validAcl() {
       return request.resource.data.keys().hasOnly(['min', 'mr', 'mp', 'by', 'at'])
@@ -140,7 +141,7 @@ service cloud.firestore {
     // Le fil commun est ouvert à tous les membres : l'application ne croit une annonce signée, une validation ou une
     // nomination que si son auteur figure ici. On s'y inscrit seulement si l'église nous a déjà donné cette charge :
     // équipe désignée par le créateur de l'espace, ministre principal du serveur, ou Père de la vision.
-    function mpOf(c) { return isMember(c) && (isMpS(c) || (hasAcl(c) && request.auth.uid in aclDoc(c).get('mp', []))); }
+    function mpOf(c) { return isMember(c) && mpC(c); }
     match /pub/{c}/qui/{uid} {
       allow read: if isMember(c);
       allow create, update: if request.resource.data.keys().hasOnly(['n', 'r', 'by', 'at'])
@@ -208,27 +209,24 @@ service cloud.firestore {
     // à publier APRÈS le test. N'enlève rien aux règles ci-dessus.
     // ================================================================
     function org(s) { return get(/databases/$(db)/documents/org/$(s)).data; }
-    function orgOk(s) { return exists(/databases/$(db)/documents/org/$(s)); }
     // Le Père de la vision (ou fondateur) d'une structure.
-    function isFather(s) { return signed() && orgOk(s) && org(s).get('father', '') == request.auth.uid; }
+    function isFather(s) { return signed() && org(s).get('father', '') == request.auth.uid; }
     function rolesOf(s, u) { return get(/databases/$(db)/documents/org/$(s)/roles/$(u)).data; }
-    function hasRolesDoc(s, u) { return exists(/databases/$(db)/documents/org/$(s)/roles/$(u)); }
     // Fonctions actives de la personne connectée (une fonction retirée = droits retirés tout de suite).
     function myF(s) {
-      return signed() && hasRolesDoc(s, request.auth.uid) && rolesOf(s, request.auth.uid).get('state', '') == 'active'
+      return signed() && rolesOf(s, request.auth.uid).get('state', '') == 'active'
         ? rolesOf(s, request.auth.uid).get('f', []) : [];
     }
     function has(s, r) { return r in myF(s); }
     function hasAny(s, rs) { return myF(s).hasAny(rs); }
     function inOrg(s) { return isFather(s) || myF(s).size() > 0; }
     function uidHas(s, u, rs) {
-      return hasRolesDoc(s, u) && rolesOf(s, u).get('state', '') == 'active' && rolesOf(s, u).get('f', []).hasAny(rs);
+      return rolesOf(s, u).get('state', '') == 'active' && rolesOf(s, u).get('f', []).hasAny(rs);
     }
     // Délégation : document deleg/{aidé}_{assistant}, encore valable, domaine coché.
     function deleg(s, from) { return get(/databases/$(db)/documents/org/$(s)/deleg/$(from + '_' + request.auth.uid)).data; }
     function delegOk(s, from, dom, lvls) {
-      return signed() && exists(/databases/$(db)/documents/org/$(s)/deleg/$(from + '_' + request.auth.uid))
-        && request.time < deleg(s, from).until
+      return signed() && request.time < deleg(s, from).until
         && deleg(s, from).dom.get(dom, '') in lvls;
     }
     function stamp() { return request.resource.data.by == request.auth.uid && request.resource.data.at is int; }
@@ -468,7 +466,7 @@ service cloud.firestore {
     // - Une demande, une formation ou une attestation n'ouvrent aucune place : seul ce document le fait.
     // - Fin d'une place : jamais effacée ; motif + justification écrite obligatoires.
     // ================================================================
-    function isMpS(s) { return isFather(s) || has(s, 'mp'); }
+    function isMpS(s) { return has(s, 'mp') || isFather(s); }
     function placeOf(s, k, u) { return get(/databases/$(db)/documents/org/$(s)/place/$(k + '__' + u)).data; }
     function hasPlace(s, k, u) { return exists(/databases/$(db)/documents/org/$(s)/place/$(k + '__' + u)); }
     function isResp(s, k) {
@@ -616,7 +614,7 @@ service cloud.firestore {
     // Communauté : les publications. st = pub (visible), att (à relire), cache (masquée).
     // « Qui publie » (acl/cp : ouvert | relu | ministres) est appliqué par le serveur.
     function veille(c) {
-      return isStaff(c) || (isMember(c) && (isMpS(c) || (hasAcl(c) && request.auth.uid in aclDoc(c).get('mp', []))));
+      return isStaff(c) || (isMember(c) && mpC(c));
     }
     function cpMode(c) {
       return exists(/databases/$(db)/documents/pub/$(c)/acl/cp)
@@ -710,8 +708,7 @@ service cloud.firestore {
     // Équipe de prière : seulement le sujet, et le prénom si la personne le veut.
     // Le nom du compte est rangé à part (prio), lisible par cette seule personne : « sans mon nom » est vrai pour tous.
     function inPri(c) {
-      return isMember(c) && ((hasPlace(c, 'intercession', request.auth.uid) && placeOf(c, 'intercession', request.auth.uid).st == 'active')
-        || (hasAcl(c) && request.auth.uid in aclDoc(c).get('mp', [])) || isMpS(c));
+      return isMember(c) && (placeAct(c, 'intercession') || mpC(c));
     }
     function priMine(c, id) {
       return signed() && get(/databases/$(db)/documents/pub/$(c)/prio/$(id)).data.uid == request.auth.uid;
@@ -834,7 +831,7 @@ service cloud.firestore {
     // Tant que l'église n'a inscrit aucun ministre principal, la personne qui a créé l'espace publie.
     // ================================================================
     function crsPub(c) {
-      return mpC(c) || (exists(/databases/$(db)/documents/churches/$(c)) && church(c).owner == request.auth.uid
+      return mpC(c) || (church(c).owner == request.auth.uid
         && (!hasAcl(c) || aclDoc(c).get('mp', []).size() == 0));
     }
     function crsHas(c, id) { return exists(/databases/$(db)/documents/pub/$(c)/crs/$(id)); }
@@ -891,21 +888,21 @@ service cloud.firestore {
     // ================================================================
     // Le serveur compte chaque vérification (1 000 au plus) : l'appartenance à l'église n'est donc vérifiée qu'une fois, dans chaque règle.
     function placeAct(c, k) {
-      return hasPlace(c, k, request.auth.uid) && placeOf(c, k, request.auth.uid).st == 'active';
+      return placeOf(c, k, request.auth.uid).st == 'active';
     }
     function placeLead(c, k) {
       let p = placeOf(c, k, request.auth.uid);
-      return hasPlace(c, k, request.auth.uid) && p.st == 'active' && p.l in ['resp', 'adj'];
+      return p.st == 'active' && p.l in ['resp', 'adj'];
     }
     // Le ministre principal (ou le Père), pour une personne déjà reconnue membre.
-    function mpC(c) { return (hasAcl(c) && request.auth.uid in aclDoc(c).get('mp', [])) || isMpS(c); }
+    function mpC(c) { return isMpS(c) || request.auth.uid in aclDoc(c).get('mp', []); }
     // Ceux qui valident le culte : le ministre principal, et le responsable de la conduite du culte (ou ses adjoints) par délégation.
-    function culLead(c) { return placeLead(c, 'conduite') || mpC(c); }
+    function culLead(c) { return mpC(c) || placeLead(c, 'conduite'); }
     // Au nom de quoi la personne écrit : « min » (ministre), « s_{service} » (sa partie), « d_{uid} » (assistant du ministre).
     function culPart(c, fr) {
       return fr[0:2] == 's_' ? (placeLead(c, fr[2:fr.size()]) || culLead(c))
-        : fr[0:2] == 'd_' ? (hasAcl(c) && fr[2:fr.size()] in aclDoc(c).get('min', []) && delegOk(c, fr[2:fr.size()], 'culte', ['preparer', 'modifier']))
-        : (fr == 'min' && ((hasAcl(c) && request.auth.uid in aclDoc(c).get('min', [])) || culLead(c)));
+        : fr[0:2] == 'd_' ? (fr[2:fr.size()] in aclDoc(c).get('min', []) && delegOk(c, fr[2:fr.size()], 'culte', ['preparer', 'modifier']))
+        : (fr == 'min' && ((request.auth.uid in aclDoc(c).get('min', [])) || culLead(c)));
     }
     // Une ligne du culte. z = qui la lit : all (toute l'église), att (à valider), min, s_{service}, u_{personne}.
     // pv = un mot privé : lu par la personne et par l'auteur, par personne d'autre (ni le ministre principal).
@@ -913,12 +910,12 @@ service cloud.firestore {
     function culInv(c, fr) {
       return fr == 'min' ? mpC(c)
         : fr == 's_accueil' ? placeLead(c, 'accueil')
-        : (fr[0:2] == 'd_' && hasAcl(c) && fr[2:fr.size()] in aclDoc(c).get('mp', []) && delegOk(c, fr[2:fr.size()], 'culte', ['preparer', 'modifier']));
+        : (fr[0:2] == 'd_' && fr[2:fr.size()] in aclDoc(c).get('mp', []) && delegOk(c, fr[2:fr.size()], 'culte', ['preparer', 'modifier']));
     }
     function culSee(c, r) {
       return isMember(c) && (r.uid == request.auth.uid || r.z == 'all'
         || r.z == 'u_' + request.auth.uid
-        || (r.z == 'min' && hasAcl(c) && request.auth.uid in aclDoc(c).get('min', []))
+        || (r.z == 'min' && request.auth.uid in aclDoc(c).get('min', []))
         || (r.z[0:2] == 's_' && placeAct(c, r.z[2:r.z.size()]))
         || (r.pv == 0 && culLead(c)));
     }
