@@ -2,7 +2,7 @@
 DEPTS.conduite='Conduite du culte';SVCK.srv_conduite='conduite';
 function condLead(){try{return mySvc().some(x=>x.k==='conduite'&&(x.l==='resp'||x.l==='adj'))}catch(e){return false}}
 function condCrew(){try{return mySvc().some(x=>x.k==='conduite')}catch(e){return false}}
-function condMp(){return (ME&&ME.real?iAmMp():ui.role==='pasteur')||condLead()}
+function condMp(){return (ME&&ME.real?iAmMp():gP())||condLead()}
 function condOk(d){return (S.condOk||{})[d]||null}
 function condEdItem(x){return !isChant()||/louange/i.test(x.title||'')}
 function condFindD(id){const C=S.conducteurs||{};return Object.keys(C).find(d=>(C[d]||[]).some(x=>x.id===id))}
@@ -29,7 +29,7 @@ function condShare(){if(!(ME&&ME.real)||!shareOn()||!realMember()||!canCond())re
  })}catch(e){}}}
 function condLockCard(d){const ok=condOk(d);const chg=(S.condChg||{})[d];
  if(ok)return `<section class="card" id="condLock" style="border-left:4px solid var(--blue)"><h2>✓ Conducteur validé</h2><div class="small">Validé par ${esc(ok.by||'le ministre principal')} (${esc(fmtS(ok.d||T()))}). Maintenant, seuls le ministre principal et la conduite du culte qu’il a nommée le modifient ; chaque changement prévient l’équipe.</div>${chg&&chg.at>(ok.at||0)?`<div class="small" style="margin-top:4px"><b>Modifié après validation</b> par ${esc(chg.by||'')} (${new Date(chg.at).toLocaleString('fr-FR',{weekday:'short',hour:'2-digit',minute:'2-digit'})}).</div>`:''}${condMp()?`<button class="btn3 mini" data-a="condReopen" data-k="${d}" style="margin-top:8px">Rouvrir pour l’équipe</button>`:''}</section>`;
- return `<section class="card" id="condLock"><h2>En préparation</h2><div class="small">L’assistant(e) et la louange préparent le déroulé (la louange remplit son moment et ses chants). ${condMp()?(condDayMe(d)&&!condMpOnly()?'Vous conduisez ce culte (désigné(e) pour cette date) : quand il vous convient, validez-le.':condLead()&&!(ME&&ME.real?iAmMp():ui.role==='pasteur')?'Vous conduisez le culte par délégation du ministre principal : quand il vous convient, validez-le.':'Quand il vous convient, validez-le : ensuite, seuls vous et la conduite du culte que vous avez nommée le modifiez.'):'Le ministre principal le validera, ou le responsable de la conduite du culte qu’il a nommé (et ses remplaçants formés) : c’est lui qui a autorité sur le déroulement du culte.'}</div>${condMp()?`<button class="mini" data-a="condValid" data-k="${d}" style="margin-top:8px">Valider le conducteur</button>`:''}</section>`}
+ return `<section class="card" id="condLock"><h2>En préparation</h2><div class="small">L’assistant(e) et la louange préparent le déroulé (la louange remplit son moment et ses chants). ${condMp()?(condDayMe(d)&&!condMpOnly()?'Vous conduisez ce culte (désigné(e) pour cette date) : quand il vous convient, validez-le.':condLead()&&!(ME&&ME.real?iAmMp():gP())?'Vous conduisez le culte par délégation du ministre principal : quand il vous convient, validez-le.':'Quand il vous convient, validez-le : ensuite, seuls vous et la conduite du culte que vous avez nommée le modifiez.'):'Le ministre principal le validera, ou le responsable de la conduite du culte qu’il a nommé (et ses remplaçants formés) : c’est lui qui a autorité sur le déroulement du culte.'}</div>${condMp()?`<button class="mini" data-a="condValid" data-k="${d}" style="margin-top:8px">Valider le conducteur</button>`:''}</section>`}
 Object.assign(A,{
  condValid:el=>{const d=el.dataset.k;if(!condMp())return;S.condOk=S.condOk||{};S.condOk[d]={by:actorName(),d:T(),at:Date.now(),uid:myUid()};condTouch(d);ui.condEdit=false;jlog('Culte','Conducteur du '+fmtS(d)+' validé');save();render();toast('Conducteur validé. L’équipe le voit tel quel ; vous seul pouvez encore le modifier.')},
  condReopen:el=>{const d=el.dataset.k;if(!condMp())return;S.condOk[d]=null;condTouch(d);jlog('Culte','Conducteur du '+fmtS(d)+' rouvert à l’équipe');save();render();toast('Rouvert : l’assistant(e) et la louange peuvent de nouveau le préparer.')}
@@ -47,7 +47,7 @@ Object.assign(A,{condGEd:()=>{ui.condGEd=1;render()},condGSave:()=>{if(!condMp()
 {const f=svcApply;svcApply=function(L){f(L);try{(L||[]).filter(x=>x.kind==='condg'&&condTrust(x.uid,true)).forEach(x=>{const o=x.o||{};if((+o.at||0)>(+(S.condGuide||{}).at||0))S.condGuide=o})}catch(e){}}}
 
 /* ---------- v113 : le conducteur du jour — désigné pour un seul culte ---------- */
-function condMpOnly(){let f=false;try{f=isFond()}catch(e){}return (ME&&ME.real?iAmMp():ui.role==='pasteur')||f}
+function condMpOnly(){let f=false;try{f=isFond()}catch(e){}return (ME&&ME.real?iAmMp():gP())||f}
 function condDay(d){return (S.condDay||{})[d]||null}
 function condDayMe(d){const c=condDay(d);if(!c)return false;return (c.uid&&c.uid===myUid())||(!!c.n&&norm(c.n)===norm(meFull()))}
 {const f=condMp;condMp=function(d){d=d||ui.condD;return f()||(!!d&&condDayMe(d))}}

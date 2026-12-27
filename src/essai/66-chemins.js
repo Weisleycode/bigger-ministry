@@ -1,6 +1,11 @@
 /* ============ TROUVER SANS CHERCHER ============
    « Gérer l'église » a une porte dans Mes espaces et dans la barre de gauche. « Mes dons » appartient à la vie de chacun, quelle que soit sa casquette. */
-const chDir=()=>{const R=(ME&&ME.roles)||[ui.homeR?ui.homeR[0]:ui.role];return ['pasteur','assistant'].find(r=>R.includes(r))||''};
+const chDir=()=>{const R=(ME&&ME.roles)||[ui.homeR?ui.homeR[0]:ui.role];return R.includes('pasteur')&&gereE()?'pasteur':''};
+/* Sans la charge de toute l'église, la page « Gérer l'église » n'existe pas : ni dans la barre, ni par un ancien lien. Restent les pages qui servent à soi. */
+const chFer=()=>ui.role==='pasteur'&&!gereE(),CHM=['aide','test','abo','reglages'];
+{const f=barBase;barBase=function(){const L=f();return chFer()?L.filter(x=>x[0]!=='equipe'):isAsst()?L.map(x=>x[0]==='equipe'?['equipe','Mes missions']:x):L}}
+{const f=barLock;barLock=function(){return chFer()?'jour':f()}}
+{const f=render;render=function(){const v=ui.view;if(chFer()){if(v&&v.type==='eq'&&!CHM.includes(v.k))ui.view=null;if(!ui.view&&ui.tab==='equipe')ui.tab='jour'}if(v&&v.type==='treso'&&!canTreso()&&!finOk())ui.view=null;return f.apply(this,arguments)}}
 {const f=dsEspaces;dsEspaces=function(){const L=f(),r=chDir();if(!r||L.some(x=>x.id==='gere'))return L;const O=((S.profile.esp||{}).ord)||[],E=S.profile.esp||{},x={id:'gere',t:'Gérer l’église',e:'Direction',s:'décider, organiser, les comptes',g:(E.g||{}).gere||'dawn',i:(mz().img||{}).gere,a:'gere'};
  const p=O.indexOf('gere'),i=L.findIndex(y=>y.id==='r:'+r);L.splice(p>=0?Math.min(p,L.length):i+1,0,x);return L}}
 A.gere=()=>{const r=chDir();if(ui.homeR){[ui.role,ui.space]=ui.homeR;ui.homeR=null}if(r)ui.role=r;ui.space='service';ui.modal=null;ui.view=null;ui.mode=null;ui.tab='equipe';render();scrollTo(0,0)};
@@ -27,3 +32,16 @@ A.mdnDel=el=>{const x=(S.myGifts||[]).find(y=>y.id===el.dataset.k&&y.note);if(!x
 const mdTile=()=>`<button class="tile" data-a="mesDons" data-k="give"><span class="bar"></span><span>Mes dons</span><span class="ts">${mdSt()}</span></button>`;
 {const f=menuSheet;menuSheet=function(){const h=f();if(h.includes('data-a="mesDons"'))return h;const i=h.indexOf('<div class="mgrp2">Moi</div><div class="mgrid">');if(i<0)return h;const j=i+'<div class="mgrp2">Moi</div><div class="mgrid">'.length;return h.slice(0,j)+`<button class="mtile" data-a="mesDons" data-k=""><span class="mti">${SVG(ERI.coin)}</span><span class="mtl">Mes dons</span></button>`+h.slice(j)}}
 {const f=vSemaine;vSemaine=function(){const h=f.apply(this,arguments);return inPerso()&&!ui.view?h.replace('<div class="tiles">',()=>'<div class="tiles">'+mdTile()):h}}
+/* La personne qui a ouvert l'espace n'est pas toujours celle qui dirige l'église : elle peut garder seulement ses services. Elle accueille encore les arrivées, tant que le ministre principal n'est pas là. */
+{const f=vHats;vHats=function(){const h=f();if(!(ME&&ME.real)||!iAmMp())return h;const g=!S.profile.gSvc;
+ const b=(k,on,t)=>`<button data-a="chCharge" data-k="${k}" aria-pressed="${on}" class="${on?'':'btn2'}">${t}</button>`;
+ return `<section class="card" id="chCharge" data-noclip="1"><h2>Ma charge dans l’église</h2><div class="small">${g?'Vous dirigez toute l’église : décisions, nominations, trésorerie.':'Vous gérez seulement vos services. « Gérer l’église » et la trésorerie sont fermées pour vous. En attendant le ministre principal, vous acceptez encore les personnes qui arrivent.'}</div><div class="row2" style="margin-top:12px">${b('tout',g,'Je gère toute l’église')}${b('svc',!g,'Je gère seulement mes services')}</div></section>`+h}}
+A.chCharge=el=>{const v=el.dataset.k==='svc';if(!!S.profile.gSvc===v)return;S.profile.gSvc=v?1:0;save();render();toast(v?'C’est noté : vos services seulement':'C’est noté : toute l’église')};
+/* Dans l'espace d'un service, seulement ce qui attend ce service. Dans Mon parcours, rien de ce que l'on gère pour les autres. */
+const chIci=k=>{const v=ui.inEsp;return !v||v.k!=='moi'&&!(DEPTS[v.r]&&v.r!==k)&&!(v.r==='pasteur'&&!gereE())};
+{const f=canAcc;canAcc=function(k,l){return chIci(k)&&f(k,l)}}
+{const f=iRespOf;iRespOf=function(k){return chIci(k)&&f(k)}}
+{const f=n2Inside;n2Inside=function(v,t){if(v&&v.type==='dsEsp'&&v.k==='moi'){document.querySelectorAll('#main>#fnReqs,#main>#fnDue,#main>#fnGone,#main>#finfo,#main>#propMp,#main>#propResp,#main>#plMig,#main>#apNeuf,#main>.deptban').forEach(x=>x.remove());
+  const r=v.r;v.r='';try{return f.call(this,v,t)}finally{v.r=r}}return f.apply(this,arguments)}}
+/* La gouvernance se tient chez ceux qui en ont la charge */
+{const f=menuSheet;menuSheet=function(){const h=f();return rgGere()||govCan()?h:h.replace(/<button class="mtile" data-a="menuGo" data-k="gov">(?:(?!<\/button>)[\s\S])*<\/button>/,'')}}

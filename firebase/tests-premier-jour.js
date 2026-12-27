@@ -29,6 +29,11 @@ srv.listen(0,async()=>{const U=`http://localhost:${srv.address().port}/essai/`,b
   t("« Gérer l'église » est dans Mes espaces",await D(m,"dsEspaces().some(x=>x.id==='gere')"));await D(m,'A.gere();1');t('la page s’ouvre sur les quatre parties',/quatre parties/.test(await m.innerText('#top')));
   await D(m,"A.dsEsp({dataset:{esp:'vie',k:'moi',r:dsEspaces().find(x=>x.id==='vie').r}});1");t('Mes dons est dans Mon parcours du ministre principal',await m.locator('#main [data-a=mesDons]').count()===1);await go(m,'#main [data-a=mesDons]');await go(m,'[data-a=mdnNew]');await m.fill('#mdn_a','50');await go(m,'[data-a=mdnOk]');
   t('un don noté reste à la personne',await D(m,"S.myGifts.length===1&&S.myGifts[0].amount===50&&!S.fin.entries.length")&&/50/.test(await m.innerText('.bdn')));await D(m,"A.mdnDel({dataset:{k:S.myGifts[0].id}});ui.view=null;ui.tab='jour';render();1");
+  /* Chacun ne gère que ce qui lui est confié : la personne qui a ouvert l'espace peut garder seulement ses services */
+  await D(m,"ui.view={type:'hats'};render();1");await go(m,'#chCharge [data-k=svc]');
+  e=JSON.parse(await D(m,"(()=>{const o={g:dsEspaces().some(x=>x.id==='gere'),t:canTreso(),b:barBase().some(x=>x[0]==='equipe'),ac:iMpX()};const T0=()=>document.querySelector('#top').innerText;ui.view={type:'eq',k:'org'};ui.tab='equipe';render();o.o=T0();ui.view={type:'treso'};render();o.tr=T0();ui.view={type:'hats'};render();return JSON.stringify(o)})()"));
+  t("ses services seulement : ni « Gérer l'église », ni trésorerie, même par un ancien lien",!e.g&&!e.t&&!e.b&&!/Organisation|Trésorerie/.test(e.o+e.tr),e);t('les arrivées sont encore accueillies',e.ac===true,e);await shot(m,'4-charge');
+  await go(m,'#chCharge [data-k=tout]');t("toute l'église de nouveau",await D(m,"dsEspaces().some(x=>x.id==='gere')&&canTreso()"));await D(m,"ui.view=null;ui.tab='jour';render();1");
   const f=await open('fid'+K);await go(f,'[data-k=join]');await profil(f,{p:'Marie',n:'Dubois',e:'fid'+K+'@example.com',c:C});await shot(f,'5-fidele');
   e=JSON.parse(await D(f,"JSON.stringify({r:!!(ME&&ME.real),s:(S.account||{}).status,err:(document.getElementById('lg_err')||{}).textContent||''})"));t('la demande du fidèle est partie',e.r&&e.s==='en attente',e);
   await m.reload();await m.waitForTimeout(3500);await D(m,'ui.modal=null;modal();cloud.inAt=0;cloud.pubAt=0;1');

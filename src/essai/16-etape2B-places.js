@@ -21,11 +21,11 @@ function fnDt(d){try{const [y,m,j]=String(d).split('-');return j+'/'+m+'/'+y}cat
 var FNST={ok:'Accepté',acc:'Accepté avec un accompagnement',eng:'Nommé avec un engagement',later:'Plus tard',non:'Pas retenu pour l’instant'};
 function fnQItem(x){const q=(S.fnQ||{})[x.k]||{};return {k:x.k,l:x.l,why:q.l===x.l?(q.why||''):'',at:q.l===x.l?(q.at||0):0}}
 function fnSameNote(R){const g={};R.forEach(r=>{const k=r.k+'|'+r.l;g[k]=(g[k]||0)+1});return Object.values(g).some(n=>n>1)?'<div class="small" style="margin-top:6px">Plusieurs demandes pour la même place : la date est affichée, mais demander en premier ne donne aucune priorité. Vous décidez librement, dans la prière.</div>':''}
-function fnDemoReqs(){if(ui.role!=='pasteur')return [];const D=[{uid:'demo-marie',n:'Sœur Marie',k:'chant',l:'adj',why:'J’aime l’ordre et je voudrais aider pour les répétitions.',at:Date.now()-86400000},{uid:'demo-ada',n:'Sœur Ada',k:'chant',l:'adj',why:'Je sens que Dieu m’appelle à servir là.',at:Date.now()-3600000},{uid:'demo-jonas',n:'Frère Jonas',k:'accueil',l:'equipe',why:'',at:Date.now()-7200000}];
+function fnDemoReqs(){if(!gP())return [];const D=[{uid:'demo-marie',n:'Sœur Marie',k:'chant',l:'adj',why:'J’aime l’ordre et je voudrais aider pour les répétitions.',at:Date.now()-86400000},{uid:'demo-ada',n:'Sœur Ada',k:'chant',l:'adj',why:'Je sens que Dieu m’appelle à servir là.',at:Date.now()-3600000},{uid:'demo-jonas',n:'Frère Jonas',k:'accueil',l:'equipe',why:'',at:Date.now()-7200000}];
  return D.filter(r=>DEPTS[r.k]&&!faccA(r.uid,r.k)).map(r=>Object.assign({a:null},r))}
 function fnNeedForm(k,v){if(v==='non'||!LRANK.hasOwnProperty(v))return false;const cur=(mySvc().find(x=>x.k===k)||{}).l;if(cur&&LRANK[cur]>=LRANK[v])return false;
- if(ME&&ME.real)return fnGateOn()&&!faccOk(myUid(),k,v)&&!(LRANK[teamLvl(k)]>=LRANK[v]);return ui.role!=='pasteur'}
-function fnMpSelf(){return (ME&&ME.real)?iAmMp():ui.role==='pasteur'}
+ if(ME&&ME.real)return fnGateOn()&&!faccOk(myUid(),k,v)&&!(LRANK[teamLvl(k)]>=LRANK[v]);return !gP()}
+function fnMpSelf(){return (ME&&ME.real)?iAmMp():gP()}
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.a2!=='hatLvl')return;const k=t.dataset.k,v=t.value;
  const prev=(mySvc().find(x=>x.k===k)||{}).l||'';
  if(fnNeedForm(k,v)){e.stopImmediatePropagation();ui.modal={type:'fnForm',k,l:v};render();modal();return}
@@ -99,11 +99,11 @@ async function plHist(nature,txt,who,k){try{const c=chCode();const id='h'+Date.n
    Si le service n'a pas encore de responsable, le ministre principal répond à sa place. */
 function svcHasResp(k){if(placeOn())return plResp(k).length>0;if(!(ME&&ME.real))return true;return (S.svcDir||[]).some(p=>(p.d||[]).some(d=>d.k===k&&d.l==='resp'))}
 function iRespOf(k){if(placeOn()){const p=plA(myUid(),k);return !!(p&&p.l==='resp')}return mySvc().some(x=>x.k===k&&x.l==='resp')}
-const iMpX=()=>(ME&&ME.real)?iAmMp():ui.role==='pasteur';
+const iMpX=()=>(ME&&ME.real)?iAmMp():gP();
 canAcc=function(k,l){if(l==='resp')return iMpX();if(iRespOf(k))return true;return iMpX()&&!svcHasResp(k)};
 /* Démonstration : chacun voit les demandes qui lui reviennent */
 fnDemoReqs=function(){const now=Date.now();let D=[];
- if(ui.role==='pasteur')D=[{uid:'demo-jonas',n:'Frère Jonas',k:'media',l:'resp',why:'Je sers au média depuis deux ans, je voudrais porter l’équipe.',at:now-86400000},{uid:'demo-eli',n:'Frère Éli',k:'media',l:'resp',why:'',auto:1,at:now-3600000}];
+ if(gP())D=[{uid:'demo-jonas',n:'Frère Jonas',k:'media',l:'resp',why:'Je sers au média depuis deux ans, je voudrais porter l’équipe.',at:now-86400000},{uid:'demo-eli',n:'Frère Éli',k:'media',l:'resp',why:'',auto:1,at:now-3600000}];
  else{const r=mySvc().find(x=>x.l==='resp'&&DEPTS[x.k]);if(r)D=[{uid:'demo-marie',n:'Sœur Marie',k:r.k,l:'equipe',why:'',auto:1,at:now-7200000},{uid:'demo-ada',n:'Sœur Ada',k:r.k,l:'adj',why:'Je sens que Dieu m’appelle à servir là.',at:now-3600000}]}
  return D.filter(r=>DEPTS[r.k]&&!faccA(r.uid,r.k)).map(r=>Object.assign({a:null},r))};
 /* Mot par défaut quand la personne n'écrit rien */
@@ -135,7 +135,7 @@ function propsDemo(){S.propD=S.propD||{};if(!S.propD.seed){S.propD={seed:1,L:{}}
 function propsAll(){return Object.values((ME&&ME.real)?(S.props||{}):propsDemo())}
 function propsForResp(){const me=myUid();return propsAll().filter(p=>p.l!=='resp'&&!p.ok&&iRespOf(p.k)&&p.u!==me)}
 function propsForMe(){if(ME&&ME.real){const me=myUid();return propsAll().filter(p=>p.u===me&&(p.l==='resp'||(p.ok&&p.ok.st==='oui'))&&p.rep!=='oui'&&p.rep!=='non')}
- return ui.role==='membre'?propsAll().filter(p=>p.u==='demo-me'&&(p.ok&&p.ok.st==='oui'||p.l==='resp')&&p.rep!=='oui'&&p.rep!=='non'):[]}
+ return ui.role==='membre'&&(!ME||WHOK==='membre')?propsAll().filter(p=>p.u==='demo-me'&&(p.ok&&p.ok.st==='oui'||p.l==='resp')&&p.rep!=='oui'&&p.rep!=='non'):[]}
 function propCards(){let h='';const R=propsForResp();
  if(R.length)h+=`<section class="card" id="propResp" style="border-left:4px solid var(--blue)"><h2>Propositions du ministre principal <span class="small">${R.length}</span></h2><div class="small">Le ministre principal propose quelqu’un pour votre équipe. Rien ne part chez la personne sans votre accord.</div>${R.map(p=>`<div class="pn" style="margin-top:8px"><div><b>${esc(p.n)}</b> · ${esc(LVLN[p.l])} · ${esc(DEPTS[p.k]||p.k)}</div><div class="small"><i>« ${esc(p.mot||'')} »</i></div><div class="row2" style="margin-top:6px"><button class="mini" data-a="propOk" data-k="${esc(p.id)}" data-v="oui">Je suis d’accord</button><button class="btn3 mini" data-a="propOk" data-k="${esc(p.id)}" data-v="non">J’en parle d’abord avec lui</button></div></div>`).join('')}</section>`;
  const M=propsForMe();

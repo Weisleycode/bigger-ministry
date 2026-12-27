@@ -14,9 +14,9 @@ const prP=x=>'pub/'+chCode()+'/'+x;
 const prId=()=>{const a=new Uint8Array(15);crypto.getRandomValues(a);return [...a].map(x=>(x%36).toString(36)).join('')+Date.now().toString(36)};
 const prFirst=()=>String((ME&&ME.prenom)||first(meFull())||'').trim().slice(0,38);
 /* Le ou les ministres principaux, tels que l'église les a inscrits */
-const prMps=()=>prReal()?((S.acl||{}).mp||[]).filter(u=>u!==myUid()&&gmName(u)).slice(0,3).map(u=>({u,n:gmName(u)})):ui.role==='pasteur'?[]:[{u:'demo-mp',n:'Pasteur Matthias'}];
+const prMps=()=>prReal()?((S.acl||{}).mp||[]).filter(u=>u!==myUid()&&gmName(u)).slice(0,3).map(u=>({u,n:gmName(u)})):gP()?[]:[{u:'demo-mp',n:'Pasteur Matthias'}];
 const prHasEq=()=>prReal()?Object.values(S.places||{}).some(p=>p.k==='intercession'&&p.st==='active')||((S.acl||{}).mp||[]).length>0:true;
-const prInEq=()=>prReal()?iAmMp()||((S.acl||{}).mp||[]).includes(myUid())||Object.values(S.places||{}).some(p=>p.k==='intercession'&&p.st==='active'&&p.u===myUid()):ui.role==='pasteur'||ui.role==='intercession';
+const prInEq=()=>prReal()?iAmMp()||((S.acl||{}).mp||[]).includes(myUid())||Object.values(S.places||{}).some(p=>p.k==='intercession'&&p.st==='active'&&p.u===myUid()):gP()||ui.role==='intercession';
 /* Exemples : personnes inventées */
 function prDemo(){if(!S.prDemo){const n=Date.now();S.prDemo={got:[{id:'dx1',uid:'demo-mina',n:'Sœur Mina',t:'priere',w:'Mon fils passe un concours vendredi. Priez pour qu’il garde la paix.',ct:'aucun',at:n-36e5*5,st:'env'},{id:'dx2',uid:'demo-paul',n:'Frère Paul',t:'parler',w:'J’aimerais vous parler d’une situation à la maison.',ct:'appel',at:n-36e5*28,st:'env'}],eq:[{id:'ex1',pn:'Marie',sj:'un emploi',at:n-864e5*3,st:'on',pr:n-864e5},{id:'ex2',pn:'',sj:'la santé de sa mère',at:n-864e5,st:'on',pr:0},{id:'ex3',pn:'Luc',sj:'une réconciliation en famille',at:n-864e5*9,st:'ok',pr:n-864e5*2}]}}return S.prDemo}
 const prGot=()=>prReal()?prD.got:ui.role==='pasteur'?prDemo().got:[];
