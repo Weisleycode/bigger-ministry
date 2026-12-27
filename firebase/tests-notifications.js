@@ -60,6 +60,13 @@ const ecrire = async (p, uid, o, quand = MIDI) => { L = []; const c = `pub/${C}/
   await reg('b', { c: { culte: 'jamais' } }); t('on peut le couper', ['c-t1'], await ecrire('cula/2026-12-27', 'a', { t: 'culte' })); await reg('b', {});
   t('la nuit, il attend', [], await ecrire('cula/2026-12-27', 'a', { t: 'culte' }, NUIT)); await db.doc('notif/u_b').update({ at: NUIT }); await db.doc('notif/u_c').delete(); await db.doc('users/b/push/_vu').set(J({ at: NUIT + 1000 })); L = [];
   await F.resume(Date.parse('2026-12-29T06:00:00Z')); t('à 7 h, l’avis du culte arrive, une fois', ['Une information du culte a changé.', 'Une information du culte a changé.'], L.map(x => x.b));
+  /* Un direct commence */
+  await reg('b', {}); await reg('c', {}); let nd = 0; const ouvre = async (quand = MIDI, o = {}, qui = 'a') => { L = []; const id = 'direct' + (++nd), p = `pub/${C}/dir/${id}`; await db.doc(p).set({ json: '{"t":"SECRET","by":"Alice"}', at: quand, uid: 'a', bt: quand, fin: 0, par: ['a'], ...o }); await db.doc(`${p}/m/${qui}`).set({ n: 'Alice', at: quand }); await F.message(`${p}/m/${qui}`, quand); return L.map(x => x.e).sort(); }, vide = () => db.doc('notif/dir_' + C).delete();
+  t('un direct commence : toute l’église, sauf qui l’ouvre et les suspendus', ['b-t1', 'b-t2', 'c-t1'], await ouvre()); t('l’avis ne dit ni le titre, ni le nom', ['Un direct commence dans votre église.', 'direct', 0, false], [L[0].b, L[0].g, L[0].s, /SECRET|Alice/.test(JSON.stringify(L))]);
+  L = []; await F.message(`pub/${C}/dir/direct1/m/a`, MIDI + 9e6); t('un seul avis par direct', 0, L.length); t('pas deux avis en dix minutes', [], await ouvre(MIDI + 60000)); t('un autre, plus tard, prévient', 3, (await ouvre(MIDI + 9e6)).length);
+  await vide(); t('une main levée ne prévient personne', [], await ouvre(MIDI, {}, 'b')); t('un direct déjà terminé non plus', [], await ouvre(MIDI, { fin: 5 })); t('la nuit, rien ne part et rien n’attend', [0, false], [(await ouvre(NUIT)).length, (await db.doc('notif/u_c').get()).exists]);
+  await vide(); await reg('b', { c: { direct: 'jamais' } }); await reg('c', { c: { direct: 'muet' } }); t('on peut le couper, ou l’avoir sans son', ['c-t1', 1], [...await ouvre(), L[0].s]);
+  await vide(); await reg('b', {}); await reg('c', { culte: [{ j: 1, a: '11:00', b: '13:00' }] }); await ouvre(); t('à l’heure du culte, sans bruit', [1, 0], [L.find(x => x.e === 'c-t1').s, L.find(x => x.e === 'b-t1').s]); await reg('c', {});
   /* La clé */
   const pub = JSON.parse((await db.doc('pub/_app/events/cle').get()).data().json).k; t('clé publique lisible', true, /^[\w-]{80,}$/.test(pub));
   const E = 'http://' + process.env.FIRESTORE_EMULATOR_HOST + '/v1/projects/bigger-ministry/databases/(default)/documents/';
