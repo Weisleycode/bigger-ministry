@@ -64,5 +64,10 @@ srv.listen(0,async()=>{const U=`http://localhost:${srv.address().port}/essai/`;c
  t('samedi : l’agenda le dit','Annulé : Fête des voisins',await D(jean,`dsAgenda('${SAM}','${SAM}').find(x=>/Fête/.test(x.title)).title`));t('samedi : Rose ne peut pas le maintenir elle-même',false,await D(rose,"evPeutAnn(S.progs.find(x=>x.name==='Fête des voisins'))"));
  await tap(mp,'#main [data-a=evMain]');await at(2500);await sync(jean);t('samedi : finalement maintenue, chez Jean aussi','ok',await D(jean,"S.progs.find(x=>x.name==='Fête des voisins').st"));
  console.log('--- Dimanche');for(const p of [mp,ada,luc,rose,jean,noe]){const x=(await chez(p)).replace(/\s+/g,' ');t('dimanche : rien d’illisible chez '+p.u,v=>!/undefined|NaN|\[object/.test(v)&&v.length>200,x);await shot(p,'dim-'+p.u)}
+
+ console.log('--- Rose supprime son compte');
+ await D(rose,"fbPost=async u=>/signInWithPassword/.test(u)?{localId:'uSro',email:'x',idToken:authGet().idToken,refreshToken:'x',expiresIn:'3600'}:{};S.progs.push({id:'evz',name:'Retraite',date:addD(T(),20),regs:[]});S.myRegs=(S.myRegs||[]).concat({id:'rz',ev:'evz',status:'inscrite'});accDelete('x').then(()=>1).catch(e=>e.message)");await at(600);
+ const sien=[];for(const k of ['feed','members','qui','pho'])for(const d of (await db.collection(`pub/${C}/${k}`).get()).docs)if(d.id===`uSro`||(d.data()||{}).uid==='uSro')sien.push(d.ref.path);t('départ : plus rien d’elle dans l’église',[],sien);t('départ : ses données en ligne effacées',0,(await db.collection('users/uSro/states').get()).size);
+ t('départ : sa place à venir est rendue',1,(await db.collection(`pub/${C}/evreg`).get()).docs.filter(d=>/"cancel"/.test(d.data().json)&&/"rz"/.test(d.data().json)).length);
  }catch(e){bad++;console.log('✗ arrêt',e.message.slice(0,600))}
  console.log(`${n-bad} sur ${n}`);await br.close();srv.close();process.exit(bad?1:0)});

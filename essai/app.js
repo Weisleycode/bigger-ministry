@@ -9285,6 +9285,9 @@ const evInsc=e=>e._sh&&evOuv(e)&&e.date>=T()&&(S.myRegs||[]).some(x=>x.ev===e.id
 const evChg=e=>{const a=String((S.evLu||{})[e.id]||'').split('|'),b=evOu(e).split('|');if(a.length<3||a.join()===b.join())return '';return a[0]!==b[0]?'aura lieu le '+fmtL(e.date):a[1]!==b[1]?'commence maintenant à '+hm(e.time):'change de lieu : '+e.lieu};
 A.evChgVu=el=>{const e=(S.progs||[]).find(x=>x.id===el.dataset.id);if(e){(S.evLu=S.evLu||{})[e.id]=evOu(e);save()}A.evOpen(el)};NAV.push('evChgVu');
 {const f=dsAtt;dsAtt=function(R){const L=[];try{(S.progs||[]).filter(e=>evInsc(e)&&evChg(e)).slice(0,2).forEach(e=>L.push({t:'« '+e.name+' » '+evChg(e),a:`data-a="evChgVu" data-id="${esc(e.id)}"`,l:'Voir'}))}catch(x){}return [...L,...f(R)]}}
+
+/* Compte supprimé : ses inscriptions à venir sont annulées, la place revient à quelqu'un d'autre */
+{const f=accVide;accVide=async function(c,u){for(const x of (S.myRegs||[]).filter(x=>x.status!=='annulée')){const e=(S.progs||[]).find(p=>p.id===x.ev);if(e&&e.date>=T())await pubSend('evreg',{kind:'cancel',id:'c'+uid(),tk:x.id,ev:x.ev,at:T()})}return f(c,u)}}
 /* Fin de l'application : premier affichage, puis fermeture du bloc ouvert dans 01-socle.js. Toujours en dernier. */
 setTimeout(()=>{try{render()}catch(e){}},0);
 }
