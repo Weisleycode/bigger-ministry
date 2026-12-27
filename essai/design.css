@@ -1520,3 +1520,4 @@ html[data-ds][data-ds][data-ds] .voc button{min-height:46px;border-radius:999px;
 html[data-ds][data-ds][data-ds] .voc{flex-wrap:nowrap}html[data-ds][data-ds][data-ds] .voc button{padding:0 13px;white-space:nowrap}html[data-ds] .dssh>.dsital:first-of-type{padding-right:52px}
 html[data-look=b][data-ds] .n2rx b{color:#E6C766}
 html[data-ds] .cgh>div{padding:10px 0;border-top:1px solid var(--line);font-size:16px}html[data-ds] .cgh>div:first-child{border-top:0}html[data-ds] .cgh small{display:block;font-size:14.5px;color:var(--mute)}html[data-ds] .cgh span{color:var(--mute);margin-left:6px}
+html[data-ds] .cuit{display:flex;flex-wrap:wrap;gap:10px;width:100%}html[data-ds][data-ds][data-ds] .cuit .n2pl{flex:1 1 140px;width:auto;margin:0;min-height:48px;text-decoration:none}
