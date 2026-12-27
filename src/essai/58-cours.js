@@ -44,7 +44,7 @@ const crQuoi=l=>l.so?(reDirectOn(l.so)?'en direct '+reQd(l.so.di).replace(/^(Auj
 const crEt=c=>{const n=crVu(c)&&crSuite(c);return crFini(c)?'Terminé':n?'La suite : '+n.t:c.L.length>1?c.L.length+' leçons':'Une leçon'};
 
 /* ---------- La page des cours ---------- */
-const crCarte=(c,at,s)=>`<button class="item erse" ${at}><span class="ersi dsimg ${dsGrad(c.t||c.id)}" aria-hidden="true">${DSHILLS}</span><div class="t">${esc(c.t||'Sans titre')}</div><div class="m">${esc(c.by)}</div><div class="m">${esc(s)}</div></button>`;
+const crCarte=(c,at,s)=>`<button class="item erse" ${at}><span class="ersi dsimg ${dsGrad(c.t||c.id)}" aria-hidden="true">${DSHILLS}</span><div class="t">${esc(c.t||'Sans titre')}</div>${c.by?`<div class="m">${esc(c.by)}</div>`:''}<div class="m">${esc(s)}</div></button>`;
 /* Où en est un cours que j'écris */
 function crEtat(b){const p=crProp().find(x=>x.id===b.id),u=crPub().find(x=>x.id===b.id),j=b.sig&&b.sig===crJs(b);if(p&&p.st==='rev'&&j)return 'à corriger';if(p&&p.st==='att'&&j)return 'attend la relecture';if(u)return crJs(u)===crJs(b)?'publié':'publié, modifié depuis';return p&&p.st==='rev'?'correction en cours':'brouillon'}
 function vCours(){dsTitle('Apprendre','Les cours','à son rythme');if(crReal()&&crD.on===0)return `<div class="n2full prw" data-keep="1">${prPic('green','Bientôt ici','Les cours s’ouvriront bientôt','Votre église les prépare.')}</div>`;

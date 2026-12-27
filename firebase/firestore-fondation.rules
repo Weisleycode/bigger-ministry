@@ -790,6 +790,44 @@ service cloud.firestore {
     }
 
     // ================================================================
+    // LE DIRECT AUDIO (27 déc. 2026)
+    // dir = un direct de l'église. par = les personnes qui ont la parole. v = où se trouve leur voix. m = les mains levées.
+    // Qui écoute n'est écrit nulle part. Une main levée n'est lue que par la personne qui l'a levée et par celle qui anime.
+    // ================================================================
+    function dirDoc(c, id) { return get(/databases/$(db)/documents/pub/$(c)/dir/$(id)).data; }
+    match /pub/{c}/dir/{id} {
+      allow read: if isMember(c);
+      allow create: if isMember(c) && okAt() && id.matches('[a-z0-9]{16,40}')
+        && request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'bt', 'fin', 'par'])
+        && request.resource.data.uid == request.auth.uid && txt('json', 2000)
+        && request.resource.data.bt is int && request.resource.data.fin == 0
+        && request.resource.data.par == [request.auth.uid]
+        && (isStaff(c) || inMin(c) || isMpS(c));
+      // La personne qui anime donne et reprend la parole. Un direct terminé ne se rouvre pas.
+      allow update: if isMember(c) && resource.data.fin == 0 && request.resource.data.fin is int && (
+          (resource.data.uid == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bt', 'fin', 'par'])
+            && request.resource.data.bt is int && request.resource.data.par is list && request.resource.data.par.size() <= 6
+            && request.auth.uid in request.resource.data.par)
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fin']) && crsPub(c)));
+      allow delete: if signed() && (resource.data.uid == request.auth.uid || (isMember(c) && crsPub(c)));
+    }
+    match /pub/{c}/dir/{id}/v/{u} {
+      allow read: if isMember(c);
+      allow create, update: if signed() && u == request.auth.uid && isMember(c) && okAt()
+        && request.resource.data.keys().hasOnly(['s', 'n', 'mi', 'at'])
+        && txt('s', 100) && txt('n', 120) && request.resource.data.mi in [0, 1]
+        && u in dirDoc(c, id).par && dirDoc(c, id).fin == 0;
+      allow delete: if signed() && (u == request.auth.uid || (isMember(c) && dirDoc(c, id).uid == request.auth.uid));
+    }
+    match /pub/{c}/dir/{id}/m/{u} {
+      allow read: if signed() && (u == request.auth.uid || (isMember(c) && dirDoc(c, id).uid == request.auth.uid));
+      allow create: if signed() && u == request.auth.uid && isMember(c) && okAt()
+        && request.resource.data.keys().hasOnly(['n', 'at']) && txt('n', 120) && dirDoc(c, id).fin == 0;
+      allow delete: if signed() && (u == request.auth.uid || (isMember(c) && dirDoc(c, id).uid == request.auth.uid));
+    }
+
+    // ================================================================
     // LES COURS (27 déc. 2026)
     // crp = le cours proposé, lu par son auteur et par le ministre principal. crs = le cours publié, lu par l'église.
     // Personne ne publie son propre cours, sauf le ministre principal ; il publie le texte relu, au mot près.

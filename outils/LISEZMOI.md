@@ -30,3 +30,5 @@ Avec l'émulateur : `firebase/tests-culte-prive.js` (règles) et `firebase/tests
 `node outils/essai-marque.js` : le logo se voit à l’ouverture, à l’entrée, en haut de l’Accueil, dans le menu de l’ordinateur et sous Plus. Le dessin est dans `essai/marque.svg`, le nom dans `src/essai/59-marque.js`.
 
 `node outils/essai-cours.js` : les cours, de la liste à la publication. Avec l’émulateur : `firebase/tests-cours.js`.
+`node outils/essai-direct.js` : le direct audio dans les exemples, sans aucun son. Avec l’émulateur : `firebase/tests-direct.js` (règles, passeur, puis de vraies voix entre trois écrans). Le passeur est dans `cloudflare/direct/worker.js`, son adresse dans `src/essai/60-direct.js` (`DIRW`, vide tant que le service n’est pas relié). Ses deux réglages, `SON_ID` et `SON_CLE`, restent chez Cloudflare et n’entrent jamais dans ce dépôt.
+
