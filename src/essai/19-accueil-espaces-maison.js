@@ -16,7 +16,7 @@ const hm=x=>String(x||'').replace(/["'<>`]/g,'').replace(/^0?(\d+):00$/,'$1\u00a
 const MZB='bm-prive-'+(WHOK||'libre');let MZ0=null,MZ1='';
 /* Sur un téléphone partagé, chaque compte a sa propre Maison */
 function mzKey(){let u='';if(ME&&ME.real)try{u=myUid()||''}catch(e){}const k=MZB+(u?'-'+u:'');if(k!==MZ1){if(u&&!localStorage.getItem(k)&&localStorage.getItem(MZB)){localStorage.setItem(k,localStorage.getItem(MZB));localStorage.removeItem(MZB)}MZ1=k;MZ0=null}return k}
-function mz(){const MZK=mzKey();if(MZ0)return MZ0;try{MZ0=JSON.parse(localStorage.getItem(MZK)||'null')}catch(e){}if(!MZ0){MZ0={img:{}};if(!(ME&&ME.real)&&isMem()&&WHOK!=='brebis')MZ0.m=mzSeed()}if(WHOK==='pasteur-matthias'&&!(ME&&ME.real)&&!MZ0.m&&!MZ0.exo){MZ0.exo=1;MZ0.m=mzSeed(['Famille d’exemple','Élie','Naomi',14,8])}MZ0.img=MZ0.img||{};return MZ0}
+function mz(){const MZK=mzKey();if(MZ0)return MZ0;try{MZ0=JSON.parse(localStorage.getItem(MZK)||'null')}catch(e){}if(!MZ0){MZ0={img:{}};if(!(ME&&ME.real)&&isMem()&&(ME&&ME.famille||WHOK==='membre'))MZ0.m=mzSeed(ME&&ME.famille)}if(WHOK==='pasteur-matthias'&&!(ME&&ME.real)&&!MZ0.m&&!MZ0.exo){MZ0.exo=1;MZ0.m=mzSeed(['Famille d’exemple','Élie','Naomi',14,8])}MZ0.img=MZ0.img||{};return MZ0}
 function mzSave(){try{const d=mz();localStorage.setItem(mzKey(),JSON.stringify(d));return true}catch(e){toast('Plus de place sur ce téléphone pour cette photo');return false}}
 function mzSeed([nom,A1,A2,g1,g2]=['Famille Kabongo','Daniel','Grâce',16,12]){const t=T();const sat=addD(t,((6-pd(t).getDay()+7)%7)||7);return {nom,g:'night',ex:1,
  who:[{id:'d',n:A1,a:g1,g:'green'},{id:'g',n:A2,a:g2,g:'sea'}],
@@ -40,14 +40,14 @@ function dsEspaces(){const L=[];const add=o=>{if(!L.some(x=>x.id===o.id))L.push(
  if(R.includes('pasteur'))r1('pasteur','Mon ministère',ME&&ME.fonction&&ME.fonction.length<22?ME.fonction:'Ministre','carnet, sermons, visites',ESPG.pasteur);
  if(R.includes('assistant'))r1('assistant','Assistance','Assistant(e)','ce que le ministre confie',ESPG.assistant);
  if(R.includes('admin'))r1('admin','Administration','Église','accès, réglages, départements',ESPG.admin);
- if(R.includes('tresorier')||isTres())r1('tresorier','Trésorerie','Trésorier(ère)','collecte, dépenses, clôture',ESPG.tresorier);else if(((S.account||{}).roles||[]).includes('srv_finances'))add({id:'treso',t:'Trésorerie',e:'Trésorier(ère)',s:'collecte, dépenses, clôture',g:ESPG.tresorier,a:'treso'});
+ if(R.includes('tresorier')||isTres())r1('tresorier','Trésorerie','Trésorier(ère)','collecte, dépenses, clôture',ESPG.tresorier);else if(finOk())add({id:'treso',t:'Trésorerie',e:'Trésorier(ère)',s:'collecte, dépenses, clôture',g:ESPG.tresorier,a:'treso'});
  let SV=[];try{SV=mySvc()}catch(e){}
  R.filter(r=>DEPTS[r]&&!['tresorier'].includes(r)).forEach(r=>{const x=SV.find(y=>y.k===r);let N={n:0,mine:0};try{N=dNew(r)}catch(e){}r1(r,r==='ecodim'?'École du dimanche':(RSH[r]||DEPTS[r]),P[(x||{}).l||'resp'],N.mine?'une tâche pour vous':'mon service','hall');L[L.length-1].n=N.n+N.mine>0});
  SV.filter(x=>DEPTS[x.k]&&x.k!=='evang'&&!R.includes(x.k)).forEach(x=>{let N={n:0,mine:0};try{N=dNew(x.k)}catch(e){}add({id:'r:'+x.k,t:x.k==='ecodim'?'École du dimanche':(RSH[x.k]||DEPTS[x.k]),e:P[x.l]||'Service',s:N.mine?'une tâche pour vous':'mon service',g:'hall',n:N.n+N.mine>0,a:'mdept',k:x.k})});
  try{cellsS().filter(c=>c.status!=='fermee'&&cellIsIn(c)).forEach(c=>add({id:'c:'+c.id,t:c.name,e:cellIsLead(c)?'Responsable':'Cellule',s:(c.dow!=null?pd(addD('2026-01-04',+c.dow)).toLocaleDateString('fr-FR',{weekday:'long'}):'cellule')+(c.heure?' '+hm(c.heure):''),g:'green',a:'cellOpen',i0:c.id}))}catch(e){}
  try{if(isEvangeliste()||SV.some(x=>x.k==='evang'))add({id:'evg',t:'Évangélisation',e:'Service',s:'sorties, contacts, cours',g:'dawn',a:'evg'})}catch(e){}
  (S.progs||[]).filter(e=>(e.end_date||e.date)>=T()&&evRole(e)).forEach(e=>add({id:'e:'+e.id,t:e.name,e:'Événement',s:'je prépare · '+fmtS(e.date),g:'dawn',a:'evOpen',i0:e.id}));
- if(isMem()||R.some(r=>r!=='pasteur'))add({id:'vie',t:'Mon parcours',e:'Personnel',s:'grandir, servir, donner',g:ESPG.vie,a:'dsEsp',k:'moi',r:isMem()?'':(R.find(r=>r!=='pasteur')||'')});
+ add({id:'vie',t:'Mon parcours',e:'Personnel',s:'grandir, servir, donner',g:ESPG.vie,a:'dsEsp',k:'moi',r:isMem()?'':(R.find(r=>r!=='pasteur')||R[0]||'')});
  add({id:'quot',t:'Mon quotidien',e:'Chaque jour',s:'Bible, prière, agenda',g:'sea',a:'dsQuot'});
  if(!L.some(x=>x.a==='dsEsp'))add({id:'r:'+ui.role,t:'Mon service',e:'Service',s:'mes outils',g:'hall',a:'dsEsp',r:ui.role});
  const E=S.profile.esp||{};const im=mz().img;L.forEach(x=>{if((E.g||{})[x.id])x.g=E.g[x.id];if(im[x.id])x.i=im[x.id]});

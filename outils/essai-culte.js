@@ -10,7 +10,7 @@ const P={
  'diaconesse-apolline':['Déroulé|Fichiers',[ENF],[TEM,HAB,PLA,PAR],'ecodim',[/Répéter le chant des enfants/,ENF],[HAB,INV]],
  'evangeliste-camille':['Déroulé|Fichiers',[ENF],[TEM,PLA,INV],'comm',[DIR],[HAB,INV]],
  'docteur-colette':['Déroulé|Fichiers',[SUR],[ENF,TEM,HAB,PLA],'restauration',[/Servir la collation/],[HAB,DIR]],
- 'prophete-barnabe':['Déroulé|Invités|Fichiers',[SUR,PLA],[ENF,HAB,PAR],'accueil',[INV],[HAB,DIR]],
+ 'prophete-barnabe':['Déroulé|Invités|Fichiers',[ENF,PLA],[HAB,PAR],'accueil',[INV],[HAB,DIR]],
  'pasteur-matthias':['Déroulé|Équipes|Invités|Fichiers|Préparer',[TEM,ENF,HAB,DIR,PLA,INV],[],'chant',[CHA],[]]};
 let n=0,ok=0;const t=(l,v,x)=>{n++;if(v)ok++;console.log(v?'✓':'✗',l,v?'':'→ '+String(x).slice(0,300))};
 s.listen(0,async()=>{const b=await chromium.launch();const F=Object.entries(P).flatMap(([k,v])=>[[k,v,390],[k,v,1440]]);

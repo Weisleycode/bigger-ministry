@@ -13,7 +13,7 @@ const crOut=c=>{const o=crSafe(c);o.L=o.L.filter(l=>l.t||l.x||l.so);return o};
 const crJs=c=>JSON.stringify(crOut(c));
 const crEcr=()=>dpReal()?dpCanE():ui.role==='pasteur';
 /* Le ministre principal publie. S'il n'y en a pas encore d'inscrit, la personne qui a créé l'espace. */
-const crPeut=()=>dpReal()?iAmMp()||aclHas('mp')||!!(dpEq.k===dpEqK()&&dpEq.o&&!((S.acl||{}).mp||[]).length):ui.role==='pasteur';
+const crPeut=()=>dpReal()?iAmMp()||aclHas('mp')||!!(dpEq.k===dpEqK()&&dpEq.o&&!((S.acl||{}).mp||[]).length):gP();
 const crBr=()=>S.crsD||(S.crsD=[]);
 function crDemo(){if(!S.crsX){const so=n=>({k:'fic',dem:1,id:'exemple'+n,du:60,mo:[]}),l=(i,t,rf,n)=>({i,t,rf,x:'Ici, le résumé écrit par la personne qui enseigne. C’est un exemple : le texte vient toujours d’elle, jamais de l’application.',...(n?{so:so(n)}:{})});
   S.crsX={pub:[{id:'exemplecours00001',uid:'x1',at:Date.now()-864e5*3,t:'Apprendre à prier',by:'Pasteur Matthias',d:'Quatre leçons courtes, à écouter en marchant ou à la maison.',L:[l('lec1','Commencer simplement','Matthieu 6:5-13',2),l('lec2','Prier avec un psaume','Psaume 23:1-6',3),l('lec3','Quand les mots manquent','Romains 8:26-27',4),l('lec4','Prier ensemble','Actes 2:42-47')]},

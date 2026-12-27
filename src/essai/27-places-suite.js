@@ -68,7 +68,7 @@ A.svGoneOk=el=>{S.retVu=S.retVu||{};S.retVu[el.dataset.k]=1;save();render()};
 const dueD=a=>a&&(a.st==='eng'?a.engTo:a.st==='acc'?a.accTo:'')||'';
 const dueW=a=>a.st==='eng'?a.engW||'Engagement':'Accompagnement';
 function dueAll(){const o={...(S.facc||{})};if(!(ME&&ME.real)){const D=(u,n,k,l,x)=>{if(k&&DEPTS[k]&&!o[u+'|'+k])o[u+'|'+k]={l,n,at:0,demo:1,...x}};
-  if(ui.role==='pasteur')D('demo-noe','Frère Noé','logistique','resp',{st:'eng',engW:'Terminer la formation des responsables',engTo:addD(T(),-3),accBy:'Sœur Ruth'});
+  if(gP())D('demo-noe','Frère Noé','logistique','resp',{st:'eng',engW:'Terminer la formation des responsables',engTo:addD(T(),-3),accBy:'Sœur Ruth'});
   else{const r=mySvc().find(x=>x.l==='resp'&&DEPTS[x.k]);if(r)D('demo-esther','Sœur Esther',r.k,'adj',{st:'acc',accBy:'Frère Éli',accTo:addD(T(),-2)})}}
  return Object.entries(o).map(([key,a])=>{const [u,k]=key.split('|');return {key,u,k,a,d:dueD(a)}}).filter(x=>DEPTS[x.k]&&x.a&&faccOk2(x))}
 const faccOk2=x=>{if(!fnIsOk(x.a.st))return false;if(placeOn())return !!(faccA(x.u,x.k)&&plA(x.u,x.k));return true};

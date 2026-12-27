@@ -6,7 +6,7 @@ function cellSeed(){const t=T();S.cells=[{id:'ce1',name:'Cellule Nord',quartier:
 function cellMe(){return norm(meFull())}
 function cellIsLead(c){return !!c&&((c.respUid&&c.respUid===myUid())||norm(c.resp||'')===cellMe()||(c.byUid&&c.byUid===myUid()))}
 function cellIsIn(c){return cellIsLead(c)||(c.membres||[]).some(n=>norm(n)===cellMe()||pfirst(n)&&norm(pfirst(n))===norm(pfirst(meFull())||'x'))}
-function cellAdmin(){if(ui.role==='pasteur')return true;return (S.cellResp||[]).some(n=>norm(n)===cellMe())}
+function cellAdmin(){if(gP())return true;return (S.cellResp||[]).some(n=>norm(n)===cellMe())}
 function cellNext(c){const l=cellLast(c);let d=l&&l>=T()?addD(l,1):T();for(let i=0;i<8;i++){if(pd(d).getDay()===+c.dow)return d;d=addD(d,1)}return T()}
 function cellLast(c){const L=(S.cellMt[c.id]||[]).filter(m=>m.done).map(m=>m.d);const s=(S.cellSum[c.id]||{}).last;if(s)L.push(s);return L.sort().pop()||''}
 function cellWeak(c){if(c.status!=='active')return false;const l=cellLast(c);return !l?diff(c.ne||T(),T())>21:diff(l,T())>21}
@@ -30,7 +30,7 @@ function vCells(){header('Cellules',S.profile.eglise||'');const _r=regOf();const
  <section class="card" data-keep="1" data-noclip="1"><h2>Toutes les cellules <span class="small">${C.filter(c=>c.status!=='eglise').length}</span></h2>${C.filter(c=>c.status!=='eglise').map(row).join('')||'<div class="muted">Aucune cellule pour l’instant.</div>'}
  <button style="margin-top:10px;width:100%" data-a="cellNew">${adm?'Créer une cellule':'Proposer d’ouvrir une cellule'}</button>${adm?`<button class="btn2" style="margin-top:6px;width:100%" data-a="cellSend">🕊️ Envoyer quelqu’un ouvrir une cellule</button>`:''}</section>
  ${C.some(c=>c.status==='eglise')?`<section class="card" data-keep="1"><h2>Devenues des églises</h2>${C.filter(c=>c.status==='eglise').map(row).join('')}</section>`:''}
- ${(ui.role==='pasteur'||isAdm())?`<section class="card" data-keep="1" data-noclip="1"><h2>Responsables des cellules</h2><div class="small">Ils voient toutes les cellules, valident les nouvelles et accompagnent les responsables. Écrivez les noms comme dans l’application (ex. Frère Paul Mabiala), un par ligne.</div><textarea id="cr_l" aria-label="Noms, un par ligne" rows="3" style="margin-top:6px">${esc((S.cellResp||[]).join('\n'))}</textarea><button class="btn2" style="margin-top:6px" data-a="cellRespSave">Enregistrer</button></section>`:''}`}
+ ${(gP()||isAdm())?`<section class="card" data-keep="1" data-noclip="1"><h2>Responsables des cellules</h2><div class="small">Ils voient toutes les cellules, valident les nouvelles et accompagnent les responsables. Écrivez les noms comme dans l’application (ex. Frère Paul Mabiala), un par ligne.</div><textarea id="cr_l" aria-label="Noms, un par ligne" rows="3" style="margin-top:6px">${esc((S.cellResp||[]).join('\n'))}</textarea><button class="btn2" style="margin-top:6px" data-a="cellRespSave">Enregistrer</button></section>`:''}`}
 function vCellEdit(){const c=ui.view.id?cellsS().find(x=>x.id===ui.view.id):null;const env=!c&&ui.view.envoi;header(c?'Modifier la cellule':env?'Envoyer quelqu’un ouvrir une cellule':'Nouvelle cellule','');const f=c||{dow:5,heure:'19:30',resp:env?'':meFull(),hote:'',ne:T(),origine:env?'envoi':'spont',pere:env?meFull():''};
  return `<section class="card" data-keep="1" data-noclip="1"><label class="f" for="ce_n">Nom de la cellule</label><input id="ce_n" value="${esc(f.name||'')}" placeholder="Ex. Cellule Nord">
  <label class="f" for="ce_q">Quartier ou ville</label><input id="ce_q" value="${esc(f.quartier||'')}">

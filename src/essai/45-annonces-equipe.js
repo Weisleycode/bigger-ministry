@@ -21,7 +21,7 @@ async function eqMigre(L){const me=myUid();for(const x of L.filter(x=>x.uid===me
 {const f=feedList;feedList=async function(){const L=await f();if(!ppIn())return L;let X=[];try{X=quFiltre(await eqList())}catch(e){}try{eqMigre(L)}catch(e){}
  /* Une ancienne copie restée dans le fil n'est montrée qu'à l'équipe */
  const vu=new Set(X.map(x=>x.id));return L.filter(x=>{if(vu.has(x.id))return false;const k=eqKey(x.kind,x.o);return !k||x.uid===myUid()||eqIn(k)}).concat(X)}}
-{const f=seesAud;seesAud=function(a){const k=eqDe(a);if(!k)return f(a);if(mySvc().some(x=>x.k===k)||DEPTS[ui.role]&&ui.role===k)return true;const v=ui.view;return (ppIn()?eqMp():ui.role==='pasteur')&&!!v&&v.type==='mdept'&&v.k===k}}
+{const f=seesAud;seesAud=function(a){const k=eqDe(a);if(!k)return f(a);if(mySvc().some(x=>x.k===k)||DEPTS[ui.role]&&ui.role===k)return true;const v=ui.view;return (ppIn()?eqMp():gP())&&!!v&&v.type==='mdept'&&v.k===k}}
 /* Les annonces de l'église : celles des équipes n'y viennent pas */
 {const f=annCard;annCard=function(){const K=S.annonces;S.annonces=K.filter(a=>!eqDe(a.aud)||mySvc().some(x=>x.k===eqDe(a.aud)));try{return f()}finally{S.annonces=K}}}
 /* En parler, quand c'est utile */
