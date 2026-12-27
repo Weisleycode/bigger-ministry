@@ -152,6 +152,32 @@ service cloud.firestore {
       allow delete: if isMember(c) && (mpOf(c) || church(c).owner == request.auth.uid || uid == request.auth.uid);
     }
 
+    // Photo de profil : l'image est dans « pho », le choix de qui la voit est à part, dans « phx », lu par la personne seule.
+    // egl = son église, tous = tout compte BIGGER, sauf = tout compte sauf « who », pers = seulement « who ».
+    // Une photo se lit une par une ; personne ne peut faire la liste, ni savoir qui est choisi ou écarté.
+    function phoVu(c, uid) {
+      let x = get(/databases/$(db)/documents/pub/$(c)/phx/$(uid)).data;
+      return x.a == 'tous' || (x.a == 'sauf' && !(request.auth.uid in x.who))
+        || (isMember(c) && (x.a == 'egl' || (x.a == 'pers' && request.auth.uid in x.who)));
+    }
+    match /pub/{c}/pho/{uid} {
+      allow get: if signed() && (uid == request.auth.uid || phoVu(c, uid));
+      allow create, update: if isMember(c) && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['img', 'at']) && request.resource.data.at is int
+        && request.resource.data.img is string && request.resource.data.img.size() < 60000
+        && request.resource.data.img.matches('data:image/jpeg;base64,.*');
+      // La personne la reprend quand elle veut ; la direction peut retirer une photo qui ne convient pas.
+      allow delete: if signed() && (uid == request.auth.uid || (isMember(c) && (isStaff(c) || mpOf(c))));
+    }
+    match /pub/{c}/phx/{uid} {
+      allow get, delete: if signed() && uid == request.auth.uid;
+      allow create, update: if isMember(c) && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['a', 'who', 'at']) && request.resource.data.at is int
+        && request.resource.data.a in ['egl', 'tous', 'sauf', 'pers']
+        && request.resource.data.who is list && request.resource.data.who.size() <= 100
+        && (request.resource.data.a in ['pers', 'sauf'] || request.resource.data.who.size() == 0);
+    }
+
     // Messages privés (v90) : seuls les deux membres de la conversation lisent et écrivent.
     // Un message envoyé ne peut être ni modifié ni effacé.
     match /pub/{c}/dm/{cid}/m/{mid} {
