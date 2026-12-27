@@ -71,7 +71,8 @@ const pl=(k,u,l,by,x={})=>Object.assign({k,u,l,st:'active',by,at,src:'demande',n
  t('T46_proposition_lue_par_etranger',403,await req('GET',`org/${C}/prop/p1`,'uMarie'));
  t('T47_proposition_effacee',403,await req('DELETE',`org/${C}/prop/p1`,'uMp'));
  // 7. Historique : ajouté par un responsable, jamais modifié
- t('T48_hist_par_resp',200,await req('PATCH',`org/${C}/hist/h1?currentDocument.exists=false`,'uResp',{nature:'place',by:'uResp',at}));
+ t('T48_hist_par_resp',200,await req('PATCH',`org/${C}/hist/h1?currentDocument.exists=false`,'uResp',{nature:'place',by:'uResp',k:'accueil',at}));
+ t('T48b_hist_autre_service',403,await req('PATCH',`org/${C}/hist/h1b?currentDocument.exists=false`,'uResp',{nature:'place',by:'uResp',k:'chant',at}));
  t('T49_hist_modifie',403,await req('PATCH',`org/${C}/hist/h1`,'uResp',{nature:'autre',by:'uResp',at}));
  t('T50_hist_par_etranger',403,await req('PATCH',`org/${C}/hist/h2?currentDocument.exists=false`,'uEtranger',{nature:'place',by:'uEtranger',at}));
  // 8. Champs en trop refusés (ex. une « attestation » qui donnerait une place)

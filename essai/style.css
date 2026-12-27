@@ -23,8 +23,8 @@
 :root[data-look=a] .top h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:31px;line-height:1.08}
 :root[data-look=a] .card{border-radius:16px;box-shadow:none}:root[data-look=a] .card h2{font-family:'Cormorant Garamond',Georgia,serif;font-size:22px;font-weight:600;color:var(--navy)}
 :root[data-look=a]{--brad:22px}:root[data-look=a] .tile{box-shadow:none;font-weight:500}
-:root[data-look=b] .top h1,:root[data-look=a][data-theme=dark] .top h1{font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:30px}
-:root[data-look=b] .card h2{font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:20px;color:var(--navy)}
+:root[data-look=b] .top h1,:root[data-look=a][data-theme=dark] .top h1{font-family:Fraunces,'Cormorant Garamond',Georgia,serif;font-weight:400;font-size:30px}
+:root[data-look=b] .card h2{font-family:Fraunces,'Cormorant Garamond',Georgia,serif;font-weight:400;font-size:20px;color:var(--navy)}
 :root[data-look=b]{--brad:22px}
 :root[data-look=c] body{font-family:Manrope,Inter,system-ui,sans-serif}:root[data-look=c] .top h1{font-weight:700;font-size:28px;letter-spacing:-.02em}
 :root[data-look=c] .card,:root[data-look=c] .tile{border:0;border-radius:20px}:root[data-look=c] .card h2{font-weight:700;letter-spacing:-.01em}:root[data-look=c]{--brad:14px;--bw:600}

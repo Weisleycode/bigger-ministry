@@ -250,3 +250,11 @@ Object.assign(A,{
 {const f=fnInsert;fnInsert=function(){f();try{const m=document.getElementById('main');if(m&&ui.view&&ui.view.type==='gov'&&!m.querySelector('#plMig')){const h=plMigCard();if(h)m.insertAdjacentHTML('afterbegin',h)}if(m&&!ui.view&&ui.tab==='jour'&&!m.querySelector('#plMig')){const h=plMigCard();if(h)m.insertAdjacentHTML('afterbegin',h)}}catch(e){}}}
 
 
+/* Une place donnée ouvre le même espace qu'une place choisie à l'inscription ; une place terminée le referme */
+function plEsp(){if(!placeOn()||!ME)return;const me=myUid(),R=(ME.roles||[ME.role]).slice(),mis=ME.parPlace||[],veut=Object.values(S.places||{}).filter(p=>p.u===me&&p.st==='active'&&LRANK[p.l]>=LRANK.adj).map(p=>p.k==='finances'?'tresorier':p.k).filter(k=>Object.values(SRVMAP).includes(k));
+ const N=R.filter(r=>!mis.includes(r)||veut.includes(r)),plus=veut.filter(k=>!N.includes(k));if(!plus.length&&N.length===R.length)return;let F=[...N,...plus];const par=[...mis.filter(k=>veut.includes(k)),...plus];if(F.length>1)F=F.filter(r=>r!=='membre');if(!F.length)F=['membre'];
+ const orig=ME._or||{role:ME.role,roles:ME.roles};/* rien n'est écrit dans le compte : la place vient du serveur à chaque ouverture */Object.defineProperty(ME,'_or',{value:orig,enumerable:false,configurable:true});Object.defineProperty(ME,'parPlace',{value:par,enumerable:false,configurable:true});
+ Object.defineProperty(ME,'toJSON',{value:function(){const o=Object.assign({},this);o.role=orig.role;if(orig.roles)o.roles=orig.roles;else delete o.roles;return o},enumerable:false,configurable:true});
+ ME.role=F[0];if(F.length>1)ME.roles=F;else delete ME.roles;if(!F.includes(ui.role))ui.role=F[0];if(!ui.modal&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))render()}
+{const f=placesPull;placesPull=async function(){const r=await f.apply(this,arguments);try{plEsp()}catch(e){console.warn('espace',e)}return r}}
+setTimeout(()=>{try{plEsp()}catch(e){}},0);

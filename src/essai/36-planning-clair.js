@@ -10,7 +10,7 @@
    ========================================================================== */
 const AGM=[['ma','Semaine'],['mois','Mois'],['annee','Année']];
 const agC=()=>{const c=ui.cal||(ui.cal={mode:'ma',d:T()});if(!AGM.some(x=>x[0]===c.mode))c.mode='ma';return c};
-const agUp=s=>String(s).replace(/^./,c=>c.toUpperCase());
+function agUp(s){return String(s).replace(/^./,c=>c.toUpperCase())}
 const agMF=d=>d.slice(0,8)+'01';
 function agLbl(){const c=agC(),d=c.d;if(c.mode==='mois')return agUp(monLbl(d));if(c.mode==='annee')return d.slice(0,4);const a=wkStart(d),b=addD(a,6);const m=x=>pd(x).toLocaleDateString('fr-FR',{day:'numeric',month:'long'});return 'Du '+(a.slice(0,7)===b.slice(0,7)?+a.slice(8):m(a))+' au '+m(b)}
 const agNow=()=>{const c=agC(),t=T();return c.mode==='mois'?c.d.slice(0,7)===t.slice(0,7):c.mode==='annee'?c.d.slice(0,4)===t.slice(0,4):wkStart(c.d)===wkStart(t)};
@@ -73,8 +73,8 @@ function agTop(){const v=ui.view,top=document.getElementById('top');if(!top)retu
  let t=s.textContent.trim();if(t&&norm(t)!==norm(S.profile.eglise||'')&&(!v||t.length>26||/ · /.test(t))){if(![...top.querySelectorAll('.dsvz')].some(x=>!x.classList.contains('dshide')))h.insertAdjacentHTML('afterend',`<div class="dsvz">${esc(agUp(t))}</div>`);t=''}
  if(!t||norm(t)===norm(h.textContent))t=S.profile.eglise||'';s.textContent=t;top.classList.add('aghd');
  /* Le nom reste au centre et ne passe jamais sous un bouton : sans flèche, le premier bouton propre à la page prend la place de la flèche */
- s.style.left=s.style.right='';
- if(innerWidth<1000){const vis=()=>[...top.querySelectorAll('.row>.row2>button')].filter(x=>x.offsetParent&&!x.matches('.agl')),R=vis();if(!top.querySelector('.hb,.agl')&&R.length>1&&R[0].matches('.bell:not([data-lb])')){R[0].classList.add('agl');top.append(R[0])}const w=top.getBoundingClientRect(),B=vis();if(B.length){const r=Math.max(72,Math.round(w.right-Math.min(...B.map(x=>x.getBoundingClientRect().left))+8));if(r>72)s.style.left=s.style.right=r+'px'}}
+ s.style.left=s.style.right='';s.classList.remove('aglf');
+ if(innerWidth<1000){const vis=()=>[...top.querySelectorAll('.row>.row2>button')].filter(x=>x.offsetParent&&!x.matches('.agl')),R=vis();if(!top.querySelector('.hb,.agl')&&R.length>1&&R[0].matches('.bell:not([data-lb])')){R[0].classList.add('agl');top.append(R[0])}const w=top.getBoundingClientRect(),B=vis();if(B.length){const r=Math.max(72,Math.round(w.right-Math.min(...B.map(x=>x.getBoundingClientRect().left))+8));if(r>72){s.style.right=r+'px';s.classList.add('aglf')}}}
  /* Avec une barre d'onglets juste dessous, pas de phrase : les onglets restent à la même hauteur */
  if(innerWidth<1000&&document.querySelector('#main>.rivers:not(.n2off)')){top.querySelectorAll('.dsvz').forEach(x=>x.classList.add('dshide'));const q=v&&v.type==='prog'&&document.querySelector('#dsEvL>.dsital');if(q)q.remove()}
  agNet(v);

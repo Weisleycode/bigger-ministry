@@ -17,7 +17,11 @@ const svRd=d=>{const o=gmU(d);let j={};try{j=JSON.parse(o.json||'{}')}catch(e){}
 
 /* ---------- Celui ou celle qui demande ---------- */
 /* Le compte de la personne, seulement si un seul membre porte ce nom */
-function svUid(w){const M=(S.memList||[]).filter(m=>m.uid&&m.name),a=M.filter(m=>norm(m.name)===norm(w)),b=a.length?a:M.filter(m=>norm(pfirst(m.name))===norm(w)||norm(first(m.name))===norm(w));return b.length===1?b[0].uid:''}
+const svNu=n=>norm(String(n||'').replace(/^((fr[eè]re|s[œo]e?ur|pasteure?|ap[ôo]tre|proph[eè]te|proph[eé]tesse|[ée]vang[ée]liste|docteur|diacre|diaconesse|bishop|ancien|maman|papa)\.? )+/i,''));
+function svQui(w){const M=(S.memList||[]).filter(m=>m.uid&&m.name),n=svNu(w);let L=M.filter(m=>norm(m.name)===norm(w));if(!L.length)L=M.filter(m=>svNu(m.name)===n);if(!L.length&&!/\s/.test(String(w).trim()))L=M.filter(m=>norm(pfirst(m.name))===norm(w)||norm(first(m.name))===norm(w));return L}
+function svUid(w){const L=svQui(w);return L.length===1?L[0].uid:''}
+/* Ce que la demande devient, dit à la personne qui planifie */
+const svSans=w=>!svReal()||svMoi(w)||!Array.isArray(S.memList)?'':(L=>L.length>1?'Plusieurs personnes s’appellent ainsi : écrivez le prénom et le nom':L.length?'':w+' n’a pas encore de compte à ce nom : prévenez-la vous-même')(svQui(w));
 const svOut=()=>S.svOut||(S.svOut={});
 const svKey=(pl,d,w)=>pl.id+'|'+d+'|'+norm(w);
 const svPath=(to,id)=>'pub/'+chCode()+'/dem/'+to+'/m/'+id;
@@ -38,12 +42,13 @@ var svAt=0;{const f=postRender;postRender=function(){f.apply(this,arguments);try
 /* On demande toujours, on n'inscrit jamais d'office. Une réponse vaut pour toutes les dates de ce planning. */
 const svMoi=w=>[meFull(),pfirst(actorName()||'')].filter(Boolean).map(norm).includes(norm(w));
 plAddDo=function(pl,i,n,d){pl.postes[i].who.push(n);((pl.st=pl.st||{}).tous=pl.st.tous||{})[n]=svMoi(n)?'ok':'dem';jlog('Planning',n+' demandé(e) pour '+pl.name+' ('+pl.postes[i].p+')');save();planPush(pl)};
-{const f=A.plSave;A.plSave=function(){const N=(S.plannings||[]).length;f.apply(this,arguments);const pl=S.plannings[N];if(!pl)return;const o={};pl.postes.forEach(x=>x.who.forEach(w=>{o[w]=svMoi(w)?'ok':'dem'}));pl.st={tous:o};save();planPush(pl);render()}}
+{const f=A.plSave;A.plSave=function(){const N=(S.plannings||[]).length;f.apply(this,arguments);const pl=S.plannings[N];if(!pl)return;const o={};pl.postes.forEach(x=>x.who.forEach(w=>{o[w]=svMoi(w)?'ok':'dem'}));pl.st={tous:o};save();planPush(pl);render();const N0=[...new Set(pl.postes.flatMap(x=>x.who))].filter(w=>svSans(w));if(N0.length)toast('Sans compte à ce nom : '+N0.slice(0,3).join(', ')+(N0.length>3?'…':'')+'. À prévenir vous-même.')}}
+{const f=A.plAdd;A.plAdd=function(el){const w=val('pa_'+el.dataset.k),t0=toast;toast=m=>t0(/en attente de sa réponse/.test(m)&&svSans(w)?w+' ajouté(e). '+svSans(w)+'.':m);try{return f.apply(this,arguments)}finally{toast=t0}}}
 plSt=function(pl,d,w){const s=pl.st||{};return (s[d]||{})[w]||(s.tous||{})[w]||'ok'};
 {const f=A.plAns;A.plAns=function(el){const pl=S.plannings.find(x=>x.id===el.dataset.id),w=el.dataset.k,t=pl&&(pl.st||{}).tous;if(t&&t[w]&&!pl._sh){t[w]=el.dataset.v;if((pl.st[el.dataset.d]||{})[w])delete pl.st[el.dataset.d][w];jlog('Planning',w+' : '+({ok:'oui',non:'pas possible'}[el.dataset.v]||'redemandé')+' · '+pl.name);save();planPush(pl);render();toast({ok:'Noté : oui',non:'Noté : pas possible'}[el.dataset.v]||'Redemandé');return}return f.apply(this,arguments)}}
 /* Dans le planning : la réponse, sa raison, et « Occupé » si la personne a choisi de le montrer */
 {const f=plRow;plRow=function(pl,i,x,w,j,d){let h=f.apply(this,arguments);const st=plSt(pl,d,w);if(st==='ref')h=h.replace('<span class="tag t-ok">✓ Confirmé</span>','<span class="tag t-blue">Prend le temps de réfléchir</span>');
- const o=svOut()[svKey(pl,d,w)]||svOut()[svKey(pl,'tous',w)],u=svReal()?svUid(w):'',[a,b]=plH(pl),oc=u&&ocD.L.find(y=>y.u===u&&y.d===d&&y.h>=a&&y.h<b);const t=[o&&o.m&&st==='non'?'« '+o.m+' »':'',oc&&st!=='ok'?'Occupé à '+hm(oc.h)+(oc.m?', '+oc.m:''):''].filter(Boolean);return t.length?h.replace(/<\/div>$/,`<div class="small svr">${t.map(esc).join('<br>')}</div></div>`):h}}
+ const o=svOut()[svKey(pl,d,w)]||svOut()[svKey(pl,'tous',w)],u=svReal()?svUid(w):'',[a,b]=plH(pl),oc=u&&ocD.L.find(y=>y.u===u&&y.d===d&&y.h>=a&&y.h<b);const t=[st==='dem'&&!o?svSans(w):'',o&&o.m&&st==='non'?'« '+o.m+' »':'',oc&&st!=='ok'?'Occupé à '+hm(oc.h)+(oc.m?', '+oc.m:''):''].filter(Boolean);return t.length?h.replace(/<\/div>$/,`<div class="small svr">${t.map(esc).join('<br>')}</div></div>`):h}}
 
 /* ---------- Celui ou celle qui est demandé(e) ---------- */
 function svDemo(){if(!S.svDx){const d=addD(nextSunday(),7),p=ui.role==='pasteur';S.svDx=ui.role==='membre'&&!mySvc().length?[]:[{id:'sx1',n:p?'Pasteur Noémie':'Frère Éloi',pn:p?'Rencontre des couples':'Culte du dimanche',po:p?'Message d’ouverture':'Lecture biblique',d,dow:-1,h1:p?'15:00':'10:00',h2:p?'17:00':'11:30',v:'',m:''}]}return S.svDx}
@@ -83,3 +88,7 @@ OU.unshift([/^ou je sers/,'hand','green','Servir de bon cœur, et librement']);
 {const f=ntGo;ntGo=function(g){if(String(g)!=='demandes'||!dmOn())return f(g);const vers=()=>svAtt().length&&!prWait().length?(A.sv(),1):0;if(vers())return;f(g);prPull(true).then(()=>{if(ui.view&&ui.view.type==='pri')vers()})}}
 serveCard=function(){const L=svL();return L.length?`<section class="card"><h2>Où je sers</h2>${L.slice(0,4).map(x=>csLn(`data-a="svO" data-id="${esc(x.id)}"`,svLis(x),agUp(svQd(x))+(x.v==='ok'?', accepté':x.v==='non'?', refusé':x.v==='ref'?', je réfléchis':', à répondre'))).join('')}</section>`:''};
 {const f=srchMods;srchMods=function(){return [...f(),['Où je sers','demande service planning accepter refuser reflechir','sv','',1]]}}
+
+/* Choisir une personne dans la liste : son nom s'écrit tout seul, à la bonne ligne */
+const pnList=()=>{const L=svReal()?(S.memList||[]).filter(m=>m.name).map(m=>m.name).sort((a,b)=>a.localeCompare(b,'fr')):[];return L.length?`<div class="row2" style="margin-top:6px"><select id="pn_q" style="flex:1" aria-label="Choisir une personne">${L.map(n=>`<option>${esc(n)}</option>`).join('')}</select><button class="btn2 mini" data-a="pnPick">Ajouter à la dernière ligne</button></div>`:''};
+A.pnPick=()=>{const t=document.getElementById('pn_p'),n=val('pn_q');if(!t||!n)return;const L=t.value.split('\n');let i=L.length-1;while(i>0&&!L[i].trim())i--;const l=L[i].trim();L[i]=!l?'Poste : '+n:/:\s*$/.test(l)?l+' '+n:/:/.test(l)?l+', '+n:l+' : '+n;t.value=L.join('\n');t.focus()};

@@ -238,6 +238,6 @@ dsSlotRow=function(x){const col=x.src==='mz'||x.kind==='perso'&&/repos|famille|p
 dsMaSemaine=function(){const c=ui.cal;const t=T();const d=c.d;const ws=wkStart(d),we=addD(ws,6);const L=dsAgenda(ws,we);const N=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];const I=L.filter(x=>x.d===d);
  const nx=dsAgenda(addD(d,1),addD(d,21)).filter((x,i,a)=>a.findIndex(y=>y.title===x.title)===i).slice(0,Math.max(2,5-I.length));
  return `<div class="dsweek dsweek2">${N.map((n,i)=>{const dd=addD(ws,i);return `<button data-a="calSel" data-k="${dd}" class="${dd===d?'on':''}${dd===t?' td':''}" aria-label="${esc(fmtL(dd))}">${n}<b>${+dd.slice(8)}</b>${L.some(x=>x.d===dd)?'<i></i>':'<i class="no"></i>'}</button>`}).join('')}</div>
- <div class="dsdayh">${d===t?'Aujourd’hui':esc(fmtL(d))}</div><div class="dsslots">${I.map(dsSlotRow).join('')||'<div class="dsital n2pad">Rien de prévu. Un temps libre est aussi un don.</div>'}</div>
+ <div class="dsdayh">${d===t?'Aujourd’hui':esc(agUp(fmtL(d)))}</div><div class="dsslots">${I.map(dsSlotRow).join('')||'<div class="dsital n2pad">Rien de prévu. Un temps libre est aussi un don.</div>'}</div>
  ${nx.length?`<div class="n2full">${dsH('Ensuite')}${nx.map(x=>dsRow(x.d,x.title,(x.time?hm(x.time)+' · ':'')+(x.src==='mz'?'en famille':(KINDS[x.kind]||KINDS.perso)[0].toLowerCase()),dsAct(x))).join('')}</div>`:''}
  <button class="dsfab" data-a="calAdd" data-k="${d}" aria-label="Ajouter à mon planning le ${esc(fmtS(d))}">+</button>`};
