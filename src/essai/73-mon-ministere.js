@@ -55,15 +55,16 @@ A.miVa=el=>{const k=el.dataset.k,moi=ui.space==='moi';pushNav();ui.minB=moi?'Mon
 
 /* ---------- Mon ministère ou ma vie ----------
    w = 'min' ou 'vie' sur une note, une tâche, un rendez-vous. Sans choix : une note attend d'être rangée et ne paraît pas
-   dans le ministère ; une tâche ou un rendez-vous d'avant paraît partout, pour que rien ne se perde.
+   dans le ministère ; une tâche ou un rendez-vous paraît sur l'Accueil et dans le ministère, et Mon parcours invite à le ranger :
+   la vie personnelle ne montre que ce qu'on y a mis.
    Ce choix ne sert qu'à la personne : il ne part ni à l'église, ni à un assistant. */
 function miMin(){return !isAsst()&&(ui.role==='pasteur'||!!(ME&&ME.roles&&ME.roles.includes('pasteur')))}
 function miCtx(){if(!miMin())return '';if(ui.space==='moi')return 'vie';return ui.role==='pasteur'&&(miIci(ui.inEsp)||ui.view&&(miIci(ui.view)||ui.view.type==='mod'))?'min':''}
-function miDans(a){const c=miCtx();return !c||!a.w||a.w===c}
+function miDans(a){const c=miCtx();return !c||(c==='vie'?a.w==='vie':a.w!=='vie')}
 const nwOf=n=>n.w||(n.sermonId?'min':'');
 const MIW=[['min','Mon ministère'],['vie','Ma vie'],['','Je ne sais pas encore']];
 /* Ranger n'est pas partager : le texte ne promet « vous seul » que pour une note */
-const miTx=(t,w)=>w==='min'?'Rangé dans Mon ministère.':w==='vie'?'Rangé dans Mon parcours. Rien n’en paraît dans l’espace Ministère.':t==='note'?'Pas encore rangé.':'Pas encore rangé : visible dans vos deux espaces.';
+const miTx=(t,w)=>w==='min'?'Rangé dans Mon ministère.':w==='vie'?'Rangé dans Mon parcours. Rien n’en paraît dans l’espace Ministère.':t==='note'?'Pas encore rangé.':'Pas encore rangé : visible sur l’Accueil et dans Mon ministère.';
 const miCh=(t,id,w,L)=>`<div class="miw" role="group" aria-label="C’est pour"><b>C’est pour…</b><div class="gmrx">${L.map(([k,l])=>`<button class="${w===k?'on':''}" aria-pressed="${w===k}" data-a="miW" data-t="${t}" data-id="${esc(id)}" data-k="${k}">${l}</button>`).join('')}</div><p class="prs">${miTx(t,w)}${t==='note'?' Vous seul lisez cette note.':t==='rdv'?' Cela ne change pas qui le voit.':''}</p></div>`;
 A.miW=el=>{const {t,id,k}=el.dataset;if(t==='tk'){tkKeep(M=>{M.w=k});return}const o=(t==='note'?S.notes:S.rdv).find(x=>x.id===id);if(!o)return;if(k)o.w=k;else o.w='';save();if(t==='rdv'){render();modal();return}const y=scrollY;render();scrollTo(0,y)};
 /* Une note liée à un sermon est du ministère tant qu'on ne dit pas autre chose */

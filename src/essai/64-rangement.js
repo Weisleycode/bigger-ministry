@@ -2,7 +2,7 @@
    « Gérer l'église » devient la seule porte de la direction, en quatre chapitres. Ce qui sert à soi ou à apprendre l'app va dans Plus. Rien n'est retiré. */
 const rgGere=()=>barBase().some(([k])=>k==='equipe');
 const RGC=[['Chaque semaine',['ann','missions','depts']],['Qui décide, qui sert',['org','conseils','gov','admin']],['L’argent',['treso','fin']],['L’église et ses groupes',['cpage','groups','dash']]];
-{const f=vEqHub;vEqHub=function(){const h0=f();const g=h0.match(/^<button class="glance[\s\S]*?<\/button>/);header('Gérer l’église','La vie de l’église, en quatre parties');
+{const f=vEqHub;vEqHub=function(){const h0=f();const g=h0.match(/^<button class="glance[\s\S]*?<\/button>/);header('Gérer l’église','La vie de l’église, en quatre lieux');
  const X={cpage:['Mon église','Identité, photos, publications',0,'cpOpen'],gov:['Gouvernance','Qui décide quoi, et qui l’a décidé',0,'menuGo'],treso:['Trésorerie','Le mois, les budgets, les reçus',0,'menuGo']};
  [...EQT0(),...EQT()].forEach(([k,t,s,b])=>{X[k]=[t,s,b,'eqGo']});
  X.fin[1]='À valider, et les dons en ligne';
@@ -19,7 +19,7 @@ const RGC=[['Chaque semaine',['ann','missions','depts']],['Qui décide, qui sert
 {const f=vEqView;vEqView=function(){const h=f();if(['aide','test','abo','reglages'].includes(ui.view&&ui.view.k)){const s=document.querySelector('#top .sub');if(s)s.textContent='Plus'}return h}}
 /* La Trésorerie n'est pas un moment du planning : sa page garde une flèche de retour */
 RIVERS[1].L=RIVERS[1].L.filter(x=>x[0]!=='treso');{const e=E5.find(x=>x.k==='planning5');e.fam=e.fam.filter(x=>x!=='treso');E5.find(x=>x.k==='plus').fam.push('treso','gov')}
-{const f=e5Where;e5Where=function(a,k){if(rgGere()){if(k==='treso')return 'Gérer l’église › L’argent';if(k==='gov')return 'Gérer l’église › Qui décide, qui sert'}return f.apply(this,arguments)}}
+{const f=e5Where;e5Where=function(a,k){if(rgGere()){if(k==='treso')return 'Gérer l’église › L’argent';if(k==='gov')return 'Gérer l’église › Décider'}return f.apply(this,arguments)}}
 /* Mon parcours : ce que l'on vient faire d'abord */
 {const f=memTiles;memTiles=function(){const d=document.createElement('div');d.innerHTML=f();const g=d.querySelector('.tiles');['req','rdv','give'].forEach(k=>{const b=g&&g.querySelector(`[data-k="${k}"]`);if(b)g.prepend(b)});return d.innerHTML}}
 /* « 1 membre(s) » s'accorde tout seul, partout */

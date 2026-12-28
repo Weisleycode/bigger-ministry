@@ -68,7 +68,7 @@ function n2DeptRows(k){const N=dNew(k);const S1={equipe:'les personnes, les plac
 {const f=vMyDept;vMyDept=function(){const av=deptAvail();const v=ui.view;if(!av.length){dsTitle('','Mon service','');return `<div class="n2full"><div class="n2box">Vous ne servez pas encore dans une équipe.</div><button class="n2btn gd" data-a="n2serve">Servir dans un service</button></div>`}
  if(!v.tab){let k=av.includes(v.k)?v.k:'';if(!k&&(av.length===1||mySvc().filter(x=>DEPTS[x.k]).length===1))k=av.length===1?av[0]:mySvc().find(x=>DEPTS[x.k]).k;
   if(!k){dsTitle('','Mon service','choisir une équipe');const mine=mySvc().map(x=>x.k);return `<div class="n2full n2grp">${[...av].sort((a,b)=>mine.includes(b)-mine.includes(a)).map(x=>n2Row(`data-a="mdept" data-k="${x}"`,DEPTS[x],n2DeptSub(x),{dot:dNew(x).mine>0})).join('')}</div>`}
-  v.k=k;dsTitle('Mon service',n2DeptN(k),n2DeptSub(k));return `<div class="n2full n2in1">${n2DeptTop(k)}<div class="dssec"><b>L’équipe</b></div><div class="n2grp">${n2DeptRows(k)}</div></div>`}
+  v.k=k;dsTitle('Mes espaces',n2DeptN(k),n2DeptSub(k));return `<div class="n2full n2in1">${n2DeptTop(k)}<div class="dssec"><b>L’équipe</b></div><div class="n2grp">${n2DeptRows(k)}</div></div>`}
  const h=f().replace(/<select id="md_k"[\s\S]*?<\/select>/,'').replace(/<div class="seg light dtabs"[\s\S]*?<\/div>/,'');dsTitle(n2DeptN(v.k),(DTABS.find(x=>x[0]===v.tab)||['','Équipe'])[1],'');return `<div class="n2soft n2full">${h}</div>`}}
 A.mdept=el=>{const k=el&&el.dataset&&el.dataset.k;ui.view={type:'mdept',k:DEPTS[k]?k:'',tab:''};render();scrollTo(0,0)};
 A.n2serve=()=>{pushNav();ui.open.n2serv=true;A.hats()};

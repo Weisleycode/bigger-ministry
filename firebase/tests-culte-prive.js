@@ -99,4 +99,6 @@ const lst=async(u,col,f,op,v)=>(await go('POST',`pub/${C}:runQuery`,u,{structure
  const inf=(u,z)=>w('info_'+u+z,u,{json:'{"ty":"info","i":{"spe":"Fête"}}',at,uid:u,d:J,z,pv:0,fr:'min'});t('la fiche du culte par le ministre principal',200,await inf('uMp','all'));t('et par la conduite',200,await inf('uCond','all'));t('pas par un ministre',403,await inf('uMin','all'));t('il la propose',200,await inf('uMin','att'));t('un fidèle la lit',200,await req('GET',p('info_uMpall'),'uFid'));t('mais pas une proposition',403,await req('GET',p('info_uMinatt'),'uFid'));
  // Rien ne sort de l'église
  for(const c of ['cul','anneq','occ'])t(c+' fermé à l’extérieur',403,await req('GET',`pub/${C}/${c}`,'uX'));
+ // Le ministre principal retire la place : le droit de publier pour tous s'arrête aussitôt
+ t('la conduite publie encore',200,await w('z_1','uCond',L('uCond','s_conduite','all')));await put(`org/${C}/place/conduite__uCond`,{k:'conduite',u:'uCond',l:'resp',st:'ended',by:'uMp',at});t('place retirée : elle ne publie plus pour tous',403,await w('z_2','uCond',L('uCond','s_conduite','all')));
  const b=r.filter(x=>x[1]!==x[2]);b.forEach(x=>console.log('✗',x[0],'attendu',x[1],'reçu',x[2]));console.log(`${r.length-b.length} sur ${r.length}`);process.exit(b.length?1:0)})();

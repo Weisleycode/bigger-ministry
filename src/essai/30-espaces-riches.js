@@ -25,7 +25,7 @@ const erTile=(at,t,s)=>{let m=erM(t);if(!m[0])m=[0,...ouIc(t),''];return `<butto
 /* Le vrai résumé de ce qui attend : les personnes concernées, sinon la première phrase */
 function erPv(c){const x=c.cloneNode(true);x.querySelectorAll('h2,.foldh,.qm,svg,label,select,textarea').forEach(y=>y.remove());
  const B=[...new Set([...x.querySelectorAll('b,strong')].map(b=>b.textContent.replace(/\s+/g,' ').trim()).filter(s=>s.length>2&&s.length<46&&!/^\d+$/.test(s)))].slice(0,2);if(B.length)return B.join(' · ');
- x.querySelectorAll('button').forEach(b=>{b.before(' ');b.after(' ')});const s=x.textContent.replace(/\s+/g,' ').trim().split(/(?<=[.!?…])\s*(?=[A-ZÀÉÈ«])/)[0]||'';return s.length>76?s.slice(0,74).replace(/\s+\S*$/,'')+'…':s}
+ x.querySelectorAll('button,.m,small').forEach(b=>{b.before(' ');b.after(' ')});const s=x.textContent.replace(/\s+/g,' ').trim().split(/(?<=[.!?…])\s*(?=[A-ZÀÉÈ«])/)[0]||'';return s.length>76?s.slice(0,74).replace(/\s+\S*$/,'')+'…':s}
 const erHero=(g,eb,t,s,at,dot,img)=>dsPic(g,img||'',`<span class="dsin"><span class="dspill n2in">${dot?'<span class="dot"></span>':''}${esc(eb)}</span><span class="dstt">${esc(t)}</span>${s?`<span class="dsst">${esc(s)}</span>`:''}</span>`,'erh',at||'');
 const erDay=d=>d===T()?'Aujourd’hui':d===addD(T(),1)?'Demain':fmtL(d).replace(/^./,c=>c.toUpperCase());
 /* Mon ministère : mes rencontres, les personnes, mon message, mes tâches du jour */
@@ -44,7 +44,7 @@ const dsGr=(id,g)=>(((S.profile.esp||{}).g||{})[id])||g;
 /* L'église de l'administrateur, la vie de la personne : une grande case vraie, même quand rien n'attend */
 function erBase(r,U){const u=U[0];if(u)return null;const v=verseOfDay();
  if(r==='admin'){const c=churchCfg().cultes||[];return erHero(dsGr('r:admin','dawn'),'Notre église',S.profile.eglise||'Mon église',c.slice(0,2).map(x=>x.j+' '+hm(x.h)).join(' · ')||'horaires des cultes à indiquer','data-a="n2sec" data-k="notreeglise" data-ck=""')}
- const nx=r==='vie'&&dsAgenda(T(),addD(T(),7))[0];if(nx)return erHero(dsGr('vie','green'),erDay(nx.d)+(nx.time?' · '+hm(nx.time):''),nx.title,'dans mon agenda',dsAct(nx));
+ const nx=r==='vie'&&mpAg()[0];if(nx)return erHero(dsGr('vie','green'),erDay(nx.d)+(nx.time?' · '+hm(nx.time):''),nx.title,'dans mon agenda',dsAct(nx));
  return erHero(dsGr('r:'+r,ESPG[r]||'hall'),'Verset du jour','«\u00a0'+dsShort(v[1])+'\u00a0»',v[0],'data-a="tab" data-k="bible"')}
 /* Les lignes d'une page deviennent des tuiles */
 function erTiles(L){return `<div class="ergr">${L.map(b=>{const [t,s]=erTx(b);return erTile(erAt(b),t,s)}).join('')}</div>`}
@@ -63,8 +63,8 @@ let erSib=[];
  const top=own?'':`${hero||at0?`<div class="ertop ${hero&&at0?'':'er1'}">${hero}${at0}</div>`:''}${M?`<div class="ercs">${M.cases}</div>`:''}`;if(tb)tb.insertAdjacentHTML('beforebegin',top);else box.insertAdjacentHTML('afterbegin',top);
  box.insertAdjacentHTML('beforeend',!tb?`<div class="dssec erst"><b>Mes outils</b></div>${erTiles(RR)}`:erTiles(RR));box.classList.add('erbx')}catch(e){console.warn('er',e)}}}
 A.erMore=()=>{ui.erM=1;const y=scrollY;render();scrollTo(0,y)};
-/* Mon quotidien et Mon service : les mêmes tuiles */
-{const f=postRender;postRender=function(){f.apply(this,arguments);try{const v=ui.view;if(!v||!['dsQuot','mdept'].includes(v.type)||v.show||v.tab)return;const m=document.getElementById('main');
+/* Mon service : les mêmes tuiles */
+{const f=postRender;postRender=function(){f.apply(this,arguments);try{const v=ui.view;if(!v||v.type!=='mdept'||v.show||v.tab)return;const m=document.getElementById('main');
  const L=[...m.querySelectorAll('.n2full>.n2l,.n2full>.n2grp>.n2l')].filter(b=>!b.closest('.erbx'));if(L.length<3)return;const W=L.filter(b=>b.dataset.a==='n2show'),Z=L.filter(b=>!W.includes(b));const x=document.createElement('div');x.innerHTML=erTiles(Z.length?Z:L);const g=x.firstElementChild;const z=Z[0]||L[0],zq=z.parentElement.matches('.n2grp')?z.parentElement:z;zq.before(g);
  const own=m.querySelector('.n2dep');if(Z.length&&W.length){const h=csC({c:'era0',i:'sun',k:'y',t:'Ce qui attend',b:W.map(b=>csLn(erAt(b),...erTx(b))).join('')});if(own){own.classList.add('erh');const t=document.createElement('div');t.className='ertop';own.before(t);t.append(own);t.insertAdjacentHTML('beforeend',h)}else g.insertAdjacentHTML('beforebegin',h)}
  const PP=[...new Set(L.map(b=>b.parentElement))];L.forEach(b=>b.remove());PP.forEach(y=>{if(y.matches('.n2grp')&&!y.children.length)y.remove()});[g,own].forEach(y=>{const w=y&&y.closest('.n2full');if(w)w.classList.add('erbx')})}catch(e){console.warn('er',e)}}}
