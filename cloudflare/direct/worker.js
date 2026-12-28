@@ -66,7 +66,9 @@ async function traite(q, env) {
   const f = await fiche(lieu, jeton), u = uidDe(jeton);
   if (o.a !== 'ferme' && (f.fin || {}).integerValue !== '0') throw new Refus(410, 'fini');
   const liste = x => (((x || {}).arrayValue || {}).values || []).map(y => y.stringValue);
-  const par = k === 'reu' ? liste(f.mem) : k === 'ouv' ? [(f.uid || {}).stringValue] : liste(f.par);
+  /* Réunion, micros fermés : seules la personne qui anime et celles à qui elle donne la parole se font entendre. */
+  const ferme = k === 'reu' && (f.mm || {}).integerValue === '1';
+  const par = ferme ? [(f.uid || {}).stringValue, ...liste(f.pa).filter(x => liste(f.mem).includes(x))] : k === 'reu' ? liste(f.mem) : k === 'ouv' ? [(f.uid || {}).stringValue] : liste(f.par);
 
   if (o.a === 'parle') {
     if (!par.includes(u)) throw new Refus(403, 'parole');

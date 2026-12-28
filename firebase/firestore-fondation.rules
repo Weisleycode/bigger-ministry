@@ -1153,33 +1153,58 @@ service cloud.firestore {
     function touche() { return request.resource.data.diff(resource.data).affectedKeys(); }
 
     // UNE RÉUNION : reu/{id} { json, at, uid (qui l'a ouverte), bt, fin, mem (qui peut entrer), c, g (le groupe), ln (lien ouvert) }.
+    // mm = micros fermés par la personne qui anime ; pa = à qui elle donne la parole ; cu = « couper ce micro », « baisser cette main ».
     // On y entre tant qu'elle dure, douze heures au plus. Seule la personne qui l'a ouverte ajoute, fait entrer, retire et termine.
     function reuDoc(id) { return get(/databases/$(db)/documents/reu/$(id)).data; }
+    function reuParle(d, u) { return d.get('mm', 0) == 0 || u == d.uid || u in d.get('pa', []); }
+    function reuTenue() {
+      let d = request.resource.data;
+      return d.get('mm', 0) in [0, 1] && d.get('pa', []) is list && d.get('pa', []).size() <= 15
+        && d.get('cu', []) is list && d.get('cu', []).size() <= 20;
+    }
     function reuVive(d) { return d.fin == 0 && request.time.toMillis() < d.at + 43200000; }
     match /reu/{id} {
       allow get: if venu() && request.auth.uid in resource.data.mem;
       allow list: if signed() && request.auth.uid in resource.data.mem;
       allow create: if signed() && okAt() && btOk() && adr(id)
-        && request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'bt', 'fin', 'mem', 'c', 'g', 'ln'])
+        && request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'bt', 'fin', 'mem', 'c', 'g', 'ln', 'mm', 'pa', 'cu']) && reuTenue()
         && request.resource.data.uid == request.auth.uid && txt('json', 1000) && txt('g', 80)
         && request.resource.data.fin == 0 && request.resource.data.ln in [0, 1]
         && request.resource.data.mem is list && request.resource.data.mem.size() <= 100 && request.auth.uid in request.resource.data.mem
         && isMember(request.resource.data.c);
       allow update: if venu() && reuVive(resource.data) && request.auth.uid in resource.data.mem && btOk()
         && (touche().hasOnly(['bt'])
-          || (signed() && resource.data.uid == request.auth.uid && touche().hasOnly(['bt', 'fin', 'mem', 'ln'])
+          || (signed() && resource.data.uid == request.auth.uid && touche().hasOnly(['bt', 'fin', 'mem', 'ln', 'mm', 'pa', 'cu']) && reuTenue()
             && request.resource.data.fin is int && request.resource.data.ln in [0, 1]
             && request.resource.data.mem is list && request.resource.data.mem.size() <= 100 && request.auth.uid in request.resource.data.mem));
       allow delete: if signed() && resource.data.uid == request.auth.uid;
     }
-    // Qui est là, avec son nom ; s = où se trouve sa voix (vide si la personne écoute seulement).
+    // Qui est là, avec son nom ; s = où se trouve sa voix (vide si la personne écoute seulement) ; ha = main levée, depuis quand.
+    // Micros fermés : le serveur refuse une voix à qui n'a pas reçu la parole.
     match /reu/{id}/v/{u} {
       allow read: if venu() && request.auth.uid in reuDoc(id).mem;
       allow create, update: if venu() && u == request.auth.uid && okAt() && nom()
-        && request.resource.data.keys().hasOnly(['s', 'n', 'mi', 'at'])
-        && txt('s', 100) && request.resource.data.mi in [0, 1]
-        && u in reuDoc(id).mem && reuVive(reuDoc(id));
+        && request.resource.data.keys().hasOnly(['s', 'n', 'mi', 'at', 'ha'])
+        && txt('s', 100) && request.resource.data.mi in [0, 1] && request.resource.data.get('ha', 0) is int
+        && u in reuDoc(id).mem && reuVive(reuDoc(id))
+        && (request.resource.data.s == '' || reuParle(reuDoc(id), u));
       allow delete: if venu() && (u == request.auth.uid || reuDoc(id).uid == request.auth.uid);
+    }
+    // Les questions écrites, et leurs réponses (r = la question). Tout le monde dans la réunion lit et répond ; elles s'effacent à la fin.
+    match /reu/{id}/q/{k} {
+      allow read: if venu() && request.auth.uid in reuDoc(id).mem;
+      allow create: if venu() && okAt() && nom() && k.matches(request.auth.uid + '_[0-9]{1,2}')
+        && request.resource.data.keys().hasOnly(['n', 't', 'r', 'at', 'md', 'uid', 'ok', 'x']) && request.resource.data.uid == request.auth.uid
+        && txt('t', 1000) && request.resource.data.t.size() > 0 && txt('r', 140) && request.resource.data.md == request.resource.data.at
+        && request.resource.data.ok == 0 && request.resource.data.x == 0
+        && request.auth.uid in reuDoc(id).mem && reuVive(reuDoc(id));
+      // On retire la sienne ; la personne qui anime retire, ou marque « répondue ».
+      allow update: if venu() && request.auth.uid in reuDoc(id).mem && request.resource.data.md is int
+        && request.resource.data.md < request.time.toMillis() + 300000
+        && ((touche().hasOnly(['x', 't', 'md']) && request.resource.data.x == 1 && request.resource.data.t == ''
+            && (resource.data.uid == request.auth.uid || reuDoc(id).uid == request.auth.uid))
+          || (touche().hasOnly(['ok', 'md']) && request.resource.data.ok in [0, 1] && reuDoc(id).uid == request.auth.uid));
+      allow delete: if venu() && (resource.data.uid == request.auth.uid || reuDoc(id).uid == request.auth.uid);
     }
     // La salle d'attente : une personne venue par le lien donne son nom, et attend qu'on la fasse entrer.
     match /reu/{id}/w/{u} {

@@ -8682,7 +8682,7 @@ A.dirFinOk=()=>dpCall(async()=>{const o=dirC?dirC.o:dirNow();if(!o)return;if(dir
 
 /* ---------- Ailleurs dans l'application : une petite barre, tant qu'on y est ---------- */
 function dirBar(){let b=document.getElementById('dirbar');const C=dirC,v=!!C&&!(ui.view&&/^(dir|reu|pub)$/.test(ui.view.type))&&!document.querySelector('.n2comp,.vor');document.documentElement.classList.toggle('dion',v);if(!v){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='dirbar';b.setAttribute('role','region');document.body.append(b)}b.setAttribute('aria-label',C.k==='reu'?'La réunion':'Le direct');
- const P=C.P,n=C.h&&C.M.length,h=`${P?`<button class="reb2" data-a="dirMi" aria-label="${P.mi?'Rallumer mon micro':'Couper mon micro'}">${N2(P.mi?DIRI.mu:DIRI.mic,22)}</button>`:`<span class="reb2" aria-hidden="true">${N2(DIRI.onde,22)}</span>`}<button class="rebt" data-a="dir"><b>${esc(C.o.t)}</b><small>${n?C.k==='reu'?'Une personne attend d’entrer':'Une personne demande la parole':C.k==='reu'?'Réunion ouverte':C.p&&!P?'Vous avez la parole':'En direct'}</small></button>${C.h&&C.k!=='reu'?'':`<button class="rebx" data-a="dirSort" aria-label="Quitter ${dirLe()}">${N2(REI.x,20)}</button>`}`;if(b._h!==h){b.innerHTML=h;b._h=h}}
+ const P=C.P,mn=C.h&&C.k==='reu'?C.V.filter(x=>+x.ha).length:0,n=C.h&&(C.M.length||mn),h=`${P?`<button class="reb2" data-a="dirMi" aria-label="${P.mi?'Rallumer mon micro':'Couper mon micro'}">${N2(P.mi?DIRI.mu:DIRI.mic,22)}</button>`:`<span class="reb2" aria-hidden="true">${N2(DIRI.onde,22)}</span>`}<button class="rebt" data-a="dir"><b>${esc(C.o.t)}</b><small>${n?mn?'Une personne lève la main':C.k==='reu'?'Une personne attend d’entrer':'Une personne demande la parole':C.k==='reu'?'Réunion ouverte':C.p&&!P?'Vous avez la parole':'En direct'}</small></button>${C.h&&C.k!=='reu'?'':`<button class="rebx" data-a="dirSort" aria-label="Quitter ${dirLe()}">${N2(REI.x,20)}</button>`}`;if(b._h!==h){b.innerHTML=h;b._h=h}}
 {const f=postRender;postRender=function(){f.apply(this,arguments);try{dirBar();if(cpageParam())return;dirPull();const m=document.getElementById('main'),o=dirNow();if(!ui.view&&ui.tab==='jour'&&!ui.inEsp&&o&&!dirC&&dirOk()&&innerWidth<1000&&!m.querySelector('.dirac')){const t=m.querySelector('#dsToday,.pracc'),h=dsPic(dirQ(o)[2],'',`<span class="dsin"><span class="dspill n2in"><span class="dot"></span>En direct</span><span class="dstt">${esc(o.t)}</span><span class="dsst">${esc(o.by)}</span></span>`,'cs dpac dirac','data-a="dir"');if(t)t.insertAdjacentHTML('beforebegin',h);else m.insertAdjacentHTML('afterbegin',h)}}catch(e){}}}
 setInterval(()=>{if(!document.hidden&&!dirC)try{dirPull()}catch(e){}},6e4);
 /* À l'ordinateur, le direct ouvre la grande case de l'Accueil */
@@ -9393,13 +9393,13 @@ A.nwF=el=>{ui.nw=el.dataset.k;ui.folder='';render()};
    Rien n'est enregistré. L'application ne dit jamais qui n'est pas venu. Le son passe par le moteur du direct (60). */
 let reuD={L:[],on:null,at:0,busy:0,non:{},fin:null};
 const REUX=15;/* micros ouverts en même temps */
-const reuFrom=d=>{const o=gmU(d);let j={};try{j=JSON.parse(o.json)||{}}catch(e){}const mem=Array.isArray(o.mem)?o.mem:[];return {id:decodeURIComponent(d.name.split('/').pop()),k:'reu',ch:String(o.c||''),uid:o.uid,at:+o.at||0,bt:+o.bt||0,fin:+o.fin||0,mem,par:mem,g:String(o.g||''),ln:+o.ln?1:0,t:String(j.t||'').slice(0,120)||'Une réunion',by:String(j.by||'').slice(0,120),gt:String(j.gt||'').slice(0,80),q:'mot',r:0,e:0}};
+const reuFrom=d=>{const o=gmU(d);let j={};try{j=JSON.parse(o.json)||{}}catch(e){}const mem=Array.isArray(o.mem)?o.mem:[];return {id:decodeURIComponent(d.name.split('/').pop()),k:'reu',ch:String(o.c||''),uid:o.uid,at:+o.at||0,bt:+o.bt||0,fin:+o.fin||0,mem,par:mem,mm:+o.mm?1:0,pa:Array.isArray(o.pa)?o.pa:[],cu:Array.isArray(o.cu)?o.cu.map(String):[],g:String(o.g||''),ln:+o.ln?1:0,t:String(j.t||'').slice(0,120)||'Une réunion',by:String(j.by||'').slice(0,120),gt:String(j.gt||'').slice(0,80),q:'mot',r:0,e:0}};
 /* Prénom et nom : deux Sarah ne sont pas la même personne */
 const reuNom=()=>dirReal()&&dmOn()?dmMe():meFull();
 const reuVive=o=>dirVif(o)&&Date.now()-o.at<432e5;
 /* On n'annonce que ce qui vient de mon église, ou d'un groupe où je suis */
 let reuVient=o=>o.ch===chCode();
-function reuEx(){if(!reuD.ex)reuD.ex=[{id:'exemplereunion001',k:'reu',ch:chCode(),uid:'x1',at:Date.now()-3e5,bt:Date.now()+9e9,fin:0,mem:['x1','x2','moi'],par:['x1','x2','moi'],g:'g_1',ln:0,t:'Préparer samedi',by:'Sœur Claire',gt:'La marche du samedi',q:'mot'}];return reuD.ex}
+function reuEx(){if(!reuD.ex)reuD.ex=[{id:'exemplereunion001',k:'reu',ch:chCode(),uid:'x1',at:Date.now()-3e5,bt:Date.now()+9e9,fin:0,mem:['x1','x2','moi'],par:['x1','x2','moi'],g:'g_1',ln:0,t:'Préparer samedi',by:'Sœur Claire',gt:'La marche du samedi',q:'mot',mm:0,pa:[],cu:[]}];return reuD.ex}
 const reuL=()=>dirReal()?reuD.L:reuEx(),reuNow=()=>reuL().filter(o=>reuVive(o)&&!(dirC&&dirC.id===o.id)),reuGet=id=>reuL().find(o=>o.id===id)||null;
 const reuOk=()=>!dirReal()||!!dirUrl()&&dmOn()&&reuD.on!==0;
 /* Une recherche hors de l'église : la racine de la base */
@@ -9410,11 +9410,11 @@ async function reuPull(force){if(!ppIn()||!dirUrl()||!dmOn()||reuD.busy||!force&
  try{const L=(await poQ('reu',{compositeFilter:{op:'AND',filters:[poF('mem','ARRAY_CONTAINS',myUid()),poF('fin','EQUAL',0)]}})).map(reuFrom);reuD.on=1;
   /* Une réunion oubliée ouverte par moi : on la retire */L.filter(o=>o.uid===myUid()&&!reuVive(o)&&Date.now()-o.bt>36e5).forEach(o=>reuEfface(o.id));reuBalaie();reuD.L=L.filter(o=>reuVient(o)&&!dmNo(dmCid(myUid(),o.uid))).sort((a,b)=>b.at-a.at)}catch(e){if(dmDenied(e))reuD.on=0}finally{reuD.busy=0}
  if(was!==sig())reuRe()}
-const reuRe=()=>{const a=document.activeElement;if(ui.modal||a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))return dirBar();if(!ui.view&&ui.tab==='jour'||ui.view&&/^(dm|dm0|n2dm|reu|pub)$/.test(ui.view.type))reRe()};
+const reuRe=()=>{const a=document.activeElement;if(ui.modal||a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))return dirBar(),reuPeu();if(!ui.view&&ui.tab==='jour'||ui.view&&/^(dm|dm0|n2dm|reu|pub)$/.test(ui.view.type))reRe()};
 /* Une réunion finie s'efface vingt secondes plus tard ; si l'application se ferme avant, à la prochaine ouverture */
 const reuRestes=f=>{let L=[];try{L=JSON.parse(localStorage.getItem('bm-reu-fin')||'[]');if(!Array.isArray(L))L=[];if(f){L=f(L).slice(-20);localStorage.setItem('bm-reu-fin',JSON.stringify(L))}}catch(e){}return L};
 const reuBalaie=()=>reuRestes().filter(x=>x&&x.u===myUid()&&Date.now()-x.at>4e4).forEach(x=>reuEfface(x.id));
-async function reuEfface(id){const p='reu/'+id;try{for(const k of ['v','w'])for(const d of ((await fsReq('GET',p+'/'+k+'?pageSize=100'))||{}).documents||[])await fsReq('DELETE',d.name.split('/documents/')[1]).catch(()=>{});await fsReq('DELETE',p+'/i/carte').catch(()=>{});await fsReq('DELETE',p);reuRestes(L=>L.filter(x=>x.id!==id))}catch(e){if(dmDenied(e))reuRestes(L=>L.filter(x=>x.id!==id))}}
+async function reuEfface(id){const p='reu/'+id;try{for(const k of ['v','w','q'])for(let z=1;z;){const L=((await fsReq('GET',p+'/'+k+'?pageSize=100'))||{}).documents||[];z=L.length===100;for(const d of L)await fsReq('DELETE',d.name.split('/documents/')[1]).catch(()=>{z=0})}await fsReq('DELETE',p+'/i/carte').catch(()=>{});await fsReq('DELETE',p);reuRestes(L=>L.filter(x=>x.id!==id))}catch(e){if(dmDenied(e))reuRestes(L=>L.filter(x=>x.id!==id))}}
 
 /* ---------- Le moteur : la même voix que le direct, une autre porte ---------- */
 {const f=dirP;dirP=(id,x)=>dirC&&dirC.k==='reu'&&dirC.id===id?'reu/'+id+(x?'/'+x:''):f(id,x)}
@@ -9422,31 +9422,32 @@ async function reuEfface(id){const p='reu/'+id;try{for(const k of ['v','w'])for(
 {const f=dirSuit;dirSuit=async function(){return dirC&&dirC.k==='reu'?reuSuit():f.apply(this,arguments)}}
 const reuTouche=C=>{const bt=Date.now();return fsReq('PATCH','reu/'+C.id+'?updateMask.fieldPaths=bt',gmF({bt})).then(()=>{C.o.bt=C.btv=bt}).catch(()=>{})};
 /* Je suis là, sans micro */
-async function reuLa(){const C=dirC;if(!C||C.k!=='reu'||C.fini||!dirReal())return;C.pr=Date.now();await fsReq('PATCH',dirP(C.id,'v/'+dirMoi()),gmF({s:'',n:dirNom(),mi:1,at:Date.now()})).catch(()=>{C.pr=0})}
-{const f=dirDit;dirDit=()=>{const C=dirC;return C&&C.k==='reu'?f().then(()=>{C.pr=Date.now();if(C.P&&C.sd!==C.P.s){C.sd=C.P.s;return reuTouche(C)}}):f()}}
+async function reuLa(){const C=dirC;if(!C||C.k!=='reu'||C.fini||!dirReal())return;C.pr=Date.now();await fsReq('PATCH',dirP(C.id,'v/'+dirMoi()),gmF({s:'',n:dirNom(),mi:1,at:Date.now(),ha:C.ha||0})).catch(()=>{C.pr=0})}
+{const f=dirDit;const dit=()=>{const C=dirC,P=C.P;return !P||!P.s||!dirReal()?Promise.resolve():fsReq('PATCH',dirP(C.id,'v/'+dirMoi()),gmF({s:P.s,n:dirNom(),mi:P.mi?1:0,at:Date.now(),ha:C.ha||0}))};dirDit=()=>{const C=dirC;return C&&C.k==='reu'?dit().then(()=>{C.pr=Date.now();if(C.P&&C.sd!==C.P.s){C.sd=C.P.s;return reuTouche(C)}}):f()}}
 {const f=dirMuet;dirMuet=function(garde){const C=dirC;if(!C||C.k!=='reu')return f.apply(this,arguments);const P=C.P;f(1);if(!garde&&P){deFinAn();C.sd='';reuLa().then(()=>reuTouche(C))}}}
-{const f=dirQuit;dirQuit=function(){const C=dirC;if(!C||C.k!=='reu')return f.apply(this,arguments);C.fini=1;f();if(dirReal())fsReq('DELETE','reu/'+C.id+'/v/'+dirMoi()).catch(()=>{}).then(()=>{if(!C.clos)reuTouche(C)})}}
-const reuSig=()=>{const C=dirC;return C?JSON.stringify([C.o.t,C.o.ln,C.o.mem.length,C.V.map(x=>[x.u,x.mi,!!x.s]),C.M.map(x=>x.u),C.ko>2]):''};
+{const f=dirQuit;dirQuit=function(){const C=dirC;if(!C||C.k!=='reu')return f.apply(this,arguments);C.fini=1;reuLibre(C);f();if(dirReal())fsReq('DELETE','reu/'+C.id+'/v/'+dirMoi()).catch(()=>{}).then(()=>{if(!C.clos)reuTouche(C)})}}
+const reuSig=()=>{const C=dirC;return C?JSON.stringify([C.o.t,C.o.ln,C.o.mm,C.o.pa,C.o.mem.length,(C.Q||[]).map(q=>[q.k,q.ok,q.x]),C.V.map(x=>[x.u,x.mi,!!x.s,!!+x.ha]),C.M.map(x=>x.u),C.ko>2]):''};
 async function reuSuit(){const C=dirC;if(!C||C.w)return;C.w=1;const was=reuSig(),me=dirMoi();
  const fin=t=>{C.clos=1;const o=C.o;dirQuit();reuApres(o,0);toast(t);reuRe()};
  try{if(!dirReal())reuExSuit();else{
-  const d=await fsReq('GET',dirP(C.id));if(dirC!==C)return;const o=d&&reuFrom(d);if(!o||o.fin)return fin('La réunion est terminée.');const neuf=o.bt!==C.btv,ote=C.o.mem.some(u=>!o.mem.includes(u));C.btv=o.bt;C.o=o;if(ote)dirTourne();
+  const d=await fsReq('GET',dirP(C.id));if(dirC!==C)return;const o=d&&reuFrom(d);if(!o||o.fin)return fin('La réunion est terminée.');const neuf=o.bt!==C.btv,ote=C.o.mem.some(u=>!o.mem.includes(u));C.btv=o.bt;C.o=o;reuOrdres(C,o);if(ote)dirTourne();
   /* Un signe de vie suffit pour tous : la personne qui a ouvert d'abord, les autres si elle se tait */
   if(Date.now()-o.bt>(C.h?45e3:75e3))await reuTouche(C);
-  if(Date.now()-(C.pr||0)>6e4){if(C.P&&C.P.e==='ok')await dirDit();else if(!C.P)await reuLa()}
+  if(Date.now()-(C.pr||0)>6e4){if(C.P&&C.P.e==='ok')await dirDit().catch(e=>{if(!dmDenied(e))throw e});else if(!C.P)await reuLa()}
   C.nv=(C.nv||0)+1;if(neuf||C.nv%6===1||C.V.some(x=>x.s&&x.u!==me&&!(C.J[x.u]&&C.J[x.u].ok))){const v=await fsReq('GET',dirP(C.id,'v')+'?pageSize=100');if(dirC!==C)return;C.V0=((v||{}).documents||[]).map(x=>({u:decodeURIComponent(x.name.split('/').pop()),...gmU(x)}))}
-  C.V=(C.V0||[]).filter(x=>o.mem.includes(x.u)&&(x.u===me||Date.now()-x.at<18e4)).sort((a,b)=>(b.u===o.uid)-(a.u===o.uid)||(b.u===me)-(a.u===me)||String(a.n).localeCompare(b.n,'fr'));
+  C.V=(C.V0||[]).filter(x=>o.mem.includes(x.u)&&(x.u===me||Date.now()-x.at<18e4)).sort((a,b)=>(b.u===o.uid)-(a.u===o.uid)||(b.u===me)-(a.u===me)||o.pa.includes(b.u)-o.pa.includes(a.u)||!!+b.ha-!!+a.ha||String(a.n).localeCompare(b.n,'fr'));
   if(!C.V.some(x=>x.u===me))C.V.push({u:me,n:dirNom(),mi:1,s:''});
-  const L=C.V.filter(x=>x.s&&x.u!==me).slice(0,REUX);Object.keys(C.J).forEach(u=>{if(!L.some(x=>x.u===u))dirVoixFin(u)});L.forEach(x=>dirVoix(x.u,x.s));
-  if(C.h&&o.ln&&C.nv%2){const m=await fsReq('GET',dirP(C.id,'w')+'?pageSize=50');if(dirC!==C)return;C.M=((m||{}).documents||[]).map(x=>({u:decodeURIComponent(x.name.split('/').pop()),...gmU(x)})).filter(x=>Date.now()-x.at<18e4&&!o.mem.includes(x.u)).sort((a,b)=>a.at-b.at)}else if(!o.ln)C.M=[]}
-  C.ko=0}
+  const L=C.V.filter(x=>x.s&&x.u!==me&&reuDroit(o,x.u)).slice(0,REUX);Object.keys(C.J).forEach(u=>{if(!L.some(x=>x.u===u))dirVoixFin(u)});L.forEach(x=>dirVoix(x.u,x.s));
+  if(C.h&&o.ln&&C.nv%2){const m=await fsReq('GET',dirP(C.id,'w')+'?pageSize=50');if(dirC!==C)return;C.M=((m||{}).documents||[]).map(x=>({u:decodeURIComponent(x.name.split('/').pop()),...gmU(x)})).filter(x=>Date.now()-x.at<18e4&&!o.mem.includes(x.u)).sort((a,b)=>a.at-b.at)}else if(!o.ln)C.M=[];
+  await reuMains(C);if(C.nv%2)await reuQlit(C)}
+  if(dirC!==C)return;C.ko=0}
  catch(e){if(dirC===C&&dmDenied(e))fin('Vous n’êtes plus dans cette réunion.');else C.ko=(C.ko||0)+1}finally{C.w=0}
  if(dirC===C&&was!==reuSig()){dirBar();reuRe()}}
 /* Dans les exemples : on arrive, on parle, une invitée attend. Aucun son, aucun envoi. */
-function reuExSuit(){const C=dirC,o=C.o;C.n=(C.n||0)+1;const N={x1:'Sœur Claire',x2:'Frère Paul',x9:'Chloé'};C.V=o.mem.filter(u=>u==='moi'||C.n>1||u===o.uid).map(u=>({u,n:u==='moi'?meFull():N[u]||u,mi:u==='moi'?C.P?C.P.mi:1:u==='x2'?1:0,s:'x'}));if(C.h&&o.ln&&C.n>C.ln0+1&&!o.mem.includes('x9')&&!C.ref)C.M=[{u:'x9',n:'Chloé',at:1}]}
+function reuExSuit(){const C=dirC,o=C.o;C.n=(C.n||0)+1;const N={x1:'Sœur Claire',x2:'Frère Paul',x9:'Chloé'};reuExTient(C,o);C.V=o.mem.filter(u=>u==='moi'||C.n>1||u===o.uid).map(u=>({u,n:u==='moi'?meFull():N[u]||u,mi:u==='moi'?C.P?C.P.mi:1:reuDroit(o,u)&&u!=='x2'?0:1,s:'x',ha:u==='moi'?C.ha||0:(C.xh||{})[u]||0}));if(C.h&&o.ln&&C.n>C.ln0+1&&!o.mem.includes('x9')&&!C.ref)C.M=[{u:'x9',n:'Chloé',at:1}]}
 
 /* ---------- Ouvrir une réunion ---------- */
-const reuN=()=>ui.reuN||(ui.reuN={t:'',g:'',sel:{},no:{},q:'',plus:0});
+const reuN=()=>ui.reuN||(ui.reuN={t:'',g:'',mm:0,sel:{},no:{},q:'',plus:0});
 let reuGr=()=>n2Convs().filter(c=>c.id&&c.f!=='per');
 const reuPool=c=>{const D=c?gmPeople(c).filter(p=>!p.inv).map(p=>p.u):[];return gmPool(D)};
 const reuRow=(u,n,on)=>`<label><input type="checkbox" data-reu="${esc(u)}" ${on?'checked':''}>${n2Demo()?'':phF(u,n)}<span>${esc(n)}</span></label>`;
@@ -9455,20 +9456,21 @@ A.reu=el=>{const g=el&&el.dataset&&el.dataset.g;if(!dirC&&g){ui.reuN=null;const 
 A.reuG=el=>{const N=reuN(),c=reuGr().find(x=>x.id===el.dataset.k),a=reuGr().find(x=>x.id===N.g);if(!N.t||a&&N.t===a.ti)N.t=c?c.ti:'';N.g=c?c.id:'';N.no={};reRe()};
 A.reuPlus=()=>{reuN().plus=1;reRe();const i=document.getElementById('reu_q');if(i)i.focus({preventScroll:true})};
 document.addEventListener('input',e=>{const i=e.target.id;if(i==='reu_t')reuN().t=e.target.value;else if(i==='reu_q'){reuN().q=e.target.value;const b=document.getElementById('reuP');if(b)b.innerHTML=reuLi()}});
-document.addEventListener('change',e=>{const u=e.target.dataset&&e.target.dataset.reu;if(!u)return;const N=reuN();if(e.target.closest('#reuG')){if(e.target.checked)delete N.no[u];else N.no[u]=1}else if(ui.modal)return;else if(e.target.checked)N.sel[u]=1;else delete N.sel[u]});
+document.addEventListener('change',e=>{if(e.target.name==='reu_mm')reuN().mm=+e.target.value;const u=e.target.dataset&&e.target.dataset.reu;if(!u)return;const N=reuN();if(e.target.closest('#reuG')){if(e.target.checked)delete N.no[u];else N.no[u]=1}else if(ui.modal)return;else if(e.target.checked)N.sel[u]=1;else delete N.sel[u]});
 const reuQui=()=>{const N=reuN(),c=reuGr().find(x=>x.id===N.g);return [...new Set([...(c?gmPeople(c).filter(p=>!p.inv&&!N.no[p.u]).map(p=>p.u):[]),...Object.keys(N.sel)])]};
 function reuForm(){const N=reuN(),G=reuGr(),c=G.find(x=>x.id===N.g),P=c?gmPeople(c).filter(p=>!p.inv):[];
  return `<div class="prg dpg2"><div><section class="cs prf dirf"><h3>Lancer une réunion</h3><label for="reu_t">Le sujet</label><input id="reu_t" maxlength="100" placeholder="Préparer samedi" value="${esc(N.t)}">
  ${G.length?`<h4 class="reuh">Avec qui</h4><div class="reug" role="group" aria-label="Avec qui">${G.map(x=>`<button aria-pressed="${N.g===x.id}" class="${N.g===x.id?'on':''}" data-a="reuG" data-k="${esc(x.id)}">${esc(x.ti)}</button>`).join('')}<button aria-pressed="${!N.g}" class="${N.g?'':'on'}" data-a="reuG" data-k="">Des personnes</button></div>`:''}
  ${c?`<div id="reuG" class="gmp">${P.map(p=>reuRow(p.u,p.n,!N.no[p.u])).join('')||csNo('Vous êtes seul(e) dans ce groupe pour le moment.')}</div>`:''}
  ${!c||N.plus?`${reuPool(c).length>7?`<label class="n2find">${N2(N2TOOL['search|'],20)}<input id="reu_q" placeholder="Chercher un nom…" aria-label="Chercher un nom" autocomplete="off" value="${esc(N.q)}"></label>`:''}<div id="reuP" class="gmp">${reuLi()}</div>`:'<button class="n2pl" data-a="reuPlus">Ajouter quelqu’un d’autre</button>'}
+ <h4 class="reuh">Les micros</h4><div class="dirq deq" role="radiogroup" aria-label="Les micros">${[[0,'On échange','Chacun ouvre et ferme son micro.'],[1,'Un cours','Les micros sont fermés. On lève la main, et vous donnez la parole.']].map(([v,t,s])=>`<label><input type="radio" name="reu_mm" value="${v}" ${N.mm===v?'checked':''}><span><b>${t}</b><small>${s}</small></span></label>`).join('')}</div>
  <button class="n2btn nv" data-a="reuOuvre">Commencer</button></section></div>
  <div class="dpst crst"><section class="cs prf"><h3>Comment ça se passe</h3><p class="prs">Chaque personne choisie est prévenue une fois. Elle entre quand elle peut, tant que la réunion dure, et peut partir puis revenir.</p><p class="prs">Une personne ajoutée entre dans la réunion seulement : elle ne lit pas les messages du groupe.</p><p class="prs">Quelqu’un n’a pas l’application ? Une fois la réunion ouverte, envoyez-lui un lien. Il écrira son nom, et vous le ferez entrer.</p></section></div></div>`}
 A.reuOuvre=()=>dpCall(async()=>{formClr();const N=reuN(),t=N.t.trim();if(!t){formErr('Écrivez le sujet de la réunion.','#reu_t');return}if(dirC){toast('Quittez d’abord '+dirLe()+'.');return}
  const deja=N.g&&reuNow().find(o=>o.g===N.g);if(deja){toast('Une réunion de ce groupe est déjà ouverte. Vous pouvez la rejoindre.');A.reu();return}
  const me=dirMoi(),c=reuGr().find(x=>x.id===N.g),U=reuQui().filter(u=>u!==me).slice(0,99),at=Date.now(),st=dirReal()?await dirMicro():{getTracks:()=>[],getAudioTracks:()=>[{addEventListener(){}}]};
- const o={id:poId(),k:'reu',ch:chCode(),uid:me,at,bt:at,fin:0,mem:[me,...U],g:N.g,ln:0,t,by:reuNom(),gt:c?c.ti:'',q:'mot'};o.par=o.mem;
- if(dirReal())try{await fsReq('PATCH','reu/'+o.id+'?currentDocument.exists=false',gmF({json:JSON.stringify({t,by:o.by,gt:o.gt}),at,uid:me,bt:at,fin:0,mem:o.mem,c:o.ch,g:o.g,ln:0}))}catch(e){if(st)st.getTracks().forEach(x=>x.stop());toast(dmDenied(e)?'Le serveur a refusé d’ouvrir cette réunion.':'La réunion ne s’ouvre pas : vérifiez Internet.');return}else o.bt=at+9e9;
+ const o={id:poId(),k:'reu',ch:chCode(),uid:me,at,bt:at,fin:0,mem:[me,...U],g:N.g,ln:0,t,by:reuNom(),gt:c?c.ti:'',q:'mot',mm:N.mm,pa:[],cu:[]};o.par=o.mem;
+ if(dirReal())try{await fsReq('PATCH','reu/'+o.id+'?currentDocument.exists=false',gmF({json:JSON.stringify({t,by:o.by,gt:o.gt}),at,uid:me,bt:at,fin:0,mem:o.mem,c:o.ch,g:o.g,ln:0,mm:o.mm,pa:[],cu:[]}))}catch(e){if(st)st.getTracks().forEach(x=>x.stop());toast(dmDenied(e)?'Le serveur a refusé d’ouvrir cette réunion.':'La réunion ne s’ouvre pas : vérifiez Internet.');return}else o.bt=at+9e9;
  reuPrev(o,U);reuL().unshift(o);reuD.sel=c?[]:U;ui.reuN=null;document.activeElement&&document.activeElement.blur();dirEntre(o,true);dirC.pr=at;if(st)dirParle(st);else reuLa();wakeOn();A.reu()});
 /* Le serveur prévient chaque personne choisie, une fois. Sans les notifications, elle voit la réunion en ouvrant l'application. */
 function reuPrev(o,U){if(dirReal()&&U.length)fsReq('PATCH','pub/'+o.ch+'/reu/'+o.id+'/m/'+poId(),gmF({at:Date.now(),uid:o.uid,u:U})).catch(()=>{})}
@@ -9476,7 +9478,7 @@ function reuPrev(o,U){if(dirReal()&&U.length)fsReq('PATCH','pub/'+o.ch+'/reu/'+o
 /* ---------- Entrer, parler, partir ---------- */
 A.reuVa=el=>{const o=reuGet(el.dataset.id);if(!o||!reuVive(o)){toast('Cette réunion est terminée.');reuPull(true);return}if(dirC&&dirC.id!==o.id){toast('Quittez d’abord '+dirLe()+'.');return}reuD.fin=null;deCtx();if(!dirC)dirEntre(o,o.uid===dirMoi());wakeOn();ui.view={type:'reu'};render();scrollTo(0,0)};NAV.push('reuVa');
 A.reuNon=el=>{reuD.non[el.dataset.id]=1;reRe();toast('La réunion reste ouverte : vous la retrouvez dans Messages.')};
-A.reuMic=()=>dpCall(async()=>{const C=dirC;if(!C)return;if(dirReal()&&C.V.filter(x=>x.s).length>REUX){toast('Quinze micros sont déjà ouverts. Demandez à quelqu’un de fermer le sien.');return}deCtx();const st=dirReal()?await dirMicro():{getTracks:()=>[],getAudioTracks:()=>[{addEventListener(){}}]};if(!st)return;if(dirC!==C){st.getTracks().forEach(t=>t.stop());return}C.mi=0;C.es=0;dirParle(st);wakeOn()});
+A.reuMic=()=>dpCall(async()=>{const C=dirC;if(!C)return;if(!reuDroit(C.o,dirMoi())){toast('Les micros sont fermés. Levez la main pour demander la parole.');return}if(dirReal()&&C.V.filter(x=>x.s&&reuDroit(C.o,x.u)).length>REUX){toast('Quinze micros sont déjà ouverts. Demandez à quelqu’un de fermer le sien.');return}deCtx();const st=dirReal()?await dirMicro():{getTracks:()=>[],getAudioTracks:()=>[{addEventListener(){}}]};if(!st)return;if(dirC!==C){st.getTracks().forEach(t=>t.stop());return}C.mi=0;C.es=0;dirParle(st);wakeOn()});
 A.reuPart=()=>{const C=dirC;if(!C)return;if(!C.h){const o=C.o;dirQuit();dirBar();reuApres(o,1);A.reuVue();toast('Vous êtes parti(e). La réunion reste ouverte.');return}ui.modal={type:'reuPart'};modal()};
 A.reuVue=()=>{ui.modal=null;if(!poPage()){ui.view={type:'reu'}}render();scrollTo(0,0)};
 A.reuSeul=()=>{const o=dirC&&dirC.o;dirQuit();dirBar();if(o)reuApres(o,1);A.reuVue();toast('Vous êtes parti(e). La réunion reste ouverte.')};
@@ -9500,19 +9502,19 @@ A.reuLienX=()=>dpCall(async()=>{const C=dirC;if(!C||!C.h)return;try{await reuMaj
 A.reuFais=el=>dpCall(async()=>{const C=dirC,u=el.dataset.u;if(!C||!C.h)return;try{await reuMaj({mem:[...new Set([...C.o.mem,u])]});if(dirReal())fsReq('DELETE',dirP(C.id,'w/'+u)).catch(()=>{});C.M=C.M.filter(m=>m.u!==u);C.ref=1}catch(e){toast('Cette personne n’est pas entrée : vérifiez Internet.')}reRe()});
 A.reuRef=el=>dpCall(async()=>{const C=dirC,u=el.dataset.u;if(!C)return;C.ref=1;C.M=C.M.filter(m=>m.u!==u);if(dirReal())await fsReq('DELETE',dirP(C.id,'w/'+u)).catch(()=>{});reRe()});
 A.reuRet=el=>{ui.modal={type:'reuRet',u:el.dataset.u,n:el.dataset.n};modal()};
-A.reuRetOk=()=>dpCall(async()=>{const C=dirC,u=(ui.modal||{}).u;if(!C||!C.h||!u)return;try{await reuMaj({mem:C.o.mem.filter(x=>x!==u)});dirTourne();C.V=C.V.filter(x=>x.u!==u);dirVoixFin(u);if(dirReal())fsReq('DELETE',dirP(C.id,'v/'+u)).catch(()=>{})}catch(e){toast('Cette personne est encore là : vérifiez Internet.')}ui.modal=null;modal();reRe()});
+A.reuRetOk=()=>dpCall(async()=>{const C=dirC,u=(ui.modal||{}).u;if(!C||!C.h||!u)return;try{await reuMaj({mem:C.o.mem.filter(x=>x!==u),...(C.o.pa.includes(u)?{pa:C.o.pa.filter(x=>x!==u)}:{})});dirTourne();C.V=C.V.filter(x=>x.u!==u);dirVoixFin(u);if(dirReal())fsReq('DELETE',dirP(C.id,'v/'+u)).catch(()=>{})}catch(e){toast('Cette personne est encore là : vérifiez Internet.')}ui.modal=null;modal();reRe()});
 
 /* ---------- La page ---------- */
 /* Un nom vient de l'annuaire de l'église (ou du groupe). Sinon, il est seulement écrit par la personne : on le dit. */
 const reuQn=x=>poPage()||!dirReal()||x.u===dirMoi()?'':gmName(x.u);
 const reuDou=x=>!poPage()&&dirReal()&&x.u!==dirMoi()&&!gmName(x.u)&&(S.memList||[]).length>0;
-const reuAv=y=>{const x={...y,n:reuQn(y)||y.n};return `<div class="dirv reuv" data-u="${esc(x.u)}"><i>${esc(dsInitials(x.n))}</i><b>${esc(x.u===dirMoi()?'Vous':x.n)}</b><small>${x.mi?'micro fermé':'micro ouvert'}</small>${reuDou(x)?'<small class="reunv">nom non vérifié</small>':''}${dirC&&dirC.h&&x.u!==dirMoi()?`<button class="dslk" data-a="reuRet" data-u="${esc(x.u)}" data-n="${esc(x.n)}" aria-label="Retirer ${esc(x.n)} de la réunion">Retirer</button>`:''}</div>`};
+const reuAv=y=>{const x={...y,n:reuQn(y)||y.n};return `<div class="dirv reuv" data-u="${esc(x.u)}"><i>${esc(dsInitials(x.n))}${+x.ha?`<em class="reuha">${N2(DIRI.main,20)}</em>`:''}</i><b>${esc(x.u===dirMoi()?'Vous':x.n)}</b><small>${reuEtat(x)}</small>${reuDou(x)?'<small class="reunv">nom non vérifié</small>':''}${dirC&&dirC.h&&x.u!==dirMoi()?`${reuGeste(x)}<button class="dslk" data-a="reuRet" data-u="${esc(x.u)}" data-n="${esc(x.n)}" aria-label="Retirer ${esc(x.n)} de la réunion">Retirer</button>`:''}</div>`};
 const reuTete=(o,eb)=>`<div class="dphd dsimg sea dirh reut">${DSHILLS}<span class="dsov"></span><div><small class="dirpt">${esc(eb)}</small><b>${esc(o.t)}</b><span>${esc([o.gt&&o.gt!==o.t?o.gt:'',o.by].filter(Boolean).join(', '))}</span></div></div>`;
 function reuDedans(){const C=dirC,o=C.o,P=C.P,V=C.V.length?C.V:[{u:dirMoi(),n:dirNom(),mi:1}];
- const et=C.ko>2?'La connexion est faible. La réunion reprendra toute seule.':P&&P.e!=='ok'?'Votre voix rejoint la réunion…':P?P.mi?'Votre micro est fermé.':'On vous entend. Gardez cet écran allumé.':'Votre micro est fermé. Ouvrez-le pour parler.';
- return `<div class="prg dpg2"><article class="dppg">${reuTete(o,'Réunion ouverte')}<section class="dirs"><div class="dirvs">${V.map(reuAv).join('')}</div>${P?deOnde():''}<p class="diret" role="status">${esc(et)}</p>${C.bl?'<button class="n2btn nv" data-a="dirSon">Activer le son</button>':''}<div class="dirbs">${P?dirB('dirMi',P.mi?DIRI.mu:DIRI.mic,P.mi?'Ouvrir mon micro':'Fermer mon micro',P.mi?'mu':'ok',P.e==='ok'?'':'disabled'):dirB('reuMic',DIRI.mic,'Ouvrir mon micro','or')}${dirB('reuPart',DIRI.x,'Partir','no')}</div></section></article>
- <div class="dpst crst">${C.h?`${o.ln?`<section class="cs prf"><h3>Attendent d’entrer</h3>${C.M.length?`<div class="dirms">${C.M.map(m=>`<div class="dirm"><span>${esc(m.n)}</span><button class="n2pl nv" data-a="reuFais" data-u="${esc(m.u)}" aria-label="Faire entrer ${esc(m.n)}">Faire entrer</button><button class="dslk" data-a="reuRef" data-u="${esc(m.u)}" aria-label="Pas maintenant pour ${esc(m.n)}">Pas maintenant</button></div>`).join('')}</div><p class="prs">Le nom est écrit par la personne. Si vous avez un doute, demandez-lui de vive voix qui elle est.</p>`:csNo('Personne pour le moment.')}</section>`:''}
- <section class="cs prf"><h3>Faire entrer quelqu’un</h3><button class="n2btn nv" data-a="reuAjout">Ajouter une personne de l’église</button><button class="n2btn ol" data-a="reuLien">${o.ln?'Renvoyer le lien':'Inviter par un lien'}</button>${o.ln?'<button class="dslk" data-a="reuLienX">Fermer le lien</button>':'<p class="prs">Pour quelqu’un qui n’a pas l’application. Le lien ne sert plus une fois la réunion finie.</p>'}</section>`:`<section class="cs prf"><h3>Bon à savoir</h3><p class="prs">${poPage()?'Rien n’est enregistré. Votre nom s’affiche pendant la réunion, puis il s’efface.':'Vous pouvez partir et revenir tant que la réunion dure. Vous pouvez aussi aller lire la Bible ou écrire une note : la réunion continue.'}</p></section>`}</div></div>`}
+ const et=C.ko>2?'La connexion est faible. La réunion reprendra toute seule.':P&&P.e!=='ok'?'Votre voix rejoint la réunion…':P?P.mi?'Votre micro est fermé.':'On vous entend. Gardez cet écran allumé.':reuDit(C);
+ return `<div class="prg dpg2"><article class="dppg">${reuTete(o,'Réunion ouverte')}<section class="dirs"><div class="dirvs">${(C.tt?V:V.slice(0,24)).map(reuAv).join('')}</div>${V.length>24&&!C.tt?`<button class="n2pl" data-a="reuTous">Voir les ${V.length} personnes</button>`:''}${P?deOnde():''}<p class="diret" role="status">${esc(et)}</p>${C.bl?'<button class="n2btn nv" data-a="dirSon">Activer le son</button>':''}<div class="dirbs">${!C.h&&!P?reuBmain(C):''}${!P&&!reuDroit(o,dirMoi())?'':P?dirB('dirMi',P.mi?DIRI.mu:DIRI.mic,P.mi?'Ouvrir mon micro':'Fermer mon micro',P.mi?'mu':'ok',P.e==='ok'?'':'disabled'):dirB('reuMic',DIRI.mic,'Ouvrir mon micro','or')}${dirB('reuPart',DIRI.x,'Partir','no')}</div></section></article>
+ <div class="dpst crst">${C.h?`${reuTient(C)}${o.ln?`<section class="cs prf"><h3>Attendent d’entrer</h3>${C.M.length?`<div class="dirms">${C.M.map(m=>`<div class="dirm"><span>${esc(m.n)}</span><button class="n2pl nv" data-a="reuFais" data-u="${esc(m.u)}" aria-label="Faire entrer ${esc(m.n)}">Faire entrer</button><button class="dslk" data-a="reuRef" data-u="${esc(m.u)}" aria-label="Pas maintenant pour ${esc(m.n)}">Pas maintenant</button></div>`).join('')}</div><p class="prs">Le nom est écrit par la personne. Si vous avez un doute, demandez-lui de vive voix qui elle est.</p>`:csNo('Personne pour le moment.')}</section>`:''}${reuQbloc(C)}
+ <section class="cs prf"><h3>Faire entrer quelqu’un</h3><button class="n2btn nv" data-a="reuAjout">Ajouter une personne de l’église</button><button class="n2btn ol" data-a="reuLien">${o.ln?'Renvoyer le lien':'Inviter par un lien'}</button>${o.ln?'<button class="dslk" data-a="reuLienX">Fermer le lien</button>':'<p class="prs">Pour quelqu’un qui n’a pas l’application. Le lien ne sert plus une fois la réunion finie.</p>'}</section>`:`${reuQbloc(C)}<section class="cs prf"><h3>Bon à savoir</h3><p class="prs">${poPage()?'Rien n’est enregistré. Votre nom s’affiche pendant la réunion, puis il s’efface.':'Vous pouvez partir et revenir tant que la réunion dure. Vous pouvez aussi aller lire la Bible ou écrire une note : la réunion continue.'}</p></section>`}</div></div>`}
 function reuFinie(){const F=reuD.fin,o=F.o;return `<div class="prg dpg2"><div>${prPic('sea',F.ouverte?'Vous êtes parti(e)':'La réunion est finie',o.t,F.ouverte?'Elle continue. Vous pouvez revenir quand vous voulez.':'Rien n’a été enregistré.')}</div><div class="dpst crst">${F.ouverte?`<button class="n2btn nv" data-a="reuVa" data-id="${esc(o.id)}">Revenir</button>`:''}${F.sel.length?`<section class="cs prf"><h3>Garder ce groupe ?</h3><p class="prs">Vous pourrez vous écrire, et relancer une réunion en une touche. Sinon, rien ne reste.</p><button class="n2btn nv" data-a="reuGarde">Garder le groupe</button><button class="n2btn ol" data-a="reuLaisse">Non, merci</button></section>`:!F.ouverte&&o.g&&reuGr().some(c=>c.id===o.g)?`<button class="n2btn nv" data-a="n2dm" data-k="${esc(o.g)}">Revenir à la conversation</button>`:''}<button class="dslk" data-a="reuN0">Lancer une autre réunion</button></div></div>`}
 A.reuN0=()=>{reuD.fin=null;ui.reuN=null;A.reu()};
 const reuCarte=(o,c='')=>`<div class="reuc ${c}">${dsPic('sea','',`<span class="dsin"><span class="dspill n2in"><span class="dot"></span>Une réunion est ouverte</span><span class="dstt">${esc(o.t)}</span><span class="dsst">${esc([o.gt&&o.gt!==o.t?o.gt:'','avec '+o.by].filter(Boolean).join(', '))}</span><span class="n2yn"><button class="on" data-a="reuVa" data-id="${esc(o.id)}">Rejoindre</button>${c?`<button data-a="reuNon" data-id="${esc(o.id)}">Pas maintenant</button>`:''}</span></span>`,'cs')}</div>`;
@@ -10369,6 +10371,92 @@ REGLES.splice(1,0,['espaces','Mes espaces','L’Accueil rassemble tout. Chaque e
  ['Dans un service, qui voit quoi','L’équipier voit la vie de l’équipe. L’adjoint a en plus « Gérer », pour préparer et planifier. Le responsable a aussi les places et le budget de son service, jamais celui d’un autre.','Chacun a ce qu’il lui faut pour servir, et l’argent reste chez ceux qui en répondent.'],
  ['Parler à l’équipe, parler à toute l’église','Le responsable écrit à son équipe dans son espace. Pour toute l’église, le ministre principal ou la conduite du culte publie, et les autres proposent. Le ministre principal confie ce droit et le retire dans Conducteur, tout en bas.','Chaque mot arrive à ceux qu’il concerne, et la maison garde l’ordre.'],
  ['Fermer une note à clé','Dans une note de ministère, touchez « Fermer à clé ». Vous choisissez note par note.','Ce qui est confié dans le secret le reste.']]]);
+/* ============ TENIR UNE RÉUNION : les micros, la main levée, la parole, les questions écrites ============
+   La personne qui anime ferme les micros pour enseigner, donne la parole à qui la demande, puis rend les micros à tous.
+   reu/{id} : mm = micros fermés, pa = à qui elle donne la parole, cu = « couper ce micro » (c), « baisser cette main » (b).
+   reu/{id}/v/{u}.ha = main levée, depuis quand ; reu/{id}/q = questions et réponses, effacées à la fin.
+   Micros fermés, le serveur et le service de son refusent toute autre voix, et chaque appareil cesse de la jouer.
+   Un micro ne s'ouvre seul que chez une personne qui a levé la main : elle l'a demandé, et un son la prévient avant. */
+const reuDroit=(o,u)=>!o.mm||u===o.uid||(o.pa||[]).includes(u);
+const reuAnime=()=>dirC&&dirC.o.by||'La personne qui anime';
+const reuEtat=x=>{const C=dirC,o=C&&C.o;if(!o)return '';const m=x.mi||!reuDroit(o,x.u)?'micro fermé':'micro ouvert';return +x.ha?'lève la main':x.u===o.uid?'anime, '+m:o.mm&&(o.pa||[]).includes(x.u)?'a la parole, '+m:m};
+const reuGeste=x=>{const o=dirC.o;return o.mm&&(o.pa||[]).includes(x.u)?`<button class="dslk" data-a="reuRend" data-u="${esc(x.u)}" aria-label="Reprendre la parole à ${esc(x.n)}">Reprendre la parole</button>`:!x.mi&&reuDroit(o,x.u)?`<button class="dslk" data-a="reuCoupe" data-u="${esc(x.u)}" aria-label="Fermer le micro de ${esc(x.n)}">Fermer son micro</button>`:o.mm&&!+x.ha?`<button class="dslk" data-a="reuDonne" data-u="${esc(x.u)}" aria-label="Donner la parole à ${esc(x.n)}">Donner la parole</button>`:''};
+const reuDit=C=>reuDroit(C.o,dirMoi())?C.ha?'Votre main est levée. Vous pouvez aussi ouvrir votre micro.':'Votre micro est fermé. Ouvrez-le pour parler.':C.ha?'Votre main est levée. Votre micro s’ouvrira quand on vous donnera la parole.':'Les micros sont fermés. Levez la main pour parler, ou écrivez votre question.';
+const reuBmain=C=>dirB('reuMain',DIRI.main,C.ha?'Baisser la main':'Lever la main',C.ha?'or':'');
+A.reuTous=()=>{if(dirC)dirC.tt=1;reRe()};
+
+/* ---------- Le son et le bandeau qui préviennent ---------- */
+function reuTinte(L){try{const x=deCtx();if(!x)return;L.forEach((f,i)=>{const o=x.createOscillator(),g=x.createGain(),t=x.currentTime+.05+i*.2;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+.45);o.connect(g);g.connect(x.destination);o.start(t);o.stop(t+.5)})}catch(e){}}
+let reuBt=0;
+function reuBan(t,s,b){reuBanX();const d=document.createElement('div');d.id='reuban';d.setAttribute('role','alert');d.innerHTML=`<i>${N2(DIRI.mic,26)}</i><span><b>${esc(t)}</b><small>${esc(s)}</small></span>${b||''}`;document.body.append(d);reuBt=setTimeout(reuBanX,12e3)}
+function reuBanX(){clearTimeout(reuBt);const d=document.getElementById('reuban');if(d)d.remove()}
+
+/* ---------- Ce que je reçois ---------- */
+/* Le micro demandé en levant la main reste prêt, fermé, jusqu'à la parole */
+function reuLibre(C){if(C.st){C.st.getTracks().forEach(t=>t.stop());C.st=null}reuBanX()}
+const reuFaux=()=>({getTracks:()=>[],getAudioTracks:()=>[{addEventListener(){}}]});
+const reuPresence=C=>(C.P&&C.P.s?dirDit():reuLa()).catch(()=>{});
+function reuOrdres(C,o){const me=dirMoi(),neuf=C.dr===undefined,av=C.dr,pav=C.pv,dr=reuDroit(o,me),p=!C.h&&o.pa.includes(me);C.dr=dr;C.pv=p;
+ const cu=o.cu.map(x=>x.split('~')),vu=C.cv||0;C.cv=Math.max(vu,...cu.map(x=>+x[2]||0));
+ if(neuf||C.h)return;
+ if(!dr&&av){const parlait=!!C.P;dirMuet();reuBanX();toast(pav?'La parole revient à '+reuAnime()+'.':parlait?reuAnime()+' a fermé les micros. Votre micro est fermé.':reuAnime()+' a fermé les micros. Levez la main pour parler.')}
+ if(p&&!pav)return reuParole(C);
+ if(dr&&!av){toast('Les micros sont rendus. Ouvrez le vôtre quand vous voulez parler.');reuTinte([660])}
+ for(const [k,u,ms] of cu)if(u===me&&+ms>vu){if(k==='c'&&C.P&&!C.P.mi){A.dirMi();toast(reuAnime()+' a fermé votre micro. Vous pouvez le rouvrir.')}if(k==='b'&&C.ha){C.ha=0;reuLibre(C);reuPresence(C).then(()=>reuTouche(C));toast('Pas tout de suite. Vous pourrez relever la main.')}}}
+/* On me donne la parole. Main levée : un son, puis le micro s'ouvre. Sinon, c'est à moi de l'ouvrir. */
+async function reuParole(C){const demande=!!C.ha;C.ha=0;reuTinte([660,880]);try{navigator.vibrate&&navigator.vibrate([120,80,120])}catch(e){}
+ if(C.P){if(C.P.mi)A.dirMi();else reuPresence(C);reuBan('Vous avez la parole','Votre micro est ouvert.','<button data-a="reuTais">Fermer mon micro</button>');return}
+ if(!demande){reuPresence(C);reuBan('On vous donne la parole','Votre micro est encore fermé.','<button data-a="reuPrends">Ouvrir mon micro</button>');return}
+ reuBan('Vous avez la parole','Votre micro s’ouvre.','<button data-a="reuTais">Fermer mon micro</button>');await new Promise(k=>setTimeout(k,700));if(dirC!==C||C.P||!reuDroit(C.o,dirMoi()))return;
+ let st=C.st;C.st=null;if(!st||!st.getAudioTracks().some(t=>t.readyState==='live'))st=dirReal()?await dirMicro():reuFaux();
+ if(!st){reuPresence(C);reuBan('On vous donne la parole','Votre micro est encore fermé.','<button data-a="reuPrends">Ouvrir mon micro</button>');return}
+ if(dirC!==C||C.P||!reuDroit(C.o,dirMoi())){st.getTracks().forEach(t=>t.stop());return}C.mi=C.tu?1:0;C.tu=0;C.es=0;dirParle(st);wakeOn()}
+A.reuTais=()=>{const C=dirC;reuBanX();if(!C)return;if(C.P){if(!C.P.mi)A.dirMi()}else C.tu=1};
+A.reuPrends=()=>{reuBanX();A.reuMic()};
+A.reuMain=()=>dpCall(async()=>{const C=dirC;if(!C||C.h)return;deCtx();const lever=!C.ha;if(lever){
+  /* Le micro se demande maintenant, dans le geste : il restera fermé jusqu'à la parole */
+  if(dirReal()&&!C.P&&!C.st){const st=await dirMicro();if(dirC!==C){if(st)st.getTracks().forEach(t=>t.stop());return}if(st){st.getAudioTracks().forEach(t=>t.enabled=false);C.st=st}}C.ha=Date.now()}else{C.ha=0;reuLibre(C)}
+ C.hn=C.n||0;const m=C.V.find(x=>x.u===dirMoi());if(m)m.ha=C.ha;reRe();if(dirReal()){await reuPresence(C);if(!C.pr){C.ha=0;reuLibre(C);reRe();toast('Votre demande n’est pas partie. Réessayez.');return}reuTouche(C)}});
+{const f=A.reuMic;A.reuMic=async function(){const C=dirC;if(C&&C.st&&reuDroit(C.o,dirMoi())){const st=C.st;C.st=null;C.ha=0;C.mi=0;C.es=0;deCtx();dirParle(st);wakeOn();return}if(C&&reuDroit(C.o,dirMoi()))C.ha=0;return f.apply(this,arguments)}}
+
+/* ---------- Ce que fait la personne qui anime ---------- */
+const reuMainsL=C=>C.V.filter(x=>+x.ha&&x.u!==dirMoi()).sort((a,b)=>a.ha-b.ha);
+/* Une nouvelle main : un petit son. Une fois la parole prise, micros libres, on retire le nom de la liste. */
+async function reuMains(C){if(!C.h)return;const L=reuMainsL(C).map(x=>x.u);if(C.mv&&L.some(u=>!C.mv.includes(u)))reuTinte([523]);C.mv=L;const o=C.o;if(!o.mm&&o.pa.length){const pa=o.pa.filter(u=>C.V.some(x=>x.u===u&&+x.ha));if(pa.length!==o.pa.length)await reuMaj({pa}).catch(()=>{})}}
+const reuFait=(x,ok,non)=>dpCall(async()=>{const C=dirC;if(!C||!C.h)return;try{await reuMaj({...x(C),bt:dirReal()?Date.now():C.o.bt})}catch(e){toast(non||'Rien n’a changé : vérifiez Internet.');return}if(ok)toast(ok);reRe()});
+A.reuMuets=()=>reuFait(()=>({mm:1,pa:[]}),'Les micros sont fermés. Vous seul(e) parlez.');
+A.reuLibres=()=>reuFait(()=>({mm:0,pa:[]}),'Les micros sont rendus. Chacun ouvre le sien.');
+A.reuDonne=el=>{const u=el.dataset.u,C=dirC;if(C&&C.o.pa.length>=12){toast('Douze personnes ont déjà la parole. Reprenez-la d’abord à quelqu’un.');return}return reuFait(C=>{const m=C.V.find(x=>x.u===u);if(m)m.ha=0;if(C.xh)delete C.xh[u];return {pa:[...C.o.pa.filter(x=>x!==u),u]}},'','La parole n’est pas donnée : vérifiez Internet.')};
+A.reuRend=el=>reuFait(C=>{const m=C.V.find(x=>x.u===el.dataset.u);if(m)m.mi=1;dirVoixFin(el.dataset.u);return {pa:C.o.pa.filter(x=>x!==el.dataset.u)}});
+const reuOrdre=(k,u)=>C=>({cu:[...C.o.cu,k+'~'+u+'~'+Math.max(Date.now(),(C.co||0)+1)].slice(-15)});
+A.reuCoupe=el=>reuFait(C=>{const m=C.V.find(x=>x.u===el.dataset.u);if(m)m.mi=1;return reuOrdre('c',el.dataset.u)(C)});
+A.reuBaisse=el=>reuFait(C=>{const m=C.V.find(x=>x.u===el.dataset.u);if(m)m.ha=0;if(C.xh)delete C.xh[el.dataset.u];return reuOrdre('b',el.dataset.u)(C)});
+function reuTient(C){const o=C.o,L=reuMainsL(C);return `<section class="cs prf reumi"><h3>Les micros</h3><p class="prs">${o.mm?'Ils sont fermés. Une personne parle quand vous lui donnez la parole.':'Chacun ouvre et ferme le sien.'}</p><button class="n2btn ${o.mm?'ol':'nv'}" data-a="${o.mm?'reuLibres':'reuMuets'}">${o.mm?'Rendre les micros à tous':'Fermer tous les micros'}</button>
+ ${L.length||o.mm?`<h4 class="reuh">Demandent la parole</h4>${L.length?`<div class="dirms">${L.map(m=>{const n=reuQn(m)||m.n;return `<div class="dirm"><span>${esc(n)}</span><button class="n2btn nv" data-a="reuDonne" data-u="${esc(m.u)}" aria-label="Donner la parole à ${esc(n)}">Donner la parole</button><button class="dslk" data-a="reuBaisse" data-u="${esc(m.u)}" aria-label="Pas tout de suite pour ${esc(n)}">Pas tout de suite</button></div>`}).join('')}</div>`:csNo('Personne pour le moment.')}`:''}</section>`}
+
+/* ---------- Les questions écrites : tout le monde lit, tout le monde peut répondre ---------- */
+async function reuQlit(C){if(!dirReal()||C.qb)return;C.qb=1;try{const j=await fsReq('POST',dirP(C.id)+':runQuery',{structuredQuery:{from:[{collectionId:'q'}],where:poF('md','GREATER_THAN',C.qm?C.qm-12e4:0),orderBy:[{field:{fieldPath:'md'},direction:'ASCENDING'}],limit:300}});if(dirC!==C)return;const M=new Map((C.Q||[]).map(q=>[q.k,q]));
+  for(const d of (j||[]).map(x=>x.document).filter(Boolean)){const o=gmU(d),k=decodeURIComponent(d.name.split('/').pop());M.set(k,{k,u:String(o.uid),n:String(o.n||'').slice(0,80),t:String(o.t||'').slice(0,1000),r:String(o.r||''),at:+o.at||0,ok:+o.ok?1:0,x:+o.x?1:0});C.qm=Math.max(C.qm||0,Math.min(+o.md||0,Date.now()))}C.Q=[...M.values()].sort((a,b)=>a.at-b.at)}finally{C.qb=0}}
+const reuQn2=q=>q.u===dirMoi()?'Vous':(reuQn(q)||q.n);
+const reuQs=C=>{const V=(C.Q||[]).filter(q=>!q.x),L=V.filter(q=>!q.r).sort((a,b)=>a.ok-b.ok||a.at-b.at),me=dirMoi(),ote=q=>q.u===me||C.h?`<button class="dslk" data-a="reuQx" data-k="${esc(q.k)}" aria-label="Retirer le message de ${esc(reuQn2(q))}">Retirer</button>`:'';
+ return L.map(q=>`<div class="reuq ${q.ok?'ok':''}"><p class="reun">${esc(reuQn2(q))}${q.ok?'<em>Répondu</em>':''}</p><p>${esc(q.t).replace(/\n/g,'<br>')}</p>${V.filter(r=>r.r===q.k).map(r=>`<div class="reur"><p class="reun">${esc(reuQn2(r))}${r.u===C.o.uid?'<em>anime</em>':''}</p><p>${esc(r.t).replace(/\n/g,'<br>')}</p>${ote(r)}</div>`).join('')}<div class="reuqa"><button class="dslk" data-a="reuQr" data-k="${esc(q.k)}" aria-label="Répondre à ${esc(reuQn2(q))}">Répondre</button>${C.h?`<button class="dslk" data-a="reuQok" data-k="${esc(q.k)}">${q.ok?'Remettre à répondre':'C’est répondu'}</button>`:''}${ote(q)}</div></div>`).join('')||csNo('Aucune question pour le moment.')};
+function reuQbloc(C){const q=C.qr&&(C.Q||[]).find(x=>x.k===C.qr&&!x.x);return `<section class="cs prf dirf reuqs"><h3>Questions écrites</h3><div id="reuQl">${reuQs(C)}</div><label for="reu_e">${q?'Votre réponse à '+esc(reuQn2(q)==='Vous'?'votre question':reuQn2(q)):'Votre question'}</label><textarea id="reu_e" rows="2" maxlength="900">${esc(C.qt||'')}</textarea><button class="n2btn ol" data-a="reuQe">${q?'Répondre':'Poser la question'}</button>${q?'<button class="dslk" data-a="reuQr" data-k="">Écrire plutôt une question</button>':'<p class="prs">Toutes les personnes de la réunion la lisent et peuvent répondre. Tout s’efface à la fin.</p>'}</section>`}
+document.addEventListener('input',e=>{if(e.target.id==='reu_e'&&dirC)dirC.qt=e.target.value});
+/* Pendant que l'on écrit, la page ne bouge pas : seules la liste des questions et la scène se rafraîchissent */
+function reuPeu(){const C=dirC,a=document.activeElement;if(!C||C.k!=='reu'||ui.modal||!a||a.id!=='reu_e')return;const l=document.getElementById('reuQl');if(l)l.innerHTML=reuQs(C);const d=document.createElement('div');d.innerHTML=reuDedans();for(const s of ['.dirs','.reumi']){const n=d.querySelector(s),v=document.querySelector('#main '+s);if(n&&v)v.replaceWith(n)}}
+A.reuQr=el=>{const C=dirC;if(!C)return;C.qr=el.dataset.k;reRe();const i=document.getElementById('reu_e');if(i)i.focus()};
+A.reuQe=()=>dpCall(async()=>{const C=dirC;if(!C)return;formClr();const t=val('reu_e').trim();if(t.length<2){formErr(C.qr?'Écrivez votre réponse.':'Écrivez votre question.','#reu_e');return}const me=dirMoi(),r=C.qr||'';C.Q=C.Q||[];
+ for(let i=C.Q.filter(q=>q.u===me).length;i<100;i++){const at=Date.now(),k=me+'_'+i,q={k,u:me,n:dirNom(),t:t.slice(0,900),r,at,ok:0,x:0};if(dirReal())try{await fsReq('PATCH',dirP(C.id,'q/'+k)+'?currentDocument.exists=false',gmF({n:q.n,t:q.t,r,at,md:at,uid:me,ok:0,x:0}))}catch(e){if(e.code===409||e.code===400&&/exist/i.test(e.message))continue;toast('Votre message n’est pas parti. Réessayez.');return}
+  if(!C.Q.some(x=>x.k===k))C.Q=[...C.Q,q];C.qt='';C.qr='';document.activeElement&&document.activeElement.blur();reRe();toast(r?'Votre réponse est là.':'Votre question est posée.');return}
+ toast('Vous avez déjà écrit cent messages dans cette réunion.')});
+const reuQmaj=(k,x,non)=>dpCall(async()=>{const C=dirC,q=C&&(C.Q||[]).find(q=>q.k===k);if(!q)return;const o={...x(q),md:Date.now()};if(dirReal())try{await fsReq('PATCH',dirP(C.id,'q/'+k)+gmMask(o),gmF(o))}catch(e){toast(non);return}Object.assign(q,o);reRe()});
+A.reuQx=el=>reuQmaj(el.dataset.k,()=>({x:1,t:''}),'Le message est encore là : vérifiez Internet.');
+A.reuQok=el=>reuQmaj(el.dataset.k,q=>({ok:q.ok?0:1}),'Rien n’a changé : vérifiez Internet.');
+
+/* ---------- Dans les exemples : une main se lève, une question arrive, puis on vous donne la parole ---------- */
+function reuExTient(C,o){if(!C.xh)C.xh={};if(C.h&&C.n===4&&o.mem.includes('x2'))C.xh.x2=1;if(!C.h&&C.n===1)o.mm=o.mm||0;
+ if(C.n===2&&!(C.Q||[]).length)C.Q=[{k:'x2_0',u:'x2',n:'Frère Paul',t:'À quelle heure arrive l’équipe d’accueil ?',r:'',at:1,ok:0,x:0},{k:'x1_0',u:'x1',n:'Sœur Claire',t:'Une heure avant.',r:'x2_0',at:2,ok:0,x:0}].filter(q=>o.mem.includes(q.u));
+ if(!C.h){if(C.ha&&C.n>C.hn+2&&!o.pa.includes('moi'))o.pa=[...o.pa,'moi'];else if(!C.ha&&!o.mm)o.pa=[];reuOrdres(C,o)}else if(!o.mm)o.pa=[]}
 /* Fin de l'application : premier affichage, puis fermeture du bloc ouvert dans 01-socle.js. Toujours en dernier. */
 setTimeout(()=>{try{render()}catch(e){}},0);
 }
