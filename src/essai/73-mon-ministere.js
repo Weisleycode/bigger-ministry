@@ -38,9 +38,15 @@ function miSoin(tx){const P=miGens().slice(0,5),V=miRdv().slice(0,3),n=(S.people
  ${csC({c:'erg',i:'cal',k:'b',t:'Mes rencontres',b:V.map(r=>csLn(`data-a="openRdv" data-id="${esc(r.id)}"`,r.title||r.name||'Rendez-vous',[erDay(r.date),r.lieu].filter(Boolean).join(' · '),r.time?hm(r.time):'')).join('')||csNo('Aucune rencontre prévue.'),f:csL('Tous mes rendez-vous','data-a="openMod" data-k="rdv"')})}
  ${csC({c:'erg',i:'who',k:'g',t:'Carnet du berger',b:csLn('data-a="miVa" data-k="carnet"',n>1?'Les '+n+' personnes qui me sont confiées':n?'La personne qui m’est confiée':'Ouvrir mon carnet','leur histoire, leurs demandes, mes visites')+csLn('data-a="openMod" data-k="dates"','Dates à ne pas manquer',tx||'anniversaires et dates qui comptent')})}</div>`}
 {const f=n2Inside;n2Inside=function(v){f.apply(this,arguments);if(!miIci(v)||ui.mode==='sem'||ui.mode==='dim')return;try{const box=document.querySelector('#main>.n2in1');if(!box)return;
- const at=box.querySelector('.era0'),d=box.querySelector('.ert[data-k="dates"] small'),k=MIT.some(x=>x[0]===ui.minT)?ui.minT:'jour';ui.minT=k;const w=at?at.outerHTML:'',tx=d?d.textContent:'';
+ let at=box.querySelector('.era0');
+ /* Ce que l'Accueil annonce (« Voir ») garde toujours sa ligne ici, même quand l'ancien écran en faisait une simple tuile */
+ {const pl=[...box.querySelectorAll('[data-ck]')].filter(b=>!b.closest('.era0')&&DS_TODAY.some(x=>x[0]===b.dataset.ck)).map(b=>csLn(Object.entries(b.dataset).map(([k,x])=>`data-${k}="${esc(x)}"`).join(' '),DS_TODAY.find(x=>x[0]===b.dataset.ck)[1])).join('');
+  if(pl&&at)at.querySelector('.csb').insertAdjacentHTML('afterbegin',pl);else if(pl){const t=document.createElement('div');t.innerHTML=csC({c:'era0',i:'sun',k:'y',t:'Ce qui attend',b:pl});at=t.firstElementChild}}
+ const d=box.querySelector('.ert[data-k="dates"] small'),k=MIT.some(x=>x[0]===ui.minT)?ui.minT:'jour';ui.minT=k;const w=at?at.outerHTML:'',tx=d?d.textContent:'';
  box.innerHTML=`<div class="n2tabs mitb" role="group" aria-label="Mon ministère">${MIT.map(([a,b])=>`<button class="${a===k?'on':''}" aria-pressed="${a===k}" data-a="miT" data-k="${a}">${b}</button>`).join('')}</div>${k==='jour'?miJour(w):k==='recevoir'?miRecevoir():k==='transmettre'?miTransmettre():miSoin(tx)}`;
  box.classList.add('erbx','mibx');document.querySelectorAll('#top .seg').forEach(x=>x.classList.add('dshide'))}catch(e){console.warn('ministère',e)}}}
+/* « Voir » depuis l'Accueil : la ligne cherchée est dans Aujourd'hui, dépliée */
+{const f=A.dsGo;A.dsGo=function(){ui.minT='jour';ui.erM=1;return f.apply(this,arguments)}}
 A.miT=el=>{ui.minT=el.dataset.k;render();scrollTo(0,0)};
 /* Le carnet, les prédications et les notes s'ouvrent dans l'espace : la flèche y ramène */
 A.miVa=el=>{const k=el.dataset.k,moi=ui.space==='moi';pushNav();ui.minB=moi?'Mon parcours':'Mon ministère';if(miMin()){ui.role='pasteur';ui.space='service'}ui.nw=el.dataset.w||'';ui.modal=null;ui.view=null;if(k==='carnet')ui.tab='carnet';else{ui.tab='sermons';ui.stab=k}render();scrollTo(0,0)};
