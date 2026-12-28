@@ -97,11 +97,12 @@ service cloud.firestore {
       allow create: if validPub();
       allow read, delete: if isStaff(c);
     }
-    // Événements publics : tout le monde ouvre une fiche dont il a l'adresse, seule l'équipe publie.
-    // Personne d'autre que l'équipe ne parcourt la collection : elle contient aussi join_{uid} (accepté, suspendu).
-    // Les messages publics se trouvent par la fiche _sermons.
+    // Événements publics : tout le monde lit une fiche dont il a l'adresse, seule l'équipe publie.
+    // Personne d'autre que l'équipe ne parcourt la case : on y verrait qui est accueilli ou suspendu, et qui administre.
+    // Les fiches de l'équipe (_adm_, _cells, _alerts, _avis_st) sont pour les membres ; « join_ » pour la personne et l'équipe.
     match /pub/{c}/events/{id} {
-      allow get: if true;
+      allow get: if !id.matches('(_adm_|_cells|_alerts|_avis_st|join_).*')
+        || (signed() && (id == 'join_' + request.auth.uid || isStaff(c) || (!id.matches('join_.*') && isMember(c))));
       allow list: if isStaff(c);
       allow write: if isStaff(c);
     }

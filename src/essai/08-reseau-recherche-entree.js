@@ -217,7 +217,7 @@ function serPubJson(s){const o={kind:'sermon',id:s.id,title:s.title||'Sans titre
 async function serListe(){const c=chCode(),L=[];let t='';for(let i=0;i<20;i++){const j=await fsReq('GET','pub/'+c+'/events?pageSize=300'+(t?'&pageToken='+encodeURIComponent(t):''));for(const d of (j&&j.documents)||[]){const m=/\/sermon_([^/]+)$/.exec(d.name);if(!m)continue;let q='';try{q=String(JSON.parse(fsRead(d).json).date||'')}catch(e){}L.push([m[1],q])}t=j&&j.nextPageToken;if(!t)break}
  await fsReq('PATCH','pub/'+c+'/events/_sermons',fsJson(JSON.stringify({ids:L.sort((a,b)=>b[1].localeCompare(a[1])).slice(0,60).map(x=>x[0])})))}
 async function serPublics(c){let j=null;try{j=await fsReq('GET','pub/'+c+'/events/_sermons',null,true)}catch(e){}
- if(!j&&c===chCode()&&ME&&ME.real&&signedIn()&&(ui.role==='pasteur'||ui.role==='assistant')){try{await serListe();j=await fsReq('GET','pub/'+c+'/events/_sermons',null,true)}catch(e){}}
+ if(!j&&c===chCode()&&ME&&ME.real&&signedIn()){/* la première fois ; le serveur refuse si l'on n'est pas de l'équipe */try{await serListe();j=await fsReq('GET','pub/'+c+'/events/_sermons',null,true)}catch(e){}}
  let ids=[];try{ids=JSON.parse(fsRead(j).json).ids}catch(e){}
  return (await Promise.all((Array.isArray(ids)?ids:[]).slice(0,60).map(async i=>{try{return JSON.parse(fsRead(await fsReq('GET','pub/'+c+'/events/sermon_'+encodeURIComponent(i),null,true)).json)}catch(e){return null}}))).filter(Boolean)}
 async function serPublish(s,on){if(!CLOUD_OK||!signedIn())return 'local';try{if(on)await fsReq('PATCH','pub/'+chCode()+'/events/sermon_'+s.id,fsJson(JSON.stringify(serPubJson(s))));else await fsReq('DELETE','pub/'+chCode()+'/events/sermon_'+s.id);await serListe().catch(()=>{});return 'ok'}catch(e){return 'err'}}
