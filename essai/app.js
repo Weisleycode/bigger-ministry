@@ -1843,7 +1843,7 @@ function setField(el){const [kind,a,b]=el.dataset.f.split(':');const v=el.type==
  save()}
 document.addEventListener('input',e=>{const el=e.target;if(el.id==='bdm'&&ui.modal){ui.modal.msg=el.value;const t=bCard(ui.modal);const pv=document.getElementById('bdp');if(pv)pv.textContent=t;const g=document.getElementById('bdgo');if(g)g.href=g.href.split('?')[0]+'?text='+encodeURIComponent(t);return}if(el.id==='faqq'){ui.modal.q=el.value;const pos=el.selectionStart;modal();const n=document.getElementById('faqq');n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}return}if(/^av[123]$/.test(el.id)){const g=document.getElementById('avGo');if(g)g.href=avisUrl()}if(el.id==='waT'){const g=document.getElementById('waGo');if(g)g.href='https://wa.me/?text='+encodeURIComponent(el.value)}if(el.dataset.f&&el.type!=='checkbox'&&el.tagName!=='SELECT')setField(el);
  if(el.dataset.q){if(el.dataset.q==='bible'&&!ui.q.bible&&el.value)pushNav();ui.q[el.dataset.q]=el.value;const pos=el.selectionStart;render();const n=document.querySelector('[data-q="'+esc(el.dataset.q)+'"]');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}}});
-document.addEventListener('change',e=>{const el=e.target;if(el.dataset.a2==='cvPick'){A.cvPick();return}if(el.dataset.a2==='filter'){ui.filter=el.value;render();return}if(el.dataset.a2==='modSet'){const d=el.dataset.k;let v=el.value;if(!v)return;if(v==='__autre'){v=(prompt('Nom du modérateur')||'').trim();if(!v){render();return}}const cur=modArr(S.moder.assign[d]).length?modArr(S.moder.assign[d]):moderOf(d).names.slice();if(!cur.includes(v))cur.push(v);S.moder.assign[d]=cur;jlog('Culte','Modération du '+fmtS(d)+' : '+cur.join(', '));save();render();return}if(el.dataset.f&&(el.type==='checkbox'||el.tagName==='SELECT'||el.type==='date'||el.dataset.f==='day:verse')){setField(el);if(el.dataset.f==='day:verse'||el.dataset.f.startsWith('per:')||(el.dataset.f.startsWith('note:')&&el.tagName==='SELECT')||el.dataset.f.startsWith('rdv:')||el.dataset.f.includes(':preached')||el.dataset.f.includes(':date'))render()}});
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset.a2==='cvPick'){A.cvPick();return}if(el.dataset.a2==='filter'){ui.filter=el.value;render();return}if(el.dataset.a2==='modSet'){const d=el.dataset.k;let v=el.value;if(!v)return;if(v==='__autre'){v=(prompt('Nom du modérateur')||'').trim();if(!v){render();return}}const cur=modArr(S.moder.assign[d]).length?modArr(S.moder.assign[d]):moderOf(d).names.slice();if(!cur.includes(v))cur.push(v);S.moder.assign[d]=cur;jlog('Culte','Modération du '+fmtS(d)+' : '+cur.join(', '));save();render();return}if(el.dataset.f&&(el.type==='checkbox'||el.tagName==='SELECT'||el.type==='date'||el.dataset.f==='day:verse')){setField(el);if(el.dataset.f==='day:verse')/* plus tard : redessiner tout de suite ferait perdre l'appui qui vient de quitter le champ */setTimeout(()=>{const x=document.activeElement;if(el.isConnected&&(x===el||!/INPUT|TEXTAREA/.test(x.tagName)))render()},250);else if(el.dataset.f.startsWith('per:')||(el.dataset.f.startsWith('note:')&&el.tagName==='SELECT')||el.dataset.f.startsWith('rdv:')||el.dataset.f.includes(':preached')||el.dataset.f.includes(':date'))render()}});
 async function shrink(file){if(file.type==='image/gif'||file.type==='image/svg+xml')return file;try{const bm=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(bm.width,bm.height));if(k===1&&file.size<1.5e6)return file;const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',0.85))}catch(e){return file}}
 document.addEventListener('change',async e=>{const el=e.target;if(el.dataset&&(el.dataset.evimg||el.dataset.spimg)&&el.files&&el.files[0]){const b=await shrink(el.files[0]);const id='img-'+uid();try{await imgPut(id,b)}catch(x){toast('Image non enregistrée');return}if(el.dataset.evimg){S.progs.find(x=>x.id===el.dataset.evimg).img=id}else{const [ev,sp]=el.dataset.spimg.split(':');S.progs.find(x=>x.id===ev).speakers.find(x=>x.id===sp).img=id}save();render();return}if(el.dataset&&el.dataset.inv!==undefined&&el.files&&el.files[0]){const b=await shrink(el.files[0]);const id='img-'+uid();try{await imgPut(id,b)}catch(x){}ui.modal={type:'inv',img:id,dept:el.dataset.inv||'chant'};modal();hydrate();return}if(!el.dataset||!el.dataset.up)return;const n=S.notes.find(x=>x.id===el.dataset.up)||S.sermons.find(x=>x.id===el.dataset.up);if(!n)return;n.imgs=n.imgs||[];let added=0,refused=0;
  for(const f of [...el.files]){if(!f.type.startsWith('image/')){refused++;continue}if(f.type==='image/gif'&&f.size>4e6){toast('GIF trop lourd (4 Mo maximum)');continue}
@@ -4983,7 +4983,6 @@ function dsEspaces(){const L=[];const add=o=>{if(!L.some(x=>x.id===o.id))L.push(
  try{if(isEvangeliste()||SV.some(x=>x.k==='evang'))add({id:'evg',t:'Évangélisation',e:'Service',s:'sorties, contacts, cours',g:'dawn',a:'evg'})}catch(e){}
  (S.progs||[]).filter(e=>(e.end_date||e.date)>=T()&&evRole(e)).forEach(e=>add({id:'e:'+e.id,t:e.name,e:'Événement',s:'je prépare · '+fmtS(e.date),g:'dawn',a:'evOpen',i0:e.id}));
  add({id:'vie',t:'Mon parcours',e:'Personnel',s:'grandir, servir, donner',g:ESPG.vie,a:'dsEsp',k:'moi',r:isMem()?'':(R.find(r=>r!=='pasteur')||R[0]||'')});
- add({id:'quot',t:'Mon quotidien',e:'Chaque jour',s:'Bible, prière, agenda',g:'sea',a:'dsQuot'});
  if(!L.some(x=>x.a==='dsEsp'))add({id:'r:'+ui.role,t:'Mon service',e:'Service',s:'mes outils',g:'hall',a:'dsEsp',r:ui.role});
  const E=S.profile.esp||{};const im=mz().img;L.forEach(x=>{if((E.g||{})[x.id])x.g=E.g[x.id];if(im[x.id])x.i=im[x.id]});
  const O=E.ord||[];const ix=x=>{const i=O.indexOf(x.id);return i<0?99:i};return L.map((x,i)=>[x,i]).sort((a,b)=>ix(a[0])-ix(b[0])||a[1]-b[1]).map(x=>x[0])}
@@ -5073,12 +5072,9 @@ try{document.fonts&&document.fonts.ready.then(()=>{const j=document.getElementBy
 /* « Voir » : ouvre l'espace où se trouve la chose, à la bonne place */
 {const f=A.dsGo;A.dsGo=b=>{const id=b.dataset.k;const el=document.getElementById(id)||document.querySelector(`[data-dsk="${id}"]`);if(!el){pushNav();A.dsEsp({dataset:{r:isMem()?'':ui.role,k:isMem()?'moi':'',esp:isMem()?'vie':'r:'+ui.role}})}f(b)}}
 
-/* ---------- Mon quotidien : ce qu'on ouvre chaque jour, au même endroit ---------- */
-A.dsQuot=()=>{ui.view={type:'dsQuot'};render();scrollTo(0,0)};
-function dsQuot(){dsTitle('Mes espaces','Mon quotidien','ce qui m’accompagne chaque jour');const v=verseOfDay();const w=dsAgenda(T(),addD(T(),1)).filter(x=>x.d>T()||!x.time||x.time>=new Date().toTimeString().slice(0,5))[0];
- return `<div class="n2full">${dsPic('dawn','',`<span class="dsin"><span class="dspill n2in"><span class="dot"></span>Verset du jour</span><span class="dstt">«\u00a0${esc(v[1].trim())}\u00a0»</span><span class="dsst">${esc(v[0])}</span></span>`,'n2hero n2vers','data-a="tab" data-k="bible"')}
- ${n2Row('data-a="tab" data-k="bible"','Lire la Bible','reprendre ma lecture')}${n2Row('data-a="alerts"','Prier','les sujets de l’église')}${n2Row('data-a="p5plan"','Mon agenda',w?w.title+(w.time?' · '+(w.d===T()?'':'demain, ')+hm(w.time):''):'ma semaine')}${n2Row(`data-a="${mtNow()?'mtOpen':'mtPick'}"`,'La météo',(mtL('bm-meteo')||{}).n||'choisir ma région')}${mzM()?n2Row('data-a="mzOpen"','Ma Maison',mzM().nom||''):''}</div>`}
-{const f=render0;render0=function(){if(ui.view&&ui.view.type==='dsQuot'){tabs();document.getElementById('main').innerHTML=dsQuot();modal();return}f()}}
+/* « Mon quotidien » a rejoint Mon parcours (v177) : un ancien lien ou un retour en arrière y mène encore */
+A.dsQuot=()=>{const x=dsEspaces().find(x=>x.id==='vie')||{};ui.mpT='jour';A.dsEsp({dataset:{esp:'vie',k:'moi',r:x.r||''}})};
+{const f=render0;render0=function(){if(ui.view&&ui.view.type==='dsQuot'){A.dsQuot();return}f()}}
 
 /* ---------- Ranger ---------- */
 function dsRang(){const t=ui.view.k||'esp';const E=S.profile.esp||{};const off=E.off||[];
@@ -5852,7 +5848,7 @@ A.mtSet=el=>{const r=mtPl(el);if(!r)return;const M=ui.modal||{},o=mtL('bm-meteo'
 A.mtMe=()=>{const o=mtL('bm-meteo')||{};if(o.me){delete o.me;delete o.pos;mtW('bm-meteo',o.n||o.tr?o:null);render();if(mtC()&&mtNow())modal();else{ui.modal={type:'mtPick'};modal()}toast('La météo ne suit plus votre position');return}if(!navigator.geolocation){toast('Cet appareil ne donne pas sa position');return}delete o.no;o.me=1;mtW('bm-meteo',o);toast('Recherche de votre position…');mtPos(1)};
 A.mtTrip=()=>{ui.modal={type:'mtPick',tr:1,d:T(),to:addD(T(),3)};modal()};
 A.mtTrOff=()=>{const o=mtL('bm-meteo')||{};delete o.tr;mtW('bm-meteo',o.n||o.me?o:null);mtTry=0;ui.modal=null;render();mtPull();toast('Déplacement terminé')};
-A.mtNo=()=>{mtW('bm-meteo',{no:1});try{localStorage.removeItem('bm-meteo-d')}catch(e){}ui.modal=null;render();toast('Météo retirée. Elle se remet dans Mon quotidien.')};
+A.mtNo=()=>{mtW('bm-meteo',{no:1});try{localStorage.removeItem('bm-meteo-d')}catch(e){}ui.modal=null;render();toast('Météo retirée. Pour la remettre : Plus, puis cherchez « météo ».')};
 /* Une ville hors de la liste : le nom écrit est cherché chez Open-Meteo, sans compte ni position */
 let mtQt=0;document.addEventListener('input',e=>{if(e.target.id!=='mt_q')return;const v=e.target.value.trim(),q=norm(v);document.querySelectorAll('#mtP button').forEach(b=>{b.hidden=!!q&&!norm(b.textContent).includes(q)});clearTimeout(mtQt);const X=document.getElementById('mtX');if(X)X.innerHTML='';if(q.length<3)return;
  mtQt=setTimeout(async()=>{try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=fr&format=json&name='+encodeURIComponent(v),{credentials:'omit',referrerPolicy:'no-referrer'});const L=((await r.json()).results||[]).filter(x=>x&&typeof x.latitude==='number');const X=document.getElementById('mtX'),i=document.getElementById('mt_q');if(!X||!i||i.value.trim()!==v)return;
@@ -6191,9 +6187,8 @@ const ppCoRow=()=>ppIn()?'':signedIn()?n2Row('data-a="ppMine"','Ouvrir mon espac
  p.insertAdjacentHTML('afterend',row('appel','Mon appel',c?'ma consécration':a?'ce que j’ai confié':'le confier, en privé'));
  if(!ppIn())p.insertAdjacentHTML('beforebegin',row(signedIn()?'ppMine':'ppCo',signedIn()?'Ouvrir mon espace':'Me connecter','vous regardez les exemples',1))}}
 
-/* Mon appel : aussi dans Plus › Moi, et dans Mon quotidien */
+/* Mon appel : aussi dans Plus › Moi */
 {const f=menuSheet;menuSheet=function(){let h=f();if(h.includes('data-a="appel"'))return h;const i=h.indexOf('data-k="priv"');const j=i>0?h.lastIndexOf('<button class="mtile"',i):-1;if(j<0)return h;return h.slice(0,j)+`<button class="mtile" data-a="appel" data-k=""><span class="mti">${SVG('<path d="M12 21v-9"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 15c0-3-2.4-5-6-5 0 3.400 2.400 5 6 5z"/>')}</span><span class="mtl">Mon appel</span></button>`+h.slice(j)}}
-{const f=dsQuot;dsQuot=function(){return f().replace(/<\/div>$/,n2Row('data-a="appel"','Mon appel',apMyC()?'ma consécration':'le confier, en privé')+'</div>')}}
 
 /* ---------- L'Accueil de l'ordinateur : la même grande case, les mêmes lignes ---------- */
 {const f=csHome;csHome=function(jr){const s=jr.querySelector('#dsToday');const sl=s&&s.querySelector('.n2sl'),dt=s&&s.querySelector('.n2dt');const at=b=>[...b.attributes].filter(x=>/^data-/.test(x.name)).map(x=>`${x.name}="${esc(x.value)}"`).join(' ');const L=s?[...s.querySelectorAll('.dsl,.n2all')].map(b=>b.matches('.n2all')?`<button class="dslk" ${at(b)}>Réduire</button>`:b.matches('.n2et')?csLn(at(b),'Et aussi',b.querySelector('.t').textContent.replace(/^\s*Et aussi\s*/,'')):csLn(at(b),b.querySelector('.t').textContent)):[];
@@ -6264,7 +6259,7 @@ const dsGr=(id,g)=>(((S.profile.esp||{}).g||{})[id])||g;
 /* L'église de l'administrateur, la vie de la personne : une grande case vraie, même quand rien n'attend */
 function erBase(r,U){const u=U[0];if(u)return null;const v=verseOfDay();
  if(r==='admin'){const c=churchCfg().cultes||[];return erHero(dsGr('r:admin','dawn'),'Notre église',S.profile.eglise||'Mon église',c.slice(0,2).map(x=>x.j+' '+hm(x.h)).join(' · ')||'horaires des cultes à indiquer','data-a="n2sec" data-k="notreeglise" data-ck=""')}
- const nx=r==='vie'&&dsAgenda(T(),addD(T(),7))[0];if(nx)return erHero(dsGr('vie','green'),erDay(nx.d)+(nx.time?' · '+hm(nx.time):''),nx.title,'dans mon agenda',dsAct(nx));
+ const nx=r==='vie'&&mpAg()[0];if(nx)return erHero(dsGr('vie','green'),erDay(nx.d)+(nx.time?' · '+hm(nx.time):''),nx.title,'dans mon agenda',dsAct(nx));
  return erHero(dsGr('r:'+r,ESPG[r]||'hall'),'Verset du jour','«\u00a0'+dsShort(v[1])+'\u00a0»',v[0],'data-a="tab" data-k="bible"')}
 /* Les lignes d'une page deviennent des tuiles */
 function erTiles(L){return `<div class="ergr">${L.map(b=>{const [t,s]=erTx(b);return erTile(erAt(b),t,s)}).join('')}</div>`}
@@ -6283,8 +6278,8 @@ let erSib=[];
  const top=own?'':`${hero||at0?`<div class="ertop ${hero&&at0?'':'er1'}">${hero}${at0}</div>`:''}${M?`<div class="ercs">${M.cases}</div>`:''}`;if(tb)tb.insertAdjacentHTML('beforebegin',top);else box.insertAdjacentHTML('afterbegin',top);
  box.insertAdjacentHTML('beforeend',!tb?`<div class="dssec erst"><b>Mes outils</b></div>${erTiles(RR)}`:erTiles(RR));box.classList.add('erbx')}catch(e){console.warn('er',e)}}}
 A.erMore=()=>{ui.erM=1;const y=scrollY;render();scrollTo(0,y)};
-/* Mon quotidien et Mon service : les mêmes tuiles */
-{const f=postRender;postRender=function(){f.apply(this,arguments);try{const v=ui.view;if(!v||!['dsQuot','mdept'].includes(v.type)||v.show||v.tab)return;const m=document.getElementById('main');
+/* Mon service : les mêmes tuiles */
+{const f=postRender;postRender=function(){f.apply(this,arguments);try{const v=ui.view;if(!v||v.type!=='mdept'||v.show||v.tab)return;const m=document.getElementById('main');
  const L=[...m.querySelectorAll('.n2full>.n2l,.n2full>.n2grp>.n2l')].filter(b=>!b.closest('.erbx'));if(L.length<3)return;const W=L.filter(b=>b.dataset.a==='n2show'),Z=L.filter(b=>!W.includes(b));const x=document.createElement('div');x.innerHTML=erTiles(Z.length?Z:L);const g=x.firstElementChild;const z=Z[0]||L[0],zq=z.parentElement.matches('.n2grp')?z.parentElement:z;zq.before(g);
  const own=m.querySelector('.n2dep');if(Z.length&&W.length){const h=csC({c:'era0',i:'sun',k:'y',t:'Ce qui attend',b:W.map(b=>csLn(erAt(b),...erTx(b))).join('')});if(own){own.classList.add('erh');const t=document.createElement('div');t.className='ertop';own.before(t);t.append(own);t.insertAdjacentHTML('beforeend',h)}else g.insertAdjacentHTML('beforebegin',h)}
  const PP=[...new Set(L.map(b=>b.parentElement))];L.forEach(b=>b.remove());PP.forEach(y=>{if(y.matches('.n2grp')&&!y.children.length)y.remove()});[g,own].forEach(y=>{const w=y&&y.closest('.n2full');if(w)w.classList.add('erbx')})}catch(e){console.warn('er',e)}}}
@@ -9354,15 +9349,16 @@ A.miVa=el=>{const k=el.dataset.k,moi=ui.space==='moi';pushNav();ui.minB=moi?'Mon
 
 /* ---------- Mon ministère ou ma vie ----------
    w = 'min' ou 'vie' sur une note, une tâche, un rendez-vous. Sans choix : une note attend d'être rangée et ne paraît pas
-   dans le ministère ; une tâche ou un rendez-vous d'avant paraît partout, pour que rien ne se perde.
+   dans le ministère ; une tâche ou un rendez-vous paraît sur l'Accueil et dans le ministère, et Mon parcours invite à le ranger :
+   la vie personnelle ne montre que ce qu'on y a mis.
    Ce choix ne sert qu'à la personne : il ne part ni à l'église, ni à un assistant. */
 function miMin(){return !isAsst()&&(ui.role==='pasteur'||!!(ME&&ME.roles&&ME.roles.includes('pasteur')))}
 function miCtx(){if(!miMin())return '';if(ui.space==='moi')return 'vie';return ui.role==='pasteur'&&(miIci(ui.inEsp)||ui.view&&(miIci(ui.view)||ui.view.type==='mod'))?'min':''}
-function miDans(a){const c=miCtx();return !c||!a.w||a.w===c}
+function miDans(a){const c=miCtx();return !c||(c==='vie'?a.w==='vie':a.w!=='vie')}
 const nwOf=n=>n.w||(n.sermonId?'min':'');
 const MIW=[['min','Mon ministère'],['vie','Ma vie'],['','Je ne sais pas encore']];
 /* Ranger n'est pas partager : le texte ne promet « vous seul » que pour une note */
-const miTx=(t,w)=>w==='min'?'Rangé dans Mon ministère.':w==='vie'?'Rangé dans Mon parcours. Rien n’en paraît dans l’espace Ministère.':t==='note'?'Pas encore rangé.':'Pas encore rangé : visible dans vos deux espaces.';
+const miTx=(t,w)=>w==='min'?'Rangé dans Mon ministère.':w==='vie'?'Rangé dans Mon parcours. Rien n’en paraît dans l’espace Ministère.':t==='note'?'Pas encore rangé.':'Pas encore rangé : visible sur l’Accueil et dans Mon ministère.';
 const miCh=(t,id,w,L)=>`<div class="miw" role="group" aria-label="C’est pour"><b>C’est pour…</b><div class="gmrx">${L.map(([k,l])=>`<button class="${w===k?'on':''}" aria-pressed="${w===k}" data-a="miW" data-t="${t}" data-id="${esc(id)}" data-k="${k}">${l}</button>`).join('')}</div><p class="prs">${miTx(t,w)}${t==='note'?' Vous seul lisez cette note.':t==='rdv'?' Cela ne change pas qui le voit.':''}</p></div>`;
 A.miW=el=>{const {t,id,k}=el.dataset;if(t==='tk'){tkKeep(M=>{M.w=k});return}const o=(t==='note'?S.notes:S.rdv).find(x=>x.id===id);if(!o)return;if(k)o.w=k;else o.w='';save();if(t==='rdv'){render();modal();return}const y=scrollY;render();scrollTo(0,y)};
 /* Une note liée à un sermon est du ministère tant qu'on ne dit pas autre chose */
@@ -9466,26 +9462,70 @@ A.cnCle=cfUn(async el=>cnVa(el.dataset.id,+el.dataset.k));
    Le même espace pour chacun, ministre ou non : ma journée, ce que je vis avec Dieu, ma vie dans l'église.
    Rien n'est retiré : les tuiles d'avant sont rangées par lieu, et restent dans la page pour que « Voir » les trouve. */
 const MPT=[['jour','Aujourd’hui'],['dieu','Avec Dieu'],['eglise','Dans l’église']];
-const MPD=['vie','lecture','lect','versetdujour','msg','notes','crs','objectifs','predic'];
-const mpCle=b=>b.dataset.a==='crs'?'crs':b.dataset.k||'';
+const MPD=['mpVie','vie','lecture','lect','bible','prier','msg','notes','crs','objectifs','predic','appel'];
+/* La Bible, la prière de l'église, mon appel : ils étaient dans « Mon quotidien » */
+const mpDieu=()=>erTile('data-a="tab" data-k="bible"','La Bible','lire, chercher, surligner')+erTile('data-a="alerts"','Prier','les sujets de l’église')+erTile('data-a="appel"','Mon appel',apMyC()?'ma consécration':'le confier, en privé');
+const mpVerset=()=>{const v=verseOfDay();return erHero('dawn','Verset du jour','«\u00a0'+dsShort(v[1])+'\u00a0»',v[0],'data-a="tab" data-k="bible"')};
+const mpCle=b=>b.dataset.a==='alerts'?'prier':b.dataset.a==='appel'?'appel':b.dataset.a==='mpSer'?'msg':['crs','mpVie'].includes(b.dataset.a)?b.dataset.a:b.dataset.a==='mpNotes'?'notes':b.dataset.k||'';
 const mpOu=b=>{const k=mpCle(b);return b.dataset.a==='modsAll'?'jour':k==='victoire'?'':MPD.includes(k)?'dieu':'eglise'};
 /* Les mercis des jours passés : on les relit sans attendre le bilan */
 function mpMerci(){const L=Object.entries(S.days||{}).filter(([d,v])=>d<T()&&v&&String(v.victory||'').trim()).sort((a,b)=>b[0].localeCompare(a[0]));if(!L.length)return '';const V=ui.mpM?L.slice(0,60):L.slice(0,2);
  return `<ul class="mpm" aria-label="Mes mercis passés">${V.map(([d,v])=>`<li><small>${esc(dayLbl(d))}</small>${esc(v.victory)}</li>`).join('')}</ul>${L.length>V.length&&!ui.mpM?'<button class="dslk" data-a="mpM">Relire tous mes mercis</button>':''}`}
 A.mpM=()=>{ui.mpM=1;const y=scrollY;render();scrollTo(0,y)};
 A.mpT=el=>{ui.mpT=el.dataset.k;ui.mpM=0;render();scrollTo(0,0)};
-function mpJour(liste,sem){const K=tkOn(T()).filter(miDans);
- return `<div class="ercs">${csC({c:'erg',i:'hand',k:'g',t:'À faire',b:K.slice(0,3).map(tkRow).join('')||csNo('Rien à faire aujourd’hui.'),f:csL('Ajouter','data-a="tkNew"')+(liste?csL(K.length>3?'Tout voir':'Ma liste','data-a="openMod" data-k="actions"'):'')})}
+/* Un ministre ne trouve ici que sa vie : ce qui n'est pas encore rangé reste dans le ministère, et une ligne invite à choisir */
+function mpSien(x){if(!miMin())return true;if(['ser','p','slot','mis'].includes(x.src))return false;const o=x.src==='tk'?(S.actions||[]).find(a=>a.id===x.id):(S.rdv||[]).find(r=>r.id===x.id);return !o||o.w==='vie'||!o.w&&o.cat==='san'}
+/* Ce qui vient dans ma semaine, sans ce qui est déjà passé */
+function mpAg(){const t=T(),n=mzT();return dsAgenda(t,addD(t,7)).filter(x=>mpSien(x)&&(x.d>t||!x.time||x.time>=n))}
+function mpReste(){if(!miMin())return [];return [...(S.actions||[]).filter(a=>!a.done&&!a.w).map(a=>['tk',a,a.d?erDay(a.d):'à faire']),...miRdv().filter(r=>!r.w).map(r=>['rdv',r,erDay(r.date)+(r.time?' · '+hm(r.time):'')])]}
+function mpJour(liste,sem,une){const V=mpAg().filter(x=>x.src!=='tk').slice(une?1:0,une?4:3);const K=tkOn(T()).filter(miDans),n=mpReste().length;
+ return `<div class="ercs">${csC({c:'erg',i:'hand',k:'g',t:'À faire',b:(K.slice(0,3).map(tkRow).join('')||csNo('Rien à faire aujourd’hui.'))+(n?csLn('data-a="mpRg"',n>1?n+' à ranger':'Une chose à ranger','ministère, ou votre vie ?'):''),f:csL('Ajouter','data-a="tkNew"')+(liste?csL(K.length>3?'Tout voir':'Ma liste','data-a="openMod" data-k="actions"'):'')})}
+ ${csC({c:'erg',i:'cal',k:'b',t:'Ma semaine à venir',b:V.map(x=>csLn(dsAct(x),x.title,erDay(x.d)+(x.time?' · '+hm(x.time):''))).join('')||csNo(une?'Rien d’autre de prévu.':'Rien de prévu pour l’instant.'),f:csL('Tout mon agenda','data-a="p5plan"')})}
  ${csC({c:'erg',i:'sun',k:'y',t:'Rendre grâce aujourd’hui',b:`<label class="milb" for="mp_gr">Ce que le Seigneur a fait, même petit.</label><textarea id="mp_gr" class="migr" data-f="day:victory" rows="2" placeholder="Merci Seigneur pour…">${esc(day().victory)}</textarea><p class="prs">Visible de vous seul.</p>${mpMerci()}`,f:sem?csL('Ma semaine','data-a="mode" data-k="dim"'):''})}</div>`}
 {const f=n2Inside;n2Inside=function(v){f.apply(this,arguments);if(!v||v.type!=='dsEsp'||v.k!=='moi'||v.sec||ui.mode==='dim')return;try{const box=document.querySelector('#main>.n2in1'),g=box&&box.querySelector('.ergr');if(!g)return;
  const k=MPT.some(x=>x[0]===ui.mpT)?ui.mpT:'jour',G={};ui.mpT=k;const B=[...g.children],liste=B.some(b=>b.dataset.k==='actions'),sem=!!document.querySelector('#top .seg [data-a=mode][data-k=dim]');
  for(const [x] of MPT){G[x]=document.createElement('div');G[x].className='ergr mpg';G[x].hidden=x!==k}
  B.sort((a,b)=>MPD.indexOf(mpCle(a))-MPD.indexOf(mpCle(b)));B.forEach(b=>{if(b.dataset.k==='actions')return b.remove();const o=mpOu(b);if(o)G[o].append(b);else b.remove()});
+ if(!miMin()&&!isAsst()){const D=day(),q=mpN().length;if(!G.dieu.querySelector('[data-k=vie]'))G.dieu.insertAdjacentHTML('afterbegin',erTile('data-a="mpVie"','Ma vie avec Dieu',D.prayer?'Prière notée aujourd’hui':'prier, jeûner, méditer un verset'));
+  const c=G.dieu.querySelector('[data-a=crs]'),h=erTile('data-a="mpNotes"','Mes notes personnelles',q?(q>1?q+' notes':'une note')+', pour vous seul':'ce que je reçois, mes projets');if(c)c.insertAdjacentHTML('beforebegin',h);else G.dieu.insertAdjacentHTML('beforeend',h)}
+ {const m=G.dieu.querySelector('[data-k=msg]'),v=G.eglise.querySelector('[data-k=versetdujour]');if(v&&!v.dataset.ck)v.remove();
+  if(m){m.dataset.a='mpSer';delete m.dataset.k;m.querySelector('b').textContent='Les prédications'}else if(!miMin()&&!isAsst())G.dieu.insertAdjacentHTML('beforeend',erTile('data-a="mpSer"','Les prédications','réécouter, relire'));
+  G.dieu.insertAdjacentHTML('beforeend',mpDieu());[...G.dieu.children].sort((a,b)=>MPD.indexOf(mpCle(a))-MPD.indexOf(mpCle(b))).forEach(x=>G.dieu.append(x))}
+ if(!isAsst()&&![...G.eglise.children].some(b=>/^Mes demandes/.test(b.textContent.trim())))G.eglise.insertAdjacentHTML('beforeend',erTile('data-a="pri" data-k="mes"','Mes demandes','prière, aide, rendez-vous'));
  const top=[...box.querySelectorAll('.ertop')],t=box.querySelector('.erst');if(t)t.remove();top.forEach(x=>{x.hidden=k!=='jour'});
  box.insertAdjacentHTML('afterbegin',`<div class="n2tabs mitb mptb" role="group" aria-label="Mon parcours">${MPT.map(([a,b])=>`<button class="${a===k?'on':''}" aria-pressed="${a===k}" data-a="mpT" data-k="${a}">${b}</button>`).join('')}</div>`);
- if(k==='jour')box.insertAdjacentHTML('beforeend',mpJour(liste,sem));g.replaceWith(...MPT.map(([x])=>G[x]));if(k==='jour')box.append(G.jour);
+ if(k==='jour')box.insertAdjacentHTML('beforeend',mpJour(liste,sem,/dans mon agenda/.test((top[0]||{}).textContent||'')));g.replaceWith(...MPT.map(([x])=>G[x]));if(k==='jour')box.append(G.jour);if(k==='dieu')G.dieu.insertAdjacentHTML('beforebegin',`<div class="ertop er1">${mpVerset()}</div>`);
  box.classList.add('erbx','mibx');document.querySelectorAll('#top .seg').forEach(x=>x.classList.add('dshide'))}catch(e){console.warn('parcours',e)}}}
 {const f=A.dsGo;A.dsGo=function(){ui.mpT='jour';return f.apply(this,arguments)}}
+
+/* ---------- À ranger : une chose, deux boutons ---------- */
+A.mpRg=()=>{pushNav();ui.modal=null;ui.view={type:'mpRg'};render();scrollTo(0,0)};
+A.mpW=el=>{const {t,id,k}=el.dataset,o=(t==='tk'?S.actions:S.rdv).find(x=>x.id===id);if(!o)return;o.w=k;save();const y=scrollY;render();scrollTo(0,y);toast(k==='vie'?'Rangé dans Mon parcours':'Rangé dans Mon ministère')};
+function vMpRg(){dsTitle('Mon parcours','À ranger','');const L=mpReste();
+ return `<div class="cuw"><p class="prs">Ministère, ou votre vie ? Sans réponse, cela reste sur l’Accueil et dans Mon ministère. Ce choix ne sert qu’à vous.</p>${L.map(([t,o,s])=>`<section class="card"><b>${esc(o.title||o.name||'Rendez-vous')}</b><p class="prs">${esc(s)}</p><div class="gmrx" role="group" aria-label="${esc(o.title||'Rendez-vous')}, c’est pour"><button data-a="mpW" data-t="${t}" data-id="${esc(o.id)}" data-k="min">Mon ministère</button><button data-a="mpW" data-t="${t}" data-id="${esc(o.id)}" data-k="vie">Ma vie</button></div></section>`).join('')||'<section class="card"><p class="prs">Tout est rangé.</p></section>'}</div>`}
+
+/* ---------- Pour celui qui n'est pas ministre : sa vie avec Dieu et ses notes ----------
+   Même contenu que chez un ministre. Gardé dans son propre espace (users/{lui}), que personne d'autre ne lit.
+   Seules les notes écrites ici paraissent : jamais celles de l'église d'exemple. */
+const mpN=()=>(S.notes||[]).filter(n=>n.w==='vie').sort((a,b)=>String(b.updated).localeCompare(String(a.updated)));
+const mpVa=v=>{pushNav();ui.modal=null;ui.view=v;render();scrollTo(0,0)};
+A.mpVie=()=>mpVa({type:'mpVie'});A.mpNotes=()=>mpVa({type:'mpNotes'});A.mpSer=()=>mpVa({type:'mpSer'});A.mpNote=el=>mpVa({type:'mpNote',id:el.dataset.id});
+A.mpNew=()=>{const n={id:uid(),title:'',body:'',folder:'',imgs:[],sermonId:'',created:T(),updated:T(),w:'vie'};S.notes.push(n);save();mpVa({type:'mpNote',id:n.id})};
+function vMpVie(){dsTitle('Mon parcours','Ma vie avec Dieu','');const D=day(),ws=wkStart(T()),J=[...Array(7)].map((_,i)=>addD(ws,i)),vr=D.verse?lookup(D.verse):null;
+ return `<div class="cuw"><section class="card"><h2>Aujourd’hui</h2><div class="row2"><button class="chip ${D.prayer?'on':''}" data-a="togDay" data-k="prayer" aria-pressed="${!!D.prayer}">${D.prayer?'✓ ':''}J’ai prié</button><button class="chip ${D.fast?'on':''}" data-a="togDay" data-k="fast" aria-pressed="${!!D.fast}">${D.fast?'✓ ':''}Je jeûne</button></div>
+ <label class="f" for="mp_vs">Le verset que je médite</label><input id="mp_vs" data-f="day:verse" value="${esc(D.verse||'')}" placeholder="Ex. Psaume 23">${vr&&!vr.missing?`<button class="frow" style="border:0;padding:10px 0 0" data-a="goRef" data-k="${esc(vr.label)}"><span class="grow"><div class="scripture clamp" style="font-size:16px">${esc(vtext(vr.label))}</div><div class="ref">${esc(vr.label)} · ouvrir dans la Bible ›</div></span></button>`:''}
+ <label class="f" for="mp_rv">Ce que Dieu m’a montré</label><textarea id="mp_rv" data-f="day:revelation" rows="3" placeholder="Une parole, une pensée reçue…">${esc(D.revelation||'')}</textarea></section>
+ <section class="card"><h2>Ma semaine</h2><div class="wk" aria-label="Prière cette semaine">${J.map(d=>`<div>${['L','M','M','J','V','S','D'][(pd(d).getDay()+6)%7]}<i class="${S.days[d]?.prayer?'p':''} ${d===T()?'t':''}" title="${fmtS(d)}">${S.days[d]?.fast?'J':''}</i></div>`).join('')}</div><p class="prs">Rond plein : jour de prière. J : jeûne. Ce n’est pas un compte à rendre, seulement un repère pour vous. Visible de vous seul.</p></section></div>`}
+function vMpSer(){const h=vMemSermons();dsTitle('Mon parcours','Les prédications','');return `<div class="cuw">${h}</div>`}
+function vMpNotes(){dsTitle('Mon parcours','Mes notes personnelles','');const L=mpN();
+ return `<div class="cuw"><button class="n2btn nv prgo" data-a="mpNew">Écrire une note</button><section class="card" data-noclip="1">${L.map(n=>nRow(n).replace('data-a="openNote"','data-a="mpNote"')).join('')||'<p class="prs">Une parole reçue, un projet, une formation, une personne à porter dans la prière : écrivez-le ici.</p>'}</section><p class="prs">Visibles de vous seul.</p></div>`}
+/* La même feuille qu'un ministre, sans dossier ni sermon */
+function vMpNote(n){const h=vNote(n),i=h.indexOf('<section class="card"><label class="f" style="margin-top:0">Dossier'),j=h.lastIndexOf('<div class="row2"><button class="danger"');dsTitle('Mes notes personnelles',n.title||'Nouvelle note','');return `<div class="cuw">${i<0||j<0?h:h.slice(0,i)+h.slice(j)}</div>`}
+const MPV={mpRg:()=>miMin()&&vMpRg(),mpVie:()=>!miMin()&&!isAsst()&&vMpVie(),mpSer:()=>!miMin()&&!isAsst()&&vMpSer(),mpNotes:()=>!miMin()&&!isAsst()&&vMpNotes(),mpNote:w=>{const n=!miMin()&&!isAsst()&&mpN().find(x=>x.id===w.id);return n&&vMpNote(n)}};
+{const f=render0;render0=function(){const w=ui.view,g=w&&MPV[w.type];if(!g)return f.apply(this,arguments);tabs();const h=g(w);if(h){document.getElementById('main').innerHTML=h;modal();hydrate();postRender();return}ui.view=null;return f.apply(this,arguments)}}
+/* « Où trouver » : ce qui n'avait sa porte que dans Mon quotidien */
+{const f=srchMods;srchMods=function(){const L=f(),a=(k,x)=>{if(!L.some(y=>y[2]===k))L.push(x)};a('mtPick',['La météo','meteo temps pluie soleil froid habiller ville','mtPick','',1]);a('appel',['Mon appel','consecration vocation ministere servir','appel','',1]);a('alerts',['Prier','priere sujets eglise alerte','alerts','',1]);return L}}
+OU.unshift([/^a ranger$/,'grid','night','Le ministère, ou votre vie'],[/^ma vie avec dieu$/,'star','dawn','Prier, jeûner, méditer un verset'],[/^mes notes personnelles$/,'pen','green','Visibles de vous seul']);
 /* Fin de l'application : premier affichage, puis fermeture du bloc ouvert dans 01-socle.js. Toujours en dernier. */
 setTimeout(()=>{try{render()}catch(e){}},0);
 }

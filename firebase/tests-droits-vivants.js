@@ -44,7 +44,7 @@ srv.listen(0,async()=>{const U=`http://localhost:${srv.address().port}/essai/`,b
   e=await pmp('finances','resp');t('trésorerie confiée : elle s’ouvre',e.tr&&a(e,'Trésorerie'),e);await D(f,"A.treso?A.treso():0;ui.view={type:'treso'};render();1");e=await pmp('finances','resp',1);t('trésorerie retirée : elle se ferme, même page ouverte',!e.tr&&!a(e,'Trésorerie')&&await D(f,"!ui.view||ui.view.type!=='treso'"),e.esp);
   /* 5. Suspendue, puis rétablie */
   await page();await arrivees(p);await D(p,`ui.view=null;A.memSusp({dataset:{k:'fid${K}',n:'Marie Dubois'}});document.getElementById('ms_w').value='Essai de suspension';A.memSuspOk();1`);await p.waitForTimeout(900);await suit(f);e=await vu(f);
-  t('suspendue : tous ses espaces se ferment, la page aussi',e.roles.join()==='membre'&&!Object.keys(e.svc).length&&!e.ed&&!e.acc&&!a(e,'Protocole')&&await D(f,'!ui.view'),e);t('elle garde ce qui est à elle',a(e,'Mon parcours')&&a(e,'Mon quotidien'),e.esp);await shot(f,'7-suspendue');
+  t('suspendue : tous ses espaces se ferment, la page aussi',e.roles.join()==='membre'&&!Object.keys(e.svc).length&&!e.ed&&!e.acc&&!a(e,'Protocole')&&await D(f,'!ui.view'),e);t('elle garde ce qui est à elle',a(e,'Mon parcours'),e.esp);await shot(f,'7-suspendue');
   await D(p,`A.memBack({dataset:{k:'fid${K}'}});1`);await p.waitForTimeout(900);await suit(f);await suit(f);e=await vu(f);t('rétablie : elle retrouve exactement sa place',e.svc.accueil==='resp'&&e.bud&&a(e,'Protocole'),e);
   /* 6. Officialisée ministre, puis plus */
   const liste=async on=>{await D(p,`dvListe(o=>{o.min=o.min.filter(u=>u!=='fid${K}');if(${on})o.min.push('fid${K}')}).then(()=>1)`);await suit(f);return vu(f)};

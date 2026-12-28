@@ -43,9 +43,8 @@ const ppCoRow=()=>ppIn()?'':signedIn()?n2Row('data-a="ppMine"','Ouvrir mon espac
  p.insertAdjacentHTML('afterend',row('appel','Mon appel',c?'ma consécration':a?'ce que j’ai confié':'le confier, en privé'));
  if(!ppIn())p.insertAdjacentHTML('beforebegin',row(signedIn()?'ppMine':'ppCo',signedIn()?'Ouvrir mon espace':'Me connecter','vous regardez les exemples',1))}}
 
-/* Mon appel : aussi dans Plus › Moi, et dans Mon quotidien */
+/* Mon appel : aussi dans Plus › Moi */
 {const f=menuSheet;menuSheet=function(){let h=f();if(h.includes('data-a="appel"'))return h;const i=h.indexOf('data-k="priv"');const j=i>0?h.lastIndexOf('<button class="mtile"',i):-1;if(j<0)return h;return h.slice(0,j)+`<button class="mtile" data-a="appel" data-k=""><span class="mti">${SVG('<path d="M12 21v-9"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 15c0-3-2.4-5-6-5 0 3.400 2.400 5 6 5z"/>')}</span><span class="mtl">Mon appel</span></button>`+h.slice(j)}}
-{const f=dsQuot;dsQuot=function(){return f().replace(/<\/div>$/,n2Row('data-a="appel"','Mon appel',apMyC()?'ma consécration':'le confier, en privé')+'</div>')}}
 
 /* ---------- L'Accueil de l'ordinateur : la même grande case, les mêmes lignes ---------- */
 {const f=csHome;csHome=function(jr){const s=jr.querySelector('#dsToday');const sl=s&&s.querySelector('.n2sl'),dt=s&&s.querySelector('.n2dt');const at=b=>[...b.attributes].filter(x=>/^data-/.test(x.name)).map(x=>`${x.name}="${esc(x.value)}"`).join(' ');const L=s?[...s.querySelectorAll('.dsl,.n2all')].map(b=>b.matches('.n2all')?`<button class="dslk" ${at(b)}>Réduire</button>`:b.matches('.n2et')?csLn(at(b),'Et aussi',b.querySelector('.t').textContent.replace(/^\s*Et aussi\s*/,'')):csLn(at(b),b.querySelector('.t').textContent)):[];

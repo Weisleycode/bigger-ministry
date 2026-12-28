@@ -48,7 +48,6 @@ function dsEspaces(){const L=[];const add=o=>{if(!L.some(x=>x.id===o.id))L.push(
  try{if(isEvangeliste()||SV.some(x=>x.k==='evang'))add({id:'evg',t:'Évangélisation',e:'Service',s:'sorties, contacts, cours',g:'dawn',a:'evg'})}catch(e){}
  (S.progs||[]).filter(e=>(e.end_date||e.date)>=T()&&evRole(e)).forEach(e=>add({id:'e:'+e.id,t:e.name,e:'Événement',s:'je prépare · '+fmtS(e.date),g:'dawn',a:'evOpen',i0:e.id}));
  add({id:'vie',t:'Mon parcours',e:'Personnel',s:'grandir, servir, donner',g:ESPG.vie,a:'dsEsp',k:'moi',r:isMem()?'':(R.find(r=>r!=='pasteur')||R[0]||'')});
- add({id:'quot',t:'Mon quotidien',e:'Chaque jour',s:'Bible, prière, agenda',g:'sea',a:'dsQuot'});
  if(!L.some(x=>x.a==='dsEsp'))add({id:'r:'+ui.role,t:'Mon service',e:'Service',s:'mes outils',g:'hall',a:'dsEsp',r:ui.role});
  const E=S.profile.esp||{};const im=mz().img;L.forEach(x=>{if((E.g||{})[x.id])x.g=E.g[x.id];if(im[x.id])x.i=im[x.id]});
  const O=E.ord||[];const ix=x=>{const i=O.indexOf(x.id);return i<0?99:i};return L.map((x,i)=>[x,i]).sort((a,b)=>ix(a[0])-ix(b[0])||a[1]-b[1]).map(x=>x[0])}
@@ -138,12 +137,9 @@ try{document.fonts&&document.fonts.ready.then(()=>{const j=document.getElementBy
 /* « Voir » : ouvre l'espace où se trouve la chose, à la bonne place */
 {const f=A.dsGo;A.dsGo=b=>{const id=b.dataset.k;const el=document.getElementById(id)||document.querySelector(`[data-dsk="${id}"]`);if(!el){pushNav();A.dsEsp({dataset:{r:isMem()?'':ui.role,k:isMem()?'moi':'',esp:isMem()?'vie':'r:'+ui.role}})}f(b)}}
 
-/* ---------- Mon quotidien : ce qu'on ouvre chaque jour, au même endroit ---------- */
-A.dsQuot=()=>{ui.view={type:'dsQuot'};render();scrollTo(0,0)};
-function dsQuot(){dsTitle('Mes espaces','Mon quotidien','ce qui m’accompagne chaque jour');const v=verseOfDay();const w=dsAgenda(T(),addD(T(),1)).filter(x=>x.d>T()||!x.time||x.time>=new Date().toTimeString().slice(0,5))[0];
- return `<div class="n2full">${dsPic('dawn','',`<span class="dsin"><span class="dspill n2in"><span class="dot"></span>Verset du jour</span><span class="dstt">«\u00a0${esc(v[1].trim())}\u00a0»</span><span class="dsst">${esc(v[0])}</span></span>`,'n2hero n2vers','data-a="tab" data-k="bible"')}
- ${n2Row('data-a="tab" data-k="bible"','Lire la Bible','reprendre ma lecture')}${n2Row('data-a="alerts"','Prier','les sujets de l’église')}${n2Row('data-a="p5plan"','Mon agenda',w?w.title+(w.time?' · '+(w.d===T()?'':'demain, ')+hm(w.time):''):'ma semaine')}${n2Row(`data-a="${mtNow()?'mtOpen':'mtPick'}"`,'La météo',(mtL('bm-meteo')||{}).n||'choisir ma région')}${mzM()?n2Row('data-a="mzOpen"','Ma Maison',mzM().nom||''):''}</div>`}
-{const f=render0;render0=function(){if(ui.view&&ui.view.type==='dsQuot'){tabs();document.getElementById('main').innerHTML=dsQuot();modal();return}f()}}
+/* « Mon quotidien » a rejoint Mon parcours (v177) : un ancien lien ou un retour en arrière y mène encore */
+A.dsQuot=()=>{const x=dsEspaces().find(x=>x.id==='vie')||{};ui.mpT='jour';A.dsEsp({dataset:{esp:'vie',k:'moi',r:x.r||''}})};
+{const f=render0;render0=function(){if(ui.view&&ui.view.type==='dsQuot'){A.dsQuot();return}f()}}
 
 /* ---------- Ranger ---------- */
 function dsRang(){const t=ui.view.k||'esp';const E=S.profile.esp||{};const off=E.off||[];
