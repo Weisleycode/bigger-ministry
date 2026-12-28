@@ -30,6 +30,8 @@ jobs:
         run: node outils/essai-roles.js
       - name: Mon ministère, chaque chose à sa place
         run: node outils/essai-ministere.js
+      - name: Notes et révélations fermées à clé
+        run: node outils/essai-notes-a-cle.js
       - name: Chaque fenêtre a une sortie visible
         run: node outils/essai-sortie.js 12
       - name: Le culte de Noël, place par place
