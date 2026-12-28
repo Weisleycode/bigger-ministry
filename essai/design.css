@@ -1733,3 +1733,30 @@ html[data-ds] .reup .n2btn{margin-top:12px}html[data-ds] .reup .crst>.dslk,html[
 html[data-ds] .reug{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}html[data-ds][data-ds][data-ds] .reug button{width:auto;margin:0;min-height:44px;padding:9px 15px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:15.5px;font-weight:600;line-height:1.25;text-align:left;box-shadow:none}html[data-ds][data-ds][data-ds] .reug button.on{border-color:#C9A227;background:rgba(201,162,39,.14)}
 html[data-ds] .reuc{margin:0 0 16px}html[data-ds] .reut{min-height:150px}html[data-ds] .reuv .dslk{min-height:44px;font-size:14.5px}
 html[data-ds] .reuv{width:98px}html[data-ds] .reuv>i{width:72px;height:72px;font-size:24px}html[data-ds] .reup .dirvs{gap:16px 10px}html[data-ds] .reup .dirh{min-height:130px}
+
+/* Groupe entre églises : les personnes par église, la préparation d'une fête */
+.rgl{display:grid;gap:14px}
+.rgm{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;min-height:48px}
+.rgm>span{flex:1 1 140px;min-width:0;overflow-wrap:anywhere}
+.rgm small{display:block;font-size:13px;opacity:.75}
+.rgd,.rgi,.rgpa{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--line,rgba(0,0,0,.08))}
+.rgd>i{flex:0 0 22px;margin-top:2px;color:var(--gold-ink,#8A6A12)}
+.rgd>span,.rgpa>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.rgd small,.rgpa small,.rgi small{display:block;font-size:13px;opacity:.75;margin-top:2px}
+.rgi{flex-wrap:wrap}.rgi p{flex:1 1 100%;margin:0;overflow-wrap:anywhere}.rgi small{flex:1;margin:0;align-self:center}
+.rgpa b{display:block}
+html[data-ds][data-ds] .rgad{display:flex;gap:8px;margin-top:12px;align-items:center}html[data-ds][data-ds] .rgad input{flex:1 1 0;min-width:0;width:auto;margin:0}html[data-ds][data-ds] .rgad .n2pl{flex:none;width:auto;margin:0;min-height:48px;padding:0 18px}
+.rgf>div:first-child{display:grid;gap:14px;align-content:start}
+.rgb{display:block;width:100%;text-align:left}.rgb b,.rgb small,.rgb span{display:block;overflow-wrap:anywhere}.rgb span{margin-top:4px;font-size:15px}
+.rgok{display:flex;align-items:center;gap:10px;margin:14px 0;min-height:44px}
+/* Ouvert à tous, et suivre une autre église */
+html[data-ds] .ouvq{margin-bottom:16px}html[data-ds] .ouvb{border-color:#C9A227}html[data-ds] .ouvb.res{border-color:var(--line)}
+html[data-ds][data-ds] .n2btn.or{background:#E9C964;color:#2A2208;border-color:#E9C964}
+html[data-ds] .ouvn summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}html[data-ds] .ouvn .dirm{min-height:44px}
+html[data-ds] .ouvqq,html[data-ds] .suia{padding:12px 0;border-bottom:1px solid var(--line)}html[data-ds] .ouvqq p,html[data-ds] .suia p{margin:4px 0;overflow-wrap:anywhere}html[data-ds] .ouvqq small,html[data-ds] .suia small,html[data-ds] .suid small,html[data-ds] .dirm small{display:block;color:var(--mute);font-size:14.5px}
+html[data-ds] .ouvqb{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}html[data-ds] .ouvqb .dslk{min-height:44px}
+html[data-ds] .ouvqr{background:#fff;border-radius:18px;padding:14px;margin:0 auto 14px;max-width:280px}html[data-ds] .ouvqr svg{display:block;width:100%;height:auto}
+html[data-ds] .ouvav{font-weight:600}html[data-ds] .suig{display:grid;gap:14px}html[data-ds] .suib{margin-top:20px}
+html[data-ds] a.n2btn,html[data-ds] a.csln{text-decoration:none}
+html[data-ds] .reup .prg>div:first-child{display:grid;gap:14px;align-content:start}html[data-ds] .reup .dirf label:not(:first-of-type){margin-top:12px}html[data-ds] .reup .dirq label{margin-top:0!important}
+html[data-ds] .ouvn summary{list-style:none;justify-content:space-between}html[data-ds] .ouvn summary::after{content:'↓';color:var(--mute)}html[data-ds] .ouvn[open] summary::after{content:'↑'}
