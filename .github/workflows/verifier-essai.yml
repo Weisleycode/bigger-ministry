@@ -40,6 +40,8 @@ jobs:
         run: node outils/essai-espaces.js
       - name: Le répertoire, mon numéro et les notes lues avec accord
         run: node outils/essai-repertoire.js
+      - name: Chaque boîte garde ce qui est à elle, mes mots et mon suivi
+        run: node outils/essai-boites.js
       - name: Mon ministère complet, budget, déplacements, repos
         run: node outils/essai-ministere-complet.js
       - name: Chaque fenêtre a une sortie visible
