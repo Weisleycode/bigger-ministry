@@ -39,7 +39,7 @@ function cuList(){const t=T();let L=[];try{L=calItems(t,addD(t,42)).filter(x=>x.
 const cuOf=d=>cuList().find(x=>x.d===d)||{d,h:'',t:''};
 const cuNext=()=>cuList()[0];
 const cuDN=d=>d===T()?'Aujourd’hui':d===addD(T(),1)?'Demain':agUp(fmtL(d));
-const cuTi=c=>{const s=S.sermons.find(x=>x.date===c.d&&x.title);return c.t&&!/^culte( du dimanche| de louange.*)?$/i.test(c.t.trim())?c.t:s&&cuMin()?s.title:c.t||'Le culte du dimanche'};
+const cuTi=c=>{const s=S.sermons.find(x=>x.date===c.d&&x.title&&!x.dp);return c.t&&!/^culte( du dimanche| de louange.*)?$/i.test(c.t.trim())?c.t:s&&cuMin()?s.title:c.t||'Le culte du dimanche'};
 /* Un culte particulier : il ne revient pas chaque semaine */
 const cuSpec=c=>{const e=c&&c.id&&(S.events||[]).find(x=>x.id===c.id);return !!e&&!!e.title&&e.rec!=='week'&&!/^culte( du dimanche)?$/i.test(e.title.trim())};
 const cuHM=h=>/^\d\d:\d\d$/.test(h||'')?hm(h):'';
