@@ -57,7 +57,7 @@ function realInit(){if(!ME||!ME.real||S.realInit)return;S.realInit=1;let B={};tr
  if(B.acc){try{localStorage.removeItem('bm-real-boot')}catch(e){}ui.modal={type:'login',i:2};setTimeout(()=>{try{modal()}catch(e){}},0)}
  save()}
 let jrsAt=0;async function joinReqSync(){if(!ME||!ME.real||!CLOUD_OK||!signedIn())return;if(Date.now()-jrsAt<50000)return;jrsAt=Date.now();const L=(S.joinReqs||[]).filter(x=>!x.done&&x.uid);let ch=0;
- for(const x of L){if(x.uid===myUid()){x.done='validée';ch=1;continue}try{const j=await fsReq('GET','pub/'+chCode()+'/events/join_'+x.uid,null,true);const d=j&&JSON.parse(fsRead(j).json);if(d&&d.ok!=null){x.done=d.ok?'validée':'refusée';x.by2=1;ch=1}}catch(e){}}
+ for(const x of L){if(x.uid===myUid()){x.done='validée';ch=1;continue}try{const j=await fsReq('GET','pub/'+chCode()+'/events/join_'+x.uid);const d=j&&JSON.parse(fsRead(j).json);if(d&&d.ok!=null){x.done=d.ok?'validée':'refusée';x.by2=1;ch=1}}catch(e){}}
  if(ch){save();if(!ui.modal)render()}}
 let memAt=0;async function memberSync(){if(!ME||!ME.real||!CLOUD_OK||!signedIn()||!realMember())return;if(Date.now()-memAt<300000)return;memAt=Date.now();try{await feedJoin()}catch(e){}let docs=[],tok='';
  try{for(let i=0;i<5;i++){const j=await fsReq('GET','pub/'+chCode()+'/members?pageSize=300'+(tok?'&pageToken='+encodeURIComponent(tok):''));(j.documents||[]).forEach(d=>docs.push({uid:d.name.split('/').pop(),name:((d.fields||{}).name||{}).stringValue||''}));tok=j.nextPageToken;if(!tok)break}}catch(e){return}

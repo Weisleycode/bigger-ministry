@@ -4,7 +4,7 @@ const fs=require('fs'),{banc,req,at,W}=require('./banc.js'),OUT=process.argv[2]|
 let n=0,bad=0;const t=(k,ok,v)=>{n++;if(!ok)bad++;console.log(ok?'✓':'✗',k,ok?'':'→ '+String(JSON.stringify(v)).slice(0,600))};
 const Z=Math.random().toString(36).slice(2,7).replace(/\d/g,'z'),X=Math.floor(Math.random()*9000+1000),C='SA-'+X+'A',E='SB-'+X+'B',P='pa'+Z,H='es'+Z,NM={[P]:['Paul','Berger',C,1],[H]:['Esther','Vidal',E]},c1='courslibre'+Z+'aaaaaa',c2='coursdemande'+Z+'aaaa',c3='coursferme'+Z+'aaaaaa';
 (async()=>{const K=await banc(NM,t),{D,go,main}=K,shot=async(p,k)=>{if(OUT){await at(300);await p.screenshot({path:`${OUT}/${k}.png`,fullPage:true})}};
- try{await K.eglise(C,{min:[P],mp:[P]});await K.eglise(E,{});const son={k:'fic',f:'crs',p:c1,id:'sonsonson01',n:1,ty:'audio/mpeg',du:60,mo:[]};
+ try{await K.eglise(C,{min:[P],mp:[P],owner:P});await K.eglise(E,{});const son={k:'fic',f:'crs',p:c1,id:'sonsonson01',n:1,ty:'audio/mpeg',du:60,mo:[]};
   for(const [id,ti] of [[c1,'La patience'],[c2,'Devenir un disciple'],[c3,'Cours interne']])await req('PATCH',`pub/${C}/crs/${id}`,'OWNER',{json:JSON.stringify({t:ti,d:'Deux leçons.',by:'Paul Berger',L:[{i:'lec1',t:'Première leçon',x:'Un résumé.',rf:'Luc 18:1',...(id===c1?{so:son}:{})},{i:'lec2',t:'Deuxième leçon',x:'La suite.',rf:''}]}),at:Date.now(),uid:P,by:P});
   const [p,h]=await Promise.all([K.compte(P,1440,900),K.compte(H)]);await D(p,'dpEqVoir().then(()=>crPull(true)).then(()=>vitPull(true))');
   /* Paul ouvre la page et deux cours */
@@ -21,6 +21,12 @@ const Z=Math.random().toString(36).slice(2,7).replace(/\d/g,'z'),X=Math.floor(Ma
   /* Sur demande */
   await D(h,`A.suiV({dataset:{c:'${C}'}});1`);await at(300);await go(h,'[data-a=suiDem]');t('elle lit que son nom sera vu',/Esther Vidal/.test(await h.innerText('#modal')));await go(h,'[data-a=suiDemOk]');t('sa demande est arrivée',await W(async()=>/votre demande est arrivée/.test(await main(h))),await main(h));t('sans réponse, le cours reste fermé',(await req('GET',`pub/${C}/crs/${c2}`,H)).s===403);
   await D(p,'vitPull(true)');await D(p,`ui.view=null;ui.tab='jour';render();1`);await at(400);t('Paul le voit sur son Accueil',/Esther Vidal demande à suivre/.test(await p.innerText('body')));await D(p,`A.crP({dataset:{id:'${c2}'}});1`);await at(300);await go(p,'[data-a=craSt][data-k=ok]');await at(400);await D(h,'suiPull(true)');await D(h,`ui.view=null;ui.tab='jour';render();1`);await at(400);t('Esther apprend qu’elle peut commencer',/Vous pouvez suivre le cours : Devenir un disciple/.test(await h.innerText('body')),await main(h));await D(h,`A.suiCr({dataset:{c:'${C}',id:'${c2}'}});1`);t('et le cours s’ouvre',await W(async()=>/Première leçon/.test(await main(h))),await main(h));
+  /* Les messages publics se trouvent sans parcourir la collection */
+  await req('PATCH',`pub/${C}/events/sermon_ancien`,'OWNER',{json:JSON.stringify({kind:'sermon',id:'ancien',title:'Un ancien message',church:'Église A',by:'Paul',date:'2026-12-01'}),at:1});
+  t('un message déjà publié est retrouvé par l’équipe',(await D(p,`serPublics('${C}')`)).map(x=>x.title).join()==='Un ancien message');
+  t('un nouveau message s’ajoute',await D(p,"serPublish({id:'neuf',title:'La joie',date:'2026-12-20',share:{on:true,scope:'public'}},true)")==='ok'&&(await D(h,`serPublics('${C}')`)).map(x=>x.title).join()==='La joie,Un ancien message',await D(h,`serPublics('${C}')`));
+  t('retiré, il disparaît',await D(p,"serPublish({id:'neuf'},false)")==='ok'&&(await D(h,`serPublics('${C}')`)).length===1);
+  t('personne d’autre ne parcourt les fiches',(await req('GET',`pub/${C}/events`,null)).s===403&&(await req('GET',`pub/${C}/events`,H)).s===403&&(await req('GET',`pub/${C}/events`,P)).s===200);
   /* Paul referme */
   await D(p,`A.crP({dataset:{id:'${c1}'}});1`);await at(300);await p.locator('label',{has:p.locator('[name=cra_a][value=egl]')}).click();t('refermé, le cours ne se lit plus dehors',await W(async()=>(await req('GET',`pub/${C}/crs/${c1}`,H)).s===403));await D(h,`A.suiV({dataset:{c:'${C}'}});1`);await go(h,'[data-a=suiNon]');t('arrêter de suivre : un seul geste',await D(h,'S.suis.length')===0);t('rien ne déborde',await K.deborde(p)<=1&&await K.deborde(h)<=1&&await K.deborde(v)<=1&&await K.deborde(s)<=1);
  }catch(e){t('arrêt',false,e.stack.slice(0,900))}console.log(n-bad+' sur '+n);await K.fin();process.exit(bad?1:0)})();
