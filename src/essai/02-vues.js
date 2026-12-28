@@ -128,7 +128,7 @@ const layoutDef=()=>{const L=S.profile[LK()];if(!Array.isArray(L))return true;co
 function layout(){const M=modsFor();let L=S.profile[LK()];if(!Array.isArray(L))L=M.map(([k])=>({k,on:!DEFOFF.includes(k)}));M.forEach(([k])=>{if(!L.some(x=>x.k===k)){const i=M.findIndex(m=>m[0]===k);L.splice(Math.min(i,L.length),0,{k,on:!DEFOFF.includes(k)})}});return L.filter(x=>M.some(m=>m[0]===x.k))}
 function vSemaine(){const t=T(),D=day(),[vr,vt]=verseOfDay();
  const act=S.rdv.filter(r=>r.status==='prévu');const toC=act.filter(isPast).sort(cmpR);const up=act.filter(r=>!isPast(r)).sort(cmpR);
- const PR=['Urgent','Important','Normal'];const openA=S.actions.filter(a=>!a.done).sort((a,b)=>PR.indexOf(a.prio)-PR.indexOf(b.prio));const doneA=S.actions.filter(a=>a.done);
+ const PR=['Urgent','Important','Normal'];const miA=S.actions.filter(miDans);const openA=miA.filter(a=>!a.done).sort((a,b)=>PR.indexOf(a.prio)-PR.indexOf(b.prio));const doneA=miA.filter(a=>a.done);
  const acts=ui.open.acts?[...openA,...doneA]:openA.slice(0,3);const hidden=openA.length+doneA.length-acts.length;
  const next=S.sermons.filter(s=>!s.preached).sort((a,b)=>a.date.localeCompare(b.date))[0];
  const aRow=a=>`<li><input type="checkbox" class="chk" data-a="togAct" data-id="${esc(a.id)}" ${a.done?'checked':''} aria-label="Fait"><span class="grow ${a.done?'done':''}">${esc(a.title)}</span><span class="tag ${a.prio==='Urgent'?'t-urg':a.prio==='Important'?'t-imp':''}">${esc(a.prio)}</span>${ui.open.acts?`<button class="btn3 danger" data-a="delAct" data-id="${esc(a.id)}" aria-label="Supprimer">✕</button>`:''}</li>`;

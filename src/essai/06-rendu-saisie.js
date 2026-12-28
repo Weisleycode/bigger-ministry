@@ -477,7 +477,7 @@ const A={
  prayFor:el=>{const p=person(el.dataset.id);p.log.push({date:T(),kind:'Prière',by:ui.role,note:'Prière pour '+p.name});jlog('Prière',"Prié pour "+p.name+" (Personne n'est oublié)");ui.modal=null;save();render();toast('Prière notée. '+first(p.name)+' reste dans la liste jusqu’à ce que vous l’ayez appelé(e) ou vu(e).')},
  snooze:el=>{const p=person(el.dataset.id);S.snooze[p.id]=addD(wkStart(T()),7);(S.snoozeAt||(S.snoozeAt={}))[p.id]=T();jlog("Personne n'est oublié",'Reporté à la semaine prochaine : '+p.name);ui.modal=null;save();render();toast('Reporté à la semaine prochaine')},
  togDay:el=>{const D=day();D[el.dataset.k]=!D[el.dataset.k];save();render()},
- addAct:()=>{const t=val('na');if(!t)return;S.actions.push({id:uid(),title:t,prio:val('nap')||'Normal',done:false});jlog('Action','Ajoutée : '+t);save();render()},
+ addAct:()=>{const t=val('na');if(!t)return;S.actions.push({id:uid(),title:t,prio:val('nap')||'Normal',done:false,...(miMin()&&miCtx()?{w:miCtx()}:{})});jlog('Action','Ajoutée : '+t);save();render()},
  togAct:el=>{const a=S.actions.find(x=>x.id===el.dataset.id);a.done=!a.done;a.doneAt=a.done?T():'';jlog('Action',(a.done?'Faite : ':'Rouverte : ')+a.title);save();render()},
  delAct:el=>{const a=S.actions.find(x=>x.id===el.dataset.id);jlog('Action','Supprimée : '+a.title);S.actions=S.actions.filter(r=>r.id!==el.dataset.id);save();render()},
  recalc:()=>{weekly(true);render();toast('Liste recalculée')},

@@ -1,5 +1,7 @@
 /* ---------- v5 : accueil en tuiles, espace personnel, objectifs, lecture ---------- */
 function vPerso(){const t=T();const nm=S.profile[profKey()]||'';
+ /* Un ministre garde ses tâches et ses rendez-vous en ouvrant Mon parcours : l'exemple de départ est pour les autres */
+ if(!S.persoInit&&miMin()){S.persoInit=1;save()}
  if(!S.persoInit){S.persoInit=1;S.rdv=[{id:uid(),date:addD(t,1),time:'18:30',title:'Rencontre avec le pasteur',avec:S.profile.pasteur||'',lieu:'Bureau de l’église',note:'',status:'prévu'}];S.actions=[{id:uid(),title:'Relire le message de dimanche',prio:'Normal',done:false}];S.days={};S.sundays={};save()}
  if(ui.view?.type==='mods'){header('Ranger cet espace','Mon parcours');return vMods()}
  if(ui.view?.type==='mod'){header(modName(ui.view.k),'Mon parcours');return vSemaine()}
