@@ -6,7 +6,7 @@
    so = {k:'lien',u,di} ou {k:'fic',p,id,n,ty,du,mo:[[secondes,mot]],dem} */
 const REMAX=58e6,REPART=1000000,RETY=['audio/mpeg','audio/mp4','audio/aac','audio/ogg','audio/webm'],REEXT={mp3:RETY[0],m4a:RETY[1],mp4:RETY[1],m4b:RETY[1],aac:RETY[2],ogg:RETY[3],oga:RETY[3],opus:RETY[3],webm:RETY[4]};
 const reU=u=>{try{const x=new URL(String(u||'').trim());return x.protocol==='https:'&&!x.username?x.href.slice(0,600):''}catch(e){return ''}};
-const reMo=L=>(Array.isArray(L)?L:[]).slice(0,12).map(x=>[Math.max(0,Math.min(36000,Math.round(+(x||[])[0]||0))),String((x||[])[1]||'').slice(0,60)]).filter(x=>x[1]).sort((a,b)=>a[0]-b[0]);
+const reMo=L=>(Array.isArray(L)?L:[]).slice(0,40).map(x=>[Math.max(0,Math.min(36000,Math.round(+(x||[])[0]||0))),String((x||[])[1]||'').slice(0,80)]).filter(x=>x[1]).sort((a,b)=>a[0]-b[0]);
 const reDi=t=>{t=Math.floor(+t||0);return t>16e11&&t<41e11?t:0};
 /* Direct à venir ou commencé depuis moins de trois heures ; ensuite, le même lien sert à réécouter */
 const reDirectOn=so=>!!(so&&so.di&&Date.now()<so.di+108e5);

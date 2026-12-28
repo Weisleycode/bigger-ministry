@@ -14,19 +14,20 @@ function laNom(){const C=dirC;return laDir(C)&&!C.h&&laCa()?LACA:dirNom()}
 function laN(x){const C=dirC;if(x.n!==LACA||!laOrg(C))return x.n;const p=[...(C.L||[]),...laLien(C)].find(p=>p.u===x.u);return p?p.n:x.n}
 const laRond=n=>n===LACA?'<svg class="laq" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.4" r="3.9"/><path d="M4.6 20c.9-4 3.8-6 7.4-6s6.5 2 7.4 6"/></svg>':esc(dsInitials(n));
 const laLien=C=>C.h&&ouvC&&ouvC.id===C.id?ouvC.N:C.Lo||[];
-const laLit=j=>(j||[]).map(x=>x.document).filter(Boolean).map(d=>{const o=gmU(d);return {u:decodeURIComponent(d.name.split('/').pop()),n:String(o.n||'').trim().slice(0,70),d:String(o.d||o.n||'').trim().slice(0,70),at:+o.at||0,ca:+o.ca?1:0}}).filter(x=>Date.now()-x.at<laVif);
+const laLit=j=>(j||[]).map(x=>x.document).filter(Boolean).map(d=>{const o=gmU(d);return {u:decodeURIComponent(d.name.split('/').pop()),n:String(o.n||'').trim().slice(0,70),d:String(o.d||o.n||'').trim().slice(0,70),at:+o.at||0,ca:+o.ca?1:0,le:+o.le||0}}).filter(x=>Date.now()-x.at<laVif);
 const laListe=p=>fsReq('POST',p+':runQuery',{structuredQuery:{from:[{collectionId:'p'}],orderBy:[{field:{fieldPath:'at'},direction:'DESCENDING'}],limit:300}}).then(laLit);
-const laMoi=async C=>{if(C.k||C.h||poPage()||!dirReal())return;C.lp=Date.now();try{await fsReq('PATCH',dirP(C.id,'p/'+dirMoi()),gmF({n:dmMe().trim().slice(0,70),d:dirNom().trim().slice(0,70),at:Date.now(),ca:laCa()}))}catch(e){C.lp=0;throw e}};
-const laSig=C=>JSON.stringify([C.nb,C.ln,C.L,C.Lo]);
+const laMoi=async C=>{if(C.k||C.h||poPage()||!dirReal())return;C.lp=Date.now();try{await fsReq('PATCH',dirP(C.id,'p/'+dirMoi()),gmF({n:dmMe().trim().slice(0,70),d:dirNom().trim().slice(0,70),at:Date.now(),ca:laCa(),le:C.le||0}))}catch(e){C.lp=0;throw e}};
+const laSig=C=>JSON.stringify([C.nb,C.ln,C.L,C.Lo,C.hl]);
 /* La personne qui anime compte, et donne à tous le nombre et les seuls noms montrés */
 async function laPose(C){const P=[...(C.L||[]),...(C.o.res?[]:laLien(C))],O=ouvC&&ouvC.id===C.id&&!C.o.res?ouvC:null,n=1+P.length+(O?Math.max(0,O.o.nb-O.N.length):0),L=[C.o.by,...P.filter(x=>!x.ca).map(x=>x.d||x.n).sort((a,b)=>a.localeCompare(b,'fr'))].filter(Boolean).slice(0,100).map(x=>x.slice(0,60));C.nb=n;C.ln=L;
- const j=JSON.stringify({n,L}),k=j+!!O;if(C.lj===k||!dirReal())return;const b=()=>gmF({json:j,at:Date.now()});await fsReq('PATCH',dirP(C.id,'x/noms'),b());if(O)await fsReq('PATCH',ouvP(C.id,'x/noms'),b()).catch(()=>{});C.lj=k}
-const laNoms=d=>{let j={};try{j=JSON.parse(gmU(d).json)||{}}catch(e){}return {n:Math.max(0,+j.n||0),L:Array.isArray(j.L)?j.L.map(x=>String(x).slice(0,60)):[]}};
+ const h=dirMains(C).map(x=>x.at).slice(0,60),j=JSON.stringify({n,L,h}),k=j+!!O;if(C.lj===k||!dirReal())return;const b=()=>gmF({json:j,at:Date.now()});await fsReq('PATCH',dirP(C.id,'x/noms'),b());if(O)await fsReq('PATCH',ouvP(C.id,'x/noms'),b()).catch(()=>{});C.lj=k}
+const laNoms=d=>{let j={};try{j=JSON.parse(gmU(d).json)||{}}catch(e){}return {n:Math.max(0,+j.n||0),h:Array.isArray(j.h)?j.h.map(Number):[],L:Array.isArray(j.L)?j.L.map(x=>String(x).slice(0,60)):[]}};
 async function laTic(C){if(!laDir(C)||C.k||C.lw)return;C.lt=(C.lt||0)+1;const was=laSig(C);C.lw=1;try{
   if(!dirReal()){C.L=[{u:'x2',n:'Sœur Ruth',ca:0},{u:'x3',n:'Frère Marc',ca:1},{u:'x4',n:'Madame Perrin',ca:1}];if(C.h)await laPose(C);else{C.nb=C.L.length+2;C.ln=[C.o.by,'Sœur Ruth',...(laCa()?[]:[dirNom()])]}}
-  else{if(!C.h&&Date.now()-(C.lp||0)>9e4)await laMoi(C).catch(()=>{});if(C.lt%6===(C.h?2:1)||C.lt===2){
-    if(laOrg(C)){const L=await laListe(dirP(C.id));if(dirC!==C)return;C.L=L;if(!C.h&&C.o.pu)C.Lo=await laListe('pub/'+C.c+'/ouv/'+C.id).catch(()=>[])}
-    if(dirC!==C)return;if(C.h)await laPose(C);else{const d=await fsReq('GET',dirP(C.id,'x/noms')).catch(()=>null);if(d){const x=laNoms(d);C.nb=x.n;C.ln=x.L}}}}}
+  else{if(!C.h&&Date.now()-(C.lp||0)>9e4)await laMoi(C).catch(()=>{});const mains=C.h&&JSON.stringify(dirMains(C).map(x=>x.at));if(C.h&&C.lj&&C.lh!==mains){C.lh=mains;await laPose(C)}
+  if(C.lt%6===(C.h?2:1)||C.lt===2||C.m&&C.lt%2){
+    if(laOrg(C)&&(C.h||C.lt%6===1||C.lt===2)){const L=await laListe(dirP(C.id));if(dirC!==C)return;C.L=L;if(!C.h&&C.o.pu)C.Lo=await laListe('pub/'+C.c+'/ouv/'+C.id).catch(()=>[])}
+    if(dirC!==C)return;if(C.h)await laPose(C);else{const d=await fsReq('GET',dirP(C.id,'x/noms')).catch(()=>null);if(d){const x=laNoms(d);C.nb=x.n;C.ln=x.L;C.hl=x.h}}}}}
  catch(e){}finally{C.lw=0}if(dirC===C&&was!==laSig(C))dirRe()}
 /* Ouvrir « Présents » relit tout de suite */
 async function laRelis(C){if(!dirReal()||C.h||!laDir(C))return;const d=await fsReq('GET',dirP(C.id,'x/noms')).catch(()=>null);if(!d||dirC!==C)return;const x=laNoms(d);if(C.k==='ouv'){poO.nb=x.n;poO.N=x.L;poOre()}else{C.nb=x.n;C.ln=x.L;dirRe()}}

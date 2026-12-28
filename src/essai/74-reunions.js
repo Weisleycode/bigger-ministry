@@ -5,11 +5,11 @@
    Une réunion n'est jamais enregistrée ; un cours donné à un groupe peut l'être, et on le lit avant d'entrer. L'application ne dit jamais qui n'est pas venu. Le son passe par le moteur du direct (60). */
 let reuD={L:[],on:null,at:0,busy:0,non:{},fin:null};
 const REUX=15;/* micros ouverts en même temps */
-const reuFrom=d=>{const o=gmU(d);let j={};try{j=JSON.parse(o.json)||{}}catch(e){}const mem=Array.isArray(o.mem)?o.mem:[];return {id:decodeURIComponent(d.name.split('/').pop()),k:'reu',ch:String(o.c||''),uid:o.uid,at:+o.at||0,bt:+o.bt||0,fin:+o.fin||0,mem,par:mem,mm:+o.mm?1:0,pa:Array.isArray(o.pa)?o.pa:[],cu:Array.isArray(o.cu)?o.cu.map(String):[],g:String(o.g||''),ln:+o.ln?1:0,t:String(j.t||'').slice(0,120)||'Une réunion',by:String(j.by||'').slice(0,120),gt:String(j.gt||'').slice(0,80),q:'mot',r:+j.r||+o.en>1?1:0,r0:+j.r?1:0,en:+o.en||0,cr:+j.cr?1:0,e:0}};
+const reuFrom=d=>{const o=gmU(d);let j={};try{j=JSON.parse(o.json)||{}}catch(e){}const mem=Array.isArray(o.mem)?o.mem:[];return {id:decodeURIComponent(d.name.split('/').pop()),k:'reu',ch:String(o.c||''),uid:o.uid,at:+o.at||0,bt:+o.bt||0,fin:+o.fin||0,mem,par:mem,mm:+o.mm?1:0,pa:Array.isArray(o.pa)?o.pa:[],cu:Array.isArray(o.cu)?o.cu.map(String):[],g:String(o.g||''),ln:+o.ln?1:0,t:String(j.t||'').slice(0,120)||'Une réunion',by:String(j.by||'').slice(0,120),gt:String(j.gt||'').slice(0,80),q:'mot',r:+j.r||+o.en>1?1:0,r0:+j.r?1:0,en:+o.en||0,tc:String(o.tc||'').slice(0,80),cr:+j.cr?1:0,e:0}};
 /* Un cours donné à un groupe : même moteur, micros fermés au début, et l'enregistrement si on l'a choisi */
 const reuMot=o=>o.cr?'Le cours':'La réunion';
 /* Prénom et nom : deux Sarah ne sont pas la même personne */
-const reuNom=()=>meFull();
+const reuNom=()=>meFull();/* D'une église à l'autre, on lit le nom entier : « Paul » seul ne dirait pas qui */const reuEnt=()=>dirReal()&&dmOn()?dmMe():meFull();
 const reuVive=o=>dirVif(o)&&Date.now()-o.at<432e5;
 /* On n'annonce que ce qui vient de mon église, ou d'un groupe où je suis */
 let reuVient=o=>o.ch===chCode();
@@ -36,8 +36,8 @@ async function reuEfface(id){const p='reu/'+id;try{for(const k of ['v','w','q'])
 {const f=dirSuit;dirSuit=async function(){return dirC&&dirC.k==='reu'?reuSuit():f.apply(this,arguments)}}
 const reuTouche=C=>{const bt=Date.now();return fsReq('PATCH','reu/'+C.id+'?updateMask.fieldPaths=bt',gmF({bt})).then(()=>{C.o.bt=C.btv=bt}).catch(()=>{})};
 /* Je suis là, sans micro */
-async function reuLa(){const C=dirC;if(!C||C.k!=='reu'||C.fini||!dirReal())return;C.pr=Date.now();await fsReq('PATCH',dirP(C.id,'v/'+dirMoi()),gmF({s:'',n:dirNom(),mi:1,at:Date.now(),ha:C.ha||0})).catch(()=>{C.pr=0})}
-{const f=dirDit;const dit=()=>{const C=dirC,P=C.P;return !P||!P.s||!dirReal()?Promise.resolve():fsReq('PATCH',dirP(C.id,'v/'+dirMoi()),gmF({s:P.s,n:dirNom(),mi:P.mi?1:0,at:Date.now(),ha:C.ha||0}))};dirDit=()=>{const C=dirC;return C&&C.k==='reu'?dit().then(()=>{C.pr=Date.now();if(C.P&&C.sd!==C.P.s){C.sd=C.P.s;return reuTouche(C)}}):f()}}
+async function reuLa(){const C=dirC;if(!C||C.k!=='reu'||C.fini||!dirReal())return;C.pr=Date.now();await fsReq('PATCH',dirP(C.id,'v/'+dirMoi()),gmF({s:'',n:dirNom(),mi:1,at:Date.now(),ha:C.ha||0,le:C.le||0})).catch(()=>{C.pr=0})}
+{const f=dirDit;const dit=()=>{const C=dirC,P=C.P;return !P||!P.s||!dirReal()?Promise.resolve():fsReq('PATCH',dirP(C.id,'v/'+dirMoi()),gmF({s:P.s,n:dirNom(),mi:P.mi?1:0,at:Date.now(),ha:C.ha||0,le:C.le||0}))};dirDit=()=>{const C=dirC;return C&&C.k==='reu'?dit().then(()=>{C.pr=Date.now();if(C.P&&C.sd!==C.P.s){C.sd=C.P.s;return reuTouche(C)}}):f()}}
 {const f=dirMuet;dirMuet=function(garde){const C=dirC;if(!C||C.k!=='reu')return f.apply(this,arguments);const P=C.P;f(1);if(!garde&&P){if(dgR){fcQui(C);dgFin().then(()=>{if(!dirC)dgRange()})}deMixFin();deFinAn();C.sd='';reuLa().then(()=>reuTouche(C))}}}
 {const f=dirQuit;dirQuit=function(){const C=dirC;if(!C||C.k!=='reu')return f.apply(this,arguments);C.fini=1;reuLibre(C);f();if(dirReal())fsReq('DELETE','reu/'+C.id+'/v/'+dirMoi()).catch(()=>{}).then(()=>{if(!C.clos)reuTouche(C)})}}
 const reuSig=()=>{const C=dirC;return C?JSON.stringify([C.o.t,C.o.ln,C.o.mm,C.o.pa,C.o.mem.length,(C.Q||[]).map(q=>[q.k,q.ok,q.x]),C.V.map(x=>[x.u,x.mi,!!x.s,!!+x.ha]),C.M.map(x=>x.u),C.ko>2]):''};

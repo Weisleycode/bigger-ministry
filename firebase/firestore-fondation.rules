@@ -26,6 +26,8 @@ service cloud.firestore {
         && (c == 'SHNO-7341' || approved(c) || isStaff(c));
     }
     // Enregistrer un direct ou une réunion déjà commencés : en = l'heure où cela commence. Jamais tout de suite, chacun a le temps de sortir. 1 = arrêté.
+    // Le titre du moment (« Chapitre 2 »), écrit par la personne qui anime.
+    function tcOk() { return request.resource.data.get('tc', '') is string && request.resource.data.get('tc', '').size() <= 80; }
     function enOk() {
       let n = request.resource.data.get('en', 0);
       return n == resource.data.get('en', 0) || (n is int && (n in [0, 1] || n > request.time.toMillis() + 8000));
@@ -863,7 +865,7 @@ service cloud.firestore {
       // La personne qui anime donne et reprend la parole. Un direct terminé ne se rouvre pas.
       allow update: if isMember(c) && resource.data.fin == 0 && request.resource.data.fin is int && (
           (resource.data.uid == request.auth.uid
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bt', 'fin', 'par', 'ext', 'lib', 'res', 'vn', 'cu', 'en', 'on']) && enOk() && request.resource.data.get('on', []) is list && request.resource.data.get('on', []).size() <= 12 && request.resource.data.get('ext', []).size() <= 12
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bt', 'fin', 'par', 'ext', 'lib', 'res', 'vn', 'cu', 'en', 'on', 'tc']) && enOk() && tcOk() && request.resource.data.get('on', []) is list && request.resource.data.get('on', []).size() <= 12 && request.resource.data.get('ext', []).size() <= 12
             && request.resource.data.get('lib', 0) in [0, 1] && request.resource.data.get('res', 0) in [0, 1]
             && request.resource.data.get('vn', 0) is int && request.resource.data.get('cu', []) is list && request.resource.data.get('cu', []).size() <= 20
             && request.resource.data.bt is int && request.resource.data.par is list && request.resource.data.par.size() <= 12
@@ -907,7 +909,7 @@ service cloud.firestore {
       allow get: if signed() && (u == request.auth.uid || dirTenu(c, id));
       allow list: if dirTenu(c, id);
       allow create, update: if isMember(c) && u == request.auth.uid && okAt() && nom()
-        && request.resource.data.keys().hasOnly(['n', 'd', 'at', 'ca']) && txt('d', 80) && request.resource.data.ca in [0, 1] && dirDoc(c, id).fin == 0;
+        && request.resource.data.keys().hasOnly(['n', 'd', 'at', 'ca', 'le']) && request.resource.data.get('le', 0) is int && txt('d', 80) && request.resource.data.ca in [0, 1] && dirDoc(c, id).fin == 0;
       allow delete: if signed() && (u == request.auth.uid || (isMember(c) && dirDoc(c, id).uid == request.auth.uid));
     }
     match /pub/{c}/dir/{id}/x/{k} {
@@ -1239,7 +1241,7 @@ service cloud.firestore {
         && isMember(request.resource.data.c);
       allow update: if venu() && reuVive(resource.data) && request.auth.uid in resource.data.mem && btOk()
         && (touche().hasOnly(['bt'])
-          || (signed() && resource.data.uid == request.auth.uid && touche().hasOnly(['bt', 'fin', 'mem', 'ln', 'mm', 'pa', 'cu', 'en']) && enOk() && reuTenue()
+          || (signed() && resource.data.uid == request.auth.uid && touche().hasOnly(['bt', 'fin', 'mem', 'ln', 'mm', 'pa', 'cu', 'en', 'tc']) && enOk() && tcOk() && reuTenue()
             && request.resource.data.fin is int && request.resource.data.ln in [0, 1]
             && request.resource.data.mem is list && request.resource.data.mem.size() <= 100 && request.auth.uid in request.resource.data.mem));
       allow delete: if signed() && resource.data.uid == request.auth.uid;
@@ -1249,7 +1251,7 @@ service cloud.firestore {
     match /reu/{id}/v/{u} {
       allow read: if venu() && request.auth.uid in reuDoc(id).mem;
       allow create, update: if venu() && u == request.auth.uid && okAt() && nom()
-        && request.resource.data.keys().hasOnly(['s', 'n', 'mi', 'at', 'ha'])
+        && request.resource.data.keys().hasOnly(['s', 'n', 'mi', 'at', 'ha', 'le']) && request.resource.data.get('le', 0) is int
         && txt('s', 100) && request.resource.data.mi in [0, 1] && request.resource.data.get('ha', 0) is int
         && u in reuDoc(id).mem && reuVive(reuDoc(id))
         && (request.resource.data.s == '' || reuParle(reuDoc(id), u));
@@ -1390,7 +1392,7 @@ service cloud.firestore {
         && (request.resource.data.ok == 0 || (request.resource.data.ok == 1 && ouvPeut(c)));
       allow update: if isMember(c) && resource.data.fin == 0 && request.resource.data.fin is int && (
           // Pendant le culte
-          (resource.data.uid == request.auth.uid && touche().hasOnly(['bt', 'fin', 'res', 's', 'nb', 'pa', 'rm', 'lib', 'r', 'en']) && enOk() && btOk()
+          (resource.data.uid == request.auth.uid && touche().hasOnly(['bt', 'fin', 'res', 's', 'nb', 'pa', 'rm', 'lib', 'r', 'en', 'tc']) && enOk() && tcOk() && btOk()
             && request.resource.data.get('lib', 0) in [0, 1] && request.resource.data.get('r', 0) in [0, 1]
             && request.resource.data.res in [0, 1] && txt('s', 100) && request.resource.data.nb is int
             && request.resource.data.pa is list && request.resource.data.pa.size() <= 12
@@ -1409,7 +1411,7 @@ service cloud.firestore {
       allow get: if venu() && (u == request.auth.uid || ouvDoc(c, id).uid == request.auth.uid);
       allow list: if signed() && (ouvDoc(c, id).uid == request.auth.uid || (isMember(c) && crsPub(c)));
       allow create, update: if venu() && u == request.auth.uid && okAt() && nom()
-        && request.resource.data.keys().hasOnly(['n', 'd', 'at', 'm', 'c', 'ca']) && request.resource.data.get('d', '') is string && request.resource.data.get('d', '').size() <= 80 && request.resource.data.m in [0, 1] && request.resource.data.get('ca', 0) in [0, 1]
+        && request.resource.data.keys().hasOnly(['n', 'd', 'at', 'm', 'c', 'ca', 'ha', 'le']) && request.resource.data.get('ha', 0) is int && request.resource.data.get('le', 0) is int && request.resource.data.get('d', '') is string && request.resource.data.get('d', '').size() <= 80 && request.resource.data.m in [0, 1] && request.resource.data.get('ca', 0) in [0, 1]
         && (ouvDoc(c, id).get('re', []).size() == 0 || (request.resource.data.c in ouvDoc(c, id).re && isMember(request.resource.data.c)))
         && ouvEntre(ouvDoc(c, id), resource != null);
       allow delete: if venu() && (u == request.auth.uid || ouvDoc(c, id).uid == request.auth.uid);

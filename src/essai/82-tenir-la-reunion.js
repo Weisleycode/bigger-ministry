@@ -8,7 +8,7 @@ const reuDroit=(o,u)=>o.k==='reu'?!o.mm||u===o.uid||(o.pa||[]).includes(u):o.par
 const reuAnime=()=>dirC&&dirC.o.by||'La personne qui anime';
 const reuEtat=x=>{const C=dirC,o=C&&C.o;if(!o)return '';const m=x.mi||!reuDroit(o,x.u)?'micro fermé':'micro ouvert';return +x.ha?'lève la main':x.u===o.uid?'anime, '+m:o.mm&&(o.pa||[]).includes(x.u)?'a la parole, '+m:m};
 const reuGeste=x=>{const o=dirC.o;return o.mm&&(o.pa||[]).includes(x.u)?`<button class="dslk" data-a="reuRend" data-u="${esc(x.u)}" aria-label="Reprendre la parole à ${esc(x.n)}">Reprendre la parole</button>`:!x.mi&&reuDroit(o,x.u)?`<button class="dslk" data-a="reuCoupe" data-u="${esc(x.u)}" aria-label="Fermer le micro de ${esc(x.n)}">Fermer son micro</button>`:o.mm&&!+x.ha?`<button class="dslk" data-a="reuDonne" data-u="${esc(x.u)}" aria-label="Donner la parole à ${esc(x.n)}">Donner la parole</button>`:''};
-const reuDit=C=>reuDroit(C.o,dirMoi())?C.ha?'Votre main est levée. Vous pouvez aussi ouvrir votre micro.':'Votre micro est fermé. Ouvrez-le pour parler.':C.ha?'Votre main est levée. Votre micro s’ouvrira quand on vous donnera la parole.':'Les micros sont fermés. Levez la main pour parler, ou écrivez dans les échanges.';
+const reuDit=C=>reuDroit(C.o,dirMoi())?C.ha?'Votre main est levée. Vous pouvez aussi ouvrir votre micro.':'Votre micro est fermé. Ouvrez-le pour parler.':C.ha?raMain(C):'Les micros sont fermés. Levez la main pour parler, ou écrivez dans les échanges.';
 const reuBmain=C=>dirB('reuMain',DIRI.main,C.ha?'Baisser la main':'Lever la main',C.ha?'or':'');
 A.reuTous=()=>{if(dirC)dirC.tt=1;reRe()};
 
