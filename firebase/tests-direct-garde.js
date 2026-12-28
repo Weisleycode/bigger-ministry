@@ -37,6 +37,9 @@ srv.listen(0,async()=>{const U=`http://localhost:${srv.address().port}/essai/`,b
  try{await base();const [p,a]=await Promise.all([open(P,1440,900),open(A)]);p.on('dialog',d=>d.accept());
   await D(p,'A.dir();1');t('garder ma voix est proposé, déjà choisi pour un ministre',await p.locator('[data-a=deR][aria-checked=true]').count()===1);await p.check('[name=dir_e][value="0"]');await p.fill('#dir_t','La paix qui garde');await shot(p,'1-ouvrir');await go(p,'[data-a=dirOuvre]');t('Paul est en direct',await W(async()=>/Vous êtes en direct/.test(await main(p))));t("l'écran dit que sa voix est gardée",/Ce direct est enregistré/.test(await main(p))&&!/Rien n’est enregistré/.test(await main(p)));await shot(p,'2-en-direct');
   await at(9000);let m=(await gar(p))[0];t('déjà sur l’appareil pendant le direct',m&&m.z>5000&&!m.fin&&m.n>=1,m);
+  /* Un appel téléphonique prend le micro, puis le rend */
+  await D(p,"(()=>{const k=dirC.P.st.getAudioTracks()[0];Object.defineProperty(k,'muted',{get:()=>true,configurable:true});k.dispatchEvent(new Event('mute'));return 1})()");await at(3300);t('pendant un appel, l’écran dit que rien n’est capté',/le micro sert ailleurs/.test(await main(p)));
+  await D(p,"(()=>{const k=dirC.P.st.getAudioTracks()[0];delete k.muted;k.dispatchEvent(new Event('unmute'));return 1})()");await at(200);t('au retour, il dit combien de temps a manqué',/pris ailleurs pendant \d+ secondes/.test(await p.evaluate(()=>document.body.innerText)));
   /* La page se ferme d'un coup */
   await p.ouvre();t('après une page fermée, le passage est retrouvé',await W(async()=>{m=(await gar(p))[0];return m&&m.fin&&m.s>=4},12000),m);await D(p,'A.dir();1');await at(500);t('il est montré, et le direct attend',await p.locator('#dgc .dgp').count()===1&&await p.locator('[data-a=dirReprend]').count()===1,await main(p));await shot(p,'3-retrouve');
   /* Une panne d'Internet pendant l'envoi : rien n'est perdu */

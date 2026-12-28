@@ -8,7 +8,7 @@ const ppIn=()=>!!(ME&&ME.real);
 /* La copie d'essai lit l'espace réel, mais range ses changements à part :
    rien de ce qu'on essaie ici ne modifie l'application en service. */
 {const f=stateKey;stateKey=function(){const k=f();return /\/states\/reel$/.test(k)?k+'-essai':k}}
-async function ppState(){const u='users/'+authGet().uid+'/states/';let d=null;try{d=fsRead(await fsReq('GET',u+'reel-essai'))}catch(e){if(e.code&&e.code!==404)throw e}return d&&d.json?d:fsRead(await fsReq('GET',u+'reel'))}
+async function ppState(){const u='users/'+authGet().uid+'/states/';let d=null;try{d=fsRead(await daClair(await fsReq('GET',u+'reel-essai')))}catch(e){if(e.code&&e.code!==404)throw e}return d&&d.json?d:fsRead(await fsReq('GET',u+'reel'))}
 /* Connecté(e), mais encore devant les exemples : ouvrir le vrai espace */
 let ppBusy=0;
 async function ppOpen(quiet){if(ppIn()||ppBusy||!CLOUD_OK||!signedIn())return false;ppBusy=1;

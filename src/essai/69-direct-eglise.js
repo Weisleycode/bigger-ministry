@@ -26,7 +26,8 @@ function deVoix(){const M=deM,C=dirC;if(!M||!M.c||!C)return;for(const u in M.v){
 
 /* ---------- L'onde à l'écran ---------- */
 const DEN=25,deOnde=()=>`<div class="deo" aria-hidden="true">${'<i></i>'.repeat(DEN)}</div>`;
-const deMot=()=>{const P=dirC&&dirC.P;if(!P)return '';if(P.mi)return 'Micro coupé : rien ne part.';if(!dirReal())return 'Un exemple : l’onde suivra votre voix.';if(!deAn)return P.e==='ok'?'Votre voix part vers le direct.':'';const cap=Date.now()-deCap<7000,env=P.e==='ok'&&Date.now()-deEnv<6000;
+const dePris=P=>{try{return !!P.st.getAudioTracks()[0].muted}catch(e){return false}};
+const deMot=()=>{const P=dirC&&dirC.P;if(!P)return '';if(P.mi)return 'Micro coupé : rien ne part.';if(dirReal()&&dePris(P))return 'On ne capte rien : le micro sert ailleurs, pour un appel peut-être.';if(!dirReal())return 'Un exemple : l’onde suivra votre voix.';if(!deAn)return P.e==='ok'?'Votre voix part vers le direct.':'';const cap=Date.now()-deCap<7000,env=P.e==='ok'&&Date.now()-deEnv<6000;
  return cap?env?'Votre micro vous capte et votre voix part bien.':'Votre micro vous capte. La liaison se fait…':deAn.t0&&Date.now()-deAn.t0<4000?'Parlez : l’onde doit bouger.':'On ne capte rien. Parlez, ou rapprochez le micro.'};
 let deTk=0;
 function deTic(){const C=dirC,P=C&&C.P,T9=ui.modal&&ui.modal.type==='deMic'?ui.modal:null;if(!P&&!T9){if(deAn)deFinAn();return}
