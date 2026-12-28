@@ -17,7 +17,7 @@ function tkDue(){const now=Date.now();return (S.actions||[]).filter(a=>!a.done&&
 let tkSeen={};
 setInterval(()=>{try{if(document.visibilityState!=='visible')return;const L=tkDue().filter(a=>!tkSeen[a.id+a.d+a.h+a.rem.filter(m=>Date.now()>=tkAt(a,m)).length]);if(!L.length)return;L.forEach(a=>{tkSeen[a.id+a.d+a.h+a.rem.filter(m=>Date.now()>=tkAt(a,m)).length]=1});toast('Rappel : '+L[0].title+(L[0].h?', '+hm(L[0].h):''));const e=document.activeElement;if(ui.tab==='jour'&&!ui.view&&!ui.modal&&!(e&&/INPUT|TEXTAREA/.test(e.tagName)))render()}catch(e){}},20000);
 /* ---------- L'écran qui coulisse ---------- */
-const tkM=(x,o)=>{ui.modal={type:'tk',mo:(o.d||T()).slice(0,8)+'01',...o};modal()};
+function tkM(x,o){ui.modal={type:'tk',mo:(o.d||T()).slice(0,8)+'01',...o};modal()}
 A.tkOpen=el=>{const a=(S.actions||[]).find(x=>x.id===el.dataset.id);if(!a)return;if((a.rem||[]).length){a.vu=Date.now();save()}tkM(a,{id:a.id,t:a.title,d:a.d&&a.d>=T()?a.d:T(),d0:a.d||T(),h:a.h||'',rem:[...(a.rem||[])],who:[...(a.who||[])],prio:a.prio||'Normal',done:a.done})};
 A.tkNew=el=>tkM(0,{id:'',t:'',d:el.dataset.k||T(),d0:'',h:'',rem:[],who:[],prio:'Normal'});
 /* Redessiner sans perdre ce qui est écrit ni l'endroit où l'on est */

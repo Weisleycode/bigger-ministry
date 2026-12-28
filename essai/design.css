@@ -1760,3 +1760,5 @@ html[data-ds] .ouvav{font-weight:600}html[data-ds] .suig{display:grid;gap:14px}h
 html[data-ds] a.n2btn,html[data-ds] a.csln{text-decoration:none}
 html[data-ds] .reup .prg>div:first-child{display:grid;gap:14px;align-content:start}html[data-ds] .reup .dirf label:not(:first-of-type){margin-top:12px}html[data-ds] .reup .dirq label{margin-top:0!important}
 html[data-ds] .ouvn summary{list-style:none;justify-content:space-between}html[data-ds] .ouvn summary::after{content:'↓';color:var(--mute)}html[data-ds] .ouvn[open] summary::after{content:'↑'}
+/* Mon ministère ou ma vie */
+html[data-ds] .miw{margin:4px 0 14px}html[data-ds] .miw>b{display:block;font-size:16px;margin-bottom:8px}html[data-ds] .miw .prs{margin:8px 0 0}html[data-ds] .minw{margin:0 0 14px}html[data-ds] .mibx .csf{display:flex;flex-wrap:wrap;gap:0 22px}
