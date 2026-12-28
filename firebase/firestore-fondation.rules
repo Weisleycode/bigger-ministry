@@ -1427,7 +1427,7 @@ service cloud.firestore {
     match /pub/{c}/sui/{k} {
       allow list: if isMember(c) && crsPub(c);
       allow create, update: if signed() && adr(k) && okAt() && request.resource.data.keys().hasOnly(['c', 'at'])
-        && request.resource.data.c in get(/databases/$(db)/documents/pub/$(c)/acl/res).data.u && isMember(request.resource.data.c);
+        && request.resource.data.c != c && request.resource.data.c in get(/databases/$(db)/documents/pub/$(c)/acl/res).data.u && isMember(request.resource.data.c);
       allow delete: if signed();
     }
 
