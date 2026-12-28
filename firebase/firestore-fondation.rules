@@ -991,6 +991,30 @@ service cloud.firestore {
         && request.resource.data.fin is int && request.resource.data.fin < request.time.toMillis() + 15552000000;
       allow delete: if signed() && resource.data.uid == request.auth.uid;
     }
+    // L'argent d'un service (28 déc. 2026) : pub/{c}/dbud/{z}_{service}__{personne}. Il ne passe plus par le fil que tous les membres reçoivent.
+    // z = dem : les demandes et les entrées, écrites par le responsable du service (ou la direction).
+    // z = acc : le montant de l'année, les accords et les totaux, écrits par la trésorerie ou la direction, jamais par le service.
+    // Lu par le responsable de CE service, la trésorerie et la direction. Ni l'équipier, ni l'adjoint, ni un autre service, ni l'administrateur.
+    // Direction = le ministre principal ; tant que l'église n'en a inscrit aucun, la personne qui a créé l'espace.
+    function dbTop(c) {
+      return placeAct(c, 'finances') || placeAct(c, 'tresorier') || crsPub(c);
+    }
+    function dbResp(c, k) {
+      let p = placeOf(c, k, request.auth.uid);
+      return p.st == 'active' && p.l == 'resp';
+    }
+    match /pub/{c}/dbud/{id} {
+      allow read: if isMember(c) && (resource.data.uid == request.auth.uid || dbResp(c, resource.data.k) || dbTop(c));
+      allow create, update: if isMember(c) && okAt()
+        && request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'k', 'z'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.k is string && request.resource.data.k.size() < 60
+        && request.resource.data.z in ['dem', 'acc']
+        && id == request.resource.data.z + '_' + request.resource.data.k + '__' + request.auth.uid
+        && txt('json', 60000)
+        && ((request.resource.data.z == 'dem' && dbResp(c, request.resource.data.k)) || dbTop(c));
+      allow delete: if signed() && resource.data.uid == request.auth.uid;
+    }
     // « Mon équipe seulement » : une annonce que seule l'équipe du service reçoit (le ministre principal peut l'ouvrir, il n'est pas averti).
     match /pub/{c}/anneq/{id} {
       allow read: if isMember(c) && (resource.data.uid == request.auth.uid || placeAct(c, resource.data.k) || mpC(c));

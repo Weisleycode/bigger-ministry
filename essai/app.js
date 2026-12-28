@@ -2546,7 +2546,7 @@ A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le mot
 
 // ===== Mise à jour automatique : la page compare sa version à celle du site (version.json), toutes les 20 s et à chaque retour. =====
 // Le numéro vient de essai/sw.js ; outils/assembler.js le recopie ici et dans essai/version.json. Ne pas le changer à la main.
-const APPV='v178';
+const APPV='v179';
 /* Jamais pendant un vocal, ni si quelque chose est commencé dans un champ : la barre propose alors la mise à jour */
 function updPris(){try{if(voR)return true}catch(e){}return [...document.querySelectorAll('main textarea,main input:not([type]),main input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)}
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto;font-size:16px';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}
@@ -2971,7 +2971,7 @@ async function accVide(c,u){const p='pub/'+c,o='org/'+encodeURIComponent(c),del=
  let C=[];try{const j=await fsReq('GET',p+'/dmi/'+u+'/c?pageSize=300');C=((j&&j.documents)||[]).map(d=>d.name.split('/').pop())}catch(e){}
  for(const cid of C){await siens(p+'/dm/'+cid,'m');const v=cid.split('_').find(x=>x!==u);if(v)await fsReq('PATCH',p+'/dmi/'+v+'/c/'+cid,fsJson(JSON.stringify({name:'Compte supprimé',uid:u,last:'',from:u,fini:1}))).catch(()=>{});await del(p+'/dmi/'+u+'/c/'+cid)}
  try{for(const g of gmIds())await siens(gmBase(g.id),'m')}catch(e){}
- for(const k of ['occ','cul','culi','anneq','annmin','annmr'])await siens(p,k);
+ for(const k of ['occ','cul','culi','anneq','dbud','annmin','annmr'])await siens(p,k);
  for(const m of (S.memList||[]))if(m.uid!==u)await siens(p+'/dem/'+m.uid,'m');
  /* Son appel, puis ses places : on ne garde que la date de départ, sans son nom */
  await del(o+'/call/'+u);for(const x of Object.values(S.places||{}).filter(x=>x.u===u&&x.st==='active'))await fsReq('PATCH',o+'/place/'+encodeURIComponent(x.k+'__'+u),fsDoc({k:x.k,u,l:x.l,st:'ended',motif:'depart',why:'La personne a supprimé son compte.',src:x.src||'demande',n:'',by:u,at:Date.now()})).catch(()=>{})}
@@ -3619,8 +3619,8 @@ function teamOf(k){const L=[];const seen=new Set();const push=o=>{const key=o.ui
  const o={resp:0,adj:1,equipe:2};return L.sort((a,b)=>(o[a.l]-o[b.l])||a.n.localeCompare(b.n))}
 /* Partage : chacun publie ses services (svc), les responsables publient le département (dpt), chacun ses coches (dpx) */
 function svcShare(){if(!(ME&&ME.real)||!shareOn()||!realMember())return;const d=mySvc().filter(x=>DEPTS[x.k]&&x.l);const o={n:meFull(),d,tr:isTres()||((S.account||{}).roles||[]).includes('srv_finances')?1:0,ps:ui.role==='pasteur'||((ME&&ME.roles)||[]).includes('pasteur')?1:0};const js=JSON.stringify(o);const key='bm-svc-'+myUid();if(localStorage.getItem(key)===js)return;feedPut('svc','svc_'+myUid(),o).then(()=>{if(!cloud.shareErr)try{localStorage.setItem(key,js)}catch(e){}})}
-function dptShare(){if(!(ME&&ME.real)||!shareOn())return;Object.keys(S.dpt||{}).forEach(k=>{const D=dptS(k);if(!dHas(D))return;if(dCanEdit(k)){const o={k,team:D.team,prods:D.prods,goals:D.goals,plan:D.plan,exp:D.exp,inc:D.inc,lead:D.lead};const js=JSON.stringify(o);const key='bm-dpt-'+k+'-'+myUid();if(localStorage.getItem(key)!==js)feedPut('dpt','dpt_'+k+'_'+myUid(),o).then(()=>{if(!cloud.shareErr)try{localStorage.setItem(key,js)}catch(e){}})}
- const mt={};Object.entries(D.ticks).forEach(([id,t])=>{if(t.u===myUid())mt[id]=t});const md={};Object.entries(D.dec).forEach(([id,t])=>{if(t.u===myUid())md[id]=t});const al=D.alloc&&D.alloc.u===myUid()?D.alloc:null,led=D.led&&D.led.u===myUid()?D.led:undefined;if(!Object.keys(mt).length&&!Object.keys(md).length&&!al&&!led)return;const o2={k,ticks:mt,dec:md,alloc:al,led};const js2=JSON.stringify(o2);const k2='bm-dpx-'+k+'-'+myUid();if(localStorage.getItem(k2)!==js2)feedPut('dpx','dpx_'+k+'_'+myUid(),o2).then(()=>{if(!cloud.shareErr)try{localStorage.setItem(k2,js2)}catch(e){}})})}
+function dptShare(){if(!(ME&&ME.real)||!shareOn())return;Object.keys(S.dpt||{}).forEach(k=>{const D=dptS(k);if(!dHas(D))return;if(dCanEdit(k)){const o={k,team:D.team,prods:D.prods,goals:D.goals,plan:D.plan,exp:D.exp,inc:D.inc,lead:D.lead};dbSans(o);const js=JSON.stringify(o);const key='bm-dpt-'+k+'-'+myUid();if(localStorage.getItem(key)!==js)feedPut('dpt','dpt_'+k+'_'+myUid(),o).then(()=>{if(!cloud.shareErr)try{localStorage.setItem(key,js)}catch(e){}})}
+ const mt={};Object.entries(D.ticks).forEach(([id,t])=>{if(t.u===myUid())mt[id]=t});const md={};Object.entries(D.dec).forEach(([id,t])=>{if(t.u===myUid())md[id]=t});const al=D.alloc&&D.alloc.u===myUid()?D.alloc:null,led=D.led&&D.led.u===myUid()?D.led:undefined;const o2=dbSans({k,ticks:mt,dec:md,alloc:al,led});if(!Object.keys(mt).length&&!Object.keys(o2.dec||{}).length&&!o2.alloc&&!o2.led&&!localStorage.getItem('bm-dpx-'+k+'-'+myUid()))return;const js2=JSON.stringify(o2);const k2='bm-dpx-'+k+'-'+myUid();if(localStorage.getItem(k2)!==js2)feedPut('dpx','dpx_'+k+'_'+myUid(),o2).then(()=>{if(!cloud.shareErr)try{localStorage.setItem(k2,js2)}catch(e){}})})}
 function mergeById(a,b){const m={};(a||[]).forEach(x=>{if(x&&x.id)m[x.id]=x});(b||[]).forEach(x=>{if(!x||!x.id)return;const o=m[x.id];if(!o||(+x.u||0)>(+o.u||0))m[x.id]=x});return Object.values(m)}
 function svcApply(L){const dir=L.filter(x=>x.kind==='svc').map(x=>({uid:x.uid,n:(x.o||{}).n||'',d:(x.o||{}).d||[],tr:(x.o||{}).tr,ps:(x.o||{}).ps}));S.svcDir=dir;
  const trusted=u=>{const p=dir.find(x=>x.uid===u);return !!(p&&(p.tr||p.ps))};
@@ -9614,6 +9614,41 @@ function msDemo(k){if(!n2Demo()||(S.msDx||(S.msDx={}))[k])return;S.msDx[k]=1;con
  if(!dLive(D.prods).length)D.prods.push({id:'mx'+k,t:'Avant le culte',type:'srv',d,h:'10:00',lieu:'',u:1,ub:'',tasks:[['Préparer le matériel',''],['Accueillir une nouvelle personne dans l’équipe',''],['Ranger après le culte','']].map(([t,who],i)=>({id:'mx'+k+i,t,who,u:1}))});
  S.annonces=S.annonces||[];if(!S.annonces.some(a=>a.aud===au))S.annonces.push({id:'mxa'+k,day:'',text:'La salle ouvre à 7 h 45 ce dimanche.',from:addD(T(),-2),status:'publiée',by:b,byRole:'',aud:au},{id:'mxd'+k,day:'',text:'Nous arrivons tous à 8 h, pour prier ensemble avant de servir.',from:addD(T(),-1),status:'publiée',by:b,byRole:'',aud:au,dec:1});
  pollSeed();if(!S.polls.some(p=>p.aud===au))S.polls.push({id:'mxp'+k,q:'Quel soir pour notre prochaine rencontre ?',opts:['Mardi','Jeudi','Samedi matin'],votes:[2,3,1],my:null,aud:au,anon:true,until:addD(T(),6),by:b,at:addD(T(),-1)});save()}
+/* ---------- L'argent d'un service, tenu par le serveur (28 déc. 2026) ----------
+   Le montant de l'année, les demandes, les accords : ils passaient par le fil que reçoivent tous les membres, et seul l'écran les cachait.
+   Ils passent par pub/{c}/dbud/{z}_{service}__{personne} : lu par le responsable de CE service, la trésorerie et le ministre principal.
+   dem = demandes et entrées, écrites par le service ; acc = montant, accords et totaux, écrits par la trésorerie ou la direction.
+   Tant que le serveur ne connaît pas cette place (règles pas encore publiées), rien ne change : l'ancien chemin sert encore. */
+var dbCle='',dbVu=0,dbWarn=0;
+const dbK=()=>'bm-dbok-'+chCode();
+function dbOk(){try{return ppIn()&&localStorage.getItem(dbK())==='1'}catch(e){return false}}
+/* La fiche du fil commun, sans rien qui parle d'argent */
+function dbSans(o){if(!dbOk())return o;delete o.exp;delete o.inc;delete o.alloc;delete o.dec;delete o.led;if(o.plan)o.plan=o.plan.map(p=>{if(!p||!('b' in p))return p;const {b,...r}=p;return r});return o}
+const dbTete=()=>eqMp()||gP()||plA(myUid(),'finances')||plA(myUid(),'tresorier')?1:0;
+const dbMoi=k=>{const p=plA(myUid(),k);return !!(p&&p.l==='resp')};
+/* Le serveur connaît-il cette place ? Une lecture suffit, et la réponse est gardée */
+async function dbLire(){const c=chCode(),out=[],T=dbTete(),K=T?[null]:Object.values(S.places||{}).filter(p=>p.u===myUid()&&p.st==='active'&&p.l==='resp').map(p=>p.k);let bon=0;
+ for(const k of K)try{const j=k?await fsReq('POST','pub/'+c+':runQuery',{structuredQuery:{from:[{collectionId:'dbud'}],where:{fieldFilter:{field:{fieldPath:'k'},op:'EQUAL',value:{stringValue:k}}},limit:100}}):await fsReq('GET','pub/'+c+'/dbud?pageSize=300');bon=1;
+  (k?(Array.isArray(j)?j:[]).filter(x=>x.document).map(x=>x.document):(j&&j.documents)||[]).forEach(d=>{const f=d.fields||{};try{out.push({id:decodeURIComponent(d.name.split('/').pop()),kind:'dbud',uid:f.uid.stringValue,z:f.z.stringValue,k:f.k.stringValue,at:+f.at.integerValue,o:JSON.parse(f.json.stringValue)})}catch(e){}})}catch(e){}
+ /* Un adjoint ou un équipier ne lit pas ce budget : il demande seulement si la place existe, pour ne plus rien laisser dans le fil */
+ if(!K.length&&!dbOk())try{await gmQ('pub/'+c,'dbud','uid','EQUAL',myUid());bon=1}catch(e){}
+ if(bon&&!dbOk()){try{localStorage.setItem(dbK(),'1')}catch(e){}setTimeout(()=>{try{dptShare()}catch(e){}},0)}return out}
+{const f=feedList;feedList=async function(){const L=await f();if(!ppIn()||!placeOn())return L;let X=[];try{X=await dbLire()}catch(e){}return L.concat(X)}}
+/* Ce qui arrive : le serveur a déjà vérifié qui l'a écrit */
+{const f=svcApply;svcApply=function(L){f(L);(L||[]).filter(x=>x.kind==='dbud'&&DEPTS[x.k]).forEach(x=>{const o=x.o||{},D=dptS(x.k);
+  if(x.z==='dem'){D.exp=mergeById(D.exp,o.exp);D.inc=mergeById(D.inc,o.inc);D.pb=D.pb||{};Object.entries(o.pb||{}).forEach(([i,v])=>{const c=D.pb[i];if(!c||(+v.u||0)>=(+c.u||0))D.pb[i]=v})}
+  else{Object.entries(o.dec||{}).forEach(([i,v])=>{const c=D.dec[i];if(!c||(+v.at||0)>(+c.at||0))D.dec[i]=v});if(o.alloc&&(!D.alloc||(+o.alloc.at||0)>(+D.alloc.at||0)))D.alloc=o.alloc;if(o.led&&(!D.led||(+o.led.at||0)>(+D.led.at||0)))D.led=o.led}});
+ if(dbOk())Object.keys(S.dpt||{}).forEach(k=>{const D=dptS(k);if(D.pb)D.plan.forEach(p=>{const v=D.pb[p.id];if(v&&!('b' in p))p.b=v.b});
+  /* Sur le téléphone d'un équipier ou d'un adjoint, ce que l'ancien fil avait déposé s'en va */
+  if(placeOn()&&!dbTete()&&!dbMoi(k)&&plA(myUid(),k)){D.exp=[];D.inc=[];D.dec={};delete D.alloc;delete D.led;delete D.pb;D.plan.forEach(p=>{delete p.b})}})}}
+/* Ce qui part */
+async function dbPut(z,k,o){const js=JSON.stringify(o),key='bm-dbud-'+z+'-'+k+'-'+myUid();if(localStorage.getItem(key)===js)return;
+ try{await feedJoin();await fsReq('PATCH','pub/'+chCode()+'/dbud/'+encodeURIComponent(z+'_'+k+'__'+myUid()),gmF({json:js,at:Date.now(),uid:myUid(),k,z}));localStorage.setItem(key,js)}
+ catch(e){cloud.shareErr=e.message;if(dmDenied(e)&&Date.now()-dbWarn>60000){dbWarn=Date.now();toast('Gardé sur votre appareil : votre place n’est pas encore inscrite pour ce budget.')}}}
+{const f=dptShare;dptShare=function(){const r=f.apply(this,arguments);if(!dbOk()||!shareOn()||!realMember()||!placeOn())return r;const me=myUid(),T=dbTete();
+ Object.keys(S.dpt||{}).filter(k=>DEPTS[k]).forEach(k=>{const D=dptS(k),a=dbMoi(k)||T;if(!a)return;
+  const pb={};D.plan.forEach(p=>{if(p&&p.id&&+p.b)pb[p.id]={b:+p.b,u:+p.u||0}});if(D.exp.length||D.inc.length||Object.keys(pb).length)dbPut('dem',k,{exp:D.exp,inc:D.inc,pb});
+  if(T){const dec={};Object.entries(D.dec).forEach(([i,v])=>{if(v.u===me)dec[i]=v});const al=D.alloc&&D.alloc.u===me?D.alloc:null,led=D.led&&D.led.u===me?D.led:null;if(Object.keys(dec).length||al||led)dbPut('acc',k,{dec,alloc:al,led})}});return r}}
 /* Fin de l'application : premier affichage, puis fermeture du bloc ouvert dans 01-socle.js. Toujours en dernier. */
 setTimeout(()=>{try{render()}catch(e){}},0);
 }

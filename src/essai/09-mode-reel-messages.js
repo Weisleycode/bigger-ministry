@@ -100,7 +100,7 @@ async function accVide(c,u){const p='pub/'+c,o='org/'+encodeURIComponent(c),del=
  let C=[];try{const j=await fsReq('GET',p+'/dmi/'+u+'/c?pageSize=300');C=((j&&j.documents)||[]).map(d=>d.name.split('/').pop())}catch(e){}
  for(const cid of C){await siens(p+'/dm/'+cid,'m');const v=cid.split('_').find(x=>x!==u);if(v)await fsReq('PATCH',p+'/dmi/'+v+'/c/'+cid,fsJson(JSON.stringify({name:'Compte supprimé',uid:u,last:'',from:u,fini:1}))).catch(()=>{});await del(p+'/dmi/'+u+'/c/'+cid)}
  try{for(const g of gmIds())await siens(gmBase(g.id),'m')}catch(e){}
- for(const k of ['occ','cul','culi','anneq','annmin','annmr'])await siens(p,k);
+ for(const k of ['occ','cul','culi','anneq','dbud','annmin','annmr'])await siens(p,k);
  for(const m of (S.memList||[]))if(m.uid!==u)await siens(p+'/dem/'+m.uid,'m');
  /* Son appel, puis ses places : on ne garde que la date de départ, sans son nom */
  await del(o+'/call/'+u);for(const x of Object.values(S.places||{}).filter(x=>x.u===u&&x.st==='active'))await fsReq('PATCH',o+'/place/'+encodeURIComponent(x.k+'__'+u),fsDoc({k:x.k,u,l:x.l,st:'ended',motif:'depart',why:'La personne a supprimé son compte.',src:x.src||'demande',n:'',by:u,at:Date.now()})).catch(()=>{})}
