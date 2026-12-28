@@ -32,6 +32,10 @@ jobs:
         run: node outils/essai-ministere.js
       - name: Notes et révélations fermées à clé
         run: node outils/essai-notes-a-cle.js
+      - name: Mon parcours, le même pour chacun
+        run: node outils/essai-parcours.js
+      - name: L'espace d'un service, selon la place
+        run: node outils/essai-service.js
       - name: Chaque fenêtre a une sortie visible
         run: node outils/essai-sortie.js 12
       - name: Le culte de Noël, place par place

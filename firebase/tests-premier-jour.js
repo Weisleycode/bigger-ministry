@@ -27,7 +27,7 @@ srv.listen(0,async()=>{const U=`http://localhost:${srv.address().port}/essai/`,b
   t('les réglages sont lisibles',!/undefined|NaN/.test(await D(m,"(()=>{A.settings&&A.settings({dataset:{}});const x=document.body.innerText;ui.modal=null;ui.view=null;modal();render();return x})()")));
   /* Trouver sans chercher : la direction et ses propres dons, avec un compte qui a plusieurs casquettes */
   t("« Gérer l'église » est dans Mes espaces",await D(m,"dsEspaces().some(x=>x.id==='gere')"));await D(m,'A.gere();1');t('la page s’ouvre sur les quatre parties',/quatre parties/.test(await m.innerText('#top')));
-  await D(m,"A.dsEsp({dataset:{esp:'vie',k:'moi',r:dsEspaces().find(x=>x.id==='vie').r}});1");t('Mes dons est dans Mon parcours du ministre principal',await m.locator('#main [data-a=mesDons]').count()===1);await go(m,'#main [data-a=mesDons]');await go(m,'[data-a=mdnNew]');await m.fill('#mdn_a','50');await go(m,'[data-a=mdnOk]');
+  await D(m,"A.dsEsp({dataset:{esp:'vie',k:'moi',r:dsEspaces().find(x=>x.id==='vie').r}});1");await go(m,'#main [data-a=mpT][data-k=eglise]');t('Mes dons est dans Mon parcours du ministre principal',await m.locator('#main [data-a=mesDons]').count()===1);await go(m,'#main [data-a=mesDons]');await go(m,'[data-a=mdnNew]');await m.fill('#mdn_a','50');await go(m,'[data-a=mdnOk]');
   t('un don noté reste à la personne',await D(m,"S.myGifts.length===1&&S.myGifts[0].amount===50&&!S.fin.entries.length")&&/50/.test(await m.innerText('.bdn')));await D(m,"A.mdnDel({dataset:{k:S.myGifts[0].id}});ui.view=null;ui.tab='jour';render();1");
   /* Chacun ne gère que ce qui lui est confié : la personne qui a ouvert l'espace peut garder seulement ses services */
   await D(m,"ui.view={type:'hats'};render();1");await go(m,'#chCharge [data-k=svc]');
