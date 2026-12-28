@@ -231,7 +231,7 @@ A.cpPoOk=()=>{const c=pageCfg();const id=ui.modal.id;const t=val('po_t').trim();
 A.cpPoRm=()=>{const c=pageCfg();c.posts=c.posts.filter(x=>x.id!==ui.modal.id);jlog('Église','Publication retirée');ui.modal=null;cpDone('Publication retirée')};
 
 // ===== v41 : niveau intermédiaire « pôle » =====
-const POLEM={'Notes confidentielles':'—','Finances générales':'Les budgets des départements du pôle','Réglages de l’église et abonnement':'—','Fiches et carnet du berger':'Les membres des départements du pôle'};
+const POLEM={'Notes confidentielles':'—','Trésorerie de l’église':'Les budgets des départements du pôle','Réglages de l’église et abonnement':'—','Fiches et carnet du berger':'Les membres des départements du pôle'};
 function polesSeed(){const A0=S.admins||(adminSeed(),S.admins);if(!A0.poles)A0.poles=[{id:'pl1',name:'Pôle Louange et Médias',depts:['chant','media','comm'],who:[]},{id:'pl2',name:'Pôle Accueil et Service',depts:['accueil','logistique','restauration','entretien'],who:[]},{id:'pl3',name:'Pôle Enfance et Famille',depts:['ecodim','jeunesse'],who:[]}];return A0.poles}
 A.poleNew=()=>{ui.modal={type:'poleNew'};modal()};
 A.poleNewOk=()=>{const n=val('pl_n').trim();if(!n){toast('Nommez le pôle');return}const D=[...document.querySelectorAll('#modal input[data-pd]:checked')].map(x=>x.dataset.pd);polesSeed().push({id:'pl'+uid(),name:n,depts:D,who:[]});S.adminLog.unshift({d:T(),t:'Pôle créé : '+n+' par '+meFull()});jlog('Droits','Pôle créé : '+n);ui.modal=null;save();render();toast('Pôle créé')};
@@ -268,7 +268,7 @@ A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le mot
 
 // ===== Mise à jour automatique : la page compare sa version à celle du site (version.json), toutes les 20 s et à chaque retour. =====
 // Le numéro vient de essai/sw.js ; outils/assembler.js le recopie ici et dans essai/version.json. Ne pas le changer à la main.
-const APPV='v183';
+const APPV='v185';
 /* Jamais pendant un vocal, ni si quelque chose est commencé dans un champ : la barre propose alors la mise à jour */
 function updPris(){try{if(voR)return true}catch(e){}return [...document.querySelectorAll('main textarea,main input:not([type]),main input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)}
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto;font-size:16px';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}

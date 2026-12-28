@@ -1540,6 +1540,26 @@ service cloud.firestore {
       allow delete: if signed() && request.auth.uid in [nlDoc(c, id).b, nlDoc(c, id).p, nlDoc(c, id).a];
     }
 
+    // ================================================================
+    // LE BUDGET D'UN MINISTÈRE (29 déc. 2026)
+    // ================================================================
+    // pub/{c}/mbud/{z}_{ministre}__{auteur}. z = dem : ce que le ministre demande ou remet, écrit par lui seul.
+    // z = acc : le montant de l'année, les accords et ce que la trésorerie écrit. Jamais par le ministre concerné : personne ne s'accorde rien à soi-même.
+    // Lu par le ministre, la trésorerie et la direction (dbTop, comme pour un service). Ni un autre ministre, ni l'administrateur.
+    match /pub/{c}/mbud/{id} {
+      allow read: if isMember(c) && (resource.data.m == request.auth.uid || resource.data.uid == request.auth.uid || dbTop(c));
+      allow create, update: if isMember(c) && okAt()
+        && request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'm', 'z'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.m is string && request.resource.data.m.size() < 130
+        && request.resource.data.z in ['dem', 'acc']
+        && id == request.resource.data.z + '_' + request.resource.data.m + '__' + request.auth.uid
+        && txt('json', 60000)
+        && ((request.resource.data.z == 'dem' && request.resource.data.m == request.auth.uid && (request.auth.uid in aclDoc(c).get('min', []) || crsPub(c)))
+          || (request.resource.data.z == 'acc' && request.resource.data.m != request.auth.uid && dbTop(c)));
+      allow delete: if signed() && resource.data.uid == request.auth.uid;
+    }
+
     // Tout le reste est fermé.
     match /{document=**} {
       allow read, write: if false;
