@@ -1728,3 +1728,8 @@ html[data-ds] .milb{display:block;font-size:15.5px;color:var(--mute);margin-bott
 @media (min-width:1000px){html[data-ds][data-ds] .mifil>.n2pic{flex-basis:48%}html[data-ds] .mifil{margin:0;padding:0;scroll-padding:0}}
 /* Semaine à l'ordinateur : un mot trop long se coupe avec un tiret, il ne disparaît plus au bord de la case */
 html[data-ds] .csun{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+/* Réunions, portes ouvertes */
+html[data-ds] .reup .n2btn{margin-top:12px}html[data-ds] .reup .crst>.dslk,html[data-ds] .reup .prf>.dslk{min-height:44px;margin-top:8px}html[data-ds] .reuh{margin:18px 0 8px;font-size:16px;font-weight:600}
+html[data-ds] .reug{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}html[data-ds][data-ds][data-ds] .reug button{width:auto;margin:0;min-height:44px;padding:9px 15px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:15.5px;font-weight:600;line-height:1.25;text-align:left;box-shadow:none}html[data-ds][data-ds][data-ds] .reug button.on{border-color:#C9A227;background:rgba(201,162,39,.14)}
+html[data-ds] .reuc{margin:0 0 16px}html[data-ds] .reut{min-height:150px}html[data-ds] .reuv .dslk{min-height:44px;font-size:14.5px}
+html[data-ds] .reuv{width:98px}html[data-ds] .reuv>i{width:72px;height:72px;font-size:24px}html[data-ds] .reup .dirvs{gap:16px 10px}html[data-ds] .reup .dirh{min-height:130px}

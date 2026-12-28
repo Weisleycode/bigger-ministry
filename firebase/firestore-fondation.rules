@@ -1170,6 +1170,13 @@ service cloud.firestore {
       allow delete: if signed() && reuDoc(id).uid == request.auth.uid;
     }
 
+    // La marque que lit le serveur pour prévenir, une seule fois, les personnes choisies.
+    match /pub/{c}/reu/{id}/m/{k} {
+      allow create: if isMember(c) && okAt() && reuDoc(id).uid == request.auth.uid && reuDoc(id).c == c && reuVive(reuDoc(id))
+        && request.resource.data.keys().hasOnly(['at', 'uid', 'u']) && request.resource.data.uid == request.auth.uid
+        && request.resource.data.u is list && request.resource.data.u.size() <= 100;
+    }
+
     // UN GROUPE ENTRE ÉGLISES : rg/{id}. Ses personnes : rg/{id}/p/{u} { n, c (son église), e, a (admin), k (l'invitation), at }.
     // À chaque lecture, le serveur vérifie que la personne est toujours ministre dans son église : la porte se ferme donc toute seule.
     function rgMoi(id) { return get(/databases/$(db)/documents/rg/$(id)/p/$(request.auth.uid)).data; }

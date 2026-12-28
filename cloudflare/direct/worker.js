@@ -2,6 +2,10 @@
    Il garde la clé du service de son et ne laisse passer que les bonnes personnes :
    - écouter : toute personne à qui la base laisse lire ce direct ;
    - parler  : la personne qui l'a ouvert, et celles à qui elle a donné la parole.
+   Trois portes (o.k) :
+   - rien ou « dir » : le direct d'une église, pub/{c}/dir/{d} ;
+   - « reu » : une réunion, reu/{d}, où chaque personne admise parle ;
+   - « ouv » : un culte ouvert à tous, pub/{c}/ouv/{d}, une seule voix, écoutée par qui a donné son nom.
    Il ne garde rien, n'enregistre rien et ne note pas qui écoute.
    Il lit la fiche du direct avec le jeton de la personne elle-même : ce sont les règles de Firestore qui décident.
    À remplir dans Cloudflare, jamais ici : SON_ID (l'application Realtime) et SON_CLE (sa clé, en secret). */
@@ -56,9 +60,13 @@ async function traite(q, env) {
   let o; try { o = JSON.parse(brut); } catch (e) { throw new Refus(400, 'forme'); }
   const c = texte(o.c, 40), d = texte(o.d, 40);
   if (!c || !d || !/^[A-Z0-9-]+$/.test(c) || !/^[a-z0-9]+$/.test(d)) throw new Refus(400, 'forme');
-  const f = await fiche(`pub/${c}/dir/${d}`, jeton), u = uidDe(jeton);
+  const k = o.k === undefined ? 'dir' : o.k;
+  if (!['dir', 'reu', 'ouv'].includes(k)) throw new Refus(400, 'forme');
+  const lieu = k === 'reu' ? `reu/${d}` : `pub/${c}/${k}/${d}`;
+  const f = await fiche(lieu, jeton), u = uidDe(jeton);
   if (o.a !== 'ferme' && (f.fin || {}).integerValue !== '0') throw new Refus(410, 'fini');
-  const par = (((f.par || {}).arrayValue || {}).values || []).map(x => x.stringValue);
+  const liste = x => (((x || {}).arrayValue || {}).values || []).map(y => y.stringValue);
+  const par = k === 'reu' ? liste(f.mem) : k === 'ouv' ? [(f.uid || {}).stringValue] : liste(f.par);
 
   if (o.a === 'parle') {
     if (!par.includes(u)) throw new Refus(403, 'parole');
@@ -71,7 +79,9 @@ async function traite(q, env) {
   if (o.a === 'ecoute') {
     const v = texte(o.v, 128);
     if (!v || v.includes('/') || !par.includes(v)) throw new Refus(403, 'parole');
-    const w = await fiche(`pub/${c}/dir/${d}/v/${encodeURIComponent(v)}`, jeton), de = (w.s || {}).stringValue;
+    /* Un culte ouvert : on écoute seulement après avoir donné son nom. La fiche porte elle-même l'adresse de la voix. */
+    if (k === 'ouv') { if ((f.ok || {}).integerValue !== '1' || liste(f.rm).includes(u)) throw new Refus(403, 'refusé'); await fiche(`${lieu}/p/${encodeURIComponent(u)}`, jeton); }
+    const w = k === 'ouv' ? f : await fiche(`${lieu}/v/${encodeURIComponent(v)}`, jeton), de = (w.s || {}).stringValue;
     if (!de) throw new Refus(404, 'absent');
     const s = (await son(env, 'POST', '/sessions/new')).sessionId;
     const j = await son(env, 'POST', `/sessions/${s}/tracks/new`, { tracks: [{ location: 'remote', sessionId: de, trackName: 'voix' }] });

@@ -24,7 +24,7 @@ const ntTel=()=>/Android|iPhone|iPod/.test(navigator.userAgent)?'ce téléphone'
 const ntB64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
 
 /* ---------- Les réglages : les mêmes valeurs de départ que le serveur ---------- */
-const ntDef=c=>c.id==='min'?'toujours':/^s_/.test(c.id)||c.grp&&c.grp.k==='cell'?(c.lv==='resp'?'toujours':'soir'):c.f==='grp'?'muet':c.lv==='resp'||c.lk||c.f==='per'?'toujours':'soir';
+let ntDef=c=>c.id==='min'?'toujours':/^s_/.test(c.id)||c.grp&&c.grp.k==='cell'?(c.lv==='resp'?'toujours':'soir'):c.f==='grp'?'muet':c.lv==='resp'||c.lk||c.f==='per'?'toujours':'soir';
 function ntConvs(){const L=n2Convs().map(c=>({id:c.id,ti:c.ti,f:c.f,g:c.g,c:c.c,d:ntDef(c)}));
  if(ntReal())Object.entries(dmS().convs).filter(([k])=>!dmReq(k)&&!dmNo(k)).sort((a,b)=>(b[1].at||0)-(a[1].at||0)).forEach(([k,c])=>L.push({id:k,ti:c.name||'Conversation',f:'per',g:(pfirst(c.name||'')||c.name||'?')[0],c:'bl',d:'toujours'}));return L}
 const ntVal=c=>ntS().c[c.id]||c.d;
