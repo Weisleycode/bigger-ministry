@@ -774,17 +774,23 @@ service cloud.firestore {
     function partSee(c, d) {
       return isMember(c) && (d.uid == request.auth.uid || d.a == 'egl' || request.auth.uid in d.who);
     }
+    // re = les églises du réseau à qui l'enregistrement est ouvert. Leurs membres déposent d'abord leur passage : l/{uid} { c }.
+    function partRe(c, id, d) {
+      return signed() && d.get('re', []).size() > 0
+        && partPasse(c, id).c in d.re && isMember(partPasse(c, id).c);
+    }
+    function partPasse(c, id) { return get(/databases/$(db)/documents/pub/$(c)/part/$(id)/l/$(request.auth.uid)).data; }
     function partDoc(c, id) { return get(/databases/$(db)/documents/pub/$(c)/part/$(id)).data; }
     function partOk(c) {
       return isMember(c) && okAt() && request.resource.data.uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'a', 'who', 'lien'])
+        && request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'a', 'who', 'lien', 're']) && request.resource.data.get('re', []) is list && request.resource.data.get('re', []).size() <= 40
         && txt('json', 60000) && request.resource.data.lien in [0, 1]
         && request.resource.data.who is list && request.resource.data.who.size() <= 300
         && (request.resource.data.a == 'pers'
           || (request.resource.data.a == 'egl' && (isStaff(c) || inMin(c) || isMpS(c))));
     }
     match /pub/{c}/part/{id} {
-      allow get: if resource.data.lien == 1 || partSee(c, resource.data);
+      allow get: if resource.data.lien == 1 || partSee(c, resource.data) || partRe(c, id, resource.data);
       allow list: if partSee(c, resource.data);
       allow create: if id.matches('[a-z0-9]{16,40}') && partOk(c);
       allow update: if resource.data.uid == request.auth.uid && partOk(c);
@@ -794,7 +800,7 @@ service cloud.firestore {
     // Seuls ceux qui peuvent partager avec toute l'église déposent un enregistrement ; seul son auteur le retire.
     match /pub/{c}/part/{id}/s/{p} {
       allow get: if (signed() && resource.data.uid == request.auth.uid)
-        || partDoc(c, id).lien == 1 || partSee(c, partDoc(c, id));
+        || partDoc(c, id).lien == 1 || partSee(c, partDoc(c, id)) || partRe(c, id, partDoc(c, id));
       allow create: if isMember(c) && okAt() && request.resource.data.uid == request.auth.uid
         && id.matches('[a-z0-9]{16,40}') && p.matches('[a-z0-9]{8,20}_[0-5]?[0-9]')
         && request.resource.data.keys().hasOnly(['d', 'at', 'uid'])
@@ -802,6 +808,12 @@ service cloud.firestore {
         && (isStaff(c) || inMin(c) || isMpS(c))
         && (!exists(/databases/$(db)/documents/pub/$(c)/part/$(id)) || partDoc(c, id).uid == request.auth.uid);
       allow delete: if signed() && resource.data.uid == request.auth.uid;
+    }
+    // Le passage d'un membre d'une église du réseau : lu par lui seul, et vérifié à chaque écoute.
+    match /pub/{c}/part/{id}/l/{u} {
+      allow get, delete: if signed() && u == request.auth.uid;
+      allow create, update: if signed() && u == request.auth.uid && okAt() && request.resource.data.keys().hasOnly(['c', 'at'])
+        && request.resource.data.c in partDoc(c, id).get('re', []) && isMember(request.resource.data.c);
     }
     // Les réponses : lues par l'auteur du message, et par la personne qui a répondu.
     match /pub/{c}/part/{id}/r/{rid} {
@@ -823,10 +835,19 @@ service cloud.firestore {
     // Qui écoute n'est écrit nulle part. Une main levée n'est lue que par la personne qui l'a levée et par celle qui anime.
     // ================================================================
     function dirDoc(c, id) { return get(/databases/$(db)/documents/pub/$(c)/dir/$(id)).data; }
-    // ext = une personne d'une autre église, à qui la personne qui anime a donné la parole pour ce direct seulement.
-    function dirExt(c, id) { return signed() && request.auth.uid in dirDoc(c, id).get('ext', []); }
+    // ext = une personne venue par le lien, à qui la personne qui anime a donné la parole pour ce direct seulement.
+    // lib = les micros sont rendus à tous, personnes venues par le lien comprises ; res = moment réservé à l'église.
+    function dirExt(c, id) {
+      return venu() && (request.auth.uid in dirDoc(c, id).get('ext', [])
+        || (dirDoc(c, id).get('lib', 0) == 1 && dirDoc(c, id).get('res', 0) == 0 && ouvLa(c, id)));
+    }
+    // Entrée par le lien, avec son nom, dans un direct ouvert : elle suit en ce moment.
+    function ouvLa(c, id) {
+      return venu() && ouvDoc(c, id).ok == 1 && ouvDoc(c, id).fin == 0 && ouvDoc(c, id).res == 0 && !(request.auth.uid in ouvDoc(c, id).rm)
+        && exists(/databases/$(db)/documents/pub/$(c)/ouv/$(id)/p/$(request.auth.uid));
+    }
     match /pub/{c}/dir/{id} {
-      allow get: if isMember(c) || (signed() && request.auth.uid in resource.data.get('ext', []));
+      allow get: if isMember(c) || dirExt(c, id);
       allow list: if isMember(c);
       allow create: if isMember(c) && okAt() && id.matches('[a-z0-9]{16,40}')
         && request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'bt', 'fin', 'par'])
@@ -837,19 +858,42 @@ service cloud.firestore {
       // La personne qui anime donne et reprend la parole. Un direct terminé ne se rouvre pas.
       allow update: if isMember(c) && resource.data.fin == 0 && request.resource.data.fin is int && (
           (resource.data.uid == request.auth.uid
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bt', 'fin', 'par', 'ext']) && request.resource.data.get('ext', []).size() <= 6
-            && request.resource.data.bt is int && request.resource.data.par is list && request.resource.data.par.size() <= 6
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bt', 'fin', 'par', 'ext', 'lib', 'res', 'vn', 'cu']) && request.resource.data.get('ext', []).size() <= 12
+            && request.resource.data.get('lib', 0) in [0, 1] && request.resource.data.get('res', 0) in [0, 1]
+            && request.resource.data.get('vn', 0) is int && request.resource.data.get('cu', []) is list && request.resource.data.get('cu', []).size() <= 20
+            && request.resource.data.bt is int && request.resource.data.par is list && request.resource.data.par.size() <= 12
             && request.auth.uid in request.resource.data.par)
           || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fin']) && crsPub(c)));
+      // Micros rendus : qui ouvre ou ferme le sien le signale, pour que chacun l'entende aussitôt.
+      allow update: if resource.data.fin == 0 && resource.data.get('lib', 0) == 1
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vn']) && request.resource.data.vn is int
+        && request.resource.data.vn < request.time.toMillis() + 3600000 && (isMember(c) || dirExt(c, id));
       allow delete: if signed() && (resource.data.uid == request.auth.uid || (isMember(c) && crsPub(c)));
     }
     match /pub/{c}/dir/{id}/v/{u} {
       allow read: if isMember(c) || dirExt(c, id);
-      allow create, update: if signed() && u == request.auth.uid && (isMember(c) || dirExt(c, id)) && okAt()
+      allow create, update: if venu() && u == request.auth.uid && (isMember(c) || dirExt(c, id)) && okAt()
         && request.resource.data.keys().hasOnly(['s', 'n', 'mi', 'at'])
         && txt('s', 100) && txt('n', 120) && request.resource.data.mi in [0, 1]
-        && u in dirDoc(c, id).par && dirDoc(c, id).fin == 0;
-      allow delete: if signed() && (u == request.auth.uid || (isMember(c) && dirDoc(c, id).uid == request.auth.uid));
+        && (u in dirDoc(c, id).par || dirDoc(c, id).get('lib', 0) == 1) && dirDoc(c, id).fin == 0;
+      allow delete: if venu() && (u == request.auth.uid || (isMember(c) && dirDoc(c, id).uid == request.auth.uid));
+    }
+    // Les questions écrites, et leurs réponses (r = la question) : l'église et les personnes venues par le lien lisent et répondent.
+    // Pendant un moment réservé à l'église, personne n'écrit : la suite serait lue dehors. Tout s'efface à la fin.
+    function dirLa(c, id) { return isMember(c) || dirExt(c, id) || ouvLa(c, id); }
+    match /pub/{c}/dir/{id}/q/{k} {
+      allow read: if dirLa(c, id);
+      allow create: if venu() && okAt() && nom() && k.matches(request.auth.uid + '_[0-9]{1,2}')
+        && request.resource.data.keys().hasOnly(['n', 't', 'r', 'at', 'md', 'uid', 'ok', 'x']) && request.resource.data.uid == request.auth.uid
+        && txt('t', 1000) && request.resource.data.t.size() > 0 && txt('r', 140) && request.resource.data.md == request.resource.data.at
+        && request.resource.data.ok == 0 && request.resource.data.x == 0
+        && dirDoc(c, id).fin == 0 && dirDoc(c, id).get('res', 0) == 0 && dirLa(c, id);
+      // On retire la sienne ; la personne qui anime retire, ou marque « répondue ».
+      allow update: if dirLa(c, id) && request.resource.data.md is int && request.resource.data.md < request.time.toMillis() + 300000
+        && ((touche().hasOnly(['x', 't', 'md']) && request.resource.data.x == 1 && request.resource.data.t == ''
+            && (resource.data.uid == request.auth.uid || dirDoc(c, id).uid == request.auth.uid))
+          || (touche().hasOnly(['ok', 'md']) && request.resource.data.ok in [0, 1] && dirDoc(c, id).uid == request.auth.uid));
+      allow delete: if venu() && (resource.data.uid == request.auth.uid || (isMember(c) && dirDoc(c, id).uid == request.auth.uid));
     }
     match /pub/{c}/dir/{id}/m/{u} {
       allow read: if signed() && (u == request.auth.uid || (isMember(c) && dirDoc(c, id).uid == request.auth.uid));
@@ -1297,8 +1341,9 @@ service cloud.firestore {
       allow delete: if isMember(c) && crsPub(c);
     }
 
-    // UN CULTE OU UN COURS OUVERT À TOUS : pub/{c}/ouv/{id} { json, at, uid, d (le jour), bt, fin, ok, res, s, nb, mx, pa, rm }.
+    // UN CULTE OU UN COURS OUVERT À TOUS : pub/{c}/ouv/{id} { json, at, uid, d (le jour), bt, fin, ok, res, s, nb, mx, pa, rm, re, lib, r, rj }.
     // ok = l'accord du ministre principal, une fois, ou pour les personnes de la liste acl/ouv.
+    // re = les églises du réseau, si ce n'est pas pour tout le monde ; lib = micros rendus ; r = enregistré ; rj = l'enregistrement, après.
     // s = la voix publique ; res = moment réservé à l'église ; nb = combien suivent ; pa = à qui la parole est donnée ; rm = retirés.
     function ouvDoc(c, id) { return get(/databases/$(db)/documents/pub/$(c)/ouv/$(id)).data; }
     function ouvPeut(c) { return crsPub(c) || request.auth.uid in get(/databases/$(db)/documents/pub/$(c)/acl/ouv).data.u; }
@@ -1315,7 +1360,8 @@ service cloud.firestore {
       allow get: if resource.data.ok == 1 || (signed() && resource.data.uid == request.auth.uid) || (isMember(c) && crsPub(c));
       allow list: if resource.data.ok == 1 || (signed() && resource.data.uid == request.auth.uid) || (isMember(c) && crsPub(c));
       allow create: if isMember(c) && okAt() && btOk() && adr(id) && ouvJs()
-        && request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'd', 'bt', 'fin', 'ok', 'res', 's', 'nb', 'mx', 'pa', 'rm'])
+        && request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'd', 'bt', 'fin', 'ok', 'res', 's', 'nb', 'mx', 'pa', 'rm', 're'])
+        && request.resource.data.get('re', []) is list && request.resource.data.get('re', []).size() <= 40
         && request.resource.data.uid == request.auth.uid && request.resource.data.d is int
         && request.resource.data.fin == 0 && request.resource.data.res == 0 && request.resource.data.s == '' && request.resource.data.nb == 0
         && request.resource.data.mx is int && request.resource.data.mx <= 1000 && request.resource.data.pa == [] && request.resource.data.rm == []
@@ -1323,23 +1369,27 @@ service cloud.firestore {
         && (request.resource.data.ok == 0 || (request.resource.data.ok == 1 && ouvPeut(c)));
       allow update: if isMember(c) && resource.data.fin == 0 && request.resource.data.fin is int && (
           // Pendant le culte
-          (resource.data.uid == request.auth.uid && touche().hasOnly(['bt', 'fin', 'res', 's', 'nb', 'pa', 'rm']) && btOk()
+          (resource.data.uid == request.auth.uid && touche().hasOnly(['bt', 'fin', 'res', 's', 'nb', 'pa', 'rm', 'lib', 'r']) && btOk()
+            && request.resource.data.get('lib', 0) in [0, 1] && request.resource.data.get('r', 0) in [0, 1]
             && request.resource.data.res in [0, 1] && txt('s', 100) && request.resource.data.nb is int
-            && request.resource.data.pa is list && request.resource.data.pa.size() <= 6
+            && request.resource.data.pa is list && request.resource.data.pa.size() <= 12
             && request.resource.data.rm is list && request.resource.data.rm.size() <= 100)
           // Avant : un titre ou un jour changé redemande l'accord
           || (resource.data.uid == request.auth.uid && touche().hasOnly(['json', 'd', 'at', 'ok']) && ouvJs() && okAt()
             && request.resource.data.d is int && (request.resource.data.ok == 0 || (request.resource.data.ok == 1 && ouvPeut(c))))
           // Le ministre principal accepte, refuse ou arrête
           || (touche().hasOnly(['ok', 'fin']) && request.resource.data.ok in [0, 1, 2] && crsPub(c)));
+      // Après : l'adresse de l'enregistrement, si on a choisi de l'ouvrir dehors.
+      allow update: if isMember(c) && resource.data.fin > 0 && resource.data.uid == request.auth.uid && touche().hasOnly(['rj']) && txt('rj', 41);
       allow delete: if signed() && (resource.data.uid == request.auth.uid || (isMember(c) && crsPub(c)));
     }
-    // Qui suit par le lien. Le nom est obligatoire ; m = demande la parole (avec un compte seulement). Effacé après.
+    // Qui suit par le lien. Le nom est obligatoire ; m = demande la parole ; c = son église, pour un direct du réseau. Effacé après.
     match /pub/{c}/ouv/{id}/p/{u} {
       allow get: if venu() && (u == request.auth.uid || ouvDoc(c, id).uid == request.auth.uid);
       allow list: if signed() && ouvDoc(c, id).uid == request.auth.uid;
       allow create, update: if venu() && u == request.auth.uid && okAt() && nom()
-        && request.resource.data.keys().hasOnly(['n', 'at', 'm']) && (request.resource.data.m == 0 || (request.resource.data.m == 1 && signed()))
+        && request.resource.data.keys().hasOnly(['n', 'at', 'm', 'c']) && request.resource.data.m in [0, 1]
+        && (ouvDoc(c, id).get('re', []).size() == 0 || (request.resource.data.c in ouvDoc(c, id).re && isMember(request.resource.data.c)))
         && ouvEntre(ouvDoc(c, id), resource != null);
       allow delete: if venu() && (u == request.auth.uid || ouvDoc(c, id).uid == request.auth.uid);
     }
@@ -1365,6 +1415,20 @@ service cloud.firestore {
         && ouvDoc(c, id).ok == 1 && request.time.toMillis() < ouvDoc(c, id).d + 1296000000;
       allow update: if ouvAcc(c, id) && touche().hasOnly(['et', 'pr']) && request.resource.data.et in ['att', 'pris', 'fait'] && txt('pr', 120);
       allow delete: if ouvAcc(c, id);
+    }
+
+    // LE RÉSEAU : les églises réunies avec celle-ci dans un groupe entre églises. Leurs membres peuvent la suivre.
+    match /pub/{c}/acl/res {
+      allow read: if signed();
+      allow write: if isMember(c) && crsPub(c) && okAt() && request.resource.data.keys().hasOnly(['u', 'by', 'at'])
+        && request.resource.data.by == request.auth.uid && request.resource.data.u is list && request.resource.data.u.size() <= 60;
+    }
+    // COMBIEN LA SUIVENT : une fiche sans nom, sous un numéro au hasard que seule la personne connaît. Jamais qui.
+    match /pub/{c}/sui/{k} {
+      allow list: if isMember(c) && crsPub(c);
+      allow create, update: if signed() && adr(k) && okAt() && request.resource.data.keys().hasOnly(['c', 'at'])
+        && request.resource.data.c in get(/databases/$(db)/documents/pub/$(c)/acl/res).data.u && isMember(request.resource.data.c);
+      allow delete: if signed();
     }
 
     // LA VITRINE D'UNE ÉGLISE : ce qu'elle montre à tous, pour qu'on puisse la suivre. « carte », et ses annonces publiques.

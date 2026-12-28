@@ -88,8 +88,8 @@ function deRate(C,t){if(!C.at)return;C.at.st.getTracks().forEach(x=>x.stop());C.
 function deEntre(){const C=dirC;if(!C||!C.at)return;if(C.p){const st=C.at.st;C.at=null;C.mi=0;C.es=0;dirParle(st);wakeOn()}else if(Date.now()-C.at.t>25e3)deRate(C,'L’appareil qui tient le direct ne répond pas. Réessayez dans un instant.')}
 let deVu='';
 async function deAccueille(){const C=dirC;if(!C||!C.h||!C.o.e||!dirReal()||!C.M.length||C.ac)return;C.ac=1;try{const k=C.M.map(x=>x.u).sort().join();if(k!==deVu){deVu=k;await aclLoad()}if(dirC!==C)return;const N=C.M.filter(x=>deMin(x.u)).map(x=>x.u);if(!N.length)return;
-  let par=C.o.par.filter(u=>!N.includes(u));/* Six places : celles et ceux qui ne parlent plus laissent la leur */while(par.length+N.length>6){const i=par.findIndex(u=>u!==dirMoi()&&!C.V.some(v=>v.u===u));if(i<0)break;par.splice(i,1)}
-  const E=N.slice(0,Math.max(0,6-par.length));if(!E.length)return;await dirPar([...par,...E]);C.M=C.M.filter(m=>!E.includes(m.u));dirRe()}catch(e){}finally{C.ac=0}}
+  let par=C.o.par.filter(u=>!N.includes(u));/* Douze places : celles et ceux qui ne parlent plus laissent la leur */while(par.length+N.length>DIRMX){const i=par.findIndex(u=>u!==dirMoi()&&!C.V.some(v=>v.u===u));if(i<0)break;par.splice(i,1)}
+  const E=N.slice(0,Math.max(0,DIRMX-par.length));if(!E.length)return;await dirPar([...par,...E]);C.M=C.M.filter(m=>!E.includes(m.u));dirRe()}catch(e){}finally{C.ac=0}}
 {const f=dirSuit;dirSuit=async function(){const C=dirC;await f.apply(this,arguments);if(dirC===C&&C){await deAccueille();deEntre()}else if(C&&C.at){C.at.st.getTracks().forEach(t=>t.stop());C.at=null}}}
 {const f=dirQuit;dirQuit=function(){const C=dirC;if(C&&C.at){C.at.st.getTracks().forEach(t=>t.stop());C.at=null}return f.apply(this,arguments)}}
 {const f=dirEntre;dirEntre=function(o){const r=f.apply(this,arguments);if(o.e&&dirReal()){deVu='';aclLoad().then(()=>dirRe()).catch(()=>{})}return r}}

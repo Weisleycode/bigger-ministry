@@ -40,7 +40,7 @@ async function dpPull(force){if(!dmOn()||dpD.busy||!force&&Date.now()-dpD.at<120
 
 /* ---------- L'onglet dans Mes sermons ---------- */
 segS=function(){return `<div class="seg" role="group" aria-label="Rubrique">${[['sermons','Prédications'],['partage','Dimanche partagé'],['notes','Mes notes'],['eglise','Tous les messages']].map(([k,l])=>`<button data-a="stab" data-k="${k}" class="${ui.stab===k?'on':''}">${l}</button>`).join('')}</div>`};
-const dpEtat=s=>{const h=dpSh(s);return !h.pid||!h.aud?'à préparer':(h.aud.a==='egl'?'partagé avec l’église':'partagé avec '+(h.aud.ti||'des personnes choisies'))+(h.lien?', et par lien':'')};
+const dpEtat=s=>{const h=dpSh(s);if(h.re&&h.re.length&&h.aud)return 'partagé avec les églises du réseau'+(h.lien?', et par lien':'');return !h.pid||!h.aud?'à préparer':(h.aud.a==='egl'?'partagé avec l’église':'partagé avec '+(h.aud.ti||'des personnes choisies'))+(h.lien?', et par lien':'')};
 const dpNm=x=>x.n||'Une personne, sans son nom';
 {const f=vSermons;vSermons=function(){if(ui.stab!=='partage')return f();header('Prédications','Le message continue dans la semaine','',segS());
  const M=dpMine(),t=T();const nx=S.sermons.filter(s=>!dpSh(s).aud&&s.title&&s.date<=addD(t,7)).sort((a,b)=>b.date.localeCompare(a.date))[0];const A0=M.flatMap(s=>dpTodo(s).map(r=>({s,r}))).sort((a,b)=>b.r.at-a.r.at);
@@ -88,11 +88,12 @@ function dpEnv(s,h){const a=h.aud,o=dpOut(s),vide=!s.title||!(o.vr||o.rs||o.pt.l
 const dpMot=s=>{const o=dpOut(s);return [o.t,o.vr,o.pt[0]||'',(reDirectOn(o.so)?'En direct, '+reQd(o.so.di).replace(/^(Auj|Dem)/,c=>c.toLowerCase())+' :\n':o.so?'Réécouter le message et répondre :\n':'Lire le message et répondre :\n')+dpLink(s)].filter(Boolean).join('\n\n')};
 A.dpCopy=()=>{const s=sermon(ui.view.id);const t=dpMot(s);const no=()=>{ui.modal={type:'dpCop',t};modal()};if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('Message et lien copiés'),no);else no()};
 /* Écrire le partage : la même adresse reste, même si on change les personnes */
-async function dpPut(s,o){const h=dpSh(s),aud=o.aud||h.aud||{a:'pers',who:[],ti:'le lien seulement'},lien=o.lien!==undefined?o.lien:h.lien?1:0,id=h.pid&&(!dpReal()||h.code===chCode())?h.pid:prId();
- if(dpReal()){if(!dmOn()){toast('Connectez-vous à votre église pour partager.');return false}const sent=o.aud||!h.sent?Date.now():h.sent;const x={json:JSON.stringify(dpOut(s)),at:sent,uid:myUid(),a:aud.a,who:aud.a==='egl'?[]:(aud.who||[]).slice(0,300),lien};
+/* re = les églises du réseau qui réécoutent aussi ; changer de personnes les retire */
+async function dpPut(s,o){const h=dpSh(s),re=o.re||(o.aud?[]:h.re||[]),aud=o.aud||h.aud||{a:'pers',who:[],ti:'le lien seulement'},lien=o.lien!==undefined?o.lien:h.lien?1:0,id=h.pid&&(!dpReal()||h.code===chCode())?h.pid:prId();
+ if(dpReal()){if(!dmOn()){toast('Connectez-vous à votre église pour partager.');return false}const sent=o.aud||!h.sent?Date.now():h.sent;const x={json:JSON.stringify(dpOut(s)),at:sent,uid:myUid(),a:aud.a,who:aud.a==='egl'?[]:(aud.who||[]).slice(0,300),lien,...(re.length?{re}:{})};
   /* L'adresse est gardée avant l'envoi : si la connexion se coupe, on ne crée pas un deuxième partage */
   h.pid=id;h.code=chCode();save();try{await fsReq('PATCH',dpP(id),gmF(x))}catch(e){toast(dmDenied(e)?'Le serveur a refusé : pour toute l’église, il faut être ministre.':'Pas partagé : vérifiez Internet');return false}}
- h.on=true;h.pid=id;h.aud=aud;h.lien=lien;h.sent=o.aud||!h.sent?Date.now():h.sent;h.sig=dpSig(s);save();dpPull(true);return true}
+ h.on=true;h.pid=id;h.aud=aud;h.re=re;h.lien=lien;h.sent=o.aud||!h.sent?Date.now():h.sent;h.sig=dpSig(s);save();dpPull(true);return true}
 const dpCall=async f=>{if(dpD.w)return;dpD.w=1;try{await f()}finally{dpD.w=0}};
 A.dpMaj=()=>dpCall(async()=>{if(await dpPut(sermon(ui.view.id),{})){render();toast('Le message partagé est à jour.')}});
 A.dpLien=()=>dpCall(async()=>{const s=sermon(ui.view.id),h=dpSh(s);if(await dpPut(s,{lien:h.lien?0:1})){const y=scrollY;render();scrollTo(0,y);toast(h.lien?'La page est ouverte à ceux qui ont le lien.':'Le lien ne s’ouvre plus.')}});
@@ -136,7 +137,7 @@ function vDpage(){const o=dpCur();if(!o||o.no){dsTitle('Dimanche partagé','Le m
 const dpParam=()=>{try{const m=String(new URLSearchParams(location.search).get('message')||'').match(/^([A-Z0-9-]{3,40})~([a-z0-9]{16,40})$/);return m?{c:m[1],id:m[2]}:null}catch(e){return null}};
 const dpAsk=()=>new URLSearchParams(location.search).has('message');
 {const f=cpageParam;cpageParam=function(){return f()||(dpAsk()?'__m':null)}}
-function vDpPub(){const q=dpParam(),top=document.getElementById('top');document.getElementById('tabs').innerHTML='';if(ui.dpPub===undefined){ui.dpPub=null;if(!q)ui.dpPub={no:1};else(async()=>{let d=null,net=0;for(const an of signedIn()?[false,true]:[true])try{d=await fsReq('GET','pub/'+q.c+'/part/'+q.id,null,an);if(d)break}catch(e){net=!e.code}if(d){dpD.pub={...dpFrom(d),code:q.c};if(signedIn()&&dpD.pub.uid===myUid())dpD.pub.mien=1;ui.dpPub=dpD.pub}else ui.dpPub={no:1,net};render()})()}
+function vDpPub(){const q=dpParam(),top=document.getElementById('top');document.getElementById('tabs').innerHTML='';if(ui.dpPub===undefined){ui.dpPub=null;if(!q)ui.dpPub={no:1};else(async()=>{let d=null,net=0;for(const an of signedIn()?[false,true]:[true])try{d=await fsReq('GET','pub/'+q.c+'/part/'+q.id,null,an);if(d)break}catch(e){net=!e.code}if(!d&&signedIn())d=await fcPasse(q.c,q.id);if(d){dpD.pub={...dpFrom(d),code:q.c};if(signedIn()&&dpD.pub.uid===myUid())dpD.pub.mien=1;ui.dpPub=dpD.pub}else ui.dpPub={no:1,net};render()})()}
  const o=ui.dpPub;top.innerHTML=`<div class="mqh">${mqLigne(30)}</div><h1>${esc(o&&!o.no?'Dimanche partagé':'Le message')}</h1>`;
  if(!o||o.no)return `<div class="n2full prw" data-keep="1">${o?prPic('hall','Dimanche partagé',o.net?'Pas de connexion':'Ce message n’est plus ouvert',o.net?'Réessayez dans un instant.':'Demandez un nouveau lien à la personne qui vous l’a envoyé.'):csNo('Le message arrive…')}</div>`;
  return `<div class="n2full prw" data-keep="1"><div class="prg dpg2"><div>${dpPage(o,{nu:1})}</div><div class="dpst">${dpAns(o)}<p class="prno">${N2(ERI.home,18)}<span><a href="${location.pathname}">Ouvrir BIGGER MINISTRY</a></span></p></div></div></div>`}

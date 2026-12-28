@@ -70,8 +70,11 @@ async function traite(q, env) {
   const ferme = k === 'reu' && (f.mm || {}).integerValue === '1';
   const par = ferme ? [(f.uid || {}).stringValue, ...liste(f.pa).filter(x => liste(f.mem).includes(x))] : k === 'reu' ? liste(f.mem) : k === 'ouv' ? [(f.uid || {}).stringValue] : liste(f.par);
 
+  /* Direct, micros rendus à tous : toute personne à qui la base laisse lire ce direct peut parler. */
+  const libre = k === 'dir' && (f.lib || {}).integerValue === '1';
+
   if (o.a === 'parle') {
-    if (!par.includes(u)) throw new Refus(403, 'parole');
+    if (!libre && !par.includes(u)) throw new Refus(403, 'parole');
     const sdp = texte(o.sdp, 50000), mid = texte(o.mid, 16);
     if (!sdp || !mid) throw new Refus(400, 'forme');
     const s = (await son(env, 'POST', '/sessions/new')).sessionId;
@@ -80,7 +83,7 @@ async function traite(q, env) {
   }
   if (o.a === 'ecoute') {
     const v = texte(o.v, 128);
-    if (!v || v.includes('/') || !par.includes(v)) throw new Refus(403, 'parole');
+    if (!v || v.includes('/') || (!libre && !par.includes(v))) throw new Refus(403, 'parole');
     /* Un culte ouvert : on écoute seulement après avoir donné son nom. La fiche porte elle-même l'adresse de la voix. */
     if (k === 'ouv') { if ((f.ok || {}).integerValue !== '1' || liste(f.rm).includes(u)) throw new Refus(403, 'refusé'); await fiche(`${lieu}/p/${encodeURIComponent(u)}`, jeton); }
     const w = k === 'ouv' ? f : await fiche(`${lieu}/v/${encodeURIComponent(v)}`, jeton), de = (w.s || {}).stringValue;
