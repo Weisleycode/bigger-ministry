@@ -38,6 +38,8 @@ jobs:
         run: node outils/essai-service.js
       - name: Trésorerie, Administration, Gérer l'église
         run: node outils/essai-espaces.js
+      - name: Le répertoire, mon numéro et les notes lues avec accord
+        run: node outils/essai-repertoire.js
       - name: Chaque fenêtre a une sortie visible
         run: node outils/essai-sortie.js 12
       - name: Le culte de Noël, place par place
