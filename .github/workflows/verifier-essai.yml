@@ -28,6 +28,8 @@ jobs:
         run: node outils/essai-notes.js
       - name: Chacun ne voit que ce qui lui est confié
         run: node outils/essai-roles.js
+      - name: Mon ministère, chaque chose à sa place
+        run: node outils/essai-ministere.js
       - name: Chaque fenêtre a une sortie visible
         run: node outils/essai-sortie.js 12
       - name: Le culte de Noël, place par place

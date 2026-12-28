@@ -32,3 +32,5 @@ Avec l'émulateur : `firebase/tests-culte-prive.js` (règles) et `firebase/tests
 `node outils/essai-cours.js` : les cours, de la liste à la publication. Avec l’émulateur : `firebase/tests-cours.js`.
 `node outils/essai-direct.js` : le direct audio dans les exemples, sans aucun son. Avec l’émulateur : `firebase/tests-direct.js` (règles, passeur, puis de vraies voix entre trois écrans). Le passeur est dans `cloudflare/direct/worker.js`, son adresse dans `src/essai/60-direct.js` (`DIRW`, vide tant que le service n’est pas relié). Ses deux réglages, `SON_ID` et `SON_CLE`, restent chez Cloudflare et n’entrent jamais dans ce dépôt.
 
+
+`node outils/essai-ministere.js [dossier]` : Mon ministère en quatre lieux (`src/essai/73-mon-ministere.js`), le retour au même onglet, un espace neuf, la santé qui reste dans l'agenda.
