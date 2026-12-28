@@ -2546,7 +2546,7 @@ A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le mot
 
 // ===== Mise à jour automatique : la page compare sa version à celle du site (version.json), toutes les 20 s et à chaque retour. =====
 // Le numéro vient de essai/sw.js ; outils/assembler.js le recopie ici et dans essai/version.json. Ne pas le changer à la main.
-const APPV='v179';
+const APPV='v180';
 /* Jamais pendant un vocal, ni si quelque chose est commencé dans un champ : la barre propose alors la mise à jour */
 function updPris(){try{if(voR)return true}catch(e){}return [...document.querySelectorAll('main textarea,main input:not([type]),main input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)}
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto;font-size:16px';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}
@@ -5519,7 +5519,7 @@ dskNav=function(){const n=document.querySelector('nav.tabs');if(!n)return;let d=
  else{const L=dsEspOn().slice(0,6);const P=pinList().slice(0,L.length>5?(innerHeight<980?0:2):3);h=`<div class="dskh">Mes espaces</div>${L.map(x=>`<button ${dsEspAt(x)} class="${t==='dsEsp'&&x.r===v.r&&(x.k||'')===(v.k||'')?'on':''}">${esc(x.t)}${x.n?'<i class="n2d2"></i>':''}</button>`).join('')}<button data-a="hats">Tous mes espaces</button>${P.length?`<div class="dskh">Raccourcis</div>${P.map((p,i)=>`<button data-a="pinGo" data-i="${i}">${esc(p.l.replace(/ \(.*\)$/,''))}</button>`).join('')}`:''}`}
  d.innerHTML=h+`<div class="csme">${dsAvatar()}<button data-a="dsAvm"><b>${esc(dsMe())}</b><small>${esc(S.profile.eglise||'')}</small></button></div>`};
 
-{const f=postRender;postRender=function(){f.apply(this,arguments);const m=document.getElementById('main');if(!m)return;const on=csOn();document.documentElement.classList.toggle('cson',on);m.classList.remove('cs2');if(!on)return;try{const v=ui.view,t=v&&v.type;if(t==='prog'&&!v.id||t==='treso'&&!v.sec||t==='hats'&&!v.serv)document.querySelectorAll('#top>.hb').forEach(x=>x.remove());
+{const f=postRender;postRender=function(){f.apply(this,arguments);const m=document.getElementById('main');if(!m)return;const on=csOn();document.documentElement.classList.toggle('cson',on);m.classList.remove('cs2');if(!on)return;try{const v=ui.view,t=v&&v.type;if(t==='prog'&&!v.id||t==='treso'&&!v.sec&&!ui.stack.length||t==='hats'&&!v.serv)document.querySelectorAll('#top>.hb').forEach(x=>x.remove());
  if(!v&&ui.tab==='jour'&&!ui.inEsp){const j=m.querySelector('#dsJr');if(j)csHome(j)}
  else if(t==='cal'){agDesk(m)}
  else if(t==='prog'&&!v.id)csEv(m);
@@ -6240,7 +6240,7 @@ const erTile=(at,t,s)=>{let m=erM(t);if(!m[0])m=[0,...ouIc(t),''];return `<butto
 /* Le vrai résumé de ce qui attend : les personnes concernées, sinon la première phrase */
 function erPv(c){const x=c.cloneNode(true);x.querySelectorAll('h2,.foldh,.qm,svg,label,select,textarea').forEach(y=>y.remove());
  const B=[...new Set([...x.querySelectorAll('b,strong')].map(b=>b.textContent.replace(/\s+/g,' ').trim()).filter(s=>s.length>2&&s.length<46&&!/^\d+$/.test(s)))].slice(0,2);if(B.length)return B.join(' · ');
- x.querySelectorAll('button').forEach(b=>{b.before(' ');b.after(' ')});const s=x.textContent.replace(/\s+/g,' ').trim().split(/(?<=[.!?…])\s*(?=[A-ZÀÉÈ«])/)[0]||'';return s.length>76?s.slice(0,74).replace(/\s+\S*$/,'')+'…':s}
+ x.querySelectorAll('button,.m,small').forEach(b=>{b.before(' ');b.after(' ')});const s=x.textContent.replace(/\s+/g,' ').trim().split(/(?<=[.!?…])\s*(?=[A-ZÀÉÈ«])/)[0]||'';return s.length>76?s.slice(0,74).replace(/\s+\S*$/,'')+'…':s}
 const erHero=(g,eb,t,s,at,dot,img)=>dsPic(g,img||'',`<span class="dsin"><span class="dspill n2in">${dot?'<span class="dot"></span>':''}${esc(eb)}</span><span class="dstt">${esc(t)}</span>${s?`<span class="dsst">${esc(s)}</span>`:''}</span>`,'erh',at||'');
 const erDay=d=>d===T()?'Aujourd’hui':d===addD(T(),1)?'Demain':fmtL(d).replace(/^./,c=>c.toUpperCase());
 /* Mon ministère : mes rencontres, les personnes, mon message, mes tâches du jour */
@@ -8886,7 +8886,7 @@ const biBt=()=>`<button class="cxhb bihb" data-a="biOpen" aria-label="Ouvrir la 
    « Gérer l'église » devient la seule porte de la direction, en quatre chapitres. Ce qui sert à soi ou à apprendre l'app va dans Plus. Rien n'est retiré. */
 const rgGere=()=>barBase().some(([k])=>k==='equipe');
 const RGC=[['Chaque semaine',['ann','missions','depts']],['Qui décide, qui sert',['org','conseils','gov','admin']],['L’argent',['treso','fin']],['L’église et ses groupes',['cpage','groups','dash']]];
-{const f=vEqHub;vEqHub=function(){const h0=f();const g=h0.match(/^<button class="glance[\s\S]*?<\/button>/);header('Gérer l’église','La vie de l’église, en quatre parties');
+{const f=vEqHub;vEqHub=function(){const h0=f();const g=h0.match(/^<button class="glance[\s\S]*?<\/button>/);header('Gérer l’église','La vie de l’église, en quatre lieux');
  const X={cpage:['Mon église','Identité, photos, publications',0,'cpOpen'],gov:['Gouvernance','Qui décide quoi, et qui l’a décidé',0,'menuGo'],treso:['Trésorerie','Le mois, les budgets, les reçus',0,'menuGo']};
  [...EQT0(),...EQT()].forEach(([k,t,s,b])=>{X[k]=[t,s,b,'eqGo']});
  X.fin[1]='À valider, et les dons en ligne';
@@ -8903,7 +8903,7 @@ const RGC=[['Chaque semaine',['ann','missions','depts']],['Qui décide, qui sert
 {const f=vEqView;vEqView=function(){const h=f();if(['aide','test','abo','reglages'].includes(ui.view&&ui.view.k)){const s=document.querySelector('#top .sub');if(s)s.textContent='Plus'}return h}}
 /* La Trésorerie n'est pas un moment du planning : sa page garde une flèche de retour */
 RIVERS[1].L=RIVERS[1].L.filter(x=>x[0]!=='treso');{const e=E5.find(x=>x.k==='planning5');e.fam=e.fam.filter(x=>x!=='treso');E5.find(x=>x.k==='plus').fam.push('treso','gov')}
-{const f=e5Where;e5Where=function(a,k){if(rgGere()){if(k==='treso')return 'Gérer l’église › L’argent';if(k==='gov')return 'Gérer l’église › Qui décide, qui sert'}return f.apply(this,arguments)}}
+{const f=e5Where;e5Where=function(a,k){if(rgGere()){if(k==='treso')return 'Gérer l’église › L’argent';if(k==='gov')return 'Gérer l’église › Décider'}return f.apply(this,arguments)}}
 /* Mon parcours : ce que l'on vient faire d'abord */
 {const f=memTiles;memTiles=function(){const d=document.createElement('div');d.innerHTML=f();const g=d.querySelector('.tiles');['req','rdv','give'].forEach(k=>{const b=g&&g.querySelector(`[data-k="${k}"]`);if(b)g.prepend(b)});return d.innerHTML}}
 /* « 1 membre(s) » s'accorde tout seul, partout */
@@ -9649,6 +9649,53 @@ async function dbPut(z,k,o){const js=JSON.stringify(o),key='bm-dbud-'+z+'-'+k+'-
  Object.keys(S.dpt||{}).filter(k=>DEPTS[k]).forEach(k=>{const D=dptS(k),a=dbMoi(k)||T;if(!a)return;
   const pb={};D.plan.forEach(p=>{if(p&&p.id&&+p.b)pb[p.id]={b:+p.b,u:+p.u||0}});if(D.exp.length||D.inc.length||Object.keys(pb).length)dbPut('dem',k,{exp:D.exp,inc:D.inc,pb});
   if(T){const dec={};Object.entries(D.dec).forEach(([i,v])=>{if(v.u===me)dec[i]=v});const al=D.alloc&&D.alloc.u===me?D.alloc:null,led=D.led&&D.led.u===me?D.led:null;if(Object.keys(dec).length||al||led)dbPut('acc',k,{dec,alloc:al,led})}});return r}}
+/* ---------- Trésorerie, Administration, Gérer l'église : le même rangement que Mon ministère ----------
+   Des lieux en haut, ce qui attend toujours dans le premier, jamais plus de quelques outils à la fois. Rien n'est retiré, aucun droit ne change.
+   Assistance et Maison tiennent sur un écran : elles restent d'un seul tenant.
+   Un outil qui n'est nommé nulle part reste dans le premier lieu : on ne perd rien quand on en ajoute un. */
+function rgPlan(q){return {
+ tresorier:{n:'Trésorerie',o:[['jour','Aujourd’hui',/^(nouvelle operation|collecte|dernieres operations)/],['dons','Les dons',/^(tableau des dons|cotisations|recus)/],['bud','Budgets',/^(budget|ou est l.argent|tresorerie des evenements)/],['cpt','Comptes',/^(solde et|cloturer|rapport de|qui voit|les trois niveaux)/]]},
+ admin:{n:'Administration',o:[['jour','Aujourd’hui',/^(veille|journal)/],['pers','Personnes',/^(acces|accompagner)/],['egl','Église',/^(notre eglise|departements|donnees)/],['cad','Cadre',/^(un service, pas|ce que l.administrateur)/]]},
+ gere:{n:'Gérer l’église',o:[['jour','Cette semaine'],['dec','Décider'],['arg','L’argent'],['egl','L’église']]}}[q]}
+/* La trésorerie s'ouvre aussi depuis Gérer l'église : c'est la même page */
+const rgIci=v=>{if(ui.mode==='dim')return '';if(v&&v.type==='treso'&&!v.sec)return 'tresorier';if(v&&v.type==='dsEsp'&&!v.sec&&v.k!=='moi'&&rgPlan(v.r)&&v.r!=='gere')return v.r;return ''};
+/* Chaque espace retient son lieu : revenir de la Trésorerie ramène à « L'argent » dans Gérer l'église */
+function rgJour(q){ui.rgM=ui.rgM||{};ui.rgM[q]='jour'}
+function rgPose(box,q,H){const P=rgPlan(q).o.filter(([a])=>H[a]),M=ui.rgM=ui.rgM||{},t0=M[q]||'jour',t=P.some(x=>x[0]===t0)?t0:P[0][0];ui.rgK=q;M[q]=t;
+ const n=document.createElement('div');n.className='n2tabs mitb mstb rgtb';n.setAttribute('role','group');n.setAttribute('aria-label',rgPlan(q).n);n.innerHTML=P.map(([a,b])=>`<button class="${a===t?'on':''}" aria-pressed="${a===t}" data-a="rgT" data-k="${a}">${b}</button>`).join('');
+ box.prepend(n);let z=n;P.forEach(([a])=>{const d=document.createElement('div');d.className='mspg';d.dataset.rg=a;d.hidden=a!==t;H[a].forEach(x=>d.append(x));z.after(d);z=d});box.classList.add('erbx','mibx','msbx')}
+const rgGr=L=>{const d=document.createElement('div');d.className='ergr';L.forEach(x=>d.append(x));return d};
+/* Trésorerie et Administration */
+{const f=n2Inside;n2Inside=function(v){f.apply(this,arguments);const q=rgIci(v);if(!q)return;const box=document.querySelector('#main>.n2in1');if(!box||box.classList.contains('msbx'))return;
+ try{const g=box.querySelector(':scope>.ergr');if(!g)return;const O=rgPlan(q).o,B=Object.fromEntries(O.map(x=>[x[0],[]]));
+  [...g.querySelectorAll(':scope>.ert')].forEach(b=>{const n=erN((b.querySelector('b')||b).textContent).trim();B[(O.find(x=>x[2].test(n))||O[0])[0]].push(b)});
+  /* Dans l'ordre où on s'en sert */
+  if(q==='tresorier')B.jour.sort((a,b)=>/^nouvelle/.test(erN(b.querySelector('b').textContent))-/^nouvelle/.test(erN(a.querySelector('b').textContent)));
+  g.remove();box.querySelectorAll(':scope>.dssec').forEach(x=>x.remove());const T0=[...box.children].filter(x=>!x.matches('.gfoot')),H={};O.forEach(([a])=>{if(B[a].length)H[a]=[rgGr(B[a])]});H.jour=[...T0,...(H.jour||[])];rgPose(box,q,H)}catch(e){console.warn('rangement',e)}}}
+/* Gérer l'église : les quatre chapitres deviennent les quatre lieux */
+{const f=postRender;postRender=function(){f.apply(this,arguments);const m=document.getElementById('main'),S4=m?[...m.querySelectorAll(':scope>.rgc')]:[];if(!S4.length||ui.view||m.querySelector('.rgtb'))return;
+ try{const O=rgPlan('gere').o,H={},W=[];RGC.forEach(([t],i)=>{const s=S4.find(x=>(x.querySelector('h3')||{}).textContent===t);if(!s)return;const L=[...s.querySelectorAll('.tile')].map(b=>{const n=b.querySelector('span:not(.bar):not(.tb):not(.ts)'),p=b.querySelector('.ts'),ic=b.querySelector('.ouic'),d=document.createElement('button');d.className='ert';d.dataset.a=b.dataset.a;d.dataset.k=b.dataset.k||'';
+    d.innerHTML=`<i class="${ic?ic.className.replace('ouic','').trim():'b'}">${ic?ic.innerHTML:''}</i><b>${esc(n?n.textContent:'')}</b><small>${esc(p?p.textContent:'')}</small>`;
+    if(b.querySelector('.tb'))W.push(csLn(`data-a="${esc(b.dataset.a)}" data-k="${esc(b.dataset.k||'')}"`,n.textContent,p?p.textContent:''));return d});if(L.length)H[O[i][0]]=[rgGr(L)];s.remove()});
+  const box=document.createElement('div'),top=m.querySelector(':scope>.ouba'),A0=[];if(top)A0.push(top);if(W.length){const d=document.createElement('div');d.innerHTML=csC({c:'era0',i:'sun',k:'y',t:'Ce qui attend',b:W.join('')});A0.push(d.firstElementChild)}
+  H.jour=[...A0,...(H.jour||[])];box.className='n2full n2in1';const g=m.querySelector(':scope>.glance');if(g)g.after(box);else m.prepend(box);rgPose(box,'gere',H)}catch(e){console.warn('rangement',e)}}}
+A.rgT=el=>{ui.rgM[ui.rgK]=el.dataset.k;render();scrollTo(0,0)};
+{const f=A.gere;A.gere=function(){rgJour('gere');return f.apply(this,arguments)}}
+{const f=A.menuGo;A.menuGo=function(el){if(el.dataset.k==='treso')rgJour('tresorier');return f.apply(this,arguments)}}
+{const f=A.dsGo;A.dsGo=function(){ui.rgM={};return f.apply(this,arguments)}}
+{const f=A.dsEsp;A.dsEsp=function(el){rgJour(el.dataset.r);return f.apply(this,arguments)}}
+/* La fiche « comment et pourquoi » */
+REGLES.splice(1,0,['espaces','Mes espaces','L’Accueil rassemble tout. Chaque espace, lui, ne garde que ce qui le concerne.',[
+ ['Un espace par casquette','Plus › Mes espaces, ou les cases de l’Accueil. Mon ministère, Mon parcours, l’espace de chaque service, Trésorerie, Administration, Gérer l’église : on ne voit que les siens.','On sait où l’on est, et rien d’inutile n’encombre.'],
+ ['Les mêmes onglets partout','En haut, trois ou quatre onglets. Le premier montre ce qui vient et ce qui attend. Quand vous revenez en arrière, vous retrouvez le même onglet.','Qui connaît un espace les connaît tous.'],
+ ['Mon ministère','Aujourd’hui, Recevoir, Transmettre, Prendre soin. Les prédications, les cours, les rendez-vous et les personnes confiées : seulement le ministère.','Celui qui sert reçoit aussi, avant de transmettre.'],
+ ['Mon parcours','Aujourd’hui, Avec Dieu, Dans l’église. Votre vie personnelle : la Bible, la prière, vos notes, votre chemin. Il est le même pour un ministre et pour un membre.','Le ministère ne prend pas la place de la vie avec Dieu.'],
+ ['Ministère ou vie personnelle ?','En écrivant une note, une tâche ou un rendez-vous, on choisit « Mon ministère », « Ma vie » ou « Je ne sais pas encore ». Sans choix, une tâche attend dans Mon ministère, sous « À ranger ».','Les deux vivent côte à côte, sans se mélanger.'],
+ ['Rendre grâce chaque jour','Un mot suffit, chaque jour. On relit ses mercis de la semaine, du mois et de l’année.','Attendre la fin de la semaine fait oublier. La reconnaissance se garde chaque jour.'],
+ ['L’espace de mon service','Il porte le nom du service et votre place, par exemple « Protocole, je suis responsable ». Il paraît tout seul quand on vous accueille dans l’équipe. Aujourd’hui : ce qui vient et ce qu’il y a à faire. Ensemble : décisions, avis, conversation. L’équipe : qui sert, et quand.','L’équipe trouve tout au même endroit, sans chercher dans les messages.'],
+ ['Dans un service, qui voit quoi','L’équipier voit la vie de l’équipe. L’adjoint a en plus « Gérer », pour préparer et planifier. Le responsable a aussi les places et le budget de son service, jamais celui d’un autre.','Chacun a ce qu’il lui faut pour servir, et l’argent reste chez ceux qui en répondent.'],
+ ['Parler à l’équipe, parler à toute l’église','Le responsable écrit à son équipe dans son espace. Pour toute l’église, le ministre principal ou la conduite du culte publie, et les autres proposent. Le ministre principal confie ce droit et le retire dans Conducteur, tout en bas.','Chaque mot arrive à ceux qu’il concerne, et la maison garde l’ordre.'],
+ ['Fermer une note à clé','Dans une note de ministère, touchez « Fermer à clé ». Vous choisissez note par note.','Ce qui est confié dans le secret le reste.']]]);
 /* Fin de l'application : premier affichage, puis fermeture du bloc ouvert dans 01-socle.js. Toujours en dernier. */
 setTimeout(()=>{try{render()}catch(e){}},0);
 }
