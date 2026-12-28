@@ -164,7 +164,9 @@ async function reunion(c, id, m, maintenant) {
   const voulus = (Array.isArray(m.u) ? m.u : []).filter(v => v !== u && typeof v === 'string' && (x.mem || []).includes(v)).slice(0, 100);
   const L = await db.runTransaction(async t => {
     const r = db.doc('notif/reu_' + u), y = (await t.get(r)).data() || {}, deja = y.id === id ? y.u || [] : [];
-    const N = voulus.filter(v => !deja.includes(v)); if (N.length) t.set(r, { id, u: [...deja, ...N].slice(-300) }); return N;
+    /* Personne ne fait sonner l'église à répétition : cinq réunions par heure au plus. */
+    const h = (y.h || []).filter(a => maintenant - a < 3600000); if (y.id !== id) { if (h.length >= 5) return []; h.push(maintenant); }
+    const N = voulus.filter(v => !deja.includes(v)); if (N.length) t.set(r, { id, u: [...deja, ...N].slice(-300), h }); return N;
   });
   const G = String(x.g || '').startsWith('r_') ? await personnes(c, 'rg', x.g.slice(2)) : [];
   let n = 0;

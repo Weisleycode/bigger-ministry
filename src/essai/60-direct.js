@@ -15,7 +15,7 @@ let dirMoi=()=>dirReal()?myUid():'moi',dirNom=()=>meFull();const dirPeut=()=>dir
 /* Le même moteur sert aux réunions (74) et aux cultes ouverts (76) : C.k dit laquelle des portes, « dir » par défaut */
 const dirLe=()=>dirC&&dirC.k==='reu'?'la réunion':'le direct';
 let dirP=(id,x)=>'pub/'+chCode()+'/dir'+(id?'/'+id:'')+(x?'/'+x:'');
-const dirFrom=d=>{const o=gmU(d);let j={};try{j=JSON.parse(o.json)||{}}catch(e){}return {id:decodeURIComponent(d.name.split('/').pop()),uid:o.uid,at:+o.at||0,bt:+o.bt||0,fin:+o.fin||0,par:Array.isArray(o.par)?o.par:[],t:String(j.t||'').slice(0,120)||'Un direct',by:String(j.by||'').slice(0,120),q:DIRQ.some(x=>x[0]===j.q)?j.q:'mot',r:j.r?1:0,e:j.e?1:0,pu:j.pu?1:0,c:String(j.c||'').slice(0,120)}};
+const dirFrom=d=>{const o=gmU(d);let j={};try{j=JSON.parse(o.json)||{}}catch(e){}return {id:decodeURIComponent(d.name.split('/').pop()),uid:o.uid,at:+o.at||0,bt:+o.bt||0,fin:+o.fin||0,par:Array.isArray(o.par)?o.par:[],ext:Array.isArray(o.ext)?o.ext:[],t:String(j.t||'').slice(0,120)||'Un direct',by:String(j.by||'').slice(0,120),q:DIRQ.some(x=>x[0]===j.q)?j.q:'mot',r:j.r?1:0,e:j.e?1:0,pu:j.pu?1:0,c:String(j.c||'').slice(0,120)}};
 /* Sans nouvelle de la personne qui anime depuis trois minutes, on ne dit plus « en direct » */
 const dirVif=o=>!!o&&!o.fin&&Date.now()-o.bt<18e4;
 const dirQ=o=>DIRQ.find(x=>x[0]===o.q)||DIRQ[3];
@@ -59,9 +59,11 @@ let dirDit=()=>{const C=dirC,P=C&&C.P;if(!P||!P.s||!dirReal())return Promise.res
 function dirMuet(garde){const C=dirC,P=C&&C.P;if(!P)return;C.P=null;P.st.getTracks().forEach(t=>t.stop());if(P.pc){if(P.s&&P.tr&&dirReal())dirApi({a:'ferme',s:P.s,g:P.g,mid:P.tr.mid}).catch(()=>{});P.pc.close()}if(!garde&&dirReal())fsReq('DELETE',dirP(C.id,'v/'+dirMoi())).catch(()=>{})}
 
 /* ---------- Suivre le direct : toutes les cinq secondes, tant qu'on y est ---------- */
+/* Quelqu'un n'a plus le droit d'entendre : ma voix change d'adresse, l'ancienne se ferme. Les autres la retrouvent seuls. */
+function dirTourne(){const C=dirC,P=C&&C.P;if(!P||P.e!=='ok'||!P.pc||!dirReal())return;const st=P.st,{s,g,pc,tr}=P;C.P=null;if(s&&tr)dirApi({a:'ferme',s,g,mid:tr.mid}).catch(()=>{});try{pc.close()}catch(e){}dirParle(st)}
 async function dirSuit(){const C=dirC;if(!C||C.w)return;C.w=1;const was=dirSig();
  try{if(!dirReal())dirExSuit();else{
-  const d=await fsReq('GET',dirP(C.id));if(dirC!==C)return;if(!d){dirQuit();toast('Le direct est terminé.');dirRe();return}const o=C.o=dirFrom(d);dirD.L=[o,...dirD.L.filter(x=>x.id!==o.id)];
+  const d=await fsReq('GET',dirP(C.id));if(dirC!==C)return;if(!d){dirQuit();toast('Le direct est terminé.');dirRe();return}const av=C.o.ext||[],o=C.o=dirFrom(d);if(av.some(u=>!o.ext.includes(u)))dirTourne();dirD.L=[o,...dirD.L.filter(x=>x.id!==o.id)];
   if(o.fin){dirQuit();toast('Le direct est terminé.');dirRe();return}
   /* Le téléphone qui anime s'est éteint : plus aucun signe depuis trois minutes, on ne garde pas l'écran dans le vide */
   if(C.bt!==o.bt){C.bt=o.bt;C.bv=Date.now()}else if(!C.h&&Date.now()-C.bv>18e4){dirQuit();o.bt=0;toast('Le direct s’est interrompu. S’il reprend, vous le verrez sur votre Accueil.');dirRe();return}
@@ -90,7 +92,7 @@ function dirQuit(){const C=dirC;if(!C)return;dirMuet();clearInterval(C.i);clearI
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dirC){if(dirC.P)wakeOn();dirSuit()}});
 
 /* ---------- La page ---------- */
-const dirAv=(x,o)=>`<div class="dirv" data-u="${esc(x.u)}"><i>${esc(dsInitials(x.n))}</i><b>${esc(x.u===dirMoi()?'Vous':x.n)}</b><small>${x.mi?'micro coupé':x.u===o.uid?'anime':'a la parole'}</small>${dirC&&dirC.h&&x.u!==dirMoi()?`<button class="n2pl" data-a="dirRend" data-u="${esc(x.u)}">Reprendre la parole</button>`:''}</div>`;
+const dirAv=(x,o)=>`<div class="dirv" data-u="${esc(x.u)}"><i>${esc(dsInitials(x.n))}</i><b>${esc(x.u===dirMoi()?'Vous':x.n)}</b><small>${x.mi?'micro coupé':x.u===o.uid?'anime':(o.ext||[]).includes(x.u)?'a la parole, venu(e) par le lien':'a la parole'}</small>${dirC&&dirC.h&&x.u!==dirMoi()?`<button class="n2pl" data-a="dirRend" data-u="${esc(x.u)}">Reprendre la parole</button>`:''}</div>`;
 const dirB=(a,i,t,c='',x='')=>`<button class="dirb ${c}" data-a="${a}" ${x}><i>${N2(i,28)}</i><span>${t}</span></button>`;
 function vDir(){const C=dirC,o=C?C.o:dirNow(),q=o&&dirQ(o);dsTitle('Écouter ensemble','En direct','');
  if(dirReal()&&!dirOk())return `<div class="n2full prw" data-keep="1">${prPic('night','Bientôt ici','Le direct s’ouvrira bientôt','Votre église le prépare.')}</div>`;

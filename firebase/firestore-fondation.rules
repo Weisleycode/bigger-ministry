@@ -1319,7 +1319,9 @@ service cloud.firestore {
       allow delete: if venu() && (u == request.auth.uid || ouvDoc(c, id).uid == request.auth.uid);
     }
     function ouvEntre(d, deja) {
-      return d.ok == 1 && d.fin == 0 && d.bt > request.time.toMillis() - 600000 && !(request.auth.uid in d.rm) && (deja || d.nb < d.mx);
+      return d.ok == 1 && d.fin == 0 && d.bt > request.time.toMillis() - 600000
+        // L'accord vaut pour le jour prévu : de deux heures avant à douze heures après.
+        && request.time.toMillis() > d.d - 7200000 && request.time.toMillis() < d.d + 43200000 && !(request.auth.uid in d.rm) && (deja || d.nb < d.mx);
     }
     // Les noms affichés pendant le culte : lus par ceux qui sont entrés.
     match /pub/{c}/ouv/{id}/x/{k} {
