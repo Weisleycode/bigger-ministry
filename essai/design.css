@@ -1723,8 +1723,8 @@ html[data-ds] .evannb{display:flex;justify-content:center;margin:22px 0 8px}html
 html[data-ds] .mibx{display:grid;gap:16px}html[data-ds][data-ds] .mibx>.mitb{margin:0;gap:14px;overflow-x:auto;scrollbar-width:none}html[data-ds][data-ds] .mibx>.mitb button{flex:none;min-height:44px;font-size:16.5px}
 html[data-ds] .mifil{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -18px;padding:0 18px;scroll-padding:18px}html[data-ds][data-ds] .mifil>.n2pic{flex:0 0 88%;min-width:0;scroll-snap-align:start}
 html[data-ds] .milb{display:block;font-size:15.5px;color:var(--mute);margin-bottom:8px}html[data-ds][data-ds] .migr{min-height:76px;font-size:16px}html[data-ds] .mibx .csh .n2pl{margin-left:auto}
-@media (max-width:999px){html[data-ds][data-ds] .mibx>.mitb{gap:4px;justify-content:space-between}html[data-ds][data-ds] .mibx>.mitb button:not(.dslk){font-family:Inter,system-ui,sans-serif;font-size:14.5px;letter-spacing:-.01em}}
-@media (max-width:379px){html[data-ds][data-ds] .mibx>.mitb button:not(.dslk){font-size:13.5px}}
+@media (max-width:999px){html[data-ds][data-ds] .mibx>.mitb{gap:4px;justify-content:space-between}html[data-ds][data-ds] .mibx>.mitb button:not(.dslk){font-family:Inter,system-ui,sans-serif;font-size:14px;letter-spacing:-.01em}}
+@media (max-width:379px){html[data-ds][data-ds] .mibx>.mitb{gap:2px}html[data-ds][data-ds] .mibx>.mitb button:not(.dslk){font-size:13px}}
 @media (min-width:1000px){html[data-ds][data-ds] .mifil>.n2pic{flex-basis:48%}html[data-ds] .mifil{margin:0;padding:0;scroll-padding:0}}
 /* Semaine à l'ordinateur : un mot trop long se coupe avec un tiret, il ne disparaît plus au bord de la case */
 html[data-ds] .csun{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
