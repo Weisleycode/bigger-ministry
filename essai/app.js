@@ -2546,7 +2546,7 @@ A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le mot
 
 // ===== Mise à jour automatique : la page compare sa version à celle du site (version.json), toutes les 20 s et à chaque retour. =====
 // Le numéro vient de essai/sw.js ; outils/assembler.js le recopie ici et dans essai/version.json. Ne pas le changer à la main.
-const APPV='v174';
+const APPV='v177';
 /* Jamais pendant un vocal, ni si quelque chose est commencé dans un champ : la barre propose alors la mise à jour */
 function updPris(){try{if(voR)return true}catch(e){}return [...document.querySelectorAll('main textarea,main input:not([type]),main input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)}
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto;font-size:16px';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}
@@ -9455,6 +9455,30 @@ A.cnCle=cfUn(async el=>cnVa(el.dataset.id,+el.dataset.k));
  u=u.replace(/<div class="small">([^<]*)<\/div><\/span><\/li>/g,(m,d)=>{const [l,k]=R[n++]||[];if(!l)return m;return l.note?`<div class="small">${d}</div><button class="btn3 mini" style="padding-left:0" data-a="cnCle" data-id="${esc(p.id)}" data-k="${k}">Fermer à clé</button></span></li>`:m});
  let j=0;u=u.replace(/<span class="muted">Sans note<\/span>/g,m=>{const L=R.filter(([l])=>!l.note);const [l]=L[j++]||[];return l&&l.cle?'<span class="muted">Dans vos notes confidentielles</span>':m});
  return a+u.replace('<h2>Historique des contacts</h2>','<h2>Historique des contacts</h2><p class="prs">Cette fiche est la vôtre. Chaque berger a la sienne, et personne d’autre ne lit ce que vous y écrivez.</p>')+b.slice(fin)}}
+/* ---------- Mon parcours, en trois lieux ----------
+   Le même espace pour chacun, ministre ou non : ma journée, ce que je vis avec Dieu, ma vie dans l'église.
+   Rien n'est retiré : les tuiles d'avant sont rangées par lieu, et restent dans la page pour que « Voir » les trouve. */
+const MPT=[['jour','Aujourd’hui'],['dieu','Avec Dieu'],['eglise','Dans l’église']];
+const MPD=['vie','lecture','lect','versetdujour','msg','notes','crs','objectifs','predic'];
+const mpCle=b=>b.dataset.a==='crs'?'crs':b.dataset.k||'';
+const mpOu=b=>{const k=mpCle(b);return b.dataset.a==='modsAll'?'jour':k==='victoire'?'':MPD.includes(k)?'dieu':'eglise'};
+/* Les mercis des jours passés : on les relit sans attendre le bilan */
+function mpMerci(){const L=Object.entries(S.days||{}).filter(([d,v])=>d<T()&&v&&String(v.victory||'').trim()).sort((a,b)=>b[0].localeCompare(a[0]));if(!L.length)return '';const V=ui.mpM?L.slice(0,60):L.slice(0,2);
+ return `<ul class="mpm" aria-label="Mes mercis passés">${V.map(([d,v])=>`<li><small>${esc(dayLbl(d))}</small>${esc(v.victory)}</li>`).join('')}</ul>${L.length>V.length&&!ui.mpM?'<button class="dslk" data-a="mpM">Relire tous mes mercis</button>':''}`}
+A.mpM=()=>{ui.mpM=1;const y=scrollY;render();scrollTo(0,y)};
+A.mpT=el=>{ui.mpT=el.dataset.k;ui.mpM=0;render();scrollTo(0,0)};
+function mpJour(liste,sem){const K=tkOn(T()).filter(miDans);
+ return `<div class="ercs">${csC({c:'erg',i:'hand',k:'g',t:'À faire',b:K.slice(0,3).map(tkRow).join('')||csNo('Rien à faire aujourd’hui.'),f:csL('Ajouter','data-a="tkNew"')+(liste?csL(K.length>3?'Tout voir':'Ma liste','data-a="openMod" data-k="actions"'):'')})}
+ ${csC({c:'erg',i:'sun',k:'y',t:'Rendre grâce aujourd’hui',b:`<label class="milb" for="mp_gr">Ce que le Seigneur a fait, même petit.</label><textarea id="mp_gr" class="migr" data-f="day:victory" rows="2" placeholder="Merci Seigneur pour…">${esc(day().victory)}</textarea><p class="prs">Visible de vous seul.</p>${mpMerci()}`,f:sem?csL('Ma semaine','data-a="mode" data-k="dim"'):''})}</div>`}
+{const f=n2Inside;n2Inside=function(v){f.apply(this,arguments);if(!v||v.type!=='dsEsp'||v.k!=='moi'||v.sec||ui.mode==='dim')return;try{const box=document.querySelector('#main>.n2in1'),g=box&&box.querySelector('.ergr');if(!g)return;
+ const k=MPT.some(x=>x[0]===ui.mpT)?ui.mpT:'jour',G={};ui.mpT=k;const B=[...g.children],liste=B.some(b=>b.dataset.k==='actions'),sem=!!document.querySelector('#top .seg [data-a=mode][data-k=dim]');
+ for(const [x] of MPT){G[x]=document.createElement('div');G[x].className='ergr mpg';G[x].hidden=x!==k}
+ B.sort((a,b)=>MPD.indexOf(mpCle(a))-MPD.indexOf(mpCle(b)));B.forEach(b=>{if(b.dataset.k==='actions')return b.remove();const o=mpOu(b);if(o)G[o].append(b);else b.remove()});
+ const top=[...box.querySelectorAll('.ertop')],t=box.querySelector('.erst');if(t)t.remove();top.forEach(x=>{x.hidden=k!=='jour'});
+ box.insertAdjacentHTML('afterbegin',`<div class="n2tabs mitb mptb" role="group" aria-label="Mon parcours">${MPT.map(([a,b])=>`<button class="${a===k?'on':''}" aria-pressed="${a===k}" data-a="mpT" data-k="${a}">${b}</button>`).join('')}</div>`);
+ if(k==='jour')box.insertAdjacentHTML('beforeend',mpJour(liste,sem));g.replaceWith(...MPT.map(([x])=>G[x]));if(k==='jour')box.append(G.jour);
+ box.classList.add('erbx','mibx');document.querySelectorAll('#top .seg').forEach(x=>x.classList.add('dshide'))}catch(e){console.warn('parcours',e)}}}
+{const f=A.dsGo;A.dsGo=function(){ui.mpT='jour';return f.apply(this,arguments)}}
 /* Fin de l'application : premier affichage, puis fermeture du bloc ouvert dans 01-socle.js. Toujours en dernier. */
 setTimeout(()=>{try{render()}catch(e){}},0);
 }

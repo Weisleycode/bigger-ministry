@@ -1730,3 +1730,5 @@ html[data-ds] .milb{display:block;font-size:15.5px;color:var(--mute);margin-bott
 html[data-ds] .csun{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
 /* Mon ministère ou ma vie */
 html[data-ds] .miw{margin:4px 0 14px}html[data-ds] .miw>b{display:block;font-size:16px;margin-bottom:8px}html[data-ds] .miw .prs{margin:8px 0 0}html[data-ds] .minw{margin:0 0 14px}html[data-ds] .mibx .csf{display:flex;flex-wrap:wrap;gap:0 22px}
+/* Mon parcours en trois lieux */
+html[data-ds] .mibx [hidden]{display:none!important}html[data-ds] .mpg:empty{display:none}html[data-ds] .mpm{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}html[data-ds] .mpm li{font-size:16px;line-height:1.45}html[data-ds] .mpm small{display:block;font-size:14px;opacity:.75}
