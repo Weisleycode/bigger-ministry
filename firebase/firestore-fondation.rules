@@ -1134,6 +1134,63 @@ service cloud.firestore {
       allow delete: if signed() && (request.auth.uid == u || resource.data.cu == request.auth.uid || isBigger());
     }
 
+    // ================================================================
+    // LE RÉPERTOIRE ET LES NOTES LUES AVEC ACCORD (28 déc. 2026)
+    // ================================================================
+    // Le numéro de chacun, donné par la personne elle-même, et à qui elle l'ouvre (a) :
+    // resp = le ministre principal, le Père de la vision, le responsable du service Protocole et accueil ; min = eux et tous les ministres ; egl = son église.
+    // Un numéro se lit un par un. Caché ou absent, le serveur répond pareil : personne n'apprend qu'on le lui cache.
+    function numResp(c) {
+      let p = placeOf(c, 'accueil', request.auth.uid);
+      return p.st == 'active' && p.l == 'resp';
+    }
+    function numVu(c) {
+      return resource.data.a == 'egl' || (resource.data.a == 'min' && request.auth.uid in aclDoc(c).get('min', []))
+        || crsPub(c) || numResp(c);
+    }
+    match /pub/{c}/num/{uid} {
+      allow get: if signed() && (uid == request.auth.uid || (isMember(c) && numVu(c)));
+      allow create, update: if isMember(c) && uid == request.auth.uid && okAt()
+        && request.resource.data.keys().hasOnly(['tel', 'a', 'at'])
+        && txt('tel', 30) && request.resource.data.a in ['resp', 'min', 'egl'];
+      allow delete: if signed() && uid == request.auth.uid;
+    }
+    // Lire une note d'entretien d'un autre ministre : b demande, p (la personne suivie) dit oui et nomme l'auteur a, puis a choisit la note et la durée.
+    // dem → oui → ok, ou « non » à tout moment. Ni l'administrateur, ni le ministre principal n'y entrent. Le texte est fermé pour b seul (pk).
+    function nlDe(k) { return request.auth.uid == resource.data[k]; }
+    function nlDoc(c, id) { return get(/databases/$(db)/documents/pub/$(c)/nlec/$(id)).data; }
+    match /pub/{c}/nlec/{id} {
+      allow read: if signed() && (resource.data.b == request.auth.uid || resource.data.p == request.auth.uid || resource.data.a == request.auth.uid);
+      allow create: if inMin(c) && okAt()
+        && request.resource.data.keys().hasOnly(['b', 'p', 'a', 'pk', 'mot', 'st', 'at', 'rat', 'd', 'fin'])
+        && request.resource.data.b == request.auth.uid && txt('p', 129) && request.resource.data.p != request.auth.uid
+        && request.resource.data.a == '' && request.resource.data.st == 'dem' && request.resource.data.d == ''
+        && request.resource.data.rat == 0 && request.resource.data.fin == 0
+        && txt('pk', 400) && txt('mot', 400)
+        && exists(/databases/$(db)/documents/pub/$(c)/members/$(request.resource.data.p));
+      // La personne suivie : elle dit oui et nomme celui ou celle à qui elle s'est confiée.
+      allow update: if isMember(c) && nlDe('p') && now10('rat') && resource.data.st == 'dem' && request.resource.data.st == 'oui'
+        && diff().hasOnly(['st', 'a', 'rat']) && txt('a', 129)
+        && !(request.resource.data.a in ['', resource.data.b, resource.data.p])
+        && exists(/databases/$(db)/documents/pub/$(c)/members/$(request.resource.data.a));
+      // L'auteur : il choisit la note et la durée, un mois au plus.
+      allow update: if isMember(c) && nlDe('a') && now10('rat') && resource.data.st == 'oui' && request.resource.data.st == 'ok'
+        && diff().hasOnly(['st', 'rat', 'd', 'fin']) && txt('d', 11)
+        && request.resource.data.fin is int && request.resource.data.fin > request.time.toMillis()
+        && request.resource.data.fin < request.time.toMillis() + 2682000000;
+      // Refuser, ou reprendre son accord : la personne suivie et l'auteur, à tout moment.
+      allow update: if signed() && (nlDe('p') || nlDe('a')) && now10('rat') && resource.data.st != 'non'
+        && request.resource.data.st == 'non' && diff().hasOnly(['st', 'rat']);
+      allow delete: if signed() && (nlDe('b') || nlDe('p') || nlDe('a'));
+    }
+    match /pub/{c}/nlec/{id}/c/t {
+      allow get: if inMin(c) && nlDoc(c, id).b == request.auth.uid && nlDoc(c, id).st == 'ok'
+        && request.time.toMillis() < nlDoc(c, id).fin;
+      allow create, update: if isMember(c) && nlDoc(c, id).a == request.auth.uid && nlDoc(c, id).st == 'oui' && okAt()
+        && request.resource.data.keys().hasOnly(['x', 'at']) && txt('x', 200000);
+      allow delete: if signed() && request.auth.uid in [nlDoc(c, id).b, nlDoc(c, id).p, nlDoc(c, id).a];
+    }
+
     // Tout le reste est fermé.
     match /{document=**} {
       allow read, write: if false;
