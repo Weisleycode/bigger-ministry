@@ -36,6 +36,15 @@ srv.listen(0,async()=>{const U=`http://localhost:${srv.address().port}/essai/`,b
   await D(m,"A.finVal;S.fin.entries.find(e=>e.id==='dxA').status='annulé';dSave('chant',1);1");await m.waitForTimeout(1500);await tire(f);b=await bud(f);t("annulée dans les comptes : l'argent revient dans le service",b.dep===120&&b.reste===260,b);
   t("la dépense d'un autre service n'apparaît pas chez elle",!/Chaises/.test(await D(f,"dBudget('chant')")));
   t("le trésorier ne donne pas l'accord au-delà de la limite",await D(m,"(()=>{const r=ui.role;ui.role='tresorier';A.mdDec({dataset:{k:'chant',id:'dxB',v:'ok'}});ui.role=r;return !(S.dpt.chant.dec.dxB)})()"));
+  /* L'argent ne passe plus par le fil commun */
+  const lis=async(q,u)=>{const x=await fetch(`http://127.0.0.1:8085/v1/projects/bigger-ministry/databases/(default)/documents/pub/${C}/${q}?pageSize=300`,{headers:{authorization:'Bearer '+(u?tok(u,u):'owner')}});return [x.status,await x.text()]};
+  const fil=(await lis('feed'))[1],arg=(await lis('dbud'))[1];
+  t('aucun montant, aucune demande dans le fil commun',!/Repas|Console|alloc\\?":\{|dxA|Câbles/.test(fil),(fil.match(/.{80}(Repas|Console|dxA|Câbles).{40}/)||[])[0]);t('la case protégée les porte',/Repas/.test(arg)&&/dem_chant__fid/.test(arg)&&/acc_chant__min/.test(arg),arg.slice(0,300));
+  t('un autre compte ne la lit pas',(await lis('dbud','autre'+K))[0]===403);t('le plan garde son montant chez la personne responsable',await D(f,"dptS('chant').plan.push({id:'plZ',t:'Stage',d:T(),b:300,u:dNow(),ub:myUid()});dSave('chant',1);1")===1);await f.waitForTimeout(1500);
+  await tire(m);t('la direction voit le montant prévu',await D(m,"(dptS('chant').plan.find(p=>p.id==='plZ')||{}).b")===300);t('le fil dit l’activité, sans le montant',/Stage/.test((await lis('feed'))[1])&&!/plZ[^}]*\\?"b\\?":300/.test((await lis('feed'))[1]));
+  /* Marie devient adjointe : plus rien de l'argent ne reste chez elle */
+  await fetch(`http://127.0.0.1:8085/v1/projects/bigger-ministry/databases/(default)/documents/org/${C}/place/chant__fid${K}?updateMask.fieldPaths=l`,{method:'PATCH',headers:{authorization:'Bearer owner','content-type':'application/json'},body:JSON.stringify({fields:{l:{stringValue:'adj'}}})});
+  await D(f,'plLast=0;placesPull(true);1');await f.waitForTimeout(900);await tire(f);t('devenue adjointe : les montants quittent son téléphone',await D(f,"!dptS('chant').exp.length&&!dptS('chant').alloc&&!Object.keys(dptS('chant').dec).length"));
   console.log('refus du serveur :',[...new Set(refus)].join(' ; ')||'aucun');
  }catch(e){bad++;console.log('✗ arrêt',e.message.slice(0,300))}
  console.log(`${n-bad} sur ${n}`);await br.close();srv.close();process.exit(bad?1:0)});

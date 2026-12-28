@@ -37,3 +37,4 @@ Avec l'émulateur : `firebase/tests-culte-prive.js` (règles) et `firebase/tests
 - `essai-notes-a-cle.js` : fermer une note ou une révélation à clé, une par une ; rien ne reste en clair, rien ne se perd.
 - `essai-parcours.js` : Mon parcours en trois lieux, le même pour chacun ; rendre grâce chaque jour, relire ses mercis.
 - `essai-service.js` : l'espace d'un service (équipier, adjoint, responsable) : quatre lieux, qui voit quoi, décisions, sondage, budget de ce service seulement, qui publie pour toute l'église.
+- `essai-espaces.js` : Trésorerie, Administration, Gérer l'église : quatre lieux, aucun outil perdu, chaque retour au même lieu.

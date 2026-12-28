@@ -2546,7 +2546,7 @@ A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le mot
 
 // ===== Mise à jour automatique : la page compare sa version à celle du site (version.json), toutes les 20 s et à chaque retour. =====
 // Le numéro vient de essai/sw.js ; outils/assembler.js le recopie ici et dans essai/version.json. Ne pas le changer à la main.
-const APPV='v178';
+const APPV='v180';
 /* Jamais pendant un vocal, ni si quelque chose est commencé dans un champ : la barre propose alors la mise à jour */
 function updPris(){try{if(voR)return true}catch(e){}return [...document.querySelectorAll('main textarea,main input:not([type]),main input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)}
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto;font-size:16px';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}
@@ -2971,7 +2971,7 @@ async function accVide(c,u){const p='pub/'+c,o='org/'+encodeURIComponent(c),del=
  let C=[];try{const j=await fsReq('GET',p+'/dmi/'+u+'/c?pageSize=300');C=((j&&j.documents)||[]).map(d=>d.name.split('/').pop())}catch(e){}
  for(const cid of C){await siens(p+'/dm/'+cid,'m');const v=cid.split('_').find(x=>x!==u);if(v)await fsReq('PATCH',p+'/dmi/'+v+'/c/'+cid,fsJson(JSON.stringify({name:'Compte supprimé',uid:u,last:'',from:u,fini:1}))).catch(()=>{});await del(p+'/dmi/'+u+'/c/'+cid)}
  try{for(const g of gmIds())await siens(gmBase(g.id),'m')}catch(e){}
- for(const k of ['occ','cul','culi','anneq','annmin','annmr'])await siens(p,k);
+ for(const k of ['occ','cul','culi','anneq','dbud','annmin','annmr'])await siens(p,k);
  for(const m of (S.memList||[]))if(m.uid!==u)await siens(p+'/dem/'+m.uid,'m');
  /* Son appel, puis ses places : on ne garde que la date de départ, sans son nom */
  await del(o+'/call/'+u);for(const x of Object.values(S.places||{}).filter(x=>x.u===u&&x.st==='active'))await fsReq('PATCH',o+'/place/'+encodeURIComponent(x.k+'__'+u),fsDoc({k:x.k,u,l:x.l,st:'ended',motif:'depart',why:'La personne a supprimé son compte.',src:x.src||'demande',n:'',by:u,at:Date.now()})).catch(()=>{})}
@@ -3619,8 +3619,8 @@ function teamOf(k){const L=[];const seen=new Set();const push=o=>{const key=o.ui
  const o={resp:0,adj:1,equipe:2};return L.sort((a,b)=>(o[a.l]-o[b.l])||a.n.localeCompare(b.n))}
 /* Partage : chacun publie ses services (svc), les responsables publient le département (dpt), chacun ses coches (dpx) */
 function svcShare(){if(!(ME&&ME.real)||!shareOn()||!realMember())return;const d=mySvc().filter(x=>DEPTS[x.k]&&x.l);const o={n:meFull(),d,tr:isTres()||((S.account||{}).roles||[]).includes('srv_finances')?1:0,ps:ui.role==='pasteur'||((ME&&ME.roles)||[]).includes('pasteur')?1:0};const js=JSON.stringify(o);const key='bm-svc-'+myUid();if(localStorage.getItem(key)===js)return;feedPut('svc','svc_'+myUid(),o).then(()=>{if(!cloud.shareErr)try{localStorage.setItem(key,js)}catch(e){}})}
-function dptShare(){if(!(ME&&ME.real)||!shareOn())return;Object.keys(S.dpt||{}).forEach(k=>{const D=dptS(k);if(!dHas(D))return;if(dCanEdit(k)){const o={k,team:D.team,prods:D.prods,goals:D.goals,plan:D.plan,exp:D.exp,inc:D.inc,lead:D.lead};const js=JSON.stringify(o);const key='bm-dpt-'+k+'-'+myUid();if(localStorage.getItem(key)!==js)feedPut('dpt','dpt_'+k+'_'+myUid(),o).then(()=>{if(!cloud.shareErr)try{localStorage.setItem(key,js)}catch(e){}})}
- const mt={};Object.entries(D.ticks).forEach(([id,t])=>{if(t.u===myUid())mt[id]=t});const md={};Object.entries(D.dec).forEach(([id,t])=>{if(t.u===myUid())md[id]=t});const al=D.alloc&&D.alloc.u===myUid()?D.alloc:null,led=D.led&&D.led.u===myUid()?D.led:undefined;if(!Object.keys(mt).length&&!Object.keys(md).length&&!al&&!led)return;const o2={k,ticks:mt,dec:md,alloc:al,led};const js2=JSON.stringify(o2);const k2='bm-dpx-'+k+'-'+myUid();if(localStorage.getItem(k2)!==js2)feedPut('dpx','dpx_'+k+'_'+myUid(),o2).then(()=>{if(!cloud.shareErr)try{localStorage.setItem(k2,js2)}catch(e){}})})}
+function dptShare(){if(!(ME&&ME.real)||!shareOn())return;Object.keys(S.dpt||{}).forEach(k=>{const D=dptS(k);if(!dHas(D))return;if(dCanEdit(k)){const o={k,team:D.team,prods:D.prods,goals:D.goals,plan:D.plan,exp:D.exp,inc:D.inc,lead:D.lead};dbSans(o);const js=JSON.stringify(o);const key='bm-dpt-'+k+'-'+myUid();if(localStorage.getItem(key)!==js)feedPut('dpt','dpt_'+k+'_'+myUid(),o).then(()=>{if(!cloud.shareErr)try{localStorage.setItem(key,js)}catch(e){}})}
+ const mt={};Object.entries(D.ticks).forEach(([id,t])=>{if(t.u===myUid())mt[id]=t});const md={};Object.entries(D.dec).forEach(([id,t])=>{if(t.u===myUid())md[id]=t});const al=D.alloc&&D.alloc.u===myUid()?D.alloc:null,led=D.led&&D.led.u===myUid()?D.led:undefined;const o2=dbSans({k,ticks:mt,dec:md,alloc:al,led});if(!Object.keys(mt).length&&!Object.keys(o2.dec||{}).length&&!o2.alloc&&!o2.led&&!localStorage.getItem('bm-dpx-'+k+'-'+myUid()))return;const js2=JSON.stringify(o2);const k2='bm-dpx-'+k+'-'+myUid();if(localStorage.getItem(k2)!==js2)feedPut('dpx','dpx_'+k+'_'+myUid(),o2).then(()=>{if(!cloud.shareErr)try{localStorage.setItem(k2,js2)}catch(e){}})})}
 function mergeById(a,b){const m={};(a||[]).forEach(x=>{if(x&&x.id)m[x.id]=x});(b||[]).forEach(x=>{if(!x||!x.id)return;const o=m[x.id];if(!o||(+x.u||0)>(+o.u||0))m[x.id]=x});return Object.values(m)}
 function svcApply(L){const dir=L.filter(x=>x.kind==='svc').map(x=>({uid:x.uid,n:(x.o||{}).n||'',d:(x.o||{}).d||[],tr:(x.o||{}).tr,ps:(x.o||{}).ps}));S.svcDir=dir;
  const trusted=u=>{const p=dir.find(x=>x.uid===u);return !!(p&&(p.tr||p.ps))};
@@ -5519,7 +5519,7 @@ dskNav=function(){const n=document.querySelector('nav.tabs');if(!n)return;let d=
  else{const L=dsEspOn().slice(0,6);const P=pinList().slice(0,L.length>5?(innerHeight<980?0:2):3);h=`<div class="dskh">Mes espaces</div>${L.map(x=>`<button ${dsEspAt(x)} class="${t==='dsEsp'&&x.r===v.r&&(x.k||'')===(v.k||'')?'on':''}">${esc(x.t)}${x.n?'<i class="n2d2"></i>':''}</button>`).join('')}<button data-a="hats">Tous mes espaces</button>${P.length?`<div class="dskh">Raccourcis</div>${P.map((p,i)=>`<button data-a="pinGo" data-i="${i}">${esc(p.l.replace(/ \(.*\)$/,''))}</button>`).join('')}`:''}`}
  d.innerHTML=h+`<div class="csme">${dsAvatar()}<button data-a="dsAvm"><b>${esc(dsMe())}</b><small>${esc(S.profile.eglise||'')}</small></button></div>`};
 
-{const f=postRender;postRender=function(){f.apply(this,arguments);const m=document.getElementById('main');if(!m)return;const on=csOn();document.documentElement.classList.toggle('cson',on);m.classList.remove('cs2');if(!on)return;try{const v=ui.view,t=v&&v.type;if(t==='prog'&&!v.id||t==='treso'&&!v.sec||t==='hats'&&!v.serv)document.querySelectorAll('#top>.hb').forEach(x=>x.remove());
+{const f=postRender;postRender=function(){f.apply(this,arguments);const m=document.getElementById('main');if(!m)return;const on=csOn();document.documentElement.classList.toggle('cson',on);m.classList.remove('cs2');if(!on)return;try{const v=ui.view,t=v&&v.type;if(t==='prog'&&!v.id||t==='treso'&&!v.sec&&!ui.stack.length||t==='hats'&&!v.serv)document.querySelectorAll('#top>.hb').forEach(x=>x.remove());
  if(!v&&ui.tab==='jour'&&!ui.inEsp){const j=m.querySelector('#dsJr');if(j)csHome(j)}
  else if(t==='cal'){agDesk(m)}
  else if(t==='prog'&&!v.id)csEv(m);
@@ -6240,7 +6240,7 @@ const erTile=(at,t,s)=>{let m=erM(t);if(!m[0])m=[0,...ouIc(t),''];return `<butto
 /* Le vrai résumé de ce qui attend : les personnes concernées, sinon la première phrase */
 function erPv(c){const x=c.cloneNode(true);x.querySelectorAll('h2,.foldh,.qm,svg,label,select,textarea').forEach(y=>y.remove());
  const B=[...new Set([...x.querySelectorAll('b,strong')].map(b=>b.textContent.replace(/\s+/g,' ').trim()).filter(s=>s.length>2&&s.length<46&&!/^\d+$/.test(s)))].slice(0,2);if(B.length)return B.join(' · ');
- x.querySelectorAll('button').forEach(b=>{b.before(' ');b.after(' ')});const s=x.textContent.replace(/\s+/g,' ').trim().split(/(?<=[.!?…])\s*(?=[A-ZÀÉÈ«])/)[0]||'';return s.length>76?s.slice(0,74).replace(/\s+\S*$/,'')+'…':s}
+ x.querySelectorAll('button,.m,small').forEach(b=>{b.before(' ');b.after(' ')});const s=x.textContent.replace(/\s+/g,' ').trim().split(/(?<=[.!?…])\s*(?=[A-ZÀÉÈ«])/)[0]||'';return s.length>76?s.slice(0,74).replace(/\s+\S*$/,'')+'…':s}
 const erHero=(g,eb,t,s,at,dot,img)=>dsPic(g,img||'',`<span class="dsin"><span class="dspill n2in">${dot?'<span class="dot"></span>':''}${esc(eb)}</span><span class="dstt">${esc(t)}</span>${s?`<span class="dsst">${esc(s)}</span>`:''}</span>`,'erh',at||'');
 const erDay=d=>d===T()?'Aujourd’hui':d===addD(T(),1)?'Demain':fmtL(d).replace(/^./,c=>c.toUpperCase());
 /* Mon ministère : mes rencontres, les personnes, mon message, mes tâches du jour */
@@ -8886,7 +8886,7 @@ const biBt=()=>`<button class="cxhb bihb" data-a="biOpen" aria-label="Ouvrir la 
    « Gérer l'église » devient la seule porte de la direction, en quatre chapitres. Ce qui sert à soi ou à apprendre l'app va dans Plus. Rien n'est retiré. */
 const rgGere=()=>barBase().some(([k])=>k==='equipe');
 const RGC=[['Chaque semaine',['ann','missions','depts']],['Qui décide, qui sert',['org','conseils','gov','admin']],['L’argent',['treso','fin']],['L’église et ses groupes',['cpage','groups','dash']]];
-{const f=vEqHub;vEqHub=function(){const h0=f();const g=h0.match(/^<button class="glance[\s\S]*?<\/button>/);header('Gérer l’église','La vie de l’église, en quatre parties');
+{const f=vEqHub;vEqHub=function(){const h0=f();const g=h0.match(/^<button class="glance[\s\S]*?<\/button>/);header('Gérer l’église','La vie de l’église, en quatre lieux');
  const X={cpage:['Mon église','Identité, photos, publications',0,'cpOpen'],gov:['Gouvernance','Qui décide quoi, et qui l’a décidé',0,'menuGo'],treso:['Trésorerie','Le mois, les budgets, les reçus',0,'menuGo']};
  [...EQT0(),...EQT()].forEach(([k,t,s,b])=>{X[k]=[t,s,b,'eqGo']});
  X.fin[1]='À valider, et les dons en ligne';
@@ -8903,7 +8903,7 @@ const RGC=[['Chaque semaine',['ann','missions','depts']],['Qui décide, qui sert
 {const f=vEqView;vEqView=function(){const h=f();if(['aide','test','abo','reglages'].includes(ui.view&&ui.view.k)){const s=document.querySelector('#top .sub');if(s)s.textContent='Plus'}return h}}
 /* La Trésorerie n'est pas un moment du planning : sa page garde une flèche de retour */
 RIVERS[1].L=RIVERS[1].L.filter(x=>x[0]!=='treso');{const e=E5.find(x=>x.k==='planning5');e.fam=e.fam.filter(x=>x!=='treso');E5.find(x=>x.k==='plus').fam.push('treso','gov')}
-{const f=e5Where;e5Where=function(a,k){if(rgGere()){if(k==='treso')return 'Gérer l’église › L’argent';if(k==='gov')return 'Gérer l’église › Qui décide, qui sert'}return f.apply(this,arguments)}}
+{const f=e5Where;e5Where=function(a,k){if(rgGere()){if(k==='treso')return 'Gérer l’église › L’argent';if(k==='gov')return 'Gérer l’église › Décider'}return f.apply(this,arguments)}}
 /* Mon parcours : ce que l'on vient faire d'abord */
 {const f=memTiles;memTiles=function(){const d=document.createElement('div');d.innerHTML=f();const g=d.querySelector('.tiles');['req','rdv','give'].forEach(k=>{const b=g&&g.querySelector(`[data-k="${k}"]`);if(b)g.prepend(b)});return d.innerHTML}}
 /* « 1 membre(s) » s'accorde tout seul, partout */
@@ -9614,6 +9614,88 @@ function msDemo(k){if(!n2Demo()||(S.msDx||(S.msDx={}))[k])return;S.msDx[k]=1;con
  if(!dLive(D.prods).length)D.prods.push({id:'mx'+k,t:'Avant le culte',type:'srv',d,h:'10:00',lieu:'',u:1,ub:'',tasks:[['Préparer le matériel',''],['Accueillir une nouvelle personne dans l’équipe',''],['Ranger après le culte','']].map(([t,who],i)=>({id:'mx'+k+i,t,who,u:1}))});
  S.annonces=S.annonces||[];if(!S.annonces.some(a=>a.aud===au))S.annonces.push({id:'mxa'+k,day:'',text:'La salle ouvre à 7 h 45 ce dimanche.',from:addD(T(),-2),status:'publiée',by:b,byRole:'',aud:au},{id:'mxd'+k,day:'',text:'Nous arrivons tous à 8 h, pour prier ensemble avant de servir.',from:addD(T(),-1),status:'publiée',by:b,byRole:'',aud:au,dec:1});
  pollSeed();if(!S.polls.some(p=>p.aud===au))S.polls.push({id:'mxp'+k,q:'Quel soir pour notre prochaine rencontre ?',opts:['Mardi','Jeudi','Samedi matin'],votes:[2,3,1],my:null,aud:au,anon:true,until:addD(T(),6),by:b,at:addD(T(),-1)});save()}
+/* ---------- L'argent d'un service, tenu par le serveur (28 déc. 2026) ----------
+   Le montant de l'année, les demandes, les accords : ils passaient par le fil que reçoivent tous les membres, et seul l'écran les cachait.
+   Ils passent par pub/{c}/dbud/{z}_{service}__{personne} : lu par le responsable de CE service, la trésorerie et le ministre principal.
+   dem = demandes et entrées, écrites par le service ; acc = montant, accords et totaux, écrits par la trésorerie ou la direction.
+   Tant que le serveur ne connaît pas cette place (règles pas encore publiées), rien ne change : l'ancien chemin sert encore. */
+var dbCle='',dbVu=0,dbWarn=0;
+const dbK=()=>'bm-dbok-'+chCode();
+function dbOk(){try{return ppIn()&&localStorage.getItem(dbK())==='1'}catch(e){return false}}
+/* La fiche du fil commun, sans rien qui parle d'argent */
+function dbSans(o){if(!dbOk())return o;delete o.exp;delete o.inc;delete o.alloc;delete o.dec;delete o.led;if(o.plan)o.plan=o.plan.map(p=>{if(!p||!('b' in p))return p;const {b,...r}=p;return r});return o}
+const dbTete=()=>eqMp()||gP()||plA(myUid(),'finances')||plA(myUid(),'tresorier')?1:0;
+const dbMoi=k=>{const p=plA(myUid(),k);return !!(p&&p.l==='resp')};
+/* Le serveur connaît-il cette place ? Une lecture suffit, et la réponse est gardée */
+async function dbLire(){const c=chCode(),out=[],T=dbTete(),K=T?[null]:Object.values(S.places||{}).filter(p=>p.u===myUid()&&p.st==='active'&&p.l==='resp').map(p=>p.k);let bon=0;
+ for(const k of K)try{const j=k?await fsReq('POST','pub/'+c+':runQuery',{structuredQuery:{from:[{collectionId:'dbud'}],where:{fieldFilter:{field:{fieldPath:'k'},op:'EQUAL',value:{stringValue:k}}},limit:100}}):await fsReq('GET','pub/'+c+'/dbud?pageSize=300');bon=1;
+  (k?(Array.isArray(j)?j:[]).filter(x=>x.document).map(x=>x.document):(j&&j.documents)||[]).forEach(d=>{const f=d.fields||{};try{out.push({id:decodeURIComponent(d.name.split('/').pop()),kind:'dbud',uid:f.uid.stringValue,z:f.z.stringValue,k:f.k.stringValue,at:+f.at.integerValue,o:JSON.parse(f.json.stringValue)})}catch(e){}})}catch(e){}
+ /* Un adjoint ou un équipier ne lit pas ce budget : il demande seulement si la place existe, pour ne plus rien laisser dans le fil */
+ if(!K.length&&!dbOk())try{await gmQ('pub/'+c,'dbud','uid','EQUAL',myUid());bon=1}catch(e){}
+ if(bon&&!dbOk()){try{localStorage.setItem(dbK(),'1')}catch(e){}setTimeout(()=>{try{dptShare()}catch(e){}},0)}return out}
+{const f=feedList;feedList=async function(){const L=await f();if(!ppIn()||!placeOn())return L;let X=[];try{X=await dbLire()}catch(e){}return L.concat(X)}}
+/* Ce qui arrive : le serveur a déjà vérifié qui l'a écrit */
+{const f=svcApply;svcApply=function(L){f(L);(L||[]).filter(x=>x.kind==='dbud'&&DEPTS[x.k]).forEach(x=>{const o=x.o||{},D=dptS(x.k);
+  if(x.z==='dem'){D.exp=mergeById(D.exp,o.exp);D.inc=mergeById(D.inc,o.inc);D.pb=D.pb||{};Object.entries(o.pb||{}).forEach(([i,v])=>{const c=D.pb[i];if(!c||(+v.u||0)>=(+c.u||0))D.pb[i]=v})}
+  else{Object.entries(o.dec||{}).forEach(([i,v])=>{const c=D.dec[i];if(!c||(+v.at||0)>(+c.at||0))D.dec[i]=v});if(o.alloc&&(!D.alloc||(+o.alloc.at||0)>(+D.alloc.at||0)))D.alloc=o.alloc;if(o.led&&(!D.led||(+o.led.at||0)>(+D.led.at||0)))D.led=o.led}});
+ if(dbOk())Object.keys(S.dpt||{}).forEach(k=>{const D=dptS(k);if(D.pb)D.plan.forEach(p=>{const v=D.pb[p.id];if(v&&!('b' in p))p.b=v.b});
+  /* Sur le téléphone d'un équipier ou d'un adjoint, ce que l'ancien fil avait déposé s'en va */
+  if(placeOn()&&!dbTete()&&!dbMoi(k)&&plA(myUid(),k)){D.exp=[];D.inc=[];D.dec={};delete D.alloc;delete D.led;delete D.pb;D.plan.forEach(p=>{delete p.b})}})}}
+/* Ce qui part */
+async function dbPut(z,k,o){const js=JSON.stringify(o),key='bm-dbud-'+z+'-'+k+'-'+myUid();if(localStorage.getItem(key)===js)return;
+ try{await feedJoin();await fsReq('PATCH','pub/'+chCode()+'/dbud/'+encodeURIComponent(z+'_'+k+'__'+myUid()),gmF({json:js,at:Date.now(),uid:myUid(),k,z}));localStorage.setItem(key,js)}
+ catch(e){cloud.shareErr=e.message;if(dmDenied(e)&&Date.now()-dbWarn>60000){dbWarn=Date.now();toast('Gardé sur votre appareil : votre place n’est pas encore inscrite pour ce budget.')}}}
+{const f=dptShare;dptShare=function(){const r=f.apply(this,arguments);if(!dbOk()||!shareOn()||!realMember()||!placeOn())return r;const me=myUid(),T=dbTete();
+ Object.keys(S.dpt||{}).filter(k=>DEPTS[k]).forEach(k=>{const D=dptS(k),a=dbMoi(k)||T;if(!a)return;
+  const pb={};D.plan.forEach(p=>{if(p&&p.id&&+p.b)pb[p.id]={b:+p.b,u:+p.u||0}});if(D.exp.length||D.inc.length||Object.keys(pb).length)dbPut('dem',k,{exp:D.exp,inc:D.inc,pb});
+  if(T){const dec={};Object.entries(D.dec).forEach(([i,v])=>{if(v.u===me)dec[i]=v});const al=D.alloc&&D.alloc.u===me?D.alloc:null,led=D.led&&D.led.u===me?D.led:null;if(Object.keys(dec).length||al||led)dbPut('acc',k,{dec,alloc:al,led})}});return r}}
+/* ---------- Trésorerie, Administration, Gérer l'église : le même rangement que Mon ministère ----------
+   Des lieux en haut, ce qui attend toujours dans le premier, jamais plus de quelques outils à la fois. Rien n'est retiré, aucun droit ne change.
+   Assistance et Maison tiennent sur un écran : elles restent d'un seul tenant.
+   Un outil qui n'est nommé nulle part reste dans le premier lieu : on ne perd rien quand on en ajoute un. */
+function rgPlan(q){return {
+ tresorier:{n:'Trésorerie',o:[['jour','Aujourd’hui',/^(nouvelle operation|collecte|dernieres operations)/],['dons','Les dons',/^(tableau des dons|cotisations|recus)/],['bud','Budgets',/^(budget|ou est l.argent|tresorerie des evenements)/],['cpt','Comptes',/^(solde et|cloturer|rapport de|qui voit|les trois niveaux)/]]},
+ admin:{n:'Administration',o:[['jour','Aujourd’hui',/^(veille|journal)/],['pers','Personnes',/^(acces|accompagner)/],['egl','Église',/^(notre eglise|departements|donnees)/],['cad','Cadre',/^(un service, pas|ce que l.administrateur)/]]},
+ gere:{n:'Gérer l’église',o:[['jour','Cette semaine'],['dec','Décider'],['arg','L’argent'],['egl','L’église']]}}[q]}
+/* La trésorerie s'ouvre aussi depuis Gérer l'église : c'est la même page */
+const rgIci=v=>{if(ui.mode==='dim')return '';if(v&&v.type==='treso'&&!v.sec)return 'tresorier';if(v&&v.type==='dsEsp'&&!v.sec&&v.k!=='moi'&&rgPlan(v.r)&&v.r!=='gere')return v.r;return ''};
+/* Chaque espace retient son lieu : revenir de la Trésorerie ramène à « L'argent » dans Gérer l'église */
+function rgJour(q){ui.rgM=ui.rgM||{};ui.rgM[q]='jour'}
+function rgPose(box,q,H){const P=rgPlan(q).o.filter(([a])=>H[a]),M=ui.rgM=ui.rgM||{},t0=M[q]||'jour',t=P.some(x=>x[0]===t0)?t0:P[0][0];ui.rgK=q;M[q]=t;
+ const n=document.createElement('div');n.className='n2tabs mitb mstb rgtb';n.setAttribute('role','group');n.setAttribute('aria-label',rgPlan(q).n);n.innerHTML=P.map(([a,b])=>`<button class="${a===t?'on':''}" aria-pressed="${a===t}" data-a="rgT" data-k="${a}">${b}</button>`).join('');
+ box.prepend(n);let z=n;P.forEach(([a])=>{const d=document.createElement('div');d.className='mspg';d.dataset.rg=a;d.hidden=a!==t;H[a].forEach(x=>d.append(x));z.after(d);z=d});box.classList.add('erbx','mibx','msbx')}
+const rgGr=L=>{const d=document.createElement('div');d.className='ergr';L.forEach(x=>d.append(x));return d};
+/* Trésorerie et Administration */
+{const f=n2Inside;n2Inside=function(v){f.apply(this,arguments);const q=rgIci(v);if(!q)return;const box=document.querySelector('#main>.n2in1');if(!box||box.classList.contains('msbx'))return;
+ try{const g=box.querySelector(':scope>.ergr');if(!g)return;const O=rgPlan(q).o,B=Object.fromEntries(O.map(x=>[x[0],[]]));
+  [...g.querySelectorAll(':scope>.ert')].forEach(b=>{const n=erN((b.querySelector('b')||b).textContent).trim();B[(O.find(x=>x[2].test(n))||O[0])[0]].push(b)});
+  /* Dans l'ordre où on s'en sert */
+  if(q==='tresorier')B.jour.sort((a,b)=>/^nouvelle/.test(erN(b.querySelector('b').textContent))-/^nouvelle/.test(erN(a.querySelector('b').textContent)));
+  g.remove();box.querySelectorAll(':scope>.dssec').forEach(x=>x.remove());const T0=[...box.children].filter(x=>!x.matches('.gfoot')),H={};O.forEach(([a])=>{if(B[a].length)H[a]=[rgGr(B[a])]});H.jour=[...T0,...(H.jour||[])];rgPose(box,q,H)}catch(e){console.warn('rangement',e)}}}
+/* Gérer l'église : les quatre chapitres deviennent les quatre lieux */
+{const f=postRender;postRender=function(){f.apply(this,arguments);const m=document.getElementById('main'),S4=m?[...m.querySelectorAll(':scope>.rgc')]:[];if(!S4.length||ui.view||m.querySelector('.rgtb'))return;
+ try{const O=rgPlan('gere').o,H={},W=[];RGC.forEach(([t],i)=>{const s=S4.find(x=>(x.querySelector('h3')||{}).textContent===t);if(!s)return;const L=[...s.querySelectorAll('.tile')].map(b=>{const n=b.querySelector('span:not(.bar):not(.tb):not(.ts)'),p=b.querySelector('.ts'),ic=b.querySelector('.ouic'),d=document.createElement('button');d.className='ert';d.dataset.a=b.dataset.a;d.dataset.k=b.dataset.k||'';
+    d.innerHTML=`<i class="${ic?ic.className.replace('ouic','').trim():'b'}">${ic?ic.innerHTML:''}</i><b>${esc(n?n.textContent:'')}</b><small>${esc(p?p.textContent:'')}</small>`;
+    if(b.querySelector('.tb'))W.push(csLn(`data-a="${esc(b.dataset.a)}" data-k="${esc(b.dataset.k||'')}"`,n.textContent,p?p.textContent:''));return d});if(L.length)H[O[i][0]]=[rgGr(L)];s.remove()});
+  const box=document.createElement('div'),top=m.querySelector(':scope>.ouba'),A0=[];if(top)A0.push(top);if(W.length){const d=document.createElement('div');d.innerHTML=csC({c:'era0',i:'sun',k:'y',t:'Ce qui attend',b:W.join('')});A0.push(d.firstElementChild)}
+  H.jour=[...A0,...(H.jour||[])];box.className='n2full n2in1';const g=m.querySelector(':scope>.glance');if(g)g.after(box);else m.prepend(box);rgPose(box,'gere',H)}catch(e){console.warn('rangement',e)}}}
+A.rgT=el=>{ui.rgM[ui.rgK]=el.dataset.k;render();scrollTo(0,0)};
+{const f=A.gere;A.gere=function(){rgJour('gere');return f.apply(this,arguments)}}
+{const f=A.menuGo;A.menuGo=function(el){if(el.dataset.k==='treso')rgJour('tresorier');return f.apply(this,arguments)}}
+{const f=A.dsGo;A.dsGo=function(){ui.rgM={};return f.apply(this,arguments)}}
+{const f=A.dsEsp;A.dsEsp=function(el){rgJour(el.dataset.r);return f.apply(this,arguments)}}
+/* La fiche « comment et pourquoi » */
+REGLES.splice(1,0,['espaces','Mes espaces','L’Accueil rassemble tout. Chaque espace, lui, ne garde que ce qui le concerne.',[
+ ['Un espace par casquette','Plus › Mes espaces, ou les cases de l’Accueil. Mon ministère, Mon parcours, l’espace de chaque service, Trésorerie, Administration, Gérer l’église : on ne voit que les siens.','On sait où l’on est, et rien d’inutile n’encombre.'],
+ ['Les mêmes onglets partout','En haut, trois ou quatre onglets. Le premier montre ce qui vient et ce qui attend. Quand vous revenez en arrière, vous retrouvez le même onglet.','Qui connaît un espace les connaît tous.'],
+ ['Mon ministère','Aujourd’hui, Recevoir, Transmettre, Prendre soin. Les prédications, les cours, les rendez-vous et les personnes confiées : seulement le ministère.','Celui qui sert reçoit aussi, avant de transmettre.'],
+ ['Mon parcours','Aujourd’hui, Avec Dieu, Dans l’église. Votre vie personnelle : la Bible, la prière, vos notes, votre chemin. Il est le même pour un ministre et pour un membre.','Le ministère ne prend pas la place de la vie avec Dieu.'],
+ ['Ministère ou vie personnelle ?','En écrivant une note, une tâche ou un rendez-vous, on choisit « Mon ministère », « Ma vie » ou « Je ne sais pas encore ». Sans choix, une tâche attend dans Mon ministère, sous « À ranger ».','Les deux vivent côte à côte, sans se mélanger.'],
+ ['Rendre grâce chaque jour','Un mot suffit, chaque jour. On relit ses mercis de la semaine, du mois et de l’année.','Attendre la fin de la semaine fait oublier. La reconnaissance se garde chaque jour.'],
+ ['L’espace de mon service','Il porte le nom du service et votre place, par exemple « Protocole, je suis responsable ». Il paraît tout seul quand on vous accueille dans l’équipe. Aujourd’hui : ce qui vient et ce qu’il y a à faire. Ensemble : décisions, avis, conversation. L’équipe : qui sert, et quand.','L’équipe trouve tout au même endroit, sans chercher dans les messages.'],
+ ['Dans un service, qui voit quoi','L’équipier voit la vie de l’équipe. L’adjoint a en plus « Gérer », pour préparer et planifier. Le responsable a aussi les places et le budget de son service, jamais celui d’un autre.','Chacun a ce qu’il lui faut pour servir, et l’argent reste chez ceux qui en répondent.'],
+ ['Parler à l’équipe, parler à toute l’église','Le responsable écrit à son équipe dans son espace. Pour toute l’église, le ministre principal ou la conduite du culte publie, et les autres proposent. Le ministre principal confie ce droit et le retire dans Conducteur, tout en bas.','Chaque mot arrive à ceux qu’il concerne, et la maison garde l’ordre.'],
+ ['Fermer une note à clé','Dans une note de ministère, touchez « Fermer à clé ». Vous choisissez note par note.','Ce qui est confié dans le secret le reste.']]]);
 /* Fin de l'application : premier affichage, puis fermeture du bloc ouvert dans 01-socle.js. Toujours en dernier. */
 setTimeout(()=>{try{render()}catch(e){}},0);
 }
