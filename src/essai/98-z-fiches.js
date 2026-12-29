@@ -10,6 +10,14 @@
  ['Le ministre','Il ouvre ses heures. L’église voit les heures, jamais les noms.','On ne sait pas qui consulte son pasteur.'],
  ['Le fidèle','Il choisit une heure et écrit son motif. Seul le ministre le lit, puis répond.','Une parole confiée reste entre deux personnes.'],
  ['Un empêchement','Chacun peut annuler, avec un mot. L’heure redevient libre.','Prévenir, c’est déjà respecter l’autre.']]],
+['bible','La Bible','Un espace à part, où l’on entre sans être projeté dans un chapitre.',[
+ ['Accueil','Le verset du jour, la lecture à reprendre, et tout ce que vous avez gardé.','On retrouve ce qui nous a parlé.'],
+ ['Bible','Un livre puis un chapitre, un passage écrit, ou un mot. Un seul champ cherche tout.','Peu de gestes, peu de défilement.'],
+ ['Surligner','Touchez un verset, puis une couleur. La même couleur touchée encore l’enlève.','Cela doit se comprendre sans explication.'],
+ ['Noter','Touchez un verset, puis « Noter ». Une étoile marque le verset. Vous seul la voyez.','Ce que Dieu enseigne à travers les Écritures mérite d’être gardé.'],
+ ['Plans','Sept jours, un livre, ou toute la Bible. On peut mettre en pause et reprendre. Aucun compte de jours, aucun retard.','La lecture n’est pas une course.'],
+ ['Découvrir','Des sujets, comme la paix ou le pardon : des passages seulement, sans commentaire de l’application.','L’application range, elle n’enseigne pas à la place des ministres.'],
+ ['La fenêtre','Sur les autres pages, le livre en haut ouvre une petite fenêtre : consulter sans perdre ce que l’on écrit, ou entrer dans la Bible.','On garde sa place des deux côtés.']]],
 ['planservice','Le planning de mon service','Qui sert, à quel poste, et quel jour.',[
  ['Qui le prépare','Le responsable du service et son adjoint, depuis leur espace : L’équipe, puis Planning de l’équipe.','Celui qui connaît l’équipe est le mieux placé.'],
  ['Les postes','On écrit un poste, puis on choisit la personne. On peut en ajouter à tout moment.','Une équipe grandit.'],
