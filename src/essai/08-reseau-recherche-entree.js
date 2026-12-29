@@ -157,14 +157,14 @@ function srchMods(){const P=ui.role==='pasteur'||ui.role==='assistant';const L=[
  ['Prédications','sermons sermon messages prédication prêcher','tab','sermons',!isTres()&&!isGen()&&!isAdm()],
  ['Carnet du berger','carnet brebis fiches personnes membres suivi','tab','carnet',P||isEco()||isAcc()],
  ['Communauté','église nouvelles annonces fil actualité naissance deuil','eglise','',1],
- ['Mon église','page horaires cultes adresse équipe conseil église logo photo devise présentation publique','cpOpen','',1],
+ ['La page de l’église','mon église page horaires cultes adresse équipe conseil église logo photo devise présentation publique','cpOpen','',1],
  ['Planning des équipes','planning équipe service poste doublon disponibilité','planning','',canPlan()],
  ['Programme et événements','programme événement invitation inscription billet conférence','prog','',1],
  ['Calendrier','calendrier agenda date jour semaine mois','cal','',1],
  ['Messages privés','message privé discussion écrire conversation chat messagerie','dm','',typeof dmOn==='function'&&dmOn()],
  ['Prier ensemble','alertes alerte prière urgence pastorale urgent secours aide détresse deuil','alerts','',1],
  ['Comment ça marche ?','règles fonctionnement pourquoi aide comment marche explication','regles','',1],
- ['Cellules','cellule maison groupe rencontre quartier hôte devenir église','cells','',1],
+ ['Ma cellule','cellules cellule maison mon groupe groupe rencontre quartier hôte devenir église','cells','',1],
  ['Messages publiés sur BIGGER','messages publiés public sermon prédication découvrir réseau','disc','',1],
  ['Conducteur du culte','conducteur culte déroulé dimanche ordre','cond','',typeof canCond==='function'&&canCond()],
  ['Conseils','conseil convoquer réunion général local','eqGo','conseils',P],
@@ -173,7 +173,7 @@ function srchMods(){const P=ui.role==='pasteur'||ui.role==='assistant';const L=[
  ['Organisation et nominations','organisation nomination nommer responsable départements','eqGo','org',P],
  ['Missions confiées','mission déléguer tâche','eqGo','missions',P],
  ['Annonces de l’église (annonces)','annonce info général valider','eqGo','ann',P],
- ['Groupes et cellules','groupe cellule discussion conversation','eqGo','groups',P],
+ ['Les cellules','groupe cellule responsable valider','eqGo','groups',P],
  ['Dépenses et dons','finances dons dîme offrande budget reçu fiscal','eqGo','fin',P],
  ['Mon abonnement','abonnement prix paiement','eqGo','abo',P],
  ['Changer d’église','changer église réseau succursale','eglPick','',typeof canNet==='function'&&canNet()],
@@ -194,7 +194,6 @@ function vSearch(){header('Rechercher','Tout : modules, personnes, conversations
  if(P)res+=grp('Personnes',S.people.filter(p=>norm(p.name+' '+(p.famille||'')+' '+(p.adresse||'')+' '+(p.statut||'')+' '+(p.appel||'')).includes(n)).map(p=>it('openPerson',p.id,p.name,(p.statut||'')+(p.adresse?' · '+cityOf(p.adresse):''))),'p');
  else{const ppl=[];const mine=typeof myPlans==='function'?myPlans().map(x=>x.id):[];(S.plannings||[]).forEach(pl=>pl.postes.forEach(x=>x.who.forEach(w=>{if(norm(w).includes(n))ppl.push([w,pl,x.p])})));res+=grp('Personnes',ppl.map(([w,pl,po])=>pl._sh&&pl.discreet?it('noop','',w,'Indisponible à certains moments (sans détail)'):mine.includes(pl.id)?it('plOpen',pl.id,w,(pl.name||'')+' · '+po):it('noop','',w,'Sert en '+(PDEPT()[pl.dept]||pl.dept)+' · '+po+(pl.by?' (planning de '+pl.by+')':''))),'p')}
  const conv=[];
- (S.groups||[]).forEach(g=>{if(!P&&!isMem())return;(g.msgs||[]).forEach(m=>{if(norm(m.text+' '+m.by).includes(n))conv.push(it('openGroup',g.id,g.name+' · '+m.by,cut(m.text)))})});
  (S.news||[]).forEach(x=>{if(typeof seesAud==='function'&&!seesAud(x.aud))return;if(norm(x.text+' '+x.type).includes(n))conv.push(it('eglise','',(x.type||'Nouvelle')+' · '+(x.by||''),cut(x.text)));(x.words||[]).forEach(w=>{if(norm(w.text+' '+w.by).includes(n))conv.push(it('eglise','','Mot de '+w.by,cut(w.text)))})});
  (S.annonces||[]).forEach(a=>{if(a.status!=='publiée'&&!P)return;if(typeof seesAud==='function'&&!seesAud(a.aud))return;if(norm(a.text).includes(n))conv.push(it('eglise','','Annonce'+(a.by?' · '+a.by:''),cut(a.text)))});
  (S.praySubj||[]).forEach(x=>{if(norm(x.text).includes(n))conv.push(it('noop','','Sujet de prière · '+(x.by||''),cut(x.text)))});

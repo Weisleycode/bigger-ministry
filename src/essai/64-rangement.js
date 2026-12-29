@@ -1,9 +1,9 @@
 /* ============ CHAQUE CHOSE À SA PLACE ============
    « Gérer l'église » devient la seule porte de la direction, en quatre chapitres. Ce qui sert à soi ou à apprendre l'app va dans Plus. Rien n'est retiré. */
 const rgGere=()=>barBase().some(([k])=>k==='equipe');
-const RGC=[['Chaque semaine',['ann','missions','depts']],['Qui décide, qui sert',['org','conseils','gov','admin']],['L’argent',['treso','fin']],['L’église et ses groupes',['cpage','groups','dash']]];
+const RGC=[['Chaque semaine',['ann','missions','depts']],['Qui décide, qui sert',['org','conseils','gov','admin']],['L’argent',['treso','fin']],['L’église et ses cellules',['cpage','groups','dash']]];
 {const f=vEqHub;vEqHub=function(){const h0=f();const g=h0.match(/^<button class="glance[\s\S]*?<\/button>/);header('Gérer l’église','La vie de l’église, en quatre lieux');
- const X={cpage:['Mon église','Identité, photos, publications',0,'cpOpen'],gov:['Gouvernance','Qui décide quoi, et qui l’a décidé',0,'menuGo'],treso:['Trésorerie','Le mois, les budgets, les reçus',0,'menuGo']};
+ const X={cpage:['La page de l’église','Identité, photos, publications',0,'cpOpen'],gov:['Gouvernance','Qui décide quoi, et qui l’a décidé',0,'menuGo'],treso:['Trésorerie','Le mois, les budgets, les reçus',0,'menuGo']};
  [...EQT0(),...EQT()].forEach(([k,t,s,b])=>{X[k]=[t,s,b,'eqGo']});
  /* Le montant à valider se lit avant d'ouvrir */
  {const P=X.fin[2]?finMonth(T().slice(0,7)).pend:[];X.fin[1]=P.length?eur(P.reduce((a,e)=>a+e.amount,0))+' à valider, et les dons en ligne':'Les dons en ligne'}

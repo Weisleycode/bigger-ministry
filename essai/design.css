@@ -1873,3 +1873,13 @@ html[data-ds] .csln:not(.att)>.dot{display:none}html[data-ds] .csb.att .csln>.do
 @media (max-width:460px){html[data-tx=tg][data-ds] .n2tabs{flex-wrap:wrap;row-gap:0}html[data-tx=tg][data-ds] .n2cp{gap:14px}html[data-tx=tg][data-ds] .n2cp button:not(.dslk){font-size:15px;letter-spacing:-.01em}
 html[data-tx=tg][data-ds] .n2code{flex-wrap:wrap}
 html[data-tx=tg][data-ds][data-ds] nav.tabs .in>button{letter-spacing:-.04em;font-size:10.4px;padding-left:0;padding-right:0;overflow:visible;min-width:0}}
+/* La page de l'église, tout en haut de Communauté ; les demandes et les choix d'une cellule (30 déc. 2026) */
+html[data-ds][data-ds] #main .pgln{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;min-height:62px;margin:0 0 14px;padding:10px 14px;border-radius:18px;background:var(--navy,#1A3A5C);color:#fff;cursor:pointer}
+html[data-ds][data-ds] #main .pgln:focus-visible{outline:3px solid #C9A227;outline-offset:2px}
+html[data-ds] .pgln img,html[data-ds] .pgln>i{width:42px;height:42px;border-radius:50%;flex:none;object-fit:cover;background:#fff;color:#1A3A5C;display:grid;place-items:center}
+html[data-ds] .pgln span{flex:1;min-width:0}html[data-ds] .pgln b{display:block;font-size:17px;line-height:1.25}html[data-ds] .pgln small{display:block;font-size:14px;opacity:.86;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html[data-ds] .pgln u{text-decoration:none;font-size:20px;color:#E3C35A}
+html[data-ds] .celq{border-top:1px solid var(--line);padding:12px 0}html[data-ds] .celq:first-child{border-top:0;padding-top:2px}html[data-ds] .celq>b{display:block;font-size:17px}html[data-ds] .celq>small{color:var(--muted)}html[data-ds] .celq p{margin:6px 0}
+html[data-ds] .celq .ekq{grid-template-columns:1fr 1fr;margin-top:10px}html[data-ds][data-ds] #main .celq .btn2{min-height:46px;width:100%}html[data-ds][data-ds] #main .celq .btn2.nv{background:#1A3A5C!important;color:#fff!important;border-color:#1A3A5C!important}
+html[data-ds][data-ds] #main .mbw>.dirf label:not(:first-of-type){margin-top:14px}
+html[data-ds][data-ds] #main .dirf .celck{display:flex;gap:12px;align-items:flex-start;margin-top:16px;cursor:pointer}html[data-ds][data-ds] #main .dirf .celck[hidden]{display:none}html[data-ds] .celck input{width:22px;height:22px;flex:none;margin:2px 0 0;accent-color:#1A3A5C}html[data-ds] .celck b{display:block}html[data-ds] .celck small{display:block;font-weight:400;font-size:14px;color:var(--muted);margin-top:2px}
+html[data-ds] .celh{margin:8px 0 0!important}

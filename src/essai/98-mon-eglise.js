@@ -31,3 +31,8 @@ const pgEnv=()=>{if(!pgIn()||!pgEd())return;if(!S.chB)S.chB={};S.chW=1;save();pg
 ['cuAdd','cuRm','chAdr','chSave','chLogoRm','cnAdd','cnRm','cnInOk','cnOutOk'].forEach(k=>{const f=A[k];if(f)A[k]=function(){const a=pgIn()?pgH(pageCfg()):'',r=f.apply(this,arguments);if(pgIn()&&pgH(pageCfg())!==a)pgEnv();return r}});
 {const f=feedPull;feedPull=async function(){const r=await f.apply(this,arguments);await pgPull(arguments[0]===true);return r}}
 {const f=A.cpOpen;A.cpOpen=function(){const r=f.apply(this,arguments);pgPull(Date.now()-pgT>4000);return r}}
+/* ---------- « La page de l'église » se trouve tout en haut de Communauté (30 déc. 2026) ----------
+   Un seul nom partout. « Mon église » reste le nom du fil, où chacun partage. */
+const pgLg=()=>{const c=pageCfg(),l=c.logo;return l&&/^(data:image|https:)/.test(l)?`<img src="${esc(l)}" alt="">`:`<i>${N2(ERI.home,22)}</i>`},pgLn=()=>`<button class="pgln" data-a="cpOpen">${pgLg()}<span><b>La page de l’église</b><small>${esc(pgIn()&&!realMember()?'cultes, adresse, équipe':S.profile.eglise||'cultes, adresse, équipe')}</small></span><u aria-hidden="true">→</u></button>`;
+{const f=cpChurch;cpChurch=function(){return pgLn()+f.apply(this,arguments)}}
+{const f=csCom;csCom=function(m){f.apply(this,arguments);const w=m.querySelector('.csg.cscom');if(w&&!w.parentElement.querySelector('.pgln'))w.insertAdjacentHTML('beforebegin',pgLn())}}

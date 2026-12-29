@@ -4,7 +4,7 @@
  ['Une annonce','Elle paraît sur l’Accueil de chacun, puis dans Communauté. Corrigée ou retirée, elle l’est chez tous.','Deux versions d’une même annonce sèment le trouble.'],
  ['Pour qui ?','Toute l’église, les ministres et responsables, ou une équipe. Les autres ne la reçoivent pas, même cachée dans leur téléphone.','Ce qui est réservé doit vraiment l’être.'],
  ['Les responsables','Qui reçoit une place de responsable ou d’adjoint reçoit aussi ce qui s’adresse aux responsables. Quand la place prend fin, cela s’arrête.','Personne n’a à tenir une deuxième liste.'],
- ['La page de l’église','L’heure des cultes, l’adresse, le conseil et les photos s’écrivent une fois, et chacun lit la même page.','Une église n’a qu’un visage.'],
+ ['La page de l’église','Tout en haut de Communauté. L’heure des cultes, l’adresse, le conseil et les photos s’écrivent une fois, et chacun lit la même page. Le ministre principal, l’administrateur, l’assistant et le responsable de la communication peuvent la modifier.','Une église n’a qu’un visage.'],
  ['Les services','Un service créé ou renommé l’est chez tous.','On se comprend quand on emploie les mêmes mots.']]],
 ['rendezvous','Prendre rendez-vous','Le ministre ouvre des heures, chacun choisit la sienne.',[
  ['Le ministre','Il ouvre ses heures. L’église voit les heures, jamais les noms.','On ne sait pas qui consulte son pasteur.'],
