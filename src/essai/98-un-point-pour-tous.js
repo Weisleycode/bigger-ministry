@@ -8,15 +8,19 @@ const ppCol=()=>{const L=S.fin.entries.filter(e=>e.type==='recette'&&e.label==='
 const ppRep=()=>S.sermons.some(s=>s.responses.some(r=>r.type!=='touche'&&!r.handled));
 const PPQ={tresorier:()=>((ME&&ME.roles)||[ui.role]).includes('tresorier')&&ppCol(),
  assistant:()=>S.tasks.some(t=>t.status==='todo')||ppRep(),
- admin:()=>(admSeed(),S.admPend).some(p=>p.status==='attente'&&p.by!==actorName()),
+ admin:()=>ppConf()||ppJoin()>0,
  gere:()=>finMonth(T().slice(0,7)).pend.length>0||S.annonces.some(a=>a.status==='en attente'||a.status==='du siège')||Object.values(S.plans||{}).some(p=>p.status==='soumis'),
  /* Dans le ministère, il y a toujours à faire : seule une personne qui a demandé à parler, ou un appel confié, allume le point */
  pasteur:()=>{const {wk,list}=weekly();return list.some(i=>/^A demandé à être contacté/.test(i.why[0]||'')&&stateOf(i,wk)==='à faire')||apCalls().some(x=>x.st==='dit')}};
+/* Administration : une décision à confirmer à deux, ou des personnes qui demandent à entrer */
+function ppConf(){admSeed();return S.admPend.some(p=>p.status==='attente'&&p.by!==actorName())}
+function ppJoin(){return (S.joinReqs||[]).filter(x=>!x.done).length}
 const ppQ=k=>{try{return !!(PPQ[k]&&PPQ[k]())}catch(e){return false}};
 {const f=dsEspaces;dsEspaces=function(){const L=f.apply(this,arguments);L.forEach(x=>{const k=x.id==='gere'?'gere':x.id==='treso'?'tresorier':/^r:/.test(x.id)?x.id.slice(2):'';if(k&&ppQ(k)){x.n=true;x.w=1}});return L}}
 /* Dans l'espace : l'outil attendu porte le point et passe devant ; ce que l'on utilise le plus vient ensuite */
 const PPO={tresorier:[/^collecte/,/^nouvelle operation/,/^dernieres/],assistant:[/^reponses/,/^agenda/,/^dates/,/^annonces/]};
-{const f=n2Inside;n2Inside=function(v){f.apply(this,arguments);try{const q=v&&!v.sec&&(v.type==='treso'?'tresorier':v.type==='dsEsp'&&v.k!=='moi'?v.r:'');if(q==='admin'&&!ppQ('admin'))document.querySelectorAll('#main .erh').forEach(h=>{const b=h.querySelector('.dspill');if(b&&/^À confirmer par un deuxième/.test((h.querySelector('.dstt')||{}).textContent||''))b.textContent='Chez un autre administrateur'});if(!PPO[q])return;
+{const f=n2Inside;n2Inside=function(v){f.apply(this,arguments);try{const q=v&&!v.sec&&(v.type==='treso'?'tresorier':v.type==='dsEsp'&&v.k!=='moi'?v.r:'');if(q==='admin'&&ppJoin()){const n=ppJoin(),b=[...document.querySelectorAll('#main .ert')].find(b=>/^acces/.test(erN((b.querySelector('b')||b).textContent).trim())),pg=b&&b.closest('.mspg'),tb=pg&&document.querySelector('#main .rgtb [data-k="'+pg.dataset.rg+'"]');if(b){if(!b.querySelector('.ptd'))b.insertAdjacentHTML('beforeend','<em class="ptd" aria-hidden="true"></em>');const s=b.querySelector('small');if(s)s.textContent=n===1?'une personne demande à entrer':n+' personnes demandent à entrer'}if(tb&&!tb.querySelector('.ptd'))tb.insertAdjacentHTML('beforeend','<em class="ptd" aria-hidden="true"></em>')}
+ if(q==='admin'&&!ppConf())document.querySelectorAll('#main .erh').forEach(h=>{const b=h.querySelector('.dspill');if(b&&/^À confirmer par un deuxième/.test((h.querySelector('.dstt')||{}).textContent||''))b.textContent='Chez un autre administrateur'});if(!PPO[q])return;
  const m=document.getElementById('main'),nm=b=>erN((b.querySelector('b')||b).textContent).trim(),at=q==='tresorier'?ppQ('tresorier'):ppRep();
  m.querySelectorAll('.ergr').forEach(g=>{const B=[...g.querySelectorAll(':scope>.ert')],r=b=>{const i=PPO[q].findIndex(x=>x.test(nm(b)));return i<0?99:i};if(!B.some(b=>r(b)<99))return;
   const O=B.map((b,i)=>[b,i]).sort((a,b)=>r(a[0])-r(b[0])||a[1]-b[1]).map(x=>x[0]);

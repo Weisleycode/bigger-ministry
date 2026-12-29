@@ -10,12 +10,16 @@ function realProf(a,creator){const R=a.roles||[];const has=k=>R.includes(k);cons
  if(has('resp')||has('adj'))R.forEach(r=>{if(SRVMAP[r]&&!roles.includes(SRVMAP[r]))roles.push(SRVMAP[r])});
  if(creator)roles.push('admin');if(!roles.length)roles.push('membre');
  const fon=has('fondateur')?'Fondateur':has('cofondateur')?'Co-fondateur':has('principal')?'Ministre principal':has('copasteur')?'Co-ministre principal':has('ancien')?'Ancien berger':has('ministre')?'Ministre':'';
- const P={real:1,titre:a.titre||(roles.includes('pasteur')?'Pasteur':''),prenom:a.prenom,nom:a.nom||'',fonction:fon,role:roles[0],eglise:'',code:a.code||'',label:'Mon espace'};
+ const P={real:1,titre:a.titre||'',prenom:a.prenom,nom:a.nom||'',fonction:fon,role:roles[0],eglise:'',code:a.code||'',label:'Mon espace'};
  if(roles.length>1)P.roles=roles;
  if(has('adj')&&!has('resp')){P.lbl={};roles.forEach(r=>{if(SRVMAP[('srv_'+r)]||Object.values(SRVMAP).includes(r))P.lbl[r]=(RSH[r]||r)+' (adjoint)'})}
  return P}
 async function fsQuery(col,since){const j=await fsReq('POST','pub/'+chCode()+':runQuery',{structuredQuery:{from:[{collectionId:col}],where:{fieldFilter:{field:{fieldPath:'at'},op:'GREATER_THAN',value:{integerValue:String(Math.max(0,since||0))}}},orderBy:[{field:{fieldPath:'at'},direction:'ASCENDING'}],limit:300}});return (Array.isArray(j)?j:[]).filter(x=>x.document).map(x=>x.document)}
-async function listSince(col){const k='bm-ls-'+col+'-'+chCode();const t=+(localStorage.getItem(k)||0);const D=await fsQuery(col,t-1);let mx=t;const out=[];D.forEach(d=>{const r=fsRead(d)||{};if(+r.at>mx)mx=+r.at;try{out.push(JSON.parse(r.json))}catch(e){}});try{localStorage.setItem(k,String(mx))}catch(e){}return out}
+/* L'heure vient du téléphone de chacun : l'un peut retarder, un autre avancer. On relit donc trois jours en arrière (chaque envoi n'est pris qu'une fois, par son numéro),
+   et une heure future ne fait jamais avancer le repère. Par pages, pour que cent inscriptions le même jour arrivent toutes. */
+async function listSince(col){const k='bm-ls-'+col+'-'+chCode(),nw=Date.now(),t=Math.min(+(localStorage.getItem(k)||0),nw);let c=Math.max(0,t-3*864e5),mx=t;const out=[],vu=new Set();
+ for(let g=0;g<20;g++){const D=await fsQuery(col,c-1);let nv=0;D.forEach(d=>{if(vu.has(d.name))return;vu.add(d.name);nv++;const r=fsRead(d)||{};if(+r.at>c)c=+r.at;if(+r.at>mx&&+r.at<=nw)mx=+r.at;try{out.push(JSON.parse(r.json))}catch(e){}});if(D.length<300||!nv)break}
+ try{localStorage.setItem(k,String(mx))}catch(e){}return out}
 async function regGet(code){try{const j=await fsReq('GET','pub/'+code+'/events/_reg',null,true);if(!j)return null;return JSON.parse(fsRead(j).json)}catch(e){return null}}
 async function regPush(r){const o={code:r.code,name:r.name,ville:r.ville||'',pays:r.pays||'',ind:r.ind||'',adresse:r.adresse||'',pasteur:{name:(r.pasteur||{}).name||''},meIsPastor:!!r.meIsPastor,creator:r.creator||'',admOk:!!r.admOk,admOkBy:r.admOkBy||'',admOkAt:r.admOkAt||'',siege:r.siege||'',siegeOk:!!r.siegeOk,created:r.created||T()};return fsReq('PATCH','pub/'+r.code+'/events/_reg',fsJson(JSON.stringify(o)))}
 async function realGo(em,pw){const a=S.account;const btn=document.querySelector('[data-a=loginAcc]');if(btn){btn.disabled=true;btn.textContent='Un instant…'}setTimeout(()=>{if(btn&&document.body.contains(btn)&&btn.disabled){btn.disabled=false;btn.textContent='Créer mon compte';toast('La connexion est lente. Vérifiez internet puis touchez à nouveau « Créer mon compte » : rien ne sera créé en double.')}},25000);

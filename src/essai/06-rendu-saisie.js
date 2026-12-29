@@ -41,7 +41,7 @@ function render0(){tabs();const main=document.getElementById('main');let h='';
  if(ui.view?.type==='ev'){const e=(S.progs||[]).find(x=>x.id===ui.view.id);if(e){main.innerHTML=vEv(e);modal();hydrate();return}}
  if(ui.view?.type==='eglise'){main.innerHTML=vEglise();modal();hydrate();return}
  if(ui.view?.type==='mv'||ui.view?.type==='mesdons'){main.innerHTML=vMemView(ui.view.k);modal();hydrate();return}
- if(simpleRole()&&ui.tab==='moi'&&!ui.view){main.innerHTML=vMoi();header('Moi','Mon compte et mes réglages');modal();hydrate();return}
+ if((simpleRole()||isAsst())&&ui.tab==='moi'&&!ui.view){main.innerHTML=vMoi();header('Moi','Mon compte et mes réglages');modal();hydrate();return}
  if(simpleRole()){if(!['jour','sermons','bible','carnet','eglise'].includes(ui.tab))ui.tab='jour';if(!(inPerso()&&ui.tab==='jour'&&['mod','mods'].includes(ui.view?.type)))ui.view=null;
   if(inPerso()&&ui.tab==='jour'){main.innerHTML=withFirst(vPerso());modal();micSetup();hydrate();return}
   if(isAdm()){main.innerHTML=ui.tab==='bible'?vBible():ui.tab==='eglise'?vEglise():vAdmHome();modal();hydrate();return}
@@ -229,7 +229,7 @@ const A={
  delNote:el=>{const n=S.notes.find(x=>x.id===el.dataset.id);pending=()=>{n.imgs.forEach(i=>{if(i!=='demo-berger')imgDel(i)});S.notes=S.notes.filter(x=>x.id!==n.id);jlog('Notes','Note supprimée : '+(n.title||'sans titre'));popNav()};ui.modal={type:'confirm',title:'Supprimer cette note ?',text:'Le texte et les images de la note seront effacés.',ok:'Supprimer'};modal()},
  delImg:el=>{const n=S.notes.find(x=>x.id===el.dataset.id)||S.sermons.find(x=>x.id===el.dataset.id);const [id]=n.imgs.splice(+el.dataset.k,1);if(id!=='demo-berger')imgDel(id);n.updated=T();save();render()},
  viewImg:el=>{ui.modal={type:'img',id:el.dataset.id};modal()},
- settings:()=>{if(simpleRole()){ui.tab='moi';ui.view=null;render();scrollTo(0,0);return}ui.tab=isAsst()||simpleRole()?'jour':'equipe';ui.view=isAsst()||simpleRole()?null:{type:'eq',k:'reglages'};render();const r=document.getElementById('reglages');if(r)r.scrollIntoView({block:'start'});else scrollTo(0,0)},
+ settings:()=>{if(simpleRole()||isAsst()){ui.tab='moi';ui.view=null;render();scrollTo(0,0);return}ui.tab='equipe';ui.view={type:'eq',k:'reglages'};render();const r=document.getElementById('reglages');if(r)r.scrollIntoView({block:'start'});else scrollTo(0,0)},
  rerender:()=>{save();render()},
  menu:()=>{ui.modal={type:'menu'};modal()},
  txOpen:()=>{S.profile.txAsked=1;ui.modal={type:'txOpen'};modal()},

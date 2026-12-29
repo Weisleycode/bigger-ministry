@@ -13,7 +13,7 @@ const P={
 const W=(process.argv[2]||'390,1440').split(',').map(Number),Q=process.argv[3]?process.argv[3].split(','):Object.keys(P);let n=0,ko=0;const t=(k,v,x)=>{n++;if(!v){ko++;console.log('✗',k,'→',String(typeof x==='string'?x:JSON.stringify(x)).slice(0,260))}};
 /* Dans la page : tout ce que la personne peut voir, avec chacune de ses casquettes */
 const lire=()=>JSON.parse(window.__bmDbg(`(()=>{const txt=()=>document.getElementById('top').innerText+'\\n'+document.getElementById('main').innerText,acc=()=>{ui.modal=null;ui.view=null;ui.tab='jour';render()};acc();
- const o={esp:dsEspaces().map(x=>x.id),nom:dsEspaces().map(x=>x.t),sv:mySvc().filter(x=>DEPTS[x.k]).map(x=>x.k+':'+x.l[0]).sort().join(' '),accueil:txt(),gauche:[...document.querySelectorAll('nav')].map(x=>x.innerText).join(' '),role:{}};
+ const o={adm:afA(),esp:dsEspaces().map(x=>x.id),nom:dsEspaces().map(x=>x.t),sv:mySvc().filter(x=>DEPTS[x.k]).map(x=>x.k+':'+x.l[0]).sort().join(' '),accueil:txt(),gauche:[...document.querySelectorAll('nav')].map(x=>x.innerText).join(' '),role:{}};
  A.p5plan();o.planning=txt();acc();if(A.p5comm){A.p5comm();o.commu=txt()}acc();
  for(const r of (ME.roles||[ME.role])){ui.role=r;ui.space='service';const z=o.role[r]={treso:canTreso(),gov:govCan(),bar:barBase().map(x=>x[1]).join('|'),menu:menuSheet().replace(/<[^>]+>/g,'|'),bud:Object.keys(DEPTS).filter(k=>dCanBud(k)).sort().join(' '),equipes:Object.keys(DEPTS).filter(k=>dCanEdit(k)).sort().join(' '),gens:Object.keys(DEPTS).filter(k=>canAcc(k,'equipe')).sort().join(' '),lien:{}};
   for(const [k,v] of [['org',{type:'eq',k:'org'}],['fin',{type:'eq',k:'fin'}],['ann',{type:'eq',k:'ann'}],['depts',{type:'eq',k:'depts'}],['conseils',{type:'eq',k:'conseils'}],['dash',{type:'eq',k:'dash'}],['treso',{type:'treso'}]]){ui.role=r;ui.space='service';ui.tab='equipe';ui.view=v;render();z.lien[k]=document.querySelector('#top h1').textContent}ui.view=null;ui.tab='jour'}
@@ -24,7 +24,7 @@ s.listen(0,async()=>{const b=await chromium.launch();const F=Q.flatMap(k=>W.map(
   const tout=[o.accueil,o.gauche,o.planning,o.commu,...Object.values(o.role).map(x=>x.menu+x.bar),...Object.values(o.dans)].join('\n'),svs=e.s.split(' ').filter(Boolean),resp=svs.filter(x=>x.endsWith(':r')).map(x=>x.slice(0,-2)).sort().join(' ');
   t(N+' : ses services',o.sv===svs.slice().sort().join(' '),o.sv);
   t(N+" : « Gérer l'église »",o.esp.includes('gere')===!!e.g,o.nom);if(!e.g)t(N+" : aucun mot « Gérer l'église »",!/Gérer l.église/.test(tout),(tout.match(/.{0,60}Gérer l.église.{0,60}/)||[])[0]);
-  t(N+' : administration',o.esp.includes('r:admin')===!!e.a,o.nom);t(N+' : Maison seulement avec une famille',e.m?o.esp.includes('maison'):k==='pasteur-matthias'||!o.esp.includes('maison'),o.nom);
+  t(N+' : administration',!o.esp.includes('r:admin')&&o.adm===!!e.a,o.nom);t(N+' : Maison seulement avec une famille',e.m?o.esp.includes('maison'):k==='pasteur-matthias'||!o.esp.includes('maison'),o.nom);
   t(N+' : trésorerie',Object.values(o.role).some(x=>x.treso)===!!e.t,o.role);
   if(!e.g){for(const [r,x] of Object.entries(o.role)){const f=Object.entries(x.lien).filter(([q,h])=>/Organisation|Dépenses et dons|Annonces de|Plans des|Conseil|ensemble|Gouvernance/.test(h)||q==='treso'&&/^Trésorerie/.test(h)&&!e.t);t(`${N} (${r}) : un ancien lien n'ouvre rien`,!f.length,f);if(r!=='admin')t(`${N} (${r}) : ne règle pas la gouvernance`,!x.gov,x.gov)}
    if(!e.t&&k!=='prophetesse-rosalie'&&k!=='evangeliste-camille')for(const [r,x] of Object.entries(o.role))t(`${N} (${r}) : budgets de ses services seulement`,x.bud===resp,x.bud);

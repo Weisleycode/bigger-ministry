@@ -1480,7 +1480,7 @@ function askEmail(){return new Promise(res=>{ui.modal={type:'askEmail'};modal();
 
 const TXS=[['p','Petit'],['n','Moyen'],['g','Grand'],['tg','Très grand']];
 function txSeg(){const t=S.profile.tx||'n';return lookSeg()+barSeg()+`<label class="f">Taille du texte</label><div class="seg light" role="group" aria-label="Taille du texte">${TXS.map(([k,l])=>`<button data-a="txSize" data-k="${k}" class="${t===k?'on':''}" style="font-size:${k==='p'?13:k==='n'?15:k==='g'?17:19}px">${l}</button>`).join('')}</div><div class="small" style="margin-top:4px">Pour lire sans effort, à tout âge. Agrandit tout l’écran.</div>`}
-function vMoi(){let set='';if(isMem())set=memSettings();else{const tmp=document.createElement('div');const keepTop=document.getElementById('top').innerHTML;const t0=ui.tab;ui.tab='jour';try{let h='';if(inPerso())h=vPerso();if(!/id="reglages"/.test(h))h=isGen()?vGen():isEco()?vEcodim():isAcc()?vAccueil():isComm()?vComm():isTres()?vTres():isChant()?vChant():vMembre();tmp.innerHTML=h}catch(e){}ui.tab=t0;document.getElementById('top').innerHTML=keepTop;const r=tmp.querySelector('#reglages'),c=tmp.querySelector('#cloud');set=(c?c.outerHTML:cloudCard())+(r?r.outerHTML:'')}
+function vMoi(){let set='';if(isMem())set=memSettings();else if(isAsst())set=`${cloudCard()}<section class="card" id="reglages">${txSeg()}<div class="row2" style="margin-bottom:6px"><button class="btn2" data-a="faq">Questions fréquentes et rôles</button>${myDataBtn()}</div></section>`;else{const tmp=document.createElement('div');const keepTop=document.getElementById('top').innerHTML;const t0=ui.tab;ui.tab='jour';try{let h='';if(inPerso())h=vPerso();if(!/id="reglages"/.test(h))h=isGen()?vGen():isEco()?vEcodim():isAcc()?vAccueil():isComm()?vComm():isTres()?vTres():isChant()?vChant():vMembre();tmp.innerHTML=h}catch(e){}ui.tab=t0;document.getElementById('top').innerHTML=keepTop;const r=tmp.querySelector('#reglages'),c=tmp.querySelector('#cloud');set=(c?c.outerHTML:cloudCard())+(r?r.outerHTML:'')}
  const L=[['cal','Mon calendrier'],['search','Rechercher'],['night',isDark()?'Mode jour':'Mode nuit'],['faq','Aide et questions'],['avis','Donner mon avis']];
  return `${photoCard()}${joinStatusCard()}${serveCard()}${set}<section class="card todo"><h2>Raccourcis</h2>${L.map(([k,l])=>`<button class="trow" data-a="${k}"><span class="grow">${l}</span><span>›</span></button>`).join('')}</section>`}
 /* Étape 2 (19 déc.) : ma photo de profil — facultative, retirée en un geste */
@@ -1761,7 +1761,7 @@ function render0(){tabs();const main=document.getElementById('main');let h='';
  if(ui.view?.type==='ev'){const e=(S.progs||[]).find(x=>x.id===ui.view.id);if(e){main.innerHTML=vEv(e);modal();hydrate();return}}
  if(ui.view?.type==='eglise'){main.innerHTML=vEglise();modal();hydrate();return}
  if(ui.view?.type==='mv'||ui.view?.type==='mesdons'){main.innerHTML=vMemView(ui.view.k);modal();hydrate();return}
- if(simpleRole()&&ui.tab==='moi'&&!ui.view){main.innerHTML=vMoi();header('Moi','Mon compte et mes réglages');modal();hydrate();return}
+ if((simpleRole()||isAsst())&&ui.tab==='moi'&&!ui.view){main.innerHTML=vMoi();header('Moi','Mon compte et mes réglages');modal();hydrate();return}
  if(simpleRole()){if(!['jour','sermons','bible','carnet','eglise'].includes(ui.tab))ui.tab='jour';if(!(inPerso()&&ui.tab==='jour'&&['mod','mods'].includes(ui.view?.type)))ui.view=null;
   if(inPerso()&&ui.tab==='jour'){main.innerHTML=withFirst(vPerso());modal();micSetup();hydrate();return}
   if(isAdm()){main.innerHTML=ui.tab==='bible'?vBible():ui.tab==='eglise'?vEglise():vAdmHome();modal();hydrate();return}
@@ -1949,7 +1949,7 @@ const A={
  delNote:el=>{const n=S.notes.find(x=>x.id===el.dataset.id);pending=()=>{n.imgs.forEach(i=>{if(i!=='demo-berger')imgDel(i)});S.notes=S.notes.filter(x=>x.id!==n.id);jlog('Notes','Note supprimée : '+(n.title||'sans titre'));popNav()};ui.modal={type:'confirm',title:'Supprimer cette note ?',text:'Le texte et les images de la note seront effacés.',ok:'Supprimer'};modal()},
  delImg:el=>{const n=S.notes.find(x=>x.id===el.dataset.id)||S.sermons.find(x=>x.id===el.dataset.id);const [id]=n.imgs.splice(+el.dataset.k,1);if(id!=='demo-berger')imgDel(id);n.updated=T();save();render()},
  viewImg:el=>{ui.modal={type:'img',id:el.dataset.id};modal()},
- settings:()=>{if(simpleRole()){ui.tab='moi';ui.view=null;render();scrollTo(0,0);return}ui.tab=isAsst()||simpleRole()?'jour':'equipe';ui.view=isAsst()||simpleRole()?null:{type:'eq',k:'reglages'};render();const r=document.getElementById('reglages');if(r)r.scrollIntoView({block:'start'});else scrollTo(0,0)},
+ settings:()=>{if(simpleRole()||isAsst()){ui.tab='moi';ui.view=null;render();scrollTo(0,0);return}ui.tab='equipe';ui.view={type:'eq',k:'reglages'};render();const r=document.getElementById('reglages');if(r)r.scrollIntoView({block:'start'});else scrollTo(0,0)},
  rerender:()=>{save();render()},
  menu:()=>{ui.modal={type:'menu'};modal()},
  txOpen:()=>{S.profile.txAsked=1;ui.modal={type:'txOpen'};modal()},
@@ -2379,10 +2379,9 @@ function accCaseHtml(c){const s=c.steps||{};const nb=accNeedsBlock(c);const read
  ${s.link?`<div class="row2" style="margin-top:6px"><a class="btn wa mini" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Bonjour '+c.name+', votre accès à BIGGER MINISTRY est rétabli. Ouvrez '+SITE+', touchez « Mot de passe oublié ? » et suivez le lien reçu par e-mail. Code de l’église : '+chCode()+'.')}">Prévenir sur WhatsApp</a></div>`:''}</div>`}
 function vAdmPlus(){applyDepts();const c=churchCfg();const AC=(S.accessCases||[]);const open=AC.filter(x=>!x.done);const J=(S.joinReqs||[]).filter(x=>!x.done);const D=dupPairs();const code=chCode();
  const DK=Object.keys(DEPTS);
- return `<section class="card" data-keep="1"><h2>Accès ${qm('admacc')}</h2><div class="small">Téléphone perdu ou volé, trop d’essais, nouveau téléphone : on bloque l’ancien, on vérifie la personne en face, puis on renvoie un lien. Pas besoin de personnes de confiance pour cela.</div>
+ return `<section class="card" data-keep="1"><h2>Accès ${qm('admacc')}</h2>${(x=>J.length?x.reverse().join(''):x.join(''))([`<div class="small">Téléphone perdu ou volé, trop d’essais, nouveau téléphone : on bloque l’ancien, on vérifie la personne en face, puis on renvoie un lien. Pas besoin de personnes de confiance pour cela.</div>
  <div class="row2" style="margin-top:10px"><button data-a="accNew">Aider quelqu’un à retrouver son accès</button></div>
- ${open.map(accCaseHtml).join('')}${AC.filter(x=>x.done).length?`<div class="small" style="margin-top:8px">Terminés : ${AC.filter(x=>x.done).slice(0,4).map(x=>esc(x.name)).join(', ')}</div>`:''}
- <h3 style="margin:14px 0 4px">Demandes pour rejoindre ${J.length?'('+J.length+')':''}</h3>${J.map(x=>`<div class="sl"><span style="flex:1"><b>${esc(x.name)}</b><span class="small" style="display:block">${esc(x.role)} · ${fmtS(x.at)}</span></span><button class="mini" data-a="joinOk" data-id="${esc(x.id)}">Valider</button><button class="btn2 mini" data-a="joinNo" data-id="${esc(x.id)}">Refuser</button></div>`).join('')||'<div class="muted">Aucune demande.</div>'}${memAccHtml()}
+ ${open.map(accCaseHtml).join('')}${AC.filter(x=>x.done).length?`<div class="small" style="margin-top:8px">Terminés : ${AC.filter(x=>x.done).slice(0,4).map(x=>esc(x.name)).join(', ')}</div>`:''}`,`<h3 style="margin:14px 0 4px">Demandes pour rejoindre ${J.length?'('+J.length+')':''}</h3>${J.map(x=>`<div class="sl"><span style="flex:1"><b>${esc(x.name)}</b><span class="small" style="display:block">${esc(x.role)} · ${fmtS(x.at)}</span></span><button class="mini" data-a="joinOk" data-id="${esc(x.id)}">Valider</button><button class="btn2 mini" data-a="joinNo" data-id="${esc(x.id)}">Refuser</button></div>`).join('')||'<div class="muted">Aucune demande.</div>'}`])}${memAccHtml()}
  <div class="pn" style="margin-top:8px"><div class="small">Inviter : code de l’église</div><div style="font-size:20px;font-weight:800;letter-spacing:.06em">${esc(code)}</div><div class="row2" style="margin-top:6px"><a class="btn wa mini" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Pour rejoindre '+S.profile.eglise+' sur BIGGER MINISTRY : ouvrez '+SITE+'?bienvenue , touchez « Je rejoins mon église » et entrez le code '+code+'.')}">Inviter sur WhatsApp</a></div></div></section>
  <section class="card"><h2>Notre église</h2><div class="small">Le nom, le logo, les horaires des cultes et l’adresse, visibles de tous dans « Mon église ».</div>
  <label class="f">Nom de l’église</label><input id="ch_n" value="${esc(S.profile.eglise||'')}">
@@ -2546,7 +2545,7 @@ A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le mot
 
 // ===== Mise à jour automatique : la page compare sa version à celle du site (version.json), toutes les 20 s et à chaque retour. =====
 // Le numéro vient de essai/sw.js ; outils/assembler.js le recopie ici et dans essai/version.json. Ne pas le changer à la main.
-const APPV='v198';
+const APPV='v199';
 /* Jamais pendant un vocal, ni si quelque chose est commencé dans un champ : la barre propose alors la mise à jour */
 function updPris(){try{if(voR)return true}catch(e){}return [...document.querySelectorAll('main textarea,main input:not([type]),main input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)}
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto;font-size:16px';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}
@@ -2881,12 +2880,16 @@ function realProf(a,creator){const R=a.roles||[];const has=k=>R.includes(k);cons
  if(has('resp')||has('adj'))R.forEach(r=>{if(SRVMAP[r]&&!roles.includes(SRVMAP[r]))roles.push(SRVMAP[r])});
  if(creator)roles.push('admin');if(!roles.length)roles.push('membre');
  const fon=has('fondateur')?'Fondateur':has('cofondateur')?'Co-fondateur':has('principal')?'Ministre principal':has('copasteur')?'Co-ministre principal':has('ancien')?'Ancien berger':has('ministre')?'Ministre':'';
- const P={real:1,titre:a.titre||(roles.includes('pasteur')?'Pasteur':''),prenom:a.prenom,nom:a.nom||'',fonction:fon,role:roles[0],eglise:'',code:a.code||'',label:'Mon espace'};
+ const P={real:1,titre:a.titre||'',prenom:a.prenom,nom:a.nom||'',fonction:fon,role:roles[0],eglise:'',code:a.code||'',label:'Mon espace'};
  if(roles.length>1)P.roles=roles;
  if(has('adj')&&!has('resp')){P.lbl={};roles.forEach(r=>{if(SRVMAP[('srv_'+r)]||Object.values(SRVMAP).includes(r))P.lbl[r]=(RSH[r]||r)+' (adjoint)'})}
  return P}
 async function fsQuery(col,since){const j=await fsReq('POST','pub/'+chCode()+':runQuery',{structuredQuery:{from:[{collectionId:col}],where:{fieldFilter:{field:{fieldPath:'at'},op:'GREATER_THAN',value:{integerValue:String(Math.max(0,since||0))}}},orderBy:[{field:{fieldPath:'at'},direction:'ASCENDING'}],limit:300}});return (Array.isArray(j)?j:[]).filter(x=>x.document).map(x=>x.document)}
-async function listSince(col){const k='bm-ls-'+col+'-'+chCode();const t=+(localStorage.getItem(k)||0);const D=await fsQuery(col,t-1);let mx=t;const out=[];D.forEach(d=>{const r=fsRead(d)||{};if(+r.at>mx)mx=+r.at;try{out.push(JSON.parse(r.json))}catch(e){}});try{localStorage.setItem(k,String(mx))}catch(e){}return out}
+/* L'heure vient du téléphone de chacun : l'un peut retarder, un autre avancer. On relit donc trois jours en arrière (chaque envoi n'est pris qu'une fois, par son numéro),
+   et une heure future ne fait jamais avancer le repère. Par pages, pour que cent inscriptions le même jour arrivent toutes. */
+async function listSince(col){const k='bm-ls-'+col+'-'+chCode(),nw=Date.now(),t=Math.min(+(localStorage.getItem(k)||0),nw);let c=Math.max(0,t-3*864e5),mx=t;const out=[],vu=new Set();
+ for(let g=0;g<20;g++){const D=await fsQuery(col,c-1);let nv=0;D.forEach(d=>{if(vu.has(d.name))return;vu.add(d.name);nv++;const r=fsRead(d)||{};if(+r.at>c)c=+r.at;if(+r.at>mx&&+r.at<=nw)mx=+r.at;try{out.push(JSON.parse(r.json))}catch(e){}});if(D.length<300||!nv)break}
+ try{localStorage.setItem(k,String(mx))}catch(e){}return out}
 async function regGet(code){try{const j=await fsReq('GET','pub/'+code+'/events/_reg',null,true);if(!j)return null;return JSON.parse(fsRead(j).json)}catch(e){return null}}
 async function regPush(r){const o={code:r.code,name:r.name,ville:r.ville||'',pays:r.pays||'',ind:r.ind||'',adresse:r.adresse||'',pasteur:{name:(r.pasteur||{}).name||''},meIsPastor:!!r.meIsPastor,creator:r.creator||'',admOk:!!r.admOk,admOkBy:r.admOkBy||'',admOkAt:r.admOkAt||'',siege:r.siege||'',siegeOk:!!r.siegeOk,created:r.created||T()};return fsReq('PATCH','pub/'+r.code+'/events/_reg',fsJson(JSON.stringify(o)))}
 async function realGo(em,pw){const a=S.account;const btn=document.querySelector('[data-a=loginAcc]');if(btn){btn.disabled=true;btn.textContent='Un instant…'}setTimeout(()=>{if(btn&&document.body.contains(btn)&&btn.disabled){btn.disabled=false;btn.textContent='Créer mon compte';toast('La connexion est lente. Vérifiez internet puis touchez à nouveau « Créer mon compte » : rien ne sera créé en double.')}},25000);
@@ -3769,7 +3772,6 @@ function vGuides(){header('Visites guidées','Aide');const me=DEPTS[ui.role]?'re
  <section class="card" data-noclip="1"><h2>Chaque module</h2>${Object.entries(MODG).filter(([k])=>k!=='treso'||canTreso()).filter(([k])=>k!=='mdept'||deptAvail().length).map(([k,G])=>`<div class="sl"><span style="flex:1;min-width:0"><b>${esc(G.t)}</b>${D[k]?' <span class="tag t-ok">vu</span>':''}<span class="small" style="display:block">${esc(G.o)}</span></span><button class="btn2 mini" data-a="gMod" data-k="${k}">Visiter</button></div>`).join('')}</section>`}
 function gFoot(){try{const m=document.getElementById('main');if(!m||FICHE||INSCR||ui.guide!=null||S.gHide||m.querySelector('.gfoot'))return;const k=gModKey();if(!k||(S.gDone||{})[k])return;m.insertAdjacentHTML('beforeend',`<div class="gfoot small" style="grid-column:1/-1;text-align:center;margin:14px 0 4px"><button class="btn3" data-a="gMod" data-k="${k}">🧭 Visite guidée de ce module</button> <button class="btn3 mini" data-a="gHide" style="opacity:.7">Ne plus proposer</button></div>`)}catch(e){}}
 /* Rangement : Mon service dans le menu, les bras et la recherche */
-RIVERS[1].L.push(['mdept','Mon service',()=>deptAvail().length>0]);
 {const f=menuSheet;menuSheet=function(){let h=f();const dep=deptAvail().length?`<button class="mtile" data-a="menuGo" data-k="mdept"><span class="mti">${SVG('<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c2.8 0 5 2 5 5"/>')}</span><span class="mtl">Mon service</span></button>`:'';h=h.replace('<div class="mgrp2">Aide</div><div class="mgrid">','<div class="mgrp2">Aide</div><div class="mgrid">'+'');const i=h.indexOf('<div class="mgrp2">Aide</div>');if(dep&&i>0){const j=h.lastIndexOf('</div>',i);h=h.slice(0,j)+dep+h.slice(j)}return h.replace('data-a="guideStart" data-k=""','data-a="menuGo" data-k="guides"').replace('<span class="mtl">Visite guidée</span>','<span class="mtl">Visites guidées</span>')}}
 NAV.push('mdept','guides');
 {const f=postRender;postRender=function(){f();try{deptBanner()}catch(e){}try{gFoot()}catch(e){}}}
@@ -4982,7 +4984,7 @@ function dsEspaces(){const L=[];const add=o=>{if(!L.some(x=>x.id===o.id))L.push(
  try{cellsS().filter(c=>c.status!=='fermee'&&cellIsIn(c)).forEach(c=>add({id:'c:'+c.id,t:c.name,e:cellIsLead(c)?'Responsable':'Cellule',s:(c.dow!=null?pd(addD('2026-01-04',+c.dow)).toLocaleDateString('fr-FR',{weekday:'long'}):'cellule')+(c.heure?' '+hm(c.heure):''),g:'green',a:'cellOpen',i0:c.id}))}catch(e){}
  try{if(isEvangeliste()||SV.some(x=>x.k==='evang'))add({id:'evg',t:'Évangélisation',e:'Service',s:'sorties, contacts, cours',g:'dawn',a:'evg'})}catch(e){}
  (S.progs||[]).filter(e=>(e.end_date||e.date)>=T()&&evRole(e)).forEach(e=>add({id:'e:'+e.id,t:e.name,e:'Événement',s:'je prépare · '+fmtS(e.date),g:'dawn',a:'evOpen',i0:e.id}));
- add({id:'vie',t:'Mon parcours',e:'Personnel',s:'grandir, servir, donner',g:ESPG.vie,a:'dsEsp',k:'moi',r:isMem()?'':(R.find(r=>r!=='pasteur')||R[0]||'')});
+ add({id:'vie',t:'Mon parcours',e:'Personnel',s:'grandir, servir, donner',g:ESPG.vie,a:'dsEsp',k:'moi',r:isMem()?'':(R.find(r=>r!=='pasteur'&&r!=='admin')||R.find(r=>r!=='admin')||R[0]||'')});
  if(!L.some(x=>x.a==='dsEsp'))add({id:'r:'+ui.role,t:'Mon service',e:'Service',s:'mes outils',g:'hall',a:'dsEsp',r:ui.role});
  const E=S.profile.esp||{};const im=mz().img;L.forEach(x=>{if((E.g||{})[x.id])x.g=E.g[x.id];if(im[x.id])x.i=im[x.id]});
  const O=E.ord||[];const ix=x=>{const i=O.indexOf(x.id);return i<0?99:i};return L.map((x,i)=>[x,i]).sort((a,b)=>ix(a[0])-ix(b[0])||a[1]-b[1]).map(x=>x[0])}
@@ -6301,7 +6303,7 @@ const erBan=(g,ic,t)=>`<div class="erban dsimg ${g}">${DSHILLS}<span class="dsov
   m.querySelectorAll('.resp').forEach(r=>{const b=r.querySelector('.grow>b'),t=r.querySelector(':scope>.tag');if(!b||r.querySelector('.erav'))return;r.classList.add('errs');if(t){t.classList.add('ertg');b.after(t)}r.prepend(erAv(b.textContent))});
   const L=[...m.querySelectorAll(':scope>.item[data-a=openPerson]')];L.forEach(b=>{const n=b.querySelector('.t'),t=b.querySelector('.tag');if(!n)return;b.classList.add('erpe');b.prepend(erAv(n.textContent));if(t&&t.textContent.trim()==='En croissance')t.remove()});grid(L,'ergp')}
  if(!v&&ui.tab==='sermons'&&ui.stab==='sermons'){const L=[...m.querySelectorAll(':scope>.item[data-a=openSermon]')];const q=(ui.q.sermon||'').trim();const nx=q?null:S.sermons.filter(s=>!s.preached&&s.date>=T()).sort((a,b)=>a.date.localeCompare(b.date))[0];
-  if(nx){const b=L.find(b=>b.dataset.id===nx.id);if(b){const d=document.createElement('div');d.className='ertop er1 ersn';d.innerHTML=erHero(dsGr('sermon','dawn'),'Prochaine prédication · '+erDay(nx.date),nx.title||'Sans titre',[nx.serie?'Série « '+nx.serie+' »':'',(nx.tags||[]).join(', ')].filter(Boolean).join(' · '),`data-a="openSermon" data-id="${esc(nx.id)}"`);b.before(d);L.splice(L.indexOf(b),1);b.remove()}}
+  if(nx){const b=L.find(b=>b.dataset.id===nx.id);if(b){const d=document.createElement('div');d.className='ertop er1 ersn';d.innerHTML=erHero(dsGr('sermon','dawn'),'Prochaine · '+erDay(nx.date),nx.title||'Sans titre',[nx.serie?'Série « '+nx.serie+' »':'',(nx.tags||[]).join(', ')].filter(Boolean).join(' · '),`data-a="openSermon" data-id="${esc(nx.id)}"`);b.before(d);L.splice(L.indexOf(b),1);b.remove()}}
   L.forEach(b=>{b.classList.add('erse');b.insertAdjacentHTML('afterbegin',`<span class="ersi dsimg ${dsGrad(b.querySelector('.t').textContent)}" aria-hidden="true">${DSHILLS}</span>`)});grid(L,'ergs');
   if(!S.sermons.length){const e=[...m.children].find(x=>/^Aucun sermon/.test(x.textContent));if(e){const d=document.createElement('div');d.className='ertop er1 ersn';d.innerHTML=erHero(dsGr('sermon','dawn'),'Mon prochain message','Commencer un message','Un titre, un passage : le reste viendra dans la prière.','data-a="newSermon"');e.replaceWith(d)}}}
  if(v&&v.type==='cell'){const c=(S.cells||[]).find(x=>x.id===v.id);if(c&&c.status!=='eglise'&&!m.querySelector(':scope>.ersn')){const act=c.status==='active',d=document.createElement('div');d.className='ertop er1 ersn';d.innerHTML=erHero(dsGrad(c.id),act?'Prochaine rencontre · '+erDay(cellNext(c)):'Cellule proposée',CELL_DOW[+c.dow].replace(/^./,x=>x.toUpperCase())+' à '+hm(c.heure||''),c.hote?'chez '+c.hote:'','');m.prepend(d);
@@ -6332,7 +6334,7 @@ const ouI=(t,s=20)=>{const [i,c]=ouIc(t);const e=document.createElement('i');e.c
 {const f=postRender;postRender=function(){f.apply(this,arguments);try{const m=document.getElementById('main'),v=ui.view,h=document.querySelector('#top h1');if(!m||!h)return;const t=h.textContent.trim(),n=erN(t);if(!t||!v&&ui.tab==='jour')return;
  /* Une suite de titres devient des tuiles */
  m.querySelectorAll('.n2full>.n2grp').forEach(g=>{if(g.closest('.erbx')||g.closest('.svd'))return;const L=[...g.querySelectorAll(':scope>.n2l')];if(L.length<3)return;const x=document.createElement('div');x.innerHTML=erTiles(L);const y=x.firstElementChild;[...y.children].forEach((b,i)=>{const [a,c]=ouIc(b.querySelector('b').textContent);const e=b.querySelector('i');e.className=c;e.innerHTML=N2(ERI[a],22);if(L[i].querySelector('.dot'))b.insertAdjacentHTML('beforeend','<span class="dot oudt"></span>')});g.replaceWith(y);y.closest('.n2full').classList.add('erbx')});
- if(v&&v.type==='mod'&&v.k==='sermon'){const b=m.querySelector(':scope>.item[data-a=openSermon]'),s=b&&S.sermons.find(x=>x.id===b.dataset.id);if(s){const d=document.createElement('div');d.className='ertop er1 ersn';d.innerHTML=erHero(dsGr('sermon','dawn'),'Prochaine prédication · '+erDay(s.date),s.title||'Sans titre',s.serie?'Série « '+s.serie+' »':'',erAt(b));b.replaceWith(d)}}
+ if(v&&v.type==='mod'&&v.k==='sermon'){const b=m.querySelector(':scope>.item[data-a=openSermon]'),s=b&&S.sermons.find(x=>x.id===b.dataset.id);if(s){const d=document.createElement('div');d.className='ertop er1 ersn';d.innerHTML=erHero(dsGr('sermon','dawn'),'Prochaine · '+erDay(s.date),s.title||'Sans titre',s.serie?'Série « '+s.serie+' »':'',erAt(b));b.replaceWith(d)}}
  const D=[...m.querySelectorAll(':scope>.item[data-a=discOpen]')];if(D.length){const g=document.createElement('div');g.className='ergs';D[0].before(g);D.forEach(b=>{b.classList.add('erse');b.insertAdjacentHTML('afterbegin',`<span class="ersi dsimg ${dsGrad(b.querySelector('.t').textContent)}" aria-hidden="true">${DSHILLS}</span>`);g.append(b)})}
  const TL=[...m.querySelectorAll(':scope>.tile')];if(TL.length>1){const g=document.createElement('div');g.className='tiles';TL[0].before(g);g.append(...TL)}
  /* Une image devant chaque ligne qui ouvre quelque chose */
@@ -11631,6 +11633,56 @@ OU.unshift([/^je prepare dimanche$/,'star','dawn','Chacun sa part, ensemble']);
  ['Dire où j’en suis','« Je suis prêt », « J’ai besoin d’aide » : d’un geste, si on le veut. Les repères « prêt » et « à travailler » de chaque chant restent privés.','On demande de l’aide sans être noté.'],
  ['Le mode scène','Écran sombre, grands accords, chant suivant d’un geste. L’écran reste allumé.','Le regard reste sur l’assemblée.'],
  ['Et les paroles ?','L’application garde les accords et la structure, pas les paroles.','Les paroles appartiennent à leurs auteurs. Il faut une licence pour les projeter ou les copier.']]])}
+
+/* ---------- Une veste à deux faces (29 déc. 2026) ----------
+   À l'endroit, « Je sers » : toutes les casquettes, sans l'administration. À l'envers, « Administration » : elle est seule.
+   On y passe par sa photo, avec son mot de passe. Elle se referme d'elle-même : dix minutes sans y toucher, l'application quittée ou rouverte.
+   L'ouverture n'est jamais écrite sur l'appareil. Aucun droit ne change : ce que le serveur permet reste ce qu'il permettait. */
+const afA=()=>((ME&&ME.roles)||[ui.homeR?ui.homeR[0]:ui.role]).includes('admin');
+const AFT=6e5;let afN=0,afBusy=0,afSuite=null;
+const afOn=()=>afN>0&&Date.now()-afN<AFT&&afA();
+const afV=v=>!!v&&v.type==='dsEsp'&&v.r==='admin'&&v.k!=='moi';
+/* Du côté « Je sers », l'administration n'est ni dans Mes espaces, ni sur l'Accueil, ni dans la barre de gauche */
+{const f=dsEspaces;dsEspaces=function(){return f.apply(this,arguments).filter(x=>x.id!=='r:admin')}}
+{const f=hats;hats=function(){return f.apply(this,arguments).filter(h=>h.r!=='admin')}}
+function afAsk(){ui.modal={type:'af'};modal();const i=document.getElementById('af_p');if(i)i.focus()}
+function afOpen(){afN=Date.now();const s=afSuite;afSuite=null;ui.modal=null;if(s)s();else{pushNav();A.dsEsp({dataset:{esp:'r:admin',r:'admin'}})}}
+function afClose(t){if(!afN)return;afN=0;afSuite=null;if(afV(ui.view)||ui.homeR&&ui.homeR.length&&ui.role==='admin'){ui.modal=null;ui.view=null;ui.stack=[];ui.tab='jour';render();scrollTo(0,0)}else render();if(t)toast(t)}
+Object.assign(A,{af:()=>{afSuite=null;afOn()?afOpen():afAsk()},
+ afBack:()=>afClose('Vous servez de nouveau'),
+ afGo:async()=>{if(afBusy||!afA())return;if(!(ME&&ME.real)){afOpen();return}
+  const a=authGet(),p=(document.getElementById('af_p')||{}).value||'';formClr();if(!a||!a.email||!signedIn()){formErr('Connectez-vous d’abord à votre compte.','af_p');return}if(!p){formErr('Écrivez votre mot de passe','af_p');return}
+  afBusy=1;const b=document.querySelector('#modal [data-a=afGo]');if(b){b.disabled=true;b.textContent='Un instant…'}
+  try{const u=myUid(),j=await fbPost('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+FB.apiKey,{email:a.email,password:p,returnSecureToken:true});if(!u||j.localId!==u)throw new Error('INVALID_PASSWORD');afBusy=0;if(ui.modal&&ui.modal.type==='af')afOpen()}
+  catch(e){afBusy=0;if(b){b.disabled=false;b.textContent='Entrer'}if(ui.modal&&ui.modal.type==='af')formErr(/INVALID_LOGIN|INVALID_PASSWORD/.test(e.message)?'Ce mot de passe ne correspond pas.':/TOO_MANY/.test(e.message)?'Trop d’essais. Attendez quelques minutes.':fbMsg(e.message),'af_p')}},
+ afLost:async()=>{const a=authGet();if(!a||!a.email){toast('Connectez-vous d’abord');return}try{await pwReset(a.email);toast('E-mail envoyé à '+a.email+' pour choisir un nouveau mot de passe')}catch(e){toast(fbMsg(e.message))}}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='af_p'){e.preventDefault();A.afGo()}});
+/* Chaque geste garde la porte ouverte ; dix minutes sans rien, elle se ferme */
+['pointerdown','keydown'].forEach(k=>document.addEventListener(k,()=>{if(afOn())afN=Date.now()},{passive:true,capture:true}));
+setInterval(()=>{if(afN&&!afOn())afClose('L’administration s’est refermée')},5000);
+let afH=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)afH=Date.now();else if(afN&&(Date.now()-afH>12e4||!afOn()))afClose('L’administration s’est refermée')});
+/* Toute porte vers l'administration, d'où qu'elle vienne, demande d'abord à retourner la veste */
+{const f=A.dsEsp;A.dsEsp=function(el){const d={...el.dataset};if(d.r==='admin'&&d.k!=='moi'&&!afOn()){if(!afA())return;afSuite=()=>f({dataset:d});afAsk();return}return f.apply(this,arguments)}}
+{const f=A.cuHeu;if(f)A.cuHeu=function(){if(afOn())return f.apply(this,arguments);if(!afA()){toast('Les horaires se changent du côté Administration');return}afSuite=()=>{f()};afAsk()}}
+/* Quitter ses pages, c'est la refermer ; y revenir par le bouton « retour » du téléphone redemande le mot de passe */
+{const f=render;render=function(){if(afV(ui.view)&&!afOn())ui.view=null;else if(afOn()&&!afV(ui.view)&&!afSuite)afN=0;const r=f.apply(this,arguments);afPeint();return r}}
+{const f=A.outReal;if(f)A.outReal=function(){afN=0;return f.apply(this,arguments)}}
+/* Ce qui appartient à un service ou au ministre principal se traite de l'autre côté */
+{const f=n2Inside;n2Inside=function(v){if(afV(v))document.querySelectorAll('#main>section.card').forEach(c=>{const h=c.querySelector('h2');if(c.id==='fnReqs'||c.id==='fnDue'||h&&/^Demandes de place/.test(h.textContent.trim()))c.remove()});return f.apply(this,arguments)}}
+function afPeint(){const on=afOn()&&afV(ui.view),h=document.documentElement;if(on)h.dataset.face='adm';else delete h.dataset.face;const n=document.querySelector('nav.tabs');if(!n)return;let b=n.querySelector('.afb');if(!on){if(b)b.remove()}else if(!b){b=document.createElement('div');b.className='afb';b.innerHTML=`<span><i aria-hidden="true">${N2(N2I.lock,18)}</i><b>Côté Administration</b><small>se referme tout seul</small></span><button data-a="afBack">Revenir servir</button>`;n.append(b)}
+ if(on){const s=document.querySelector('#top .sub,#top .kick'),r=document.querySelector('#top .hb');if(s&&!ui.view.sec)s.textContent=S.profile.eglise||'Mon église';if(r&&!ui.view.sec)r.remove()}
+ const a=document.querySelectorAll('.dsav');a.forEach(x=>{const y=x.querySelector('.ptd');if(!on&&afA()&&ppQ('admin')){if(!y)x.insertAdjacentHTML('beforeend','<em class="ptd" aria-hidden="true"></em>')}else if(y)y.remove()})}
+/* La fenêtre de la photo porte la seule porte */
+{const f=modal0;modal0=function(){f.apply(this,arguments);const M=ui.modal,s=document.querySelector('#modal .n2sheet');if(M&&M.type==='dsAvm'&&s&&afA()){const g=s.querySelector('.moig'),o=afOn();if(g)g.insertAdjacentHTML('beforebegin',`<button class="moico afp" data-a="${o?'afBack':'af'}"><i>${N2(N2I.lock,20)}</i><span><b>${o?'Revenir servir':'Passer côté Administration'}</b><small>${o?'retrouver mes espaces':ppQ('admin')?'on vous y attend':'accès, réglages, départements'}</small></span>${!o&&ppQ('admin')?'<em class="ptd" aria-hidden="true"></em>':'<u aria-hidden="true">→</u>'}</button>`)}
+ if(M&&M.type==='af'){const v=!!(ME&&ME.real);document.getElementById('modal').innerHTML=`<div class="ov" data-a="ovClose"><div class="sheet n2sheet afs" role="dialog" aria-modal="true" aria-label="Passer côté Administration"><span class="n2grip"></span><h2 class="n2t">Côté Administration</h2><p class="dsital">Une veste à deux faces : ici on tient les clés, de l’autre côté on sert.</p>
+  ${v?`<label class="f" for="af_p">Votre mot de passe</label><input id="af_p" type="password" autocomplete="current-password">`:'<p class="small">Dans votre vrai espace, votre mot de passe est demandé ici.</p>'}
+  <button class="n2btn nv" data-a="afGo">Entrer</button>${v?'<button class="dslk" data-a="afLost">Mot de passe oublié ?</button>':''}<p class="small">Cette page se referme après dix minutes sans y toucher, ou quand vous quittez l’application.</p></div></div>`}}}
+{const f=srchMods;srchMods=function(){const L=f.apply(this,arguments);if(afA()&&!L.some(x=>x[2]==='af'))L.push(['Administration','administrer administrateur accès réglages départements journal veille clés','af','',1]);return L}}
+{const i=REGLES.findIndex(x=>x[0]==='pointdore');REGLES.splice(i<0?1:i,0,['deuxfaces','Je sers, ou j’administre','Un seul compte, comme une veste à deux faces.',[
+ ['À l’endroit : je sers','Toutes vos casquettes : ministre, responsable, équipier, fidèle. L’administration n’y paraît pas.','On ne sert pas avec les clés à la main.'],
+ ['À l’envers : j’administre','Touchez votre photo, puis « Passer côté Administration ». Votre mot de passe est demandé. Vous n’y trouvez que les accès, les réglages, les départements et le journal.','Ce qui touche à toute l’église se fait à part, avec attention.'],
+ ['Elle se referme','Après dix minutes sans y toucher, quand vous quittez l’application, ou avec « Revenir servir ».','Un téléphone oublié sur une chaise ne donne pas les clés de la maison.'],
+ ['Pourquoi pas deux comptes ?','Certains gestes demandent deux administrateurs. Avec deux comptes, une même personne pourrait les confirmer seule.','Une personne, une parole.']]])}
 /* ---------- École du dimanche : les enfants en sécurité ----------
    Avant, les fiches vivaient sur un seul téléphone. Elles sont maintenant à l'équipe, et à elle seule :
    pub/{église}/ekid (la fiche), epre (arrivé, remis), eadu (les adultes présents), ecfg/gr (qui est avec quel groupe), esui (charte, formation, casier vu).
@@ -12024,15 +12076,19 @@ const ppCol=()=>{const L=S.fin.entries.filter(e=>e.type==='recette'&&e.label==='
 const ppRep=()=>S.sermons.some(s=>s.responses.some(r=>r.type!=='touche'&&!r.handled));
 const PPQ={tresorier:()=>((ME&&ME.roles)||[ui.role]).includes('tresorier')&&ppCol(),
  assistant:()=>S.tasks.some(t=>t.status==='todo')||ppRep(),
- admin:()=>(admSeed(),S.admPend).some(p=>p.status==='attente'&&p.by!==actorName()),
+ admin:()=>ppConf()||ppJoin()>0,
  gere:()=>finMonth(T().slice(0,7)).pend.length>0||S.annonces.some(a=>a.status==='en attente'||a.status==='du siège')||Object.values(S.plans||{}).some(p=>p.status==='soumis'),
  /* Dans le ministère, il y a toujours à faire : seule une personne qui a demandé à parler, ou un appel confié, allume le point */
  pasteur:()=>{const {wk,list}=weekly();return list.some(i=>/^A demandé à être contacté/.test(i.why[0]||'')&&stateOf(i,wk)==='à faire')||apCalls().some(x=>x.st==='dit')}};
+/* Administration : une décision à confirmer à deux, ou des personnes qui demandent à entrer */
+function ppConf(){admSeed();return S.admPend.some(p=>p.status==='attente'&&p.by!==actorName())}
+function ppJoin(){return (S.joinReqs||[]).filter(x=>!x.done).length}
 const ppQ=k=>{try{return !!(PPQ[k]&&PPQ[k]())}catch(e){return false}};
 {const f=dsEspaces;dsEspaces=function(){const L=f.apply(this,arguments);L.forEach(x=>{const k=x.id==='gere'?'gere':x.id==='treso'?'tresorier':/^r:/.test(x.id)?x.id.slice(2):'';if(k&&ppQ(k)){x.n=true;x.w=1}});return L}}
 /* Dans l'espace : l'outil attendu porte le point et passe devant ; ce que l'on utilise le plus vient ensuite */
 const PPO={tresorier:[/^collecte/,/^nouvelle operation/,/^dernieres/],assistant:[/^reponses/,/^agenda/,/^dates/,/^annonces/]};
-{const f=n2Inside;n2Inside=function(v){f.apply(this,arguments);try{const q=v&&!v.sec&&(v.type==='treso'?'tresorier':v.type==='dsEsp'&&v.k!=='moi'?v.r:'');if(q==='admin'&&!ppQ('admin'))document.querySelectorAll('#main .erh').forEach(h=>{const b=h.querySelector('.dspill');if(b&&/^À confirmer par un deuxième/.test((h.querySelector('.dstt')||{}).textContent||''))b.textContent='Chez un autre administrateur'});if(!PPO[q])return;
+{const f=n2Inside;n2Inside=function(v){f.apply(this,arguments);try{const q=v&&!v.sec&&(v.type==='treso'?'tresorier':v.type==='dsEsp'&&v.k!=='moi'?v.r:'');if(q==='admin'&&ppJoin()){const n=ppJoin(),b=[...document.querySelectorAll('#main .ert')].find(b=>/^acces/.test(erN((b.querySelector('b')||b).textContent).trim())),pg=b&&b.closest('.mspg'),tb=pg&&document.querySelector('#main .rgtb [data-k="'+pg.dataset.rg+'"]');if(b){if(!b.querySelector('.ptd'))b.insertAdjacentHTML('beforeend','<em class="ptd" aria-hidden="true"></em>');const s=b.querySelector('small');if(s)s.textContent=n===1?'une personne demande à entrer':n+' personnes demandent à entrer'}if(tb&&!tb.querySelector('.ptd'))tb.insertAdjacentHTML('beforeend','<em class="ptd" aria-hidden="true"></em>')}
+ if(q==='admin'&&!ppConf())document.querySelectorAll('#main .erh').forEach(h=>{const b=h.querySelector('.dspill');if(b&&/^À confirmer par un deuxième/.test((h.querySelector('.dstt')||{}).textContent||''))b.textContent='Chez un autre administrateur'});if(!PPO[q])return;
  const m=document.getElementById('main'),nm=b=>erN((b.querySelector('b')||b).textContent).trim(),at=q==='tresorier'?ppQ('tresorier'):ppRep();
  m.querySelectorAll('.ergr').forEach(g=>{const B=[...g.querySelectorAll(':scope>.ert')],r=b=>{const i=PPO[q].findIndex(x=>x.test(nm(b)));return i<0?99:i};if(!B.some(b=>r(b)<99))return;
   const O=B.map((b,i)=>[b,i]).sort((a,b)=>r(a[0])-r(b[0])||a[1]-b[1]).map(x=>x[0]);
