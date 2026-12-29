@@ -1,0 +1,5 @@
+/* ---------- Le planning d'un service : jamais bloqué (29 déc. 2026) ----------
+   Un planning créé sans poste restait vide pour toujours : on ajoute, on renomme ou on retire un poste depuis sa page. */
+{const f=vPlan;vPlan=function(pl){const h=f.apply(this,arguments);if(!canPlan()||pl._sh)return h;const v=pl.postes.length?'':'<p class="prs">Commencez par un poste : « Porte », « Son », « Lecture »… Vous choisirez ensuite qui le tient.</p>';
+ return h.replace(/(<h2>Qui sert le [^<]*<\/h2>)/,`$1${v}`).replace(/(<div class="row2" style="margin-top:10px"><a class="btn wa")/,`<div class="row2" style="margin-top:10px"><input id="pl_po" maxlength="60" aria-label="Un poste à ajouter" placeholder="Un poste à ajouter" style="flex:1"><button class="btn2 mini" data-a="plPo" data-id="${esc(pl.id)}">Ajouter</button></div>$1`)}}
+A.plPo=el=>{const pl=S.plannings.find(x=>x.id===el.dataset.id),n=val('pl_po').slice(0,60);if(!pl||pl._sh||!canPlan())return;if(!n){toast('Écrivez le nom du poste');return}if(pl.postes.some(x=>norm(x.p)===norm(n))){toast('Ce poste y est déjà');return}pl.postes.push({p:n,who:[]});save();planPush(pl);render()};
