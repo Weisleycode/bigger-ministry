@@ -1767,3 +1767,5 @@ html[data-ds] .mbrg{display:block;font-style:normal;font-size:14px;color:var(--m
 @media (max-width:374px){html[data-ds] .vip>i{display:none}}
 @media (max-width:429px){html[data-ds][data-ds] .mibx>.mitb[aria-label="Mon ministère"]{gap:0}html[data-ds][data-ds] .mibx>.mitb[aria-label="Mon ministère"] button:not(.dslk){font-size:13px;letter-spacing:-.02em;padding-left:2px;padding-right:2px}}
 @media (max-width:379px){html[data-ds][data-ds] .mibx>.mitb[aria-label="Mon ministère"] button:not(.dslk){font-size:12.5px;letter-spacing:-.03em;padding-left:0;padding-right:0}}
+/* Veiller sur mon équipe */
+html[data-ds] .vmr{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}html[data-ds] .vmr:first-child{border-top:0;padding-top:4px}html[data-ds] .vmr>div{min-width:0;flex:1}html[data-ds] .vmr b{display:block;font-size:16px;overflow-wrap:anywhere}html[data-ds] .vmr small{display:block;color:var(--mute);font-size:14px;line-height:1.35}html[data-ds] .vmb{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:2px}html[data-ds] .vmr .era{flex:none}
