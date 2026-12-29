@@ -46,6 +46,8 @@ jobs:
         run: node outils/essai-veiller.js
       - name: Chaque bouton mène au bon endroit, et le retour ramène
         run: node outils/essai-chemins.js
+      - name: La louange prépare dimanche
+        run: node outils/essai-louange.js
       - name: Mon ministère complet, budget, déplacements, repos
         run: node outils/essai-ministere-complet.js
       - name: Chaque fenêtre a une sortie visible

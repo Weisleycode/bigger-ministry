@@ -34,7 +34,7 @@ conduite:{r:['C’est bon pour moi','J’ai une question','Je ne peux pas'],m:[[
 const MM0={r:['C’est bon','J’ai une question','Je ne peux pas'],m:[['Notre prochain service','Nous servons ____ à ____.\nQui fait quoi : ____'],['Une rencontre','L’équipe se retrouve ____ à ____.\nNous parlerons de ____.']],s:[[1,'Remercier l’équipe','et noter ce qui est à reprendre'],[4,'Chacun sait ce qu’il fait ?','qui sert, et quand']]};
 const mmD=k=>MMW[k]||MM0,mmS=k=>{const a=S.mm||(S.mm={}),o=a[k]||(a[k]={});o.m=o.m||[];o.s=o.s||[];o.off=o.off||[];o.fait=o.fait||{};return o};
 /* Les chants déjà choisis pour dimanche se placent tout seuls */
-const mmTx=x=>x.replace('{chants}',()=>{const L=((S.setlists||{})[nextSunday()]||[]).map(i=>(S.songs||[]).find(s=>s.id===(i&&i.id||i&&i.s||i))).filter(Boolean);return L.length?L.map((s,i)=>(i+1)+'. '+s.title+(s.key?' ('+s.key+')':'')).join('\n'):'1. ____\n2. ____\n3. ____'});
+const mmTx=x=>x.replace('{chants}',()=>{const L=((S.setlists||{})[nextSunday()]||[]).map(i=>{const s=(S.songs||[]).find(s=>s.id===i.songId);return s&&{title:s.title,key:i.k||s.key}}).filter(Boolean);return L.length?L.map((s,i)=>(i+1)+'. '+s.title+(s.key?' ('+s.key+')':'')).join('\n'):'1. ____\n2. ____\n3. ____'});
 const mmL=k=>[...mmS(k).m.map(x=>({id:x.id,t:x.t,x:x.x,mien:1})),...mmD(k).m.map((x,i)=>({id:'d'+i,t:x[0],x:x[1]}))];
 
 /* ---------- Écrire ---------- */
