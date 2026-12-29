@@ -35,6 +35,8 @@ function deTic(){const C=dirC,P=C&&C.P,T9=ui.modal&&ui.modal.type==='deMic'?ui.m
  let n=deNiv();if(!dirReal()&&(P&&!P.mi||T9&&T9.e==='rec'))n=.05+.09*Math.abs(Math.sin(Date.now()/310)*Math.sin(Date.now()/97));if(P&&P.mi||T9&&T9.e!=='rec')n=0;if(n>.014)deCap=Date.now();deH.push(n);if(deH.length>DEN)deH.shift();
  if(P&&P.tr&&deTk%20===0)P.tr.sender.getStats().then(S=>S.forEach(x=>{if(x.type==='outbound-rtp'&&x.packetsSent>=0){if(dePq&&dePq[0]===P&&x.packetsSent>dePq[1])deEnv=Date.now();dePq=[P,x.packetsSent]}})).catch(()=>{});
  if(document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches&&deTk%4)return;
+ /* Le tour du micro s'illumine au gré de la voix */
+ if(P){const v=P.mi?0:Math.min(1,Math.pow(Math.max(0,...deH.slice(-2)),.62)*3);document.querySelectorAll('[data-a=dirMi]>i').forEach(i=>i.style.setProperty('--vx',v<.12?0:v.toFixed(2)))}
  document.querySelectorAll('.deo').forEach(e=>{const L=e.children,m=(DEN-1)/2;for(let i=0;i<DEN;i++){const v=deH[deH.length-1-Math.round(Math.abs(i-m))]||0;L[i].style.transform='scaleY('+Math.min(1,.09+Math.pow(v,.62)*2.4*(1-Math.abs(i-m)/DEN)).toFixed(3)+')'}});
  const w=document.querySelector('.deom');if(w){const t=deMot();if(w.textContent!==t)w.textContent=t;w.classList.toggle('no',/ne capte rien/.test(t))}}
 setInterval(()=>{try{deTic()}catch(e){}},90);
@@ -72,7 +74,7 @@ NAV.push('dePart','deOuvre');
 {const f=vDir;vDir=function(){let h=f.apply(this,arguments);const C=dirC,o=C?C.o:dirNow();
  if(h.includes('data-a="dirOuvre"')){h=h.replace(dgSw(),deSwR).replace('<div class="dirq" role="radiogroup" aria-label="Pour quoi">',x=>deQui()+x).replace('<button class="n2btn nv" data-a="dirOuvre">',x=>'<button class="n2pl dees" data-a="deEssai">Essayer mon micro</button>'+x)}
  if(o){if(o.e)h=h.replace(`<span>${esc(o.by)}</span></div></div>`,()=>`<span>${esc(o.c||'L’église')}</span></div></div>`);if(o.r)h=h.replace('<small class="dirpt">En direct</small>','<small class="dirpt">En direct, enregistré</small>')}
- if(o&&!C&&o.r)h=h.replace(/<button class="n2btn nv" data-a="dirEcoute"([^>]*)>Écouter<\/button><p class="prs">[^<]*<\/p>/,(m,a)=>`<section class="cs prf dece"><h3>Ce direct est enregistré</h3><p class="prs">Si vous écoutez, rien de vous n’est gardé : votre micro reste fermé et personne ne voit que vous êtes là. Si vous prenez la parole, votre voix sera dans l’enregistrement.</p><button class="n2btn nv" data-a="dirEcoute"${a}>Entrer et écouter</button><button class="n2pl" data-a="deNon">Ne pas entrer</button></section>`);
+ if(o&&!C&&o.r)h=h.replace(/<button class="n2btn nv" data-a="dirEcoute"([^>]*)>Écouter<\/button><p class="prs">[^<]*<\/p>/,(m,a)=>`<section class="cs prf dece"><h3>Ce direct est enregistré</h3><p class="prs">Si vous écoutez, rien de vous n’est gardé, ni votre nom : votre micro reste fermé. Si vous prenez la parole, votre voix sera dans l’enregistrement.</p><button class="n2btn nv" data-a="dirEcoute"${a}>Entrer et écouter</button><button class="n2pl" data-a="deNon">Ne pas entrer</button></section>`);
  if(C){const P=C.P;if(P)h=h.replace('<p class="diret"',x=>deOnde()+`<p class="deom">${esc(deMot())}</p>`+x);
   if(C.h&&o.r)h=h.replace(dgSw(),'').replace(/<h3>Bon à savoir<\/h3><p class="prs">[^<]*<\/p>/,()=>`<h3>Ce direct est enregistré</h3><p class="prs">${dgR||!dirReal()?'Il est gardé ici depuis le début, avec la voix des personnes qui parlent. Si la page se ferme, ce qui est dit reste.':'L’enregistrement ne tourne pas. Lancez un dictaphone.'}</p>`);
   else if(o.r&&!C.p)h=h.replace(/<h3>Bon à savoir<\/h3><p class="prs">/,x=>x+'Ce direct est enregistré. Si vous prenez la parole, votre voix sera gardée avec lui. ');
@@ -88,8 +90,8 @@ function deRate(C,t){if(!C.at)return;C.at.st.getTracks().forEach(x=>x.stop());C.
 function deEntre(){const C=dirC;if(!C||!C.at)return;if(C.p){const st=C.at.st;C.at=null;C.mi=0;C.es=0;dirParle(st);wakeOn()}else if(Date.now()-C.at.t>25e3)deRate(C,'L’appareil qui tient le direct ne répond pas. Réessayez dans un instant.')}
 let deVu='';
 async function deAccueille(){const C=dirC;if(!C||!C.h||!C.o.e||!dirReal()||!C.M.length||C.ac)return;C.ac=1;try{const k=C.M.map(x=>x.u).sort().join();if(k!==deVu){deVu=k;await aclLoad()}if(dirC!==C)return;const N=C.M.filter(x=>deMin(x.u)).map(x=>x.u);if(!N.length)return;
-  let par=C.o.par.filter(u=>!N.includes(u));/* Six places : celles et ceux qui ne parlent plus laissent la leur */while(par.length+N.length>6){const i=par.findIndex(u=>u!==dirMoi()&&!C.V.some(v=>v.u===u));if(i<0)break;par.splice(i,1)}
-  const E=N.slice(0,Math.max(0,6-par.length));if(!E.length)return;await dirPar([...par,...E]);C.M=C.M.filter(m=>!E.includes(m.u));dirRe()}catch(e){}finally{C.ac=0}}
+  let par=C.o.par.filter(u=>!N.includes(u));/* Douze places : celles et ceux qui ne parlent plus laissent la leur */while(par.length+N.length>DIRMX){const i=par.findIndex(u=>u!==dirMoi()&&!C.V.some(v=>v.u===u));if(i<0)break;par.splice(i,1)}
+  const E=N.slice(0,Math.max(0,DIRMX-par.length));if(!E.length)return;await dirPar([...par,...E]);C.M=C.M.filter(m=>!E.includes(m.u));dirRe()}catch(e){}finally{C.ac=0}}
 {const f=dirSuit;dirSuit=async function(){const C=dirC;await f.apply(this,arguments);if(dirC===C&&C){await deAccueille();deEntre()}else if(C&&C.at){C.at.st.getTracks().forEach(t=>t.stop());C.at=null}}}
 {const f=dirQuit;dirQuit=function(){const C=dirC;if(C&&C.at){C.at.st.getTracks().forEach(t=>t.stop());C.at=null}return f.apply(this,arguments)}}
 {const f=dirEntre;dirEntre=function(o){const r=f.apply(this,arguments);if(o.e&&dirReal()){deVu='';aclLoad().then(()=>dirRe()).catch(()=>{})}return r}}

@@ -2,7 +2,8 @@
    - message : à chaque message créé dans pub/{c}/{genre}/{conv}/m/{mid} (dm, gm, grp),
      à chaque demande confiée à une personne (dem),
      quand une information du culte change (cula : toute l'église),
-     et quand un direct commence (dir : toute l'église) ;
+     quand un direct commence (dir : toute l'église), et quand une réunion s'ouvre (reu : les personnes choisies) ;
+     même code pour rg/{id}/m/{mid}, les groupes entre églises (fonction « message-reseau ») ;
    - resume  : appelé toutes les 15 minutes, envoie ce qui attendait (heures calmes, culte, résumé du soir).
    Rien de privé dans l'avis : ni le texte, ni le nom de la personne, ni celui du groupe.
    Aucun secret à copier : la clé d'envoi est créée ici au premier appel, dans notif/_cle, fermé à tous par les règles. */
@@ -62,6 +63,12 @@ async function personnes(c, genre, conv) {
   if (genre === 'grp') {
     const g = await db.doc(`pub/${c}/grp/${conv}`).get(); if (!g.exists) return [];
     const x = g.data(); return (x.mem || []).map(u => ({ u, resp: x.by === u, d: x.k === 'cell' ? (x.by === u ? 'toujours' : 'soir') : 'muet' }));
+  }
+  /* Un groupe entre églises : chacun est vérifié dans la sienne, et seulement s'il y est encore ministre. */
+  if (genre === 'rg') {
+    const q = await db.collection(`rg/${conv}/p`).limit(300).get(), P = q.docs.map(d => ({ u: d.id, c: String(d.data().c || ''), resp: d.data().a === 1, d: 'soir' })).filter(p => /^[A-Z0-9-]{3,40}$/.test(p.c));
+    const M = {}; await Promise.all([...new Set(P.map(p => p.c))].map(async e => { const a = await db.doc(`pub/${e}/acl/aud`).get(), x = a.exists ? a.data() : {}; M[e] = [...(x.min || []), ...(x.mp || [])]; }));
+    return P.filter(p => M[p.c].includes(p.u));
   }
   return [];
 }
@@ -149,17 +156,44 @@ async function direct(c, id, u, maintenant) {
   return n;
 }
 
+/* Une réunion s'ouvre : l'avis part vers les personnes choisies, une seule fois chacune, et seulement si elles sont encore dans l'église
+   (ou, pour un groupe entre églises, dans ce groupe et dans la leur). La nuit, rien ne part : elles la voient en ouvrant l'application. */
+async function reunion(c, id, m, maintenant) {
+  const d = await db.doc(`reu/${id}`).get(), x = d.exists ? d.data() : null, u = m.uid;
+  if (!x || x.uid !== u || x.c !== c || x.fin !== 0 || Date.now() - d.createTime.toMillis() > 43200000 || !(await membre(c, u))) return 0;
+  const voulus = (Array.isArray(m.u) ? m.u : []).filter(v => v !== u && typeof v === 'string' && (x.mem || []).includes(v)).slice(0, 100);
+  const L = await db.runTransaction(async t => {
+    const r = db.doc('notif/reu_' + u), y = (await t.get(r)).data() || {}, deja = y.id === id ? y.u || [] : [];
+    /* Personne ne fait sonner l'église à répétition : cinq réunions par heure au plus. */
+    const h = (y.h || []).filter(a => maintenant - a < 3600000); if (y.id !== id) { if (h.length >= 5) return []; h.push(maintenant); }
+    const N = voulus.filter(v => !deja.includes(v)); if (N.length) t.set(r, { id, u: [...deja, ...N].slice(-300), h }); return N;
+  });
+  const G = String(x.g || '').startsWith('r_') ? await personnes(c, 'rg', x.g.slice(2)) : [];
+  let n = 0;
+  for (let i = 0; i < L.length; i += 40) await Promise.all(L.slice(i, i + 40).map(async v => {
+    const b = await boite(v); if (!b.ap.length) return;
+    const R = reglages(b.reg), choix = R.c.reunion, autre = G.find(p => p.u === v), chez = autre ? autre.c : c;
+    if (choix === 'jamais' || calme({ ...R, culte: [] }, maintenant) || !(await membre(chez, v))) return;
+    n += await envoyer(v, b.ap, { b: 'Une réunion vous attend.', g: 'reunion', k: 'reu', c: chez, s: choix === 'muet' || calme(R, maintenant) ? 1 : 0 }, 1800);
+  }));
+  return n;
+}
+
+/* rg/{id}/m/{mid} se lit comme les autres chemins, sans église : chaque personne a la sienne */
+const groupeReseau = chemin => { const m = /^rg\/([^/]+)\/m\/([^/]+)$/.exec(chemin); return m && [chemin, '', 'rg', m[1], m[2]]; };
+
 async function message(chemin, maintenant = Date.now()) {
-  const m = /^pub\/([^/]+)\/(dm|gm|grp|dem|cula|dir)\/([^/]+)\/m\/([^/]+)$/.exec(chemin); if (!m) return 0;
+  const m = /^pub\/([^/]+)\/(dm|gm|grp|dem|cula|dir|reu)\/([^/]+)\/m\/([^/]+)$/.exec(chemin) || groupeReseau(chemin); if (!m) return 0;
   await cle();
   const [, c, genre, conv] = m, d = await db.doc(chemin).get(); if (!d.exists) return 0;
   if (genre === 'dir') return direct(c, conv, m[4], maintenant);
+  if (genre === 'reu') return reunion(c, conv, d.data(), maintenant);
   const x = d.data(), o = lire(x.json);
   /* Une réaction, une réponse à un moment ou un choix ne dérange personne. */
   if (o.rs || o.rx || o.vt || !(o.t || o.po || o.mo || o.pin || (genre === 'dem' && o.w))) return 0;
   /* Un avis très en retard n'a plus de sens. */
   if (Date.now() - d.createTime.toMillis() > JOUR) return 0;
-  const cu = genre === 'cula', nom = cu ? 'culte' : conv;
+  const cu = genre === 'cula', nom = cu ? 'culte' : genre === 'rg' ? 'r_' + conv : conv;
   const P = await personnes(c, genre, conv), chef = P.some(p => p.u === x.uid && p.resp), cite = genre !== 'dem' && !cu && typeof o.w === 'string' ? o.w.split(',') : [];
   let n = 0;
   /* Par groupes, pour qu'une grande église ne surcharge pas l'envoi. */
@@ -168,11 +202,11 @@ async function message(chemin, maintenant = Date.now()) {
     const b = await boite(p.u); if (!b.ap.length) return;
     const R = reglages(b.reg), choix = genre === 'dem' ? 0 : R.c[nom];
     let v = ['toujours', 'soir', 'muet', 'jamais'].includes(choix) ? choix : p.d;
-    if (v === 'jamais' || !(await membre(c, p.u))) return;
+    if (v === 'jamais' || !(await membre(p.c || c, p.u))) return;
     /* On me nomme, ou la personne responsable épingle une consigne : je suis prévenu(e) tout de suite. */
     if (cite.includes(p.u) || (chef && (cite.includes('*') || o.pin))) v = 'toujours';
     if (v === 'soir' || calme(R, maintenant)) { await garder(p.u, apres(R, maintenant, v === 'soir'), d.createTime.toMillis(), v === 'muet', cu); return; }
-    n += await envoyer(p.u, b.ap, { b: cu ? 'Une information du culte a changé.' : genre === 'dem' ? 'Quelqu’un vous confie une demande.' : genre === 'dm' ? 'Un nouveau message vous attend.' : 'Du nouveau dans une de vos conversations.', g: genre === 'dem' ? 'demandes' : nom, k: genre, c, s: v === 'muet' ? 1 : 0 });
+    n += await envoyer(p.u, b.ap, { b: cu ? 'Une information du culte a changé.' : genre === 'dem' ? 'Quelqu’un vous confie une demande.' : genre === 'dm' ? 'Un nouveau message vous attend.' : 'Du nouveau dans une de vos conversations.', g: genre === 'dem' ? 'demandes' : nom, k: genre, c: p.c || c, s: v === 'muet' ? 1 : 0 });
   }));
   return n;
 }

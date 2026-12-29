@@ -19,7 +19,7 @@ function gmPeople(c){const me=n2Demo()?'':myUid();
  if(n2Demo()){if(c.f==='grp'){if(!c.who)c.who=[{n:'Sœur Claire'},{n:'Frère Paul'}];return c.who.map(x=>({u:x.n,n:x.n,inv:x.inv}))}return [...new Set(c.msg.filter(x=>!x.me).map(x=>x.by))].map(n=>({u:n,n}))}
  const U=c.grp?c.grp.mem:c.dep?Object.values(S.places||{}).filter(p=>p.k===c.dep&&p.st==='active').map(p=>p.u):c.id==='min'?((S.acl||{}).min||[]):[];
  return U.filter(u=>u!==me).map(u=>({u,n:gmName(u)})).filter(x=>x.n)}
-const gmAll=c=>c.lv==='resp'||!!(c.grp&&c.grp.by===(n2Demo()?'':myUid()))||n2Demo()&&c.f==='grp';
+let gmAll=c=>c.lv==='resp'||!!(c.grp&&c.grp.by===(n2Demo()?'':myUid()))||n2Demo()&&c.f==='grp';
 /* ---------- Une bulle ---------- */
 function gmTxt(t,c){let h=esc(t).replace(/ ([?!:;»])/g,'\u00a0$1');gmPeople(c).map(p=>p.n).concat(n2Demo()?[]:[dmMe()],'tous').filter(Boolean).sort((a,b)=>b.length-a.length).forEach(n=>{h=h.split('@'+esc(n)).join('<b>\u0001'+esc(n)+'</b>')});return h.replace(/\u0001/g,'@')}
 function gmBb(x,i,c,iso){const id=esc(gmId(x,i));const w=iso?`<small>${esc(hm(iso.slice(11)))}${x.pend?' · envoi…':''}</small>`:'';
