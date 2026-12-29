@@ -47,7 +47,7 @@ function vMpRg(){dsTitle('Mon parcours','À ranger','');const L=mpReste();
 /* ---------- Pour celui qui n'est pas ministre : sa vie avec Dieu et ses notes ----------
    Même contenu que chez un ministre. Gardé dans son propre espace (users/{lui}), que personne d'autre ne lit.
    Seules les notes écrites ici paraissent : jamais celles de l'église d'exemple. */
-const mpN=()=>(S.notes||[]).filter(n=>n.w==='vie').sort((a,b)=>String(b.updated).localeCompare(String(a.updated)));
+const mpN=()=>(S.notes||[]).filter(n=>n.w==='vie'||n.bx&&!miMin()).sort((a,b)=>String(b.updated).localeCompare(String(a.updated)));
 const mpVa=v=>{pushNav();ui.modal=null;ui.view=v;render();scrollTo(0,0)};
 A.mpVie=()=>mpVa({type:'mpVie'});A.mpNotes=()=>mpVa({type:'mpNotes'});A.mpSer=()=>mpVa({type:'mpSer'});A.mpNote=el=>mpVa({type:'mpNote',id:el.dataset.id});
 A.mpNew=()=>{const n={id:uid(),title:'',body:'',folder:'',imgs:[],sermonId:'',created:T(),updated:T(),w:'vie'};S.notes.push(n);save();mpVa({type:'mpNote',id:n.id})};
@@ -58,9 +58,9 @@ function vMpVie(){dsTitle('Mon parcours','Ma vie avec Dieu','');const D=day(),ws
  <section class="card"><h2>Ma semaine</h2><div class="wk" aria-label="Prière cette semaine">${J.map(d=>`<div>${['L','M','M','J','V','S','D'][(pd(d).getDay()+6)%7]}<i class="${S.days[d]?.prayer?'p':''} ${d===T()?'t':''}" title="${fmtS(d)}">${S.days[d]?.fast?'J':''}</i></div>`).join('')}</div><p class="prs">Rond plein : jour de prière. J : jeûne. Ce n’est pas un compte à rendre, seulement un repère pour vous. Visible de vous seul.</p></section></div>`}
 function vMpSer(){const h=vMemSermons();dsTitle('Mon parcours','Les prédications','');return `<div class="cuw">${h}</div>`}
 function vMpNotes(){dsTitle('Mon parcours','Mes notes personnelles','');const L=mpN();
- return `<div class="cuw"><button class="n2btn nv prgo" data-a="mpNew">Écrire une note</button><section class="card" data-noclip="1">${L.map(n=>nRow(n).replace('data-a="openNote"','data-a="mpNote"')).join('')||'<p class="prs">Une parole reçue, un projet, une formation, une personne à porter dans la prière : écrivez-le ici.</p>'}</section><p class="prs">Visibles de vous seul.</p></div>`}
+ return `<div class="cuw"><button class="n2btn nv prgo" data-a="mpNew">Écrire une note</button><section class="card" data-noclip="1">${L.map(n=>nRow(n,!!n.bx).replace('data-a="openNote"','data-a="mpNote"')).join('')||'<p class="prs">Une parole reçue, un projet, une formation, une personne à porter dans la prière : écrivez-le ici.</p>'}</section><p class="prs">Visibles de vous seul.</p></div>`}
 /* La même feuille qu'un ministre, sans dossier ni sermon */
-function vMpNote(n){const h=vNote(n),i=h.indexOf('<section class="card"><label class="f" style="margin-top:0">Dossier'),j=h.lastIndexOf('<div class="row2"><button class="danger"');dsTitle('Mes notes personnelles',n.title||'Nouvelle note','');return `<div class="cuw">${i<0||j<0?h:h.slice(0,i)+h.slice(j)}</div>`}
+function vMpNote(n){const h=vNote(n),i=h.indexOf('<section class="card"><label class="f" style="margin-top:0">Dossier'),j=h.lastIndexOf('<div class="row2"><button class="danger"');dsTitle(n.bx&&n.bx.k==='svc'&&DEPTS[n.bx.r]?n2DeptN(n.bx.r):'Mes notes personnelles',n.title||'Nouvelle note','');return `<div class="cuw">${i<0||j<0?h:h.slice(0,i)+h.slice(j)}</div>`}
 const MPV={mpRg:()=>miMin()&&vMpRg(),mpVie:()=>!miMin()&&!isAsst()&&vMpVie(),mpSer:()=>!miMin()&&!isAsst()&&vMpSer(),mpNotes:()=>!miMin()&&!isAsst()&&vMpNotes(),mpNote:w=>{const n=!miMin()&&!isAsst()&&mpN().find(x=>x.id===w.id);return n&&vMpNote(n)}};
 {const f=render0;render0=function(){const w=ui.view,g=w&&MPV[w.type];if(!g)return f.apply(this,arguments);tabs();const h=g(w);if(h){document.getElementById('main').innerHTML=h;modal();hydrate();postRender();return}ui.view=null;return f.apply(this,arguments)}}
 /* « Où trouver » : ce qui n'avait sa porte que dans Mon quotidien */

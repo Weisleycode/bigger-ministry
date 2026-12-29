@@ -36,7 +36,7 @@ async function feedPull(quiet){if(!shareOn()||feedBusy)return;feedBusy=1;let L;t
   if(x.kind==='poll'){const p=S.polls.find(y=>y.id===o.id);if(!p){if(x.uid!==me){S.polls.unshift({...o,votes:(o.opts||[]).map(()=>0),my:null,_sh:1});nNew++}}else if(o.closed&&!p.closed)p.closed=true}
   if(x.kind==='ann'){if(!S.annonces.some(y=>y.id===o.id)&&x.uid!==me){S.annonces.push({...o,_sh:1});nNew++}}});
  L.filter(x=>x.kind==='annst').sort((a,b)=>a.at-b.at).forEach(x=>{const a=S.annonces.find(y=>y.id===x.o.ann);if(a&&a.status!==x.o.status){a.status=x.o.status;a.validBy=x.o.by}});
- S.polls.forEach(p=>{p.sv=(p.opts||[]).map(()=>0)});others.filter(x=>x.kind==='vote').forEach(x=>{const p=S.polls.find(y=>y.id===x.o.poll);if(p&&p.sv[x.o.k]!=null)p.sv[x.o.k]++});
+ S.polls.forEach(p=>{p.sv=(p.opts||[]).map(()=>0);if(p.rep)p.qui=[]});others.filter(x=>x.kind==='vote').forEach(x=>{const p=S.polls.find(y=>y.id===x.o.poll);if(p&&p.sv[x.o.k]!=null){p.sv[x.o.k]++;if(p.rep)p.qui.push({u:x.uid,k:x.o.k})}});
  S.news.forEach(n=>{n.po=0;n.ps=0});others.filter(x=>x.kind==='react').forEach(x=>{const n=S.news.find(y=>y.id===x.o.news);if(n){if(x.o.pray)n.po++;if(x.o.pres)n.ps++}});
  others.filter(x=>x.kind==='word').forEach(x=>{const n=S.news.find(y=>y.id===x.o.news);if(n&&!(n.words||[]).some(w=>w.id===x.id))(n.words=n.words||[]).push({...x.o.w,id:x.id})});
  try{feedAdm(L,me)}catch(e){}
@@ -48,7 +48,7 @@ function shareCard(){if(!CLOUD_OK)return `<div class="small card" style="padding
  const ago=cloud.shareAt?Math.max(0,Math.round((Date.now()-cloud.shareAt)/60000)):null;
  return `<div class="small card" style="padding:10px 14px;display:flex;gap:10px;align-items:center"><span style="flex:1">${cloud.shareErr?'⚠ Partage indisponible : '+esc(fbMsg(cloud.shareErr)):(ME&&ME.real?'Partagé avec les membres de '+esc(S.profile.eglise):'Partagé avec les testeurs de '+esc(chCode()))+(cloud.shareN?' · '+cloud.shareN+' personne(s)':'')+(ago!=null?' · mis à jour '+(ago?'il y a '+ago+' min':'à l’instant'):'')}</span><button class="btn2 mini" data-a="shareSync">Actualiser</button></div>`}
 const stripNews=n=>({id:n.id,type:n.type,at:n.at,by:n.by,aud:n.aud,accord:n.accord,fund:n.fund,ev:n.ev,text:n.text,edited:n.edited||''});
-const stripPoll=p=>({id:p.id,q:p.q,opts:p.opts,aud:p.aud,anon:p.anon,until:p.until,by:p.by,at:p.at,closed:!!p.closed});
+const stripPoll=p=>({...(p.rep?{rep:1,bu:p.bu||''}:{}),id:p.id,q:p.q,opts:p.opts,aud:p.aud,anon:p.anon,until:p.until,by:p.by,at:p.at,closed:!!p.closed});
 function wrapA(k,pre,post){const f=A[k];if(!f)return;A[k]=function(el,e){let c;try{c=pre?pre(el,e):null}catch(x){}const r=f.apply(this,arguments);try{post(el,c)}catch(x){}return r}}
 wrapA('newsSave',()=>({id:ui.modal&&ui.modal.id,n:(S.news||[]).length}),(el,c)=>{const n=c.id?S.news.find(y=>y.id===c.id):(S.news.length>c.n?S.news[0]:null);if(n&&!ui.modal)feedPut('news',n.id,stripNews(n))});
 wrapA('annProp',()=>(S.annonces||[]).length,(el,c)=>{if(S.annonces.length>c){const a=S.annonces[S.annonces.length-1];feedPut('ann',a.id,a)}});
@@ -268,7 +268,7 @@ A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le mot
 
 // ===== Mise à jour automatique : la page compare sa version à celle du site (version.json), toutes les 20 s et à chaque retour. =====
 // Le numéro vient de essai/sw.js ; outils/assembler.js le recopie ici et dans essai/version.json. Ne pas le changer à la main.
-const APPV='v184';
+const APPV='v186';
 /* Jamais pendant un vocal, ni si quelque chose est commencé dans un champ : la barre propose alors la mise à jour */
 function updPris(){try{if(voR)return true}catch(e){}return [...document.querySelectorAll('main textarea,main input:not([type]),main input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)}
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto;font-size:16px';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}

@@ -23,7 +23,7 @@ function msDates(k){const L=[];(S.plannings||[]).filter(p=>p.dept===k).forEach(p
  dLive(dptS(k).prods).filter(p=>(p.d||'')>=T()).forEach(p=>L.push({d:p.d,t:p.t||'Service',h:p.h||'',a:`data-a="mdGo" data-k="${esc(k)}" data-t="taches"`}));return L.sort((a,b)=>(a.d+a.h).localeCompare(b.d+b.h))}
 /* Mes tâches d'abord, puis celles que personne n'a prises */
 function msTk(k){const D=dptS(k),moi=x=>x.who&&norm(x.who)===norm(meFull()),fait=x=>{const z=D.ticks[x.id];return z?!!z.done:!!x.done};return dLive(D.prods).filter(p=>(p.d||'')>=T()).sort((a,b)=>a.d.localeCompare(b.d)).flatMap(p=>dLive(p.tasks).map(x=>({x,p,moi:moi(x),fait:fait(x)}))).filter(o=>o.moi||!o.x.who).sort((a,b)=>a.fait-b.fait||b.moi-a.moi)}
-const msPolls=k=>{pollSeed();return S.polls.filter(p=>p.aud==='dept:'+k&&!p.closed&&(p.until||'')>=addD(T(),-14))};
+const msPolls=k=>{pollSeed();return S.polls.filter(p=>!p.rep&&p.aud==='dept:'+k&&!p.closed&&(p.until||'')>=addD(T(),-14))};
 const msAnn=k=>(S.annonces||[]).filter(a=>a.aud==='dept:'+k&&(a.status||'publiée')==='publiée'&&(!a.from||a.from<=T())).slice(-20).reverse();
 /* La case qui défile : seulement ce service */
 function msFil(k){const L=[],e=msDates(k)[0],d=(()=>{try{const P=new Set((S.plannings||[]).filter(p=>p.dept===k).map(p=>p.id));return svAtt().find(x=>P.has(x.pl))}catch(e){}})(),q=msPolls(k).find(p=>p.my==null&&p.until>=T()),c=msAnn(k).find(a=>a.dec&&(a.from||'')>=addD(T(),-7));
