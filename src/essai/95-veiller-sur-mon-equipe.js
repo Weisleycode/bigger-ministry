@@ -51,7 +51,7 @@ A.vmTout=el=>{ui[el.dataset.w==='B'?'vmB':'vmA']=el.dataset.k;const y=scrollY;re
  return f.apply(this,arguments)}}
 
 /* ---------- Les panneaux d'un service ---------- */
-function vmLieux(k){const ke=esc(k),ed=dCanEdit(k),bu=dCanBud(k),d=msDates(k)[0],B=bu?dBud(k):null,n=ed?vmLas(k)[0]||null:null,q=ed?vmParler(k)[0]:null,go=t=>`data-a="msT" data-k="${t}"`;
+function vmLieux(k){const ke=esc(k),ed=dCanEdit(k),bu=dCanBud(k),d=msDates(k)[0],B=bu?dBud(k):null,n=ed?vmLas(k)[0]||null:null,q=ed?vmParler(k)[0]:null,go=t=>`data-a="msL" data-k="${t}"`;
  const L=[ed?['heart','r',`data-a="vm" data-k="${ke}"`,'Veiller sur mon équipe',n?'remercier '+n.p.n:q?'des nouvelles de '+q.n:'les personnes d’abord']:null,
   ['msg','v',go('ens'),'Ensemble',ed?'mes mots, les réponses':'décisions, conversation'],['who','g',go('eq'),'L’équipe',d?'le prochain : '+fmtS(d.d):'qui sert, et quand'],
   ed?['cal','b',go('ger'),'Préparer','tâches, planning, places']:null,

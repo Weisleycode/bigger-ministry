@@ -1776,9 +1776,9 @@ function render0(){tabs();const main=document.getElementById('main');let h='';
  else if(ui.view?.type==='note'&&S.notes.find(n=>n.id===ui.view.id))h=vNote(S.notes.find(n=>n.id===ui.view.id));
  else {ui.view=null;h=ui.tab==='jour'?vJour():ui.tab==='sermons'?vSermons():ui.tab==='bible'?vBible():ui.tab==='carnet'?vCarnet():vEquipe()}
  main.innerHTML=withFirst(h);modal();micSetup();hydrate()}
-const snap=()=>({tab:ui.tab,view:ui.view?{...ui.view}:null,stab:ui.stab,folder:ui.folder,bq:ui.q.bible,y:scrollY});
+const snap=()=>({tab:ui.tab,view:ui.view?{...ui.view}:null,stab:ui.stab,folder:ui.folder,bq:ui.q.bible,minT:ui.minT,minB:ui.minB,nw:ui.nw,msK:ui.msK,msV:ui.msV,y:scrollY});
 function pushNav(){ui.fwd=[];const a=snap(),t=ui.stack[ui.stack.length-1];if(t&&JSON.stringify({...t,y:0})===JSON.stringify({...a,y:0}))return;ui.stack.push(a);if(ui.stack.length>40)ui.stack.shift();ui.hdepth=ui.stack.length;try{location.hash='v'+ui.hdepth}catch(e){}}
-function popNav(fw){ui.popSeq=(ui.popSeq||0)+1;const t=ui.stack.pop();if(fw&&t)(ui.fwd||(ui.fwd=[])).push(snap());ui.hdepth=ui.stack.length;if(!t){ui.view=null;ui.q.bible='';return 0}ui.tab=t.tab;ui.view=t.view;ui.stab=t.stab;ui.folder=t.folder;ui.q.bible=t.bq;return t.y}
+function popNav(fw){ui.popSeq=(ui.popSeq||0)+1;const t=ui.stack.pop();if(fw&&t)(ui.fwd||(ui.fwd=[])).push(snap());ui.hdepth=ui.stack.length;if(!t){ui.view=null;ui.q.bible='';return 0}ui.tab=t.tab;ui.view=t.view;ui.stab=t.stab;ui.folder=t.folder;ui.q.bible=t.bq;['minT','minB','nw','msK','msV'].forEach(k=>{ui[k]=t[k]});return t.y}
 const LOGO_SVG=`<svg id="lgSvg" viewBox="0 0 64 64" style="width:min(60vw,220px);height:auto;display:block;margin:4px auto 10px" role="img" aria-label="Logo animé : la houlette ramène la brebis dans le cercle doré"><defs><filter id="lgNeon" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation=".7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><radialGradient id="lgIn" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#F6D97A" stop-opacity=".22"/><stop offset=".75" stop-color="#C9A227" stop-opacity=".08"/><stop offset="1" stop-color="#C9A227" stop-opacity="0"/></radialGradient></defs><rect width="64" height="64" rx="14" fill="#1A3A5C"/><circle id="lgIns" cx="32" cy="32" r="25.3" fill="url(#lgIn)" opacity="0"/><circle id="lgRing" cx="32" cy="32" r="26" fill="none" stroke="#C9A227" stroke-width="1.4" opacity=".75"/><g id="lgCrook"><path id="lgPath" d="M37 47V23a8 8 0 0 0-16 0v2.6" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/></g><circle id="lgSheep" cx="21" cy="30" r="2.7" fill="#C9A227"/><g id="lgNeonL" opacity="0" filter="url(#lgNeon)"><circle cx="32" cy="32" r="26" fill="none" stroke="#FFE38A" stroke-width="1.4"/><circle cx="32" cy="32" r="26" fill="none" stroke="#FFFBEA" stroke-width=".5"/><path d="M37 47V23a8 8 0 0 0-16 0v2.6" fill="none" stroke="#FFF7DC" stroke-width="3.6" stroke-linecap="round"/><circle cx="21" cy="30" r="2.7" fill="#FFE38A"/><circle cx="21" cy="30" r="1.3" fill="#FFFBEA"/></g></svg>`;
 let lgRaf=0,lgAc=null;
 function lgTone(ac,out,f,t,dur,vol,type){const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0006,t+dur);o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.05)}
@@ -2546,7 +2546,7 @@ A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le mot
 
 // ===== Mise à jour automatique : la page compare sa version à celle du site (version.json), toutes les 20 s et à chaque retour. =====
 // Le numéro vient de essai/sw.js ; outils/assembler.js le recopie ici et dans essai/version.json. Ne pas le changer à la main.
-const APPV='v189';
+const APPV='v190';
 /* Jamais pendant un vocal, ni si quelque chose est commencé dans un champ : la barre propose alors la mise à jour */
 function updPris(){try{if(voR)return true}catch(e){}return [...document.querySelectorAll('main textarea,main input:not([type]),main input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)}
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto;font-size:16px';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}
@@ -9320,15 +9320,17 @@ function miLieux(){return ''} /* les panneaux, 94 */
 function miJour(at){const K=tkOn(T()).filter(miDans),D=day();
  return `${miFil()}${miLieux()}${at}<div class="ercs">${csC({c:'erg',i:'hand',k:'g',t:'À faire',b:K.slice(0,3).map(tkRow).join('')||csNo('Rien à faire aujourd’hui.'),f:csL(K.length>3?'Tout voir':'Ma liste','data-a="openMod" data-k="actions"')})}
  ${csC({c:'erg',i:'sun',k:'y',t:'Rendre grâce aujourd’hui',b:`<label class="milb" for="mi_gr">Ce que le Seigneur a fait, même petit.</label><textarea id="mi_gr" class="migr" data-f="day:victory" rows="2" placeholder="Merci Seigneur pour…">${esc(D.victory)}</textarea><p class="prs">Visible de vous seul. Vous le retrouvez dans votre bilan de la semaine.</p>`,f:csL('Ma semaine','data-a="mode" data-k="dim"')})}</div>`}
-function miRecevoir(){const NN=(S.notes||[]),rg=NN.filter(n=>!nwOf(n)).length,N=NN.filter(n=>nwOf(n)==='min').slice().sort((a,b)=>String(b.updated).localeCompare(String(a.updated))).slice(0,3),R=(S.revel||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,2);
+/* Ce qui attend une réponse, puis le dernier message partagé : on le lit ici, sans changer de page */
+function miPart(){try{const M=dpMine(),R=M.flatMap(s=>dpTodo(s).map(r=>({s,r}))).sort((a,b)=>b.r.at-a.r.at).slice(0,2),d=M[0];return R.map(({s,r})=>csLn(`data-a="dpOpen" data-id="${esc(s.id)}" data-t="rep"`,dpNm(r),((DPR.find(x=>x[0]===r.k)||[])[1]||'une réponse')+', à accueillir')).join('')+(d?csLn(`data-a="dpOpen" data-id="${esc(d.id)}"`,d.title||'Sans titre',dpEtat(d)):'')}catch(e){return ''}}
+function miRecevoir(){const pt=miPart(),NN=(S.notes||[]),rg=NN.filter(n=>!nwOf(n)).length,N=NN.filter(n=>nwOf(n)==='min').slice().sort((a,b)=>String(b.updated).localeCompare(String(a.updated))).slice(0,3),R=(S.revel||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,2);
  const s=miNext(),L=[...(s?[s]:[]),...miSer().filter(x=>x!==s)].slice(0,3),et=x=>x.share&&x.share.on&&x.share.aud?dpEtat(x):x.preached?'prêché, gardé pour moi':'en préparation';
  return `<button class="n2btn nv prgo" data-a="newNote">Écrire ce que je reçois</button><div class="ercs">${csC({c:'erg',i:'pen',k:'v',t:'Mes notes de ministère',b:N.map(nzV).map(n=>csLn(`data-a="openNote" data-id="${esc(n.id)}"`,n.title||'Sans titre',firstLine(n)||dayLbl(n.updated))).join('')||csNo('Une parole, une pensée, une idée de message : écrivez-la avant qu’elle ne s’envole.'),f:csL('Toutes mes notes de ministère','data-a="miVa" data-k="notes" data-w="min"')+(rg?csL(rg>1?rg+' notes à ranger':'Une note à ranger','data-a="miVa" data-k="notes" data-w="sais"'):'')})}
- ${csC({c:'erg',i:'star',k:'y',t:'Ce que le Seigneur m’a montré',b:R.map(v=>v.x?csLn(`data-a="nzRev" data-id="${esc(v.id)}"`,'Fermé à clé',v.ref):csLn(`data-a="goRef" data-k="${esc(v.ref)}"`,v.text.length>90?v.text.slice(0,88)+'…':v.text,v.ref)).join('')||csNo('Dans la Bible, touchez « + Ma révélation » sous un passage.'),f:csL('Ouvrir la Bible','data-a="tab" data-k="bible"')})}
- ${csC({c:'erg',i:'pen',k:'b',t:'Mes prédications',r:'<button class="n2pl" data-a="newSermon">Nouvelle</button>',b:L.map(x=>csLn(`data-a="openSermon" data-id="${esc(x.id)}"`,x.title||'Sans titre',fmtS(x.date)+' · '+et(x))).join('')||csNo('Vos messages se rangeront ici.'),f:csL('Toutes mes prédications','data-a="miVa" data-k="sermons"')})}
- ${csC({c:'erg',i:'msg',k:'r',t:'Mes messages partagés',b:csNo('Un résumé de votre message, envoyé par un lien après le culte. Les réponses reviennent ici.'),f:csL('Voir mes partages','data-a="miVa" data-k="partage"')})}</div>`}
+ ${csC({c:'erg',i:'star',k:'y',t:'Ce que le Seigneur m’a montré',b:R.map(v=>v.x?csLn(`data-a="nzRev" data-id="${esc(v.id)}"`,'Fermé à clé',v.ref):csLn(`data-a="goRef" data-k="${esc(v.ref)}"`,v.text.length>90?v.text.slice(0,88)+'…':v.text,v.ref)).join('')||csNo('Dans la Bible, touchez « + Ma révélation » sous un passage.'),f:csL('Ouvrir la Bible','data-a="miBi"')})}
+ ${csC({c:'erg',i:'pen',k:'b',t:'Mes prédications',r:'<button class="n2pl" data-a="newSermon">Nouvelle</button>',b:L.map(x=>csLn(`data-a="openSermon" data-id="${esc(x.id)}"`,x.title||'Sans titre',fmtS(x.date)+' · '+et(x))).join('')||csNo('Vos messages se rangeront ici.'),f:csL('Toutes mes prédications','data-a="miVa" data-k="sermons"')+csL('Les messages prêchés à l’église','data-a="miVa" data-k="eglise"')})}
+ ${csC({c:'erg',i:'msg',k:'r',t:'Mes messages partagés',b:pt||csNo('Un résumé de votre message, envoyé par un lien après le culte. Les réponses reviennent ici.'),f:csL('Voir mes partages','data-a="miVa" data-k="partage"')})}</div>`}
 function miTransmettre(){let B=[],R=[],c=null;try{B=crBr().slice().sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,3);R=crARelire().slice(0,2);c=crReprend()}catch(e){}
- return `<div class="ercs">${csC({c:'erg',i:'sun',k:'b',t:'Je me forme',b:c?csLn(`data-a="crL" data-id="${esc(c.id)}" data-l="${esc(crSuite(c).i)}"`,c.t,'la suite : '+crSuite(c).t):csNo('Aucun cours commencé.'),f:csL('Tous les cours','data-a="crs"')})}
- ${csC({c:'erg',i:'star',k:'b',t:'Les cours que je donne',r:'<button class="n2pl" data-a="crNew">Nouveau</button>',b:R.map(p=>csLn(`data-a="crP" data-id="${esc(p.id)}" data-rl="1"`,p.t||'Un cours','à relire, de '+p.by)).join('')+B.map(b=>csLn(`data-a="crE" data-id="${esc(b.id)}"`,b.t||'Sans titre',crEtat(b))).join('')||csNo('Un titre, une leçon, un son : on peut commencer petit.'),f:csL('Tous les cours','data-a="crs"')})}</div>`}
+ return `<div class="ercs">${csC({c:'erg',i:'sun',k:'b',t:'Je me forme',b:c?csLn(`data-a="crL" data-id="${esc(c.id)}" data-l="${esc(crSuite(c).i)}"`,c.t,'la suite : '+crSuite(c).t):csNo('Aucun cours commencé.'),f:csL('Choisir un cours','data-a="crs"')})}
+ ${csC({c:'erg',i:'star',k:'b',t:'Les cours que je donne',r:'<button class="n2pl" data-a="crNew">Nouveau</button>',b:R.map(p=>csLn(`data-a="crP" data-id="${esc(p.id)}" data-rl="1"`,p.t||'Un cours','à relire, de '+p.by)).join('')+B.map(b=>csLn(`data-a="crE" data-id="${esc(b.id)}"`,b.t||'Sans titre',crEtat(b))).join('')||csNo('Un titre, une leçon, un son : on peut commencer petit.'),f:crBr().length>3?csL('Mes autres cours','data-a="crs"'):''})}</div>`}
 function miSoin(tx){const P=miGens().slice(0,5),V=miRdv().slice(0,3),n=(S.people||[]).length;
  return `<div class="ercs">${csC({c:'erg',i:'heart',k:'r',t:'Ceux qui ont besoin de moi',b:P.map(x=>`<button class="csln erp" data-a="oubli" data-id="${esc(x.p.id)}"><i class="era">${esc(miIni(x.p.name))}</i><span>${esc(x.p.name)}<small>${esc(miWhy(x))}</small></span><u>→</u></button>`).join('')||csNo(n?'Tout le monde a eu de vos nouvelles cette semaine.':'Votre carnet est encore vide. Ajoutez la première personne qui vous est confiée : l’application vous rappellera de prendre de ses nouvelles.'),f:n?'':csL('Ajouter une personne','data-a="miVa" data-k="carnet"')})}
  ${csC({c:'erg',i:'cal',k:'b',t:'Mes rencontres',b:V.map(r=>csLn(`data-a="openRdv" data-id="${esc(r.id)}"`,r.title||r.name||'Rendez-vous',[erDay(r.date),r.lieu].filter(Boolean).join(' · '),r.time?hm(r.time):'')).join('')||csNo('Aucune rencontre prévue.'),f:csL('Tous mes rendez-vous','data-a="openMod" data-k="rdv"')})}
@@ -9383,7 +9385,7 @@ A.nwF=el=>{ui.nw=el.dataset.k;ui.folder='';render()};
 /* Mon parcours : la partie personnelle a sa porte */
 {const f=n2Inside;n2Inside=function(v){f.apply(this,arguments);if(!v||v.type!=='dsEsp'||v.k!=='moi'||v.sec||!miMin())return;const g=document.querySelector('#main .ergr');if(!g||g.querySelector('[data-a=miVa]'))return;const n=S.notes.filter(x=>nwOf(x)==='vie').length;g.insertAdjacentHTML('afterbegin',erTile('data-a="miVa" data-k="notes" data-w="vie"','Mes notes personnelles',n?(n>1?n+' notes':'une note')+', pour vous seul':'projets, formation, travail'))}}
 /* Depuis Mon parcours, les notes viennent seules : ni prédications, ni messages de l'église au-dessus */
-{const f=segS;segS=function(){return ui.minB==='Mon parcours'?'':f()}}
+{const f=segS;segS=function(){return ui.minB==='Mon parcours'||miMin()&&!isAsst()?'':f()}}
 /* ---------- Une note ou une révélation fermée à clé ----------
    La personne choisit, note par note. Même clé et même code que les notes confidentielles (43-code-des-notes.js) :
    x = le contenu chiffré, k = la clé qui l'a fermé ; title, body et text restent vides dans l'espace.
@@ -9560,8 +9562,8 @@ function msFil(k){const L=[],e=msDates(k)[0],d=(()=>{try{const P=new Set((S.plan
  if(d)L.push(erHero('dawn','On vous demande de servir',svLis(d)||'Une date à confirmer',agUp(svQd(d)),`data-a="svO" data-id="${esc(d.id)}"`,1));
  if(e)L.push(erHero(dsGr('r:'+k,'hall'),erDay(e.d)+(e.h?' · '+hm(e.h):''),e.t,'le prochain service de l’équipe',e.a,e.d===T()));
  if(k==='intercession'&&prInEq())L.push(erHero('dawn','Équipe de prière',prEq().length?'Des sujets à porter':'Aucun sujet confié',prEq().slice(0,2).map(x=>x.sj).join(' · ')||'ils arriveront ici','data-a="pri" data-k="eq"',prEq().length>0));
- if(q)L.push(erHero('sea','On vous demande votre avis',q.q,'un geste suffit','data-a="msT" data-k="ens"',1));
- if(c)L.push(erHero('green','Décidé',c.text.length>70?c.text.slice(0,68)+'…':c.text,c.by||'','data-a="msT" data-k="ens"'));
+ if(q)L.push(erHero('sea','On vous demande votre avis',q.q,'un geste suffit','data-a="msL" data-k="ens"',1));
+ if(c)L.push(erHero('green','Décidé',c.text.length>70?c.text.slice(0,68)+'…':c.text,c.by||'','data-a="msL" data-k="ens"'));
  if(!L.length)return erHero(dsGr('r:'+k,'hall'),n2DeptN(k),'Rien de prévu pour l’instant','La prochaine date de l’équipe paraîtra ici.');
  return L.length===1?L[0]:`<div class="mifil" tabindex="0" role="group" aria-label="Ce qui compte dans ce service">${L.join('')}</div>`}
 const msTu=L=>L.length?`<div class="ergr">${L.map(b=>b.outerHTML).join('')}</div>`:'';
@@ -10316,9 +10318,9 @@ A.mbCr=()=>{const B=mbBud(mbMoi()),L=B.E.filter(x=>B.st(x)==='ok'&&!mbHors(B.D,x
 const viP=(i,k,a,t,s)=>`<button class="vip" ${a}><i class="${k}">${N2(ERI[i]||ERI.star,20)}</i><span><b>${esc(t)}</b><small>${esc(s)}</small></span></button>`;
 function viLieux(){const s=miNext(),p=miGens()[0],f=foOn()[0],d=dpAv()[0],B=mbBud(mbMoi());
  return `<nav class="viq" aria-label="Où aller dans Mon ministère"><h2>Où voulez-vous aller ?</h2><div class="vig">${[
-  ['pen','v','data-a="miT" data-k="recevoir"','Mes révélations',s?'message du '+fmtS(s.date):'écrire, préparer un message'],
-  ['heart','r','data-a="miT" data-k="soin"','Prendre soin',p?'des nouvelles de '+p.p.name:'ceux qui me sont confiés'],
-  ['star','b','data-a="miT" data-k="transmettre"','Former',f?'avec '+f.n:'apprendre, transmettre, confier'],
+  ['pen','v','data-a="miL" data-k="recevoir"','Mes révélations',s?'message du '+fmtS(s.date):'écrire, préparer un message'],
+  ['heart','r','data-a="miL" data-k="soin"','Prendre soin',p?'des nouvelles de '+p.p.name:'ceux qui me sont confiés'],
+  ['star','b','data-a="miL" data-k="transmettre"','Former',f?'avec '+f.n:'apprendre, transmettre, confier'],
   ['home','g','data-a="dp"','Mes déplacements',d?dpTi(d)+', '+fmtS(d.d1):'une invitation, un voyage'],
   ['coin','y','data-a="mb"','Budget de mon ministère',B.ok||B.inc?B.reste<0?evE(-B.reste)+' au-dessus':'il reste '+evE(B.reste):'montant pas encore fixé'],
   ['who','n','data-a="bes"','J’ai besoin de quelqu’un','on vous conduit au bon endroit']].map(x=>viP(...x)).join('')}</div></nav>`}
@@ -10394,7 +10396,7 @@ A.vmTout=el=>{ui[el.dataset.w==='B'?'vmB':'vmA']=el.dataset.k;const y=scrollY;re
  return f.apply(this,arguments)}}
 
 /* ---------- Les panneaux d'un service ---------- */
-function vmLieux(k){const ke=esc(k),ed=dCanEdit(k),bu=dCanBud(k),d=msDates(k)[0],B=bu?dBud(k):null,n=ed?vmLas(k)[0]||null:null,q=ed?vmParler(k)[0]:null,go=t=>`data-a="msT" data-k="${t}"`;
+function vmLieux(k){const ke=esc(k),ed=dCanEdit(k),bu=dCanBud(k),d=msDates(k)[0],B=bu?dBud(k):null,n=ed?vmLas(k)[0]||null:null,q=ed?vmParler(k)[0]:null,go=t=>`data-a="msL" data-k="${t}"`;
  const L=[ed?['heart','r',`data-a="vm" data-k="${ke}"`,'Veiller sur mon équipe',n?'remercier '+n.p.n:q?'des nouvelles de '+q.n:'les personnes d’abord']:null,
   ['msg','v',go('ens'),'Ensemble',ed?'mes mots, les réponses':'décisions, conversation'],['who','g',go('eq'),'L’équipe',d?'le prochain : '+fmtS(d.d):'qui sert, et quand'],
   ed?['cal','b',go('ger'),'Préparer','tâches, planning, places']:null,
@@ -10419,6 +10421,19 @@ OU.unshift([/^veiller sur mon equipe$/,'heart','green','Un mot, un merci, une pa
  ['Ceux que je prépare','Une personne, ce qu’elle apprend, et une seule prochaine étape.','Un bon responsable prépare ceux qui serviront après lui.'],
  ['Mon compte rendu','Les dates, les tâches libres et le budget sont déjà écrits. Vous ajoutez vos mots, puis vous choisissez : l’envoyer au ministre ou le garder.','Le ministre sait où en est l’équipe, sans réunion de plus.'],
  ['Qui voit quoi ?','Vous seul. Aucune note, aucun classement, rien n’est montré à l’équipe.','On veille sur une personne, on ne la surveille pas.']]])}
+/* ---------- Chaque chemin reste dans son espace ----------
+   Une page ouverte depuis un espace porte le nom de cet espace, et la flèche y ramène, à l'onglet que l'on a quitté.
+   Un panneau est un déplacement (miL, msL) : le retour revient aux panneaux. Un onglet (miT, msT) ne l'est pas.
+   Contrôle : outils/essai-chemins.js suit chaque bouton et son retour. */
+A.miL=el=>{ui.minT=el.dataset.k;render();scrollTo(0,0)};A.msL=el=>A.msT(el);
+A.miBi=()=>{ui.modal=null;ui.view=null;ui.q.bible='';ui.tab='bible';render();scrollTo(0,0)};NAV.push('miL','msL','miBi');
+/* L'espace d'où l'on vient : le dernier traversé, tant que l'on n'est pas repassé par une page générale */
+function chOu(){for(let i=ui.stack.length-1;i>=0;i--){const s=ui.stack[i],v=s.view;if(!v){if(s.minB)return s.minB;return ''}if(v.type==='dsEsp')return v.r==='pasteur'?'Mon ministère':v.k==='moi'?'Mon parcours':DEPTS[v.r]?n2DeptN(v.r):v.t||'';if(v.type==='mdept'&&!v.tab&&v.k&&DEPTS[v.k])return n2DeptN(v.k)}return ''}
+{const f=agTop;agTop=function(){const v=ui.view,top=document.getElementById('top'),ser=!v&&ui.tab==='sermons'&&miMin()&&!isAsst();
+ /* Ouvert par un raccourci : la flèche mène quand même à Mon ministère */
+ if(ser&&top&&!cpageParam()&&!top.querySelector('.hb'))top.insertAdjacentHTML('afterbegin','<button class="hb" data-a="viVa" data-k="recevoir" aria-label="Aller à Mon ministère">‹ Retour</button>');
+ f.apply(this,arguments);if(!top||cpageParam()||v&&(v.type==='dsEsp'||v.type==='mdept'&&!v.tab))return;const n=chOu()||(ser?'Mon ministère':''),s=top.querySelector('.sub');if(!n||!s)return;
+ if([S.profile.eglise||'','Ma journée','Apprendre'].some(x=>norm(x)===norm(s.textContent))){s.textContent=n;top.querySelectorAll('.dsvz').forEach(z=>{if(norm(z.textContent)===norm(n))z.remove()})}}}
 /* Fin de l'application : premier affichage, puis fermeture du bloc ouvert dans 01-socle.js. Toujours en dernier. */
 setTimeout(()=>{try{render()}catch(e){}},0);
 }

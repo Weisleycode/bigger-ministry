@@ -30,8 +30,8 @@ function msFil(k){const L=[],e=msDates(k)[0],d=(()=>{try{const P=new Set((S.plan
  if(d)L.push(erHero('dawn','On vous demande de servir',svLis(d)||'Une date à confirmer',agUp(svQd(d)),`data-a="svO" data-id="${esc(d.id)}"`,1));
  if(e)L.push(erHero(dsGr('r:'+k,'hall'),erDay(e.d)+(e.h?' · '+hm(e.h):''),e.t,'le prochain service de l’équipe',e.a,e.d===T()));
  if(k==='intercession'&&prInEq())L.push(erHero('dawn','Équipe de prière',prEq().length?'Des sujets à porter':'Aucun sujet confié',prEq().slice(0,2).map(x=>x.sj).join(' · ')||'ils arriveront ici','data-a="pri" data-k="eq"',prEq().length>0));
- if(q)L.push(erHero('sea','On vous demande votre avis',q.q,'un geste suffit','data-a="msT" data-k="ens"',1));
- if(c)L.push(erHero('green','Décidé',c.text.length>70?c.text.slice(0,68)+'…':c.text,c.by||'','data-a="msT" data-k="ens"'));
+ if(q)L.push(erHero('sea','On vous demande votre avis',q.q,'un geste suffit','data-a="msL" data-k="ens"',1));
+ if(c)L.push(erHero('green','Décidé',c.text.length>70?c.text.slice(0,68)+'…':c.text,c.by||'','data-a="msL" data-k="ens"'));
  if(!L.length)return erHero(dsGr('r:'+k,'hall'),n2DeptN(k),'Rien de prévu pour l’instant','La prochaine date de l’équipe paraîtra ici.');
  return L.length===1?L[0]:`<div class="mifil" tabindex="0" role="group" aria-label="Ce qui compte dans ce service">${L.join('')}</div>`}
 const msTu=L=>L.length?`<div class="ergr">${L.map(b=>b.outerHTML).join('')}</div>`:'';
