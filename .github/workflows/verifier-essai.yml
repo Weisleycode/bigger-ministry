@@ -54,6 +54,8 @@ jobs:
         run: node outils/essai-liste.js
       - name: Nouveaux venus et demandes entre services
         run: node outils/essai-demandes.js
+      - name: Évangélisation et conduite du culte dans leur espace
+        run: node outils/essai-sorties.js
       - name: Mon ministère complet, budget, déplacements, repos
         run: node outils/essai-ministere-complet.js
       - name: Chaque fenêtre a une sortie visible
