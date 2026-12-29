@@ -14,6 +14,15 @@
  ['Qui le prépare','Le responsable du service et son adjoint, depuis leur espace : L’équipe, puis Planning de l’équipe.','Celui qui connaît l’équipe est le mieux placé.'],
  ['Les postes','On écrit un poste, puis on choisit la personne. On peut en ajouter à tout moment.','Une équipe grandit.'],
  ['La réponse','Chacun reçoit la demande et dit oui, non, ou « je réfléchis ».','Servir est un choix.']]],
+['quiconduit','Qui conduit le culte','Une seule personne, connue de tous.',[
+ ['Qui choisit','Le Père de la vision et le ministre principal, ou le responsable qu’ils ont nommé pour cela. Planning, Conducteur, puis Préparer.','Celui qui porte l’autorité choisit.'],
+ ['Comment','Pour un seul dimanche, à tour de rôle, ou toujours la même personne. Un choix pour un dimanche passe avant le tour.','On organise une fois, on ajuste quand il le faut.'],
+ ['La personne','Elle le voit sur son Accueil. Elle peut dire « Je ne peux pas ce jour-là », sans dire pourquoi. Le ministre principal le lit et choisit quelqu’un d’autre.','Servir est un choix.']]],
+['reponses','Une réponse revient toujours','Rien ne reste sans suite.',[
+ ['La fiche de bienvenue','L’accueil l’écrit, l’équipe pastorale la reçoit, avec la demande de prière. Le reste de l’équipe d’accueil ne lit pas cette prière.','Une prière se confie à un berger.'],
+ ['Une mission','On répond « Je m’en occupe », puis « C’est fait ». La personne qui l’a confiée suit les deux.','On porte ensemble, sans se surveiller.'],
+ ['Un refus entre services','Il s’affiche chez celui qui a demandé, avec la raison.','Il reste du temps pour chercher ailleurs.'],
+ ['Une dépense','La trésorerie voit un point doré dès qu’un service demande. Au-delà de la limite, la demande attend le ministre principal.','Personne n’avance l’argent sans réponse.']]],
 ['sansreseau','Sans Internet','Ce que vous écrivez n’est pas perdu.',[
  ['Pendant la coupure','Vous continuez d’écrire. L’application garde ce qui n’est pas parti.','Le réseau manque souvent là où l’on se réunit.'],
  ['Au retour','Tout part seul, sans rien refaire, et l’application vous le dit.','Vous ne devez pas vous demander si c’est arrivé.']]])}

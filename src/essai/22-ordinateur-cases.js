@@ -88,7 +88,7 @@ function csEv(m){const el=m.querySelector('#dsEvL');if(!el)return;const t=T();co
  ${csC({i:'msg',t:'Invitations',b:iv?`<p><b>${esc(iv.evName)}</b><br>${esc(iv.from)}${iv.date?' · '+esc(fmtL(iv.date)):''}</p>`:csNo('Aucune invitation en attente.'),f:iv?`<button class="n2pl nv" data-a="invAns" data-id="${esc(iv.id)}" data-k="acceptée">Accepter</button><button class="n2pl" data-a="ptab" data-k="in">Lire</button>`:''})}
  ${cards.map(x=>x.h).join('')}
  ${csC({c:'csw',i:'sun',k:'n',t:'Ce que nous avons vécu',b:past[0]?`<p>${esc(past[0].name)}, ${esc(fmtL(past[0].date))}.</p>`:csNo('Après chaque événement, les photos et les témoignages se retrouvent ici.'),f:past[0]?csL('Ouvrir le journal',`data-a="evOpen" data-id="${esc(past[0].id)}"`):''})}
- ${csC({c:'csw',i:'home',t:'Où je sers',b:sv.slice(0,3).map(e=>csLn(`data-a="evOpen" data-id="${esc(e.id)}"`,e.name,((e.team||[]).find(q=>norm(q.n)===norm(meFull()))||{}).r||'',fmtS(e.date))).join('')||csNo('Vous ne servez dans aucun événement à venir.')})}`;try{hydrate()}catch(e){}}
+ ${csC({c:'csw',i:'home',t:'Où je sers',b:sv.slice(0,3).map(e=>csLn(`data-a="evOpen" data-id="${esc(e.id)}"`,e.name,((e.team||[]).find(q=>cestMoi(q.n))||{}).r||'',fmtS(e.date))).join('')||csNo('Vous ne servez dans aucun événement à venir.')})}`;try{hydrate()}catch(e){}}
 
 /* ---------- Communauté ---------- */
 A.csFil=el=>{const k=el.dataset.k;ui.cpt='e';ui.cpf=k||'all';ui.csAll=1;if(!(ui.view&&ui.view.type==='eglise')){pushNav();A.eglise()}else render();ui.csAll=1;scrollTo(0,0)};

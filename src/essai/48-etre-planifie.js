@@ -40,7 +40,9 @@ async function svPull(){const O=svOut(),L=Object.entries(O).filter(([,o])=>o.d==
 var svAt=0;{const f=postRender;postRender=function(){f.apply(this,arguments);try{if(svReal()&&dmOn()&&!cpageParam()&&Date.now()-svAt>90000){svAt=Date.now();svPull()}
  const v=ui.view;if(v&&v.type==='plan')Object.values(svOut()).forEach(o=>{if(o.pl===v.id&&o.nv)delete o.nv})}catch(e){}}}
 /* On demande toujours, on n'inscrit jamais d'office. Une réponse vaut pour toutes les dates de ce planning. */
-const svMoi=w=>[meFull(),pfirst(actorName()||'')].filter(Boolean).map(norm).includes(norm(w));
+/* Me reconnaître dans un nom écrit à la main : avec ou sans titre, avec ou sans nom de famille */
+function cestMoi(w){if(!w)return false;return norm(w)===norm(meFull())||!!(ME&&ME.real&&ME.nom)&&[ME.prenom+' '+ME.nom,ME.nom+' '+ME.prenom].some(x=>svNu(x)===svNu(w))}
+const svMoi=w=>cestMoi(w)||[meFull(),pfirst(actorName()||'')].filter(Boolean).map(norm).includes(norm(w));
 plAddDo=function(pl,i,n,d){pl.postes[i].who.push(n);((pl.st=pl.st||{}).tous=pl.st.tous||{})[n]=svMoi(n)?'ok':'dem';jlog('Planning',n+' demandé(e) pour '+pl.name+' ('+pl.postes[i].p+')');save();planPush(pl)};
 {const f=A.plSave;A.plSave=function(){const N=(S.plannings||[]).length;f.apply(this,arguments);const pl=S.plannings[N];if(!pl)return;const o={};pl.postes.forEach(x=>x.who.forEach(w=>{o[w]=svMoi(w)?'ok':'dem'}));pl.st={tous:o};save();planPush(pl);render();const N0=[...new Set(pl.postes.flatMap(x=>x.who))].filter(w=>svSans(w));if(N0.length)toast('Sans compte à ce nom : '+N0.slice(0,3).join(', ')+(N0.length>3?'…':'')+'. À prévenir vous-même.')}}
 {const f=A.plAdd;A.plAdd=function(el){const w=val('pa_'+el.dataset.k),t0=toast;toast=m=>t0(/en attente de sa réponse/.test(m)&&svSans(w)?w+' ajouté(e). '+svSans(w)+'.':m);try{return f.apply(this,arguments)}finally{toast=t0}}}
@@ -56,7 +58,9 @@ const svL=()=>(svReal()?(prD.sv||[]):svDemo()).filter(x=>(x.d==='tous'?x.dow>=0|
 const svAtt=()=>svL().filter(x=>!x.v||x.v==='ref'&&x.rap&&x.rap<=T());
 const svLis=x=>[x.po,x.pn].filter((v,i,a)=>v&&a.indexOf(v)===i).join(', ');
 /* Ce que j'ai déjà ce jour-là : visible de moi seul(e) */
-const svPris=x=>{const d=x.d==='tous'?x.de:x.d;if(!d||x.v)return '';const y=(S.rdv||[]).find(r=>r.date===d&&r.status==='prévu'&&(!x.h1||r.time>=x.h1&&r.time<(x.h2||'24')));return y?'Ce jour-là, vous avez déjà : '+y.title+(y.time?', à '+hm(y.time):'')+'. Vous seul(e) le voyez ici.':''};
+const svPris=x=>{const d=x.d==='tous'?x.de:x.d;if(!d||x.v)return '';const y=(S.rdv||[]).find(r=>r.date===d&&r.status==='prévu'&&(!x.h1||r.time>=x.h1&&r.time<(x.h2||'24')));return y?'Ce jour-là, vous avez déjà : '+y.title+(y.time?', à '+hm(y.time):'')+'. Vous seul(e) le voyez ici.':svAussi(x)};
+/* Un autre service, à la même heure : on le voit avant de répondre */
+const svAussi=x=>{const j=y=>y.d==='tous'?y.de:y.d,w=y=>y.dow>=0?y.dow:j(y)?pd(j(y)).getDay():-1,y=svL().find(y=>y.id!==x.id&&y.v!=='non'&&(j(y)===j(x)||(x.dow>=0||y.dow>=0)&&w(y)===w(x)&&w(x)>=0)&&(!x.h1||!y.h1||x.h1<(y.h2||'24')&&y.h1<(x.h2||'24')));return y?(y.v==='ok'?'À ce moment-là, vous avez déjà accepté : ':'À ce moment-là, on vous demande aussi : ')+svLis(y)+(y.h1?', '+svHr(y):'')+'.':''};
 A.sv=()=>{ui.modal=null;ui.view={type:'sv'};render();scrollTo(0,0);prPull(true)};NAV.push('sv');
 A.svO=el=>{const x=svL().find(y=>y.id===el.dataset.id);if(x){ui.modal={type:'sv',x,k:''};modal()}};
 A.svK=el=>{const M=ui.modal;if(document.getElementById('sv_m'))M.m=val('sv_m');M.k=el.dataset.k;modal()};
