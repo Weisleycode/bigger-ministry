@@ -11,7 +11,7 @@ const P={
  'evangeliste-camille':['Déroulé|Fichiers',[ENF],[TEM,PLA,INV],'comm',[DIR],[HAB,INV]],
  'docteur-colette':['Déroulé|Fichiers',[SUR],[ENF,TEM,HAB,PLA],'restauration',[/Servir la collation/],[HAB,DIR]],
  'prophete-barnabe':['Déroulé|Invités|Fichiers',[ENF,PLA],[HAB,PAR],'accueil',[INV],[HAB,DIR]],
- 'pasteur-matthias':['Déroulé|Équipes|Invités|Fichiers|Préparer',[TEM,ENF,HAB,DIR,PLA,INV],[],'chant',[CHA],[]]};
+ 'pasteur-matthias':['Déroulé|Qui sert|Invités|Fichiers|Préparer',[TEM,ENF,HAB,DIR,PLA,INV],[],'chant',[CHA],[]]};
 let n=0,ok=0;const t=(l,v,x)=>{n++;if(v)ok++;console.log(v?'✓':'✗',l,v?'':'→ '+String(x).slice(0,300))};
 s.listen(0,async()=>{const b=await chromium.launch();const F=Object.entries(P).flatMap(([k,v])=>[[k,v,390],[k,v,1440]]);
  const ouvrir=async(who,w,H)=>{const c=await b.newContext({bypassCSP:true,viewport:{width:w,height:900},serviceWorkers:'block',reducedMotion:'reduce',locale:'fr-FR',timezoneId:'Europe/Paris'});await c.route(/googleapis|gstatic|open-meteo/,r=>r.abort());const p=await c.newPage();if(H)await p.clock.setFixedTime(new Date(H));p.on('pageerror',e=>t(who+' erreur',false,e.message));await p.goto(`http://localhost:${s.address().port}/essai/?p=${who}&tour=0`);await p.waitForTimeout(1200);const D=x=>p.evaluate(x=>window.__bmDbg(x),x);const G=async x=>{await D(x+';1');await p.waitForTimeout(250)},T=()=>p.innerText('#main'),C=async q=>{await p.locator(q).first().click();await p.waitForTimeout(250)};return {c,p,D,G,T,C}};

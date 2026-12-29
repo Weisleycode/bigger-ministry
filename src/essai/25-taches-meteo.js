@@ -27,7 +27,7 @@ A.tkMo=el=>tkKeep(M=>{const d=pd(M.mo);d.setMonth(d.getMonth()+ +el.dataset.k);M
 A.tkH0=()=>tkKeep(M=>{M.h=''});
 A.tkR=el=>tkKeep(M=>{const k=+el.dataset.k;M.rem=M.rem.includes(k)?M.rem.filter(x=>x!==k):[...M.rem,k]});
 A.tkP=el=>tkKeep(M=>{M.prio=el.dataset.k});
-A.tkW=()=>{const v=val('tk_w').trim().slice(0,60);if(!v)return;tkKeep(M=>{if(!M.who.includes(v))M.who.push(v)});const i=document.getElementById('tk_w');if(i)i.focus()};
+A.tkW=()=>{const v=val('tk_w').trim().slice(0,60);if(!v){const i=document.getElementById('tk_w');if(i)i.focus();toast('Écrivez un prénom, puis Ajouter');return}tkKeep(M=>{if(!M.who.includes(v))M.who.push(v)});const i=document.getElementById('tk_w');if(i)i.focus()};
 A.tkWx=el=>tkKeep(M=>{M.who=M.who.filter(x=>x!==el.dataset.n)});
 document.addEventListener('change',e=>{if(e.target.id==='tk_h')tkKeep(()=>{})});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tk_w'){e.preventDefault();A.tkW()}});
