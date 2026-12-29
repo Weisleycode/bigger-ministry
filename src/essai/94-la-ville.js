@@ -5,9 +5,9 @@
 const viP=(i,k,a,t,s)=>`<button class="vip" ${a}><i class="${k}">${N2(ERI[i]||ERI.star,20)}</i><span><b>${esc(t)}</b><small>${esc(s)}</small></span></button>`;
 function viLieux(){const s=miNext(),p=miGens()[0],f=foOn()[0],d=dpAv()[0],B=mbBud(mbMoi());
  return `<nav class="viq" aria-label="Où aller dans Mon ministère"><h2>Où voulez-vous aller ?</h2><div class="vig">${[
-  ['pen','v','data-a="miT" data-k="recevoir"','Mes révélations',s?'message du '+fmtS(s.date):'écrire, préparer un message'],
-  ['heart','r','data-a="miT" data-k="soin"','Prendre soin',p?'des nouvelles de '+p.p.name:'ceux qui me sont confiés'],
-  ['star','b','data-a="miT" data-k="transmettre"','Former',f?'avec '+f.n:'apprendre, transmettre, confier'],
+  ['pen','v','data-a="miL" data-k="recevoir"','Mes révélations',s?'message du '+fmtS(s.date):'écrire, préparer un message'],
+  ['heart','r','data-a="miL" data-k="soin"','Prendre soin',p?'des nouvelles de '+p.p.name:'ceux qui me sont confiés'],
+  ['star','b','data-a="miL" data-k="transmettre"','Former',f?'avec '+f.n:'apprendre, transmettre, confier'],
   ['home','g','data-a="dp"','Mes déplacements',d?dpTi(d)+', '+fmtS(d.d1):'une invitation, un voyage'],
   ['coin','y','data-a="mb"','Budget de mon ministère',B.ok||B.inc?B.reste<0?evE(-B.reste)+' au-dessus':'il reste '+evE(B.reste):'montant pas encore fixé'],
   ['who','n','data-a="bes"','J’ai besoin de quelqu’un','on vous conduit au bon endroit']].map(x=>viP(...x)).join('')}</div></nav>`}
