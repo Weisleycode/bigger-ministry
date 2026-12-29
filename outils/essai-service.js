@@ -15,7 +15,7 @@ const un=async(b,[q,k,l,w,cs,m])=>{const N=q+' '+k+' '+w+' : ',c=await b.newCont
  const e=await D(`JSON.stringify(dsEspaces().find(x=>x.id==='r:${k}'))`).then(JSON.parse);t(N+'Mes espaces : le nom et la place',!!e.t&&(l==='e'?/quipier/:l==='a'?/Adjoint|djoint/:/Responsable/).test(e.e),e);
  await ouvre();let x=await M();const top=await p.innerText('#top');t(N+'le service, puis ma place',await H()===e.t&&(l==='e'?/Je suis équipier/:l==='a'?/Je suis adjoint/:/Je suis responsable/).test(top),top);
  t(N+'les lieux selon la place',(await p.locator('.mstb button').allInnerTexts()).join('|')==='Aujourd’hui|Ensemble|L’équipe'+(l==='e'?'':'|Gérer'),await p.locator('.mstb button').allInnerTexts());t(N+'les onglets se voient en entier',await p.evaluate(()=>{const e=document.querySelector('.mstb');return e.scrollWidth<=e.clientWidth+1}));
- t(N+'Aujourd’hui',/À faire/.test(x)&&(!m||m.test(x))&&!/€|Mon équipe|Plan annuel/.test(x),x);await plein('jour');await cap('jour');
+ t(N+'Aujourd’hui',/À faire/.test(x)&&(!m||m.test(x))&&!/Mon équipe|Plan annuel/.test(x)&&(l==='r')===/Budget du service/.test(x)&&(l==='e')!==/Veiller sur mon équipe/.test(x),x);await plein('jour');await cap('jour');
  await p.locator('.mspg:not([hidden]) [data-a=mdTick]').first().click();t(N+'cocher une tâche garde l’onglet',await p.locator('.mspg:not([hidden]) .csck.on').count()===1&&await p.locator('.mstb').count()===1);
  await on('ens');x=await M();t(N+'Ensemble',/Décidé/.test(x)&&/Conversation/.test(x)&&/Votre avis/.test(x)&&/Ce que nous visons/.test(x)&&!/€/.test(x),x);await plein('ensemble');await cap('ens');
  t(N+'écrire et demander : seulement qui conduit',(await p.locator('.mspg:not([hidden]) :is([data-a=msDire],[data-a=msAvis])').count()===2)===(l!=='e'));
