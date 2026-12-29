@@ -50,7 +50,7 @@ A.mmOk=()=>{const M=ui.modal;if(!M||M.type!=='mmO'||!dCanEdit(M.k))return;mmGard
  if(M.garde){const n=String(M.n||'').trim();if(!n){formErr('Donnez un nom à ce message.','#mm_n');return}const o=mmS(M.k);o.m=[{id:'m'+uid(),t:n.slice(0,60),x:t.slice(0,1500)},...o.m].slice(0,12)}
  if(!M.re){A.msDire({dataset:{k:M.k}});const e=document.getElementById('ms_t');e.value=t.slice(0,1500);A.msOk();return}
  pollSeed();const o=mmD(M.k).r,p={id:'po'+uid(),q:t.slice(0,1500),opts:o,votes:o.map(()=>0),my:null,aud:'dept:'+M.k,anon:false,rep:1,until:addD(T(),7),by:myName(),bu:myUid()||'',at:T()};S.polls.unshift(p);jlog('Annonces','Message pour l’équipe '+DEPTS[M.k]);save();ui.modal=null;render();
- if(ME&&ME.real){cloud.shareErr='';feedPut('poll',p.id,stripPoll(p)).finally(()=>toast(cloud.shareErr?'Gardé chez vous. Pas encore envoyé : vérifiez Internet.':'Envoyé à l’équipe'))}else toast('Écrit pour l’équipe')};
+ if(ME&&ME.real){cloud.shareErr='';feedPut('poll',p.id,stripPoll(p)).finally(()=>toast(cloud.shareErr?'Gardé chez vous. Ce sera envoyé tout seul au retour du réseau.':'Envoyé à l’équipe'))}else toast('Écrit pour l’équipe')};
 
 /* ---------- Les réponses ---------- */
 const mmPolls=k=>{pollSeed();return S.polls.filter(p=>p.rep&&p.aud==='dept:'+k&&!p.closed&&(p.until||'')>=addD(T(),-3))};

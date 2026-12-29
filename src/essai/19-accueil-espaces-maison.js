@@ -16,7 +16,7 @@ const hm=x=>String(x||'').replace(/["'<>`]/g,'').replace(/^0?(\d+):00$/,'$1\u00a
 const MZB='bm-prive-'+(WHOK||'libre');let MZ0=null,MZ1='';
 /* Sur un téléphone partagé, chaque compte a sa propre Maison */
 function mzKey(){let u='';if(ME&&ME.real)try{u=myUid()||''}catch(e){}const k=MZB+(u?'-'+u:'');if(k!==MZ1){if(u&&!localStorage.getItem(k)&&localStorage.getItem(MZB)){localStorage.setItem(k,localStorage.getItem(MZB));localStorage.removeItem(MZB)}MZ1=k;MZ0=null}return k}
-function mz(){const MZK=mzKey();if(MZ0)return MZ0;try{MZ0=JSON.parse(localStorage.getItem(MZK)||'null')}catch(e){}if(!MZ0){MZ0={img:{}};if(!(ME&&ME.real)&&isMem()&&(ME&&ME.famille||WHOK==='membre'))MZ0.m=mzSeed(ME&&ME.famille)}if(WHOK==='pasteur-matthias'&&!(ME&&ME.real)&&!MZ0.m&&!MZ0.exo){MZ0.exo=1;MZ0.m=mzSeed(['Famille d’exemple','Élie','Naomi',14,8])}MZ0.img=MZ0.img||{};return MZ0}
+function mz(){/* La famille d’exemple ne suit jamais un vrai compte */const MZK=mzKey(),pur=()=>{if(MZ0&&MZ0.m&&MZ0.m.ex&&ME&&ME.real)delete MZ0.m};if(MZ0){pur();return MZ0}try{MZ0=JSON.parse(localStorage.getItem(MZK)||'null')}catch(e){}pur();if(!MZ0){MZ0={img:{}};if(!(ME&&ME.real)&&isMem()&&(ME&&ME.famille||WHOK==='membre'))MZ0.m=mzSeed(ME&&ME.famille)}if(WHOK==='pasteur-matthias'&&!(ME&&ME.real)&&!MZ0.m&&!MZ0.exo){MZ0.exo=1;MZ0.m=mzSeed(['Famille d’exemple','Élie','Naomi',14,8])}MZ0.img=MZ0.img||{};return MZ0}
 function mzSave(){try{const d=mz();localStorage.setItem(mzKey(),JSON.stringify(d));return true}catch(e){toast('Plus de place sur ce téléphone pour cette photo');return false}}
 function mzSeed([nom,A1,A2,g1,g2]=['Famille Kabongo','Daniel','Grâce',16,12]){const t=T();const sat=addD(t,((6-pd(t).getDay()+7)%7)||7);return {nom,g:'night',ex:1,
  who:[{id:'d',n:A1,a:g1,g:'green'},{id:'g',n:A2,a:g2,g:'sea'}],
@@ -47,7 +47,7 @@ function dsEspaces(){const L=[];const add=o=>{if(!L.some(x=>x.id===o.id))L.push(
  try{cellsS().filter(c=>c.status!=='fermee'&&cellIsIn(c)).forEach(c=>add({id:'c:'+c.id,t:c.name,e:cellIsLead(c)?'Responsable':'Cellule',s:(c.dow!=null?pd(addD('2026-01-04',+c.dow)).toLocaleDateString('fr-FR',{weekday:'long'}):'cellule')+(c.heure?' '+hm(c.heure):''),g:'green',a:'cellOpen',i0:c.id}))}catch(e){}
  try{if(isEvangeliste()||SV.some(x=>x.k==='evang'))add({id:'evg',t:'Évangélisation',e:'Service',s:'sorties, contacts, cours',g:'dawn',a:'evg'})}catch(e){}
  (S.progs||[]).filter(e=>(e.end_date||e.date)>=T()&&evRole(e)).forEach(e=>add({id:'e:'+e.id,t:e.name,e:'Événement',s:'je prépare · '+fmtS(e.date),g:'dawn',a:'evOpen',i0:e.id}));
- add({id:'vie',t:'Mon parcours',e:'Personnel',s:'grandir, servir, donner',g:ESPG.vie,a:'dsEsp',k:'moi',r:isMem()?'':(R.find(r=>r!=='pasteur')||R[0]||'')});
+ add({id:'vie',t:'Mon parcours',e:'Personnel',s:'grandir, servir, donner',g:ESPG.vie,a:'dsEsp',k:'moi',r:isMem()?'':(R.find(r=>r!=='pasteur'&&r!=='admin')||R.find(r=>r!=='admin')||R[0]||'')});
  if(!L.some(x=>x.a==='dsEsp'))add({id:'r:'+ui.role,t:'Mon service',e:'Service',s:'mes outils',g:'hall',a:'dsEsp',r:ui.role});
  const E=S.profile.esp||{};const im=mz().img;L.forEach(x=>{if((E.g||{})[x.id])x.g=E.g[x.id];if(im[x.id])x.i=im[x.id]});
  const O=E.ord||[];const ix=x=>{const i=O.indexOf(x.id);return i<0?99:i};return L.map((x,i)=>[x,i]).sort((a,b)=>ix(a[0])-ix(b[0])||a[1]-b[1]).map(x=>x[0])}

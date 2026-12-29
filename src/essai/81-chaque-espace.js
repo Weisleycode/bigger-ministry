@@ -34,7 +34,7 @@ A.rgT=el=>{ui.rgM[ui.rgK]=el.dataset.k;render();scrollTo(0,0)};
 {const f=A.dsGo;A.dsGo=function(){ui.rgM={};return f.apply(this,arguments)}}
 {const f=A.dsEsp;A.dsEsp=function(el){rgJour(el.dataset.r);return f.apply(this,arguments)}}
 /* La fiche « comment et pourquoi » */
-REGLES.splice(1,0,['espaces','Mes espaces','L’Accueil rassemble tout. Chaque espace, lui, ne garde que ce qui le concerne.',[
+REGLES.splice(1,0,['espaces','Un espace pour chaque chose','L’Accueil rassemble tout. Chaque espace, lui, ne garde que ce qui le concerne.',[
  ['Un espace par casquette','Plus › Mes espaces, ou les cases de l’Accueil. Mon ministère, Mon parcours, l’espace de chaque service, Trésorerie, Administration, Gérer l’église : on ne voit que les siens.','On sait où l’on est, et rien d’inutile n’encombre.'],
  ['Les mêmes onglets partout','En haut, trois ou quatre onglets. Le premier montre ce qui vient et ce qui attend. Quand vous revenez en arrière, vous retrouvez le même onglet.','Qui connaît un espace les connaît tous.'],
  ['Mon ministère','Aujourd’hui, Mes révélations, Former, Prendre soin, et deux pages à part : Mes déplacements et Budget. Les prédications, les cours, les rendez-vous et les personnes confiées : seulement le ministère.','Celui qui sert reçoit aussi, avant de transmettre.'],

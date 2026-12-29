@@ -29,5 +29,5 @@ const Z=Math.random().toString(36).slice(2,7).replace(/\d/g,'z'),C='TE-'+Math.fl
   await W(()=>p.locator(`[data-a=reuCoupe][data-u="${u}"]`).isVisible(),45000);await go(p,`[data-a=reuCoupe][data-u="${u}"]`);t('Paul ferme le micro de Chloé seule',await W(()=>D(c,'!!dirC.P&&dirC.P.mi===1'),15000));await go(c,'[data-a=dirMi]');t('micros libres, elle peut le rouvrir',await micro(c));
   await go(p,'[data-a=reuMuets]');t('« Fermer tous les micros » coupe Chloé',await W(()=>D(c,'!dirC.P'),15000));t('Paul parle toujours',await entend(a,P,30000));
   t('rien ne déborde',(await Promise.all([p,a,b,c].map(x=>K.deborde(x)))).every(x=>x<=1));
-  await go(p,'[data-a=reuPart]');await go(p,'[data-a=reuFin]');await at(23000);t('à la fin, les questions s’effacent du serveur',!((await req('GET',`reu/${id}/q`,'OWNER')).j.documents||[]).length);
+  await go(p,'[data-a=reuPart]');await go(p,'[data-a=reuFin]');let reste=1;for(let i=0;i<14&&reste;i++){await at(i?1500:20500);reste=((await req('GET',`reu/${id}/q`,'OWNER')).j.documents||[]).length}t('à la fin, les questions s’effacent du serveur',!reste,reste);
  }catch(e){t('arrêt',false,e.stack.slice(0,900))}console.log(n-bad+' sur '+n);await K.fin();process.exit(bad?1:0)})();

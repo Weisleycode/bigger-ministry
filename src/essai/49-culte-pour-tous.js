@@ -10,7 +10,7 @@ let egBusy=0;
 /* Seule l'équipe a les horaires sur son appareil ; les autres lisent la page de l'église, gardée quelques heures */
 const egMem=()=>{try{return JSON.parse(localStorage.getItem('bm-egl-'+chCode())||'null')||{}}catch(e){return {}}};
 function cuEgl(){const c=churchCfg(),m=cuReal()?egMem():{};return {cultes:(c.cultes||[]).length?c.cultes:Array.isArray(m.cultes)?m.cultes:[],adresse:String(c.adresse||m.adresse||'').slice(0,200)}}
-async function egPull(){if(!cuReal()||!dmOn()||egBusy||Date.now()-(egMem().at||0)<3*36e5)return;egBusy=1;try{let o={};try{o=JSON.parse((fsRead(await fsReq('GET','pub/'+chCode()+'/events/_page',null,true))||{}).json||'{}')||{}}catch(e){if(!/404|NOT_FOUND/i.test(String(e&&(e.message||e.code||e))))throw e}
+async function egPull(){if(!cuReal()||!dmOn()||egBusy||Date.now()-(egMem().at||0)<(ui.view&&ui.view.type==='eglise'?6e4:18e5))return;egBusy=1;try{let o={};try{o=JSON.parse((fsRead(await fsReq('GET','pub/'+chCode()+'/events/_page',null,true))||{}).json||'{}')||{}}catch(e){if(!/404|NOT_FOUND/i.test(String(e&&(e.message||e.code||e))))throw e}
   const n={at:Date.now(),cultes:(Array.isArray(o.cultes)?o.cultes:[]).filter(x=>x&&JOURS.includes(x.j)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x.h)).slice(0,10).map(x=>({j:x.j,h:x.h,n:cuZS(x.n,80)})),adresse:cuZS(o.adresse,200)},was=egMem();
   localStorage.setItem('bm-egl-'+chCode(),JSON.stringify(n));if(JSON.stringify([was.cultes,was.adresse])!==JSON.stringify([n.cultes,n.adresse])&&!ui.modal&&(!ui.view||ui.view.type==='eglise')&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))cuRe()}catch(e){}finally{egBusy=0}}
 {const f=postRender;postRender=function(){f.apply(this,arguments);try{if(!cpageParam())egPull()}catch(e){}}}

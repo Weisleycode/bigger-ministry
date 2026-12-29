@@ -11,7 +11,7 @@ const P={
  'evangeliste-camille':['Déroulé|Fichiers',[ENF],[TEM,PLA,INV],'comm',[DIR],[HAB,INV]],
  'docteur-colette':['Déroulé|Fichiers',[SUR],[ENF,TEM,HAB,PLA],'restauration',[/Servir la collation/],[HAB,DIR]],
  'prophete-barnabe':['Déroulé|Invités|Fichiers',[ENF,PLA],[HAB,PAR],'accueil',[INV],[HAB,DIR]],
- 'pasteur-matthias':['Déroulé|Équipes|Invités|Fichiers|Préparer',[TEM,ENF,HAB,DIR,PLA,INV],[],'chant',[CHA],[]]};
+ 'pasteur-matthias':['Déroulé|Qui sert|Invités|Fichiers|Préparer',[TEM,ENF,HAB,DIR,PLA,INV],[],'chant',[CHA],[]]};
 let n=0,ok=0;const t=(l,v,x)=>{n++;if(v)ok++;console.log(v?'✓':'✗',l,v?'':'→ '+String(x).slice(0,300))};
 s.listen(0,async()=>{const b=await chromium.launch();const F=Object.entries(P).flatMap(([k,v])=>[[k,v,390],[k,v,1440]]);
  const ouvrir=async(who,w,H)=>{const c=await b.newContext({bypassCSP:true,viewport:{width:w,height:900},serviceWorkers:'block',reducedMotion:'reduce',locale:'fr-FR',timezoneId:'Europe/Paris'});await c.route(/googleapis|gstatic|open-meteo/,r=>r.abort());const p=await c.newPage();if(H)await p.clock.setFixedTime(new Date(H));p.on('pageerror',e=>t(who+' erreur',false,e.message));await p.goto(`http://localhost:${s.address().port}/essai/?p=${who}&tour=0`);await p.waitForTimeout(1200);const D=x=>p.evaluate(x=>window.__bmDbg(x),x);const G=async x=>{await D(x+';1');await p.waitForTimeout(250)},T=()=>p.innerText('#main'),C=async q=>{await p.locator(q).first().click();await p.waitForTimeout(250)};return {c,p,D,G,T,C}};
@@ -44,7 +44,7 @@ s.listen(0,async()=>{const b=await chromium.launch();const F=Object.entries(P).f
    await G('A.cuIn({dataset:{}})');await C('[data-a=cuITg][data-k=mt]');const m=await p.locator('.cumt button').first().locator('span').innerText();await p.locator('.cumt button').first().click();await p.waitForTimeout(250);await C('[data-a=cuIOk]');t('un moment non coché n’est pas dans la fiche',!(await D('JSON.stringify(cuInfo(cuNext().d).M.map(x=>x.t))')).includes(m));
    await G('A.cuIn({dataset:{}})');await C('[data-a=cuIRm]');t('tout se retire',!(await D('cuIPlein(cuInfo(cuNext().d))')));
    await G('A.cuCom()');await C('[data-a=cuTraj][data-k="30"]');t('le trajet donne l’heure de départ',/partez vers/.test(await T()));t('les quatre onglets tiennent',await p.evaluate(()=>[...document.querySelectorAll('.n2cp button')].every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth})));
-   await G('A.cuHeu()');t('indiquer l’heure mène aux horaires',await p.locator('#cu_j').count()===1);await c.close()},
+   await G('A.cuHeu()');t('indiquer l’heure ouvre les horaires sur place, sans mot de passe',await p.locator('#cu_j').count()===1&&!await p.locator('[data-a=afGo]').count());await c.close()},
   /* Le fidèle n'a aucun bouton pour changer la fiche */
   async()=>{const {c,p,G}=await ouvrir('membre',1440);await G('A.cuCom()');t('le menu dit où l’on est','Culte'===(await p.locator('#tabs button.on, nav button.on').allInnerTexts()).map(x=>x.trim()).filter(x=>/^(Culte|Nouvelles)$/.test(x)).join());await p.locator('[data-a=riverGo][data-k=eglise]:visible').first().click({timeout:4000}).catch(e=>t('clic Nouvelles',false,e.message));await p.waitForTimeout(250);t('« Nouvelles » revient au fil',/Ce que Dieu fait/.test(await p.innerText('#top')));await G('A.cuCom()');t('fidèle : rien à modifier',await p.locator('[data-a=cuIn]').count()===0);await G('A.cuIn({dataset:{}})');t('le formulaire lui est fermé',await p.locator('#ci2_s').count()===0);await c.close()},
   /* L'agenda reste personnel */

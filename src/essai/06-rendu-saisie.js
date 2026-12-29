@@ -41,7 +41,7 @@ function render0(){tabs();const main=document.getElementById('main');let h='';
  if(ui.view?.type==='ev'){const e=(S.progs||[]).find(x=>x.id===ui.view.id);if(e){main.innerHTML=vEv(e);modal();hydrate();return}}
  if(ui.view?.type==='eglise'){main.innerHTML=vEglise();modal();hydrate();return}
  if(ui.view?.type==='mv'||ui.view?.type==='mesdons'){main.innerHTML=vMemView(ui.view.k);modal();hydrate();return}
- if(simpleRole()&&ui.tab==='moi'&&!ui.view){main.innerHTML=vMoi();header('Moi','Mon compte et mes réglages');modal();hydrate();return}
+ if((simpleRole()||isAsst())&&ui.tab==='moi'&&!ui.view){main.innerHTML=vMoi();header('Moi','Mon compte et mes réglages');modal();hydrate();return}
  if(simpleRole()){if(!['jour','sermons','bible','carnet','eglise'].includes(ui.tab))ui.tab='jour';if(!(inPerso()&&ui.tab==='jour'&&['mod','mods'].includes(ui.view?.type)))ui.view=null;
   if(inPerso()&&ui.tab==='jour'){main.innerHTML=withFirst(vPerso());modal();micSetup();hydrate();return}
   if(isAdm()){main.innerHTML=ui.tab==='bible'?vBible():ui.tab==='eglise'?vEglise():vAdmHome();modal();hydrate();return}
@@ -98,7 +98,7 @@ function go(tab){ui.stack=[];ui.hdepth=0;ui.tab=tab;ui.view=null;try{history.rep
 function setField(el){const [kind,a,b]=el.dataset.f.split(':');const v=el.type==='checkbox'?el.checked:el.value;
  if(kind==='day')day()[a]=v;
  else if(kind==='sun')S.sundays[a][b]=v;
- else if(kind==='mod'){S.moder[a]=v}
+ else if(kind==='mod'){S.moder[a]=v;siTour()}
  else if(kind==='slnote'){(S.slotNotes=S.slotNotes||{})[a]=v}
  else if(kind==='ev'){const e=S.progs.find(x=>x.id===a);if(e){e[b]=v;pubEvents()}}
  else if(kind==='bud'){const B=budOf(a);const x=B&&B.subs.find(y=>y.k===b);if(x){x.b=+String(v).replace(',','.')||0;delete dptS(a).alloc}}
@@ -123,7 +123,7 @@ function setField(el){const [kind,a,b]=el.dataset.f.split(':');const v=el.type==
  save()}
 document.addEventListener('input',e=>{const el=e.target;if(el.id==='bdm'&&ui.modal){ui.modal.msg=el.value;const t=bCard(ui.modal);const pv=document.getElementById('bdp');if(pv)pv.textContent=t;const g=document.getElementById('bdgo');if(g)g.href=g.href.split('?')[0]+'?text='+encodeURIComponent(t);return}if(el.id==='faqq'){ui.modal.q=el.value;const pos=el.selectionStart;modal();const n=document.getElementById('faqq');n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}return}if(/^av[123]$/.test(el.id)){const g=document.getElementById('avGo');if(g)g.href=avisUrl()}if(el.id==='waT'){const g=document.getElementById('waGo');if(g)g.href='https://wa.me/?text='+encodeURIComponent(el.value)}if(el.dataset.f&&el.type!=='checkbox'&&el.tagName!=='SELECT')setField(el);
  if(el.dataset.q){if(el.dataset.q==='bible'&&!ui.q.bible&&el.value)pushNav();ui.q[el.dataset.q]=el.value;const pos=el.selectionStart;render();const n=document.querySelector('[data-q="'+esc(el.dataset.q)+'"]');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}}});
-document.addEventListener('change',e=>{const el=e.target;if(el.dataset.a2==='cvPick'){A.cvPick();return}if(el.dataset.a2==='filter'){ui.filter=el.value;render();return}if(el.dataset.a2==='modSet'){const d=el.dataset.k;let v=el.value;if(!v)return;if(v==='__autre'){v=(prompt('Nom du modérateur')||'').trim();if(!v){render();return}}const cur=modArr(S.moder.assign[d]).length?modArr(S.moder.assign[d]):moderOf(d).names.slice();if(!cur.includes(v))cur.push(v);S.moder.assign[d]=cur;jlog('Culte','Modération du '+fmtS(d)+' : '+cur.join(', '));save();render();return}if(el.dataset.f&&(el.type==='checkbox'||el.tagName==='SELECT'||el.type==='date'||el.dataset.f==='day:verse')){setField(el);if(el.dataset.f==='day:verse')/* plus tard : redessiner tout de suite ferait perdre l'appui qui vient de quitter le champ */setTimeout(()=>{const x=document.activeElement;if(el.isConnected&&(x===el||!/INPUT|TEXTAREA/.test(x.tagName)))render()},250);else if(el.dataset.f.startsWith('per:')||(el.dataset.f.startsWith('note:')&&el.tagName==='SELECT')||el.dataset.f.startsWith('rdv:')||el.dataset.f.includes(':preached')||el.dataset.f.includes(':date'))render()}});
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset.a2==='cvPick'){A.cvPick();return}if(el.dataset.a2==='filter'){ui.filter=el.value;render();return}if(el.dataset.f&&(el.type==='checkbox'||el.tagName==='SELECT'||el.type==='date'||el.dataset.f==='day:verse')){setField(el);if(el.dataset.f==='day:verse')/* plus tard : redessiner tout de suite ferait perdre l'appui qui vient de quitter le champ */setTimeout(()=>{const x=document.activeElement;if(el.isConnected&&(x===el||!/INPUT|TEXTAREA/.test(x.tagName)))render()},250);else if(el.dataset.f.startsWith('per:')||(el.dataset.f.startsWith('note:')&&el.tagName==='SELECT')||el.dataset.f.startsWith('rdv:')||el.dataset.f.includes(':preached')||el.dataset.f.includes(':date'))render()}});
 async function shrink(file){if(file.type==='image/gif'||file.type==='image/svg+xml')return file;try{const bm=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(bm.width,bm.height));if(k===1&&file.size<1.5e6)return file;const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',0.85))}catch(e){return file}}
 document.addEventListener('change',async e=>{const el=e.target;if(el.dataset&&(el.dataset.evimg||el.dataset.spimg)&&el.files&&el.files[0]){const b=await shrink(el.files[0]);const id='img-'+uid();try{await imgPut(id,b)}catch(x){toast('Image non enregistrée');return}if(el.dataset.evimg){S.progs.find(x=>x.id===el.dataset.evimg).img=id}else{const [ev,sp]=el.dataset.spimg.split(':');S.progs.find(x=>x.id===ev).speakers.find(x=>x.id===sp).img=id}save();render();return}if(el.dataset&&el.dataset.inv!==undefined&&el.files&&el.files[0]){const b=await shrink(el.files[0]);const id='img-'+uid();try{await imgPut(id,b)}catch(x){}ui.modal={type:'inv',img:id,dept:el.dataset.inv||'chant'};modal();hydrate();return}if(!el.dataset||!el.dataset.up)return;const n=S.notes.find(x=>x.id===el.dataset.up)||S.sermons.find(x=>x.id===el.dataset.up);if(!n)return;n.imgs=n.imgs||[];let added=0,refused=0;
  for(const f of [...el.files]){if(!f.type.startsWith('image/')){refused++;continue}if(f.type==='image/gif'&&f.size>4e6){toast('GIF trop lourd (4 Mo maximum)');continue}
@@ -173,7 +173,7 @@ const A={
  eqGo:el=>{ui.view={type:'eq',k:el.dataset.k};ui.tab='equipe';render();scrollTo(0,0)},
  nomOpen:el=>{ui.modal=null;ui.view={type:'eq',k:'nom',id:el.dataset.id};ui.tab='equipe';render();scrollTo(0,0)},
  deptOpen:el=>{ui.view={type:'eq',k:'dept',d:el.dataset.k};ui.tab='equipe';render();scrollTo(0,0)},
- deptAdd:()=>{const l=val('dp_n');if(!l){toast('Écrivez le nom du département');return}S.depts.push({k:'d'+uid(),label:l,app:0});jlog('Organisation','Département ajouté : '+l);save();render();toast('Département ajouté')},
+ deptAdd:()=>{const l=val('dp_n');if(!l){toast('Écrivez le nom du département');return}if(placeOn()){A.dpEd({dataset:{}});[...document.querySelectorAll('#modal #dp_n')].forEach(x=>{x.value=l});return}S.depts.push({k:'d'+uid(),label:l,app:0});jlog('Organisation','Département ajouté : '+l);save();render();toast('Département ajouté')},
  nomRule:el=>{S.nomRules.team=el.dataset.k;save();render()},
  nomNew:el=>{if(!S.people.length){toast('Ajoutez d’abord des personnes au carnet');return}ui.modal={type:'nom',k:el.dataset.k||'resp',pid:el.dataset.id||'',d:el.dataset.d||''};modal()},
  nomK:el=>{const m=ui.modal;m.pid=val('nm_p')||m.pid;m.d=val('nm_d')||m.d;m.k=el.dataset.k;modal()},
@@ -229,7 +229,7 @@ const A={
  delNote:el=>{const n=S.notes.find(x=>x.id===el.dataset.id);pending=()=>{n.imgs.forEach(i=>{if(i!=='demo-berger')imgDel(i)});S.notes=S.notes.filter(x=>x.id!==n.id);jlog('Notes','Note supprimée : '+(n.title||'sans titre'));popNav()};ui.modal={type:'confirm',title:'Supprimer cette note ?',text:'Le texte et les images de la note seront effacés.',ok:'Supprimer'};modal()},
  delImg:el=>{const n=S.notes.find(x=>x.id===el.dataset.id)||S.sermons.find(x=>x.id===el.dataset.id);const [id]=n.imgs.splice(+el.dataset.k,1);if(id!=='demo-berger')imgDel(id);n.updated=T();save();render()},
  viewImg:el=>{ui.modal={type:'img',id:el.dataset.id};modal()},
- settings:()=>{if(simpleRole()){ui.tab='moi';ui.view=null;render();scrollTo(0,0);return}ui.tab=isAsst()||simpleRole()?'jour':'equipe';ui.view=isAsst()||simpleRole()?null:{type:'eq',k:'reglages'};render();const r=document.getElementById('reglages');if(r)r.scrollIntoView({block:'start'});else scrollTo(0,0)},
+ settings:()=>{if(simpleRole()||isAsst()){ui.tab='moi';ui.view=null;render();scrollTo(0,0);return}ui.tab='equipe';ui.view={type:'eq',k:'reglages'};render();const r=document.getElementById('reglages');if(r)r.scrollIntoView({block:'start'});else scrollTo(0,0)},
  rerender:()=>{save();render()},
  menu:()=>{ui.modal={type:'menu'};modal()},
  txOpen:()=>{S.profile.txAsked=1;ui.modal={type:'txOpen'};modal()},
@@ -247,13 +247,11 @@ const A={
  cAdd:el=>{condFor(el.dataset.k).push({id:'c'+uid(),title:'Nouveau moment',dur:5,who:''});save();render()},
  cRecalc:()=>{save();render()},
  modPlan:()=>{ui.view={type:'modplan'};render();scrollTo(0,0)},
- modMode:el=>{S.moder.mode=el.dataset.k;save();render()},
- modPer:el=>{S.moder.per=+el.dataset.k;save();render()},
- modRm:el=>{const d=el.dataset.k;const cur=moderOf(d).names.slice();const n=cur.splice(+el.dataset.i,1)[0];S.moder.assign[d]=cur;if(!cur.length&&S.moder.mode==='manuel')delete S.moder.assign[d];jlog('Culte','Modération du '+fmtS(d)+' : '+n+' retiré(e)');save();render()},
- moderReset:el=>{delete S.moder.assign[el.dataset.k];jlog('Culte','Modération du '+fmtS(el.dataset.k)+' : selon le planning');save();render()},
- modAdd:()=>{const n=val('modNew');if(!n)return;S.moder.list.push(n);save();render()},
- modDel:el=>{S.moder.list.splice(+el.dataset.i,1);save();render()},
- modMv:el=>{const L=S.moder.list,i=+el.dataset.i,j=i-1;if(j<0)return;[L[i],L[j]]=[L[j],L[i]];save();render()},
+ modMode:el=>{S.moder.mode=el.dataset.k;siTour();save();render()},
+ modPer:el=>{S.moder.per=+el.dataset.k;siTour();save();render()},
+ modAdd:()=>{const n=val('modNew');if(!n)return;S.moder.list.push(n);siTour();save();render()},
+ modDel:el=>{S.moder.list.splice(+el.dataset.i,1);siTour();save();render()},
+ modMv:el=>{const L=S.moder.list,i=+el.dataset.i,j=i-1;if(j<0)return;[L[i],L[j]]=[L[j],L[i]];siTour();save();render()},
  cEdit:()=>{ui.condEdit=!ui.condEdit;save();render()},
  printCond:el=>{const d=el.dataset.k;doPrint(`<h1>Conducteur du culte</h1><div class="m">${esc(fmtL(d))} · ${esc(S.profile.eglise)}</div><table><tr><th>Heure</th><th>Moment</th><th>Qui</th><th>Durée</th></tr>${condText(d).map(([t,x])=>`<tr><td>${t}</td><td>${esc(x.title)}</td><td>${esc(x.who||'')}</td><td>${+x.dur||0} min</td></tr>`).join('')}</table>`)},
  printSer:el=>printSermon(sermon(el.dataset.id)),
@@ -279,7 +277,7 @@ const A={
  incident:()=>{ui.modal={type:'incident'};modal()},
  incOk:()=>{const t=val('inc_t');if(!t){toast('Décrivez ce qui s’est passé');return}S.incidents.unshift({at:T(),time:new Date().toTimeString().slice(0,5),kid:val('inc_k'),text:t,by:myName(),parents:document.getElementById('inc_p')?.checked});jlog('École du dimanche','Incident signalé'+(val('inc_k')?' ('+val('inc_k')+')':'')+' par '+myName());save();ui.modal=null;modal();render();toast('Incident enregistré et signalé au pasteur')},
  visitAdd:()=>{ui.modal={type:'visit'};modal()},
- visitOk:()=>{const n=val('vi_n');if(!n){toast('Nom requis');return}const p={id:uid(),name:n,phone:val('vi_t'),famille:'',statut:'En croissance',etape:'Visiteur',firstVisit:T(),lastContact:'',regulier:false,birthday:'',moments:[],prayers:val('vi_p')?[{id:uid(),text:val('vi_p'),date:T(),answered:false}]:[],log:[],conf:[],resp:'pasteur',adresse:'',dispo:''};startSuivi(p,'Accueil');inboxPush({id:p.id,name:n,phone:val('vi_t'),prayer:val('vi_p'),at:T(),src:'Accueil'});S.people.push(p);S.visitors.unshift({id:p.id,name:n,at:T(),how:val('vi_h'),recontact:document.getElementById('vi_r')?.checked,prayer:val('vi_p'),by:myName()});jlog('Accueil','Nouveau venu accueilli : '+n+(document.getElementById('vi_r')?.checked?' (souhaite être recontacté)':'')+' — ajouté au carnet');save();ui.modal=null;modal();render();toast('Bienvenue enregistrée : le pasteur la retrouve dans son carnet')},
+ visitOk:()=>{const n=val('vi_n');if(!n){toast('Nom requis');return}const p={id:uid(),name:n,phone:val('vi_t'),famille:'',statut:'En croissance',etape:'Visiteur',firstVisit:T(),lastContact:'',regulier:false,birthday:'',moments:[],prayers:val('vi_p')?[{id:uid(),text:val('vi_p'),date:T(),answered:false}]:[],log:[],conf:[],resp:'pasteur',adresse:'',dispo:''};startSuivi(p,'Accueil');siFiche({id:p.id,name:n,phone:val('vi_t'),prayer:val('vi_p'),at:T(),src:'Accueil'});S.people.push(p);S.visitors.unshift({id:p.id,name:n,at:T(),how:val('vi_h'),recontact:document.getElementById('vi_r')?.checked,prayer:val('vi_p'),by:myName()});jlog('Accueil','Nouveau venu accueilli : '+n+(document.getElementById('vi_r')?.checked?' (souhaite être recontacté)':'')+' — ajouté au carnet');save();ui.modal=null;modal();render();toast('Bienvenue enregistrée : le pasteur la retrouve dans son carnet')},
  chk:el=>{const d=el.dataset.k;const C=S.checks[d]||(S.checks[d]={});C[el.dataset.id]=!C[el.dataset.id];save();render()},
  guestAdd:()=>{const n=val('gu_n');if(!n){toast('Nom requis');return}S.guests.push({id:'g'+uid(),date:val('gu_d')||nextSunday(),name:n,title:val('gu_q'),arrive:val('gu_a'),escort:val('gu_e'),seat:val('gu_s')});save();render()},
  guestDel:el=>{S.guests=S.guests.filter(g=>g.id!==el.dataset.id);save();render()},
@@ -384,7 +382,7 @@ const A={
  plChk:el=>{const pl=S.plannings.find(x=>x.id===el.dataset.id);const d=el.dataset.d;(pl.done[d]=pl.done[d]||{})[el.dataset.k]=el.checked;save();render()},
  plChkAdd:el=>{const pl=S.plannings.find(x=>x.id===el.dataset.id);const v=val('pc_new');if(!v)return;pl.check.push(v);save();render()},
  plRm:el=>{const pl=S.plannings.find(x=>x.id===el.dataset.id);if(pl._sh)return;pl.postes[+el.dataset.k].who.splice(+el.dataset.v,1);save();planPush(pl);render()},
- plNew:()=>{ui.modal={type:'plNew'};modal()},
+ plNew:el=>{ui.modal={type:'plNew',k:(el&&el.dataset&&el.dataset.k)||''};modal()},
  plSave:()=>{const n=val('pn_n');if(!n){toast('Nom du planning');return}const ty=val('pn_ty');const pl={id:'pl'+uid(),dept:val('pn_d'),name:n,type:ty,dow:+val('pn_w'),from:val('pn_f')||T(),until:val('pn_u'),postes:val('pn_p').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const [p,w]=l.split(':');return {p:p.trim(),who:(w||'').split(',').map(x=>x.trim()).filter(Boolean)}}),discreet:val('pn_vis')==='1'?1:0,h1:val('pn_h1')||'09:00',h2:val('pn_h2')||'13:00',check:val('pn_c').split('\n').map(x=>x.trim()).filter(Boolean),done:{},pres:{}};if(ty==='ponctuel'){const a=pl.from,b=pl.until||pl.from;pl.dates=[];for(let d=a;d<=b&&pl.dates.length<60;d=addD(d,1))pl.dates.push(d)}S.plannings.push(pl);planPush(pl);jlog('Planning','Planning créé : '+n);ui.modal=null;save();ui.view={type:'plan',id:pl.id};render();toast('Planning créé')},
  slAdd:()=>{const L=slotsGet()||[];const n=+val('sl_n')||1,du=+val('sl_u')||45;let [h,mi]=val('sl_h').split(':').map(Number);for(let i=0;i<n;i++){L.push({id:'sl'+uid(),by:fullName()||headName(),date:val('sl_d'),time:pad(h)+':'+pad(mi),dur:du,lieu:val('sl_l'),taken:null});mi+=du;h+=Math.floor(mi/60);mi=mi%60}slotsSet(L);jlog('Rendez-vous',n+' créneau(x) publié(s) le '+fmtS(val('sl_d')));render();toast('Créneaux publiés pour les membres')},
  slDel:el=>{slotsSet((slotsGet()||[]).filter(x=>x.id!==el.dataset.id));render()},
