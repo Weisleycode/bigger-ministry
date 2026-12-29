@@ -10,6 +10,10 @@
  ['Le ministre','Il ouvre ses heures. L’église voit les heures, jamais les noms.','On ne sait pas qui consulte son pasteur.'],
  ['Le fidèle','Il choisit une heure et écrit son motif. Seul le ministre le lit, puis répond.','Une parole confiée reste entre deux personnes.'],
  ['Un empêchement','Chacun peut annuler, avec un mot. L’heure redevient libre.','Prévenir, c’est déjà respecter l’autre.']]],
+['planservice','Le planning de mon service','Qui sert, à quel poste, et quel jour.',[
+ ['Qui le prépare','Le responsable du service et son adjoint, depuis leur espace : L’équipe, puis Planning de l’équipe.','Celui qui connaît l’équipe est le mieux placé.'],
+ ['Les postes','On écrit un poste, puis on choisit la personne. On peut en ajouter à tout moment.','Une équipe grandit.'],
+ ['La réponse','Chacun reçoit la demande et dit oui, non, ou « je réfléchis ».','Servir est un choix.']]],
 ['sansreseau','Sans Internet','Ce que vous écrivez n’est pas perdu.',[
  ['Pendant la coupure','Vous continuez d’écrire. L’application garde ce qui n’est pas parti.','Le réseau manque souvent là où l’on se réunit.'],
  ['Au retour','Tout part seul, sans rien refaire, et l’application vous le dit.','Vous ne devez pas vous demander si c’est arrivé.']]])}
