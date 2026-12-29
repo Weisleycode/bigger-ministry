@@ -1,0 +1,25 @@
+/* Une église toute neuve, le premier janvier, et de très grands caractères : aucune page sans suite, aucune fausse promesse, rien hors de l'écran */
+const {chromium}=require('playwright');const fs=require('fs'),http=require('http'),path=require('path');const R=path.join(__dirname,'..');
+const TY={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2','.json':'application/json'};
+const s=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';let b;try{b=fs.readFileSync(path.join(R,p))}catch(e){r.writeHead(404);return r.end()}if(p.endsWith('essai/app.js')){b=b.toString();const i=b.lastIndexOf('}');b=b.slice(0,i)+';window.__d=c=>eval(c);'+b.slice(i)}r.writeHead(200,{'content-type':TY[path.extname(p)]||'application/octet-stream'});r.end(b)});
+let n=0,ok=0;const t=(l,v,x)=>{n++;if(v)ok++;else console.log('✗ '+l+(x!==undefined?' → '+JSON.stringify(x).slice(0,300):''))};
+s.listen(0,async()=>{const b=await chromium.launch(),err=[];const ouvre=async(p,le,w=390)=>{const c=await b.newContext({viewport:{width:w,height:844},serviceWorkers:'block',reducedMotion:'reduce',locale:'fr-FR',timezoneId:'Europe/Paris'}),g=await c.newPage();g.on('pageerror',e=>err.push(e.message));await g.route(u=>u.hostname!=='localhost',r=>r.abort());if(le)await g.clock.setFixedTime(new Date(le));await g.goto(`http://localhost:${s.address().port}/essai/?p=${p}&tour=0`);await g.waitForFunction(()=>window.__d);await g.waitForTimeout(300);return g};
+ const neuf=async r=>{const p=await ouvre('membre');await p.evaluate(r=>window.__d(`Object.assign(ME,realProf({prenom:'Ada',nom:'Lune',code:'NEUF-0001',roles:${JSON.stringify(r)}}));ME.real=true;S.account={code:'NEUF-0001',status:'validé',roles:['membre']};S.churchCode='NEUF-0001';S.realInit=0;realInit();S.profile.eglise='Église Neuve';ui.role=ME.role;ui.view=null;ui.modal=null;render();1`),r);return p};
+ const D=(p,x)=>p.evaluate(x=>window.__d(x),x),T=p=>p.innerText('body'),B=p=>p.locator('#main button').count();
+ let p=await neuf(['membre']);
+ t('la famille d’exemple ne suit pas un vrai compte',!await D(p,'!!mzM()'));
+ t('l’Accueil ne parle d’aucune famille inventée',!/Grâce|Daniel|Prière en famille/.test(await T(p)));
+ await D(p,"A.memGo({dataset:{k:'group'}});1");t('Mon groupe explique et mène plus loin',/Pas encore de groupe/.test(await T(p))&&await B(p)>0);
+ await D(p,"A.memGo({dataset:{k:'rdv'}});1");await p.click('text=Demander un rendez-vous');t('Rendez-vous : on peut demander',/Demander/.test(await p.innerText('#top')));
+ await D(p,"ui.mzc='conj';mzGo('code');1");const m=await T(p);t('Maison : aucun code qui ne marche pas',/pas encore ouvert/.test(m)&&!/MZN|24 h/.test(m)&&await B(p)>0);
+ await D(p,"A.mzNewGo({dataset:{k:'new'}});1");await p.fill('#mz_n','Léa');await p.fill('#mz_a','7');await p.click('[data-a=mzKid]');await D(p,"mzGo('msg');1");t('Entre nous : on dit que les mots restent ici',/restent sur ce téléphone/.test(await T(p)));
+ p=await neuf(['ministre']);await D(p,'A.mb({dataset:{}});1');let x=await T(p);t('Budget : pas d’invitation impossible',/pas encore inscrit/.test(x)&&!/déjà faire une demande/.test(x));
+ await D(p,'A.ocqui({dataset:{}});1');t('Qui est occupé, vide : la suite est donnée',await B(p)>0&&/Ce que les autres voient/.test(await T(p)));
+ p=await ouvre('pasteur-matthias','2027-01-01T08:00:00+01:00');x=await T(p);t('« 1er janvier »',/1er janvier/i.test(x)&&!/\b1 janvier/i.test(x),x.slice(0,80));
+ await D(p,'A.mb({dataset:{}});1');x=await T(p);t('le budget est celui de 2027, un seul point en fin de phrase',/2027/.test(x)&&!/janv\.\./.test(x));
+ t('un onze ou un vingt et un ne change pas',await D(p,"fmtL('2027-01-11')+fmtL('2027-01-21')")==='lundi 11 janvierjeudi 21 janvier');
+ await D(p,'ui.view=null;A.p5comm();1');t('point doré : pas devant une simple information',await p.evaluate(()=>[...document.querySelectorAll('.cprep .csln .dot')].every(d=>getComputedStyle(d).display==='none')));
+ t('point doré : devant ce qui attend',await D(p,"/csln att/.test(csLn('','Un cours','à relire, de Paul'))&&!/csln att/.test(csLn('','Le répertoire','trouver une personne'))"));
+ p=await ouvre('membre');await D(p,"S.profile.tx='tg';applyTheme();render();1");
+ for(const [l,j] of [['Communauté','A.p5comm()'],['Accueil',"ui.view=null;ui.tab='jour';render()"],['un code à donner',"ui.mzc='tel';mzGo('code')"]]){await D(p,j+';1');const q=await p.evaluate(()=>{const W=innerWidth,z=parseFloat(getComputedStyle(document.querySelector('.app')).zoom)||1;const r=e=>{const b=e.getBoundingClientRect();return b.right};return [document.documentElement.scrollWidth-W,[...document.querySelectorAll('.n2tabs button,.n2cp button,.n2code *,nav.tabs button')].filter(e=>e.offsetWidth&&(r(e)>W+1||e.scrollWidth>e.clientWidth+2&&e.closest('.n2code'))).map(e=>e.textContent)]});t('très grands caractères, '+l+' : rien ne dépasse',q[0]<=0&&!q[1].length,q)}
+ t('aucune erreur',!err.length,err);console.log(`${ok} sur ${n}`);await b.close();s.close();process.exit(ok===n?0:1)});
