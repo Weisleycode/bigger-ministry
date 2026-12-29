@@ -65,6 +65,8 @@ async function daEnvoyer(){let fini=false,neuf=false,js=JSON.stringify(S),apres=
  if(!fini)throw new Error('La synchronisation reprendra dans un instant');return neuf}
 let daFile=Promise.resolve();
 function daTour(f){const p=daFile.then(f,f);daFile=p.catch(()=>{});return p}
+/* Ce qui arrive du serveur ne redessine jamais pendant que l'on écrit : on attend que la fenêtre ou le champ soit quitté */
+var rdT=0;function rendreDoux(){clearTimeout(rdT);if(ui.modal||daOccupe()){rdT=setTimeout(rendreDoux,1200);return}render()}
 function daEcran(n){if(!n)return;try{applyTheme()}catch(e){}if(!ui.modal&&!daOccupe())render()}
 cloudPush=function(){return daTour(async()=>{if(!signedIn())return;try{const n=await daEnvoyer();cloud.state='ok';cloud.last=Date.now();cloud.err='';daEcran(n);pubEventsCloud()}catch(e){cloud.state='err';cloud.err=e.message}})};
 cloudPull=async function(){if(!CLOUD_OK||!signedIn())return;
