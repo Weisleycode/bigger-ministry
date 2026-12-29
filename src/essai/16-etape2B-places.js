@@ -89,7 +89,7 @@ async function placesPull(force){if(!(ME&&ME.real)||!shareOn()||!realMember()||!
   const q=async(f,v)=>{for(let i=0;i<5;i++){const j=await fsReq('POST','org/'+encodeURIComponent(chCode())+':runQuery',{structuredQuery:{from:[{collectionId:'place'}],where:{fieldFilter:{field:{fieldPath:f},op:'EQUAL',value:{stringValue:v}}},limit:300,offset:i*300}});const D=(Array.isArray(j)?j:[]).filter(x=>x.document);D.forEach(x=>{const o={};Object.entries(x.document.fields||{}).forEach(([k,z])=>o[k]=fsV(z));pose(o)});if(D.length<300)break}};
   const a=await Promise.allSettled([q('st','active'),q('u',me)]);if(a[0].status==='rejected')throw a[0].reason;
   if(iAmMp())await q('st','ended').catch(()=>{});else await Promise.all(Object.values(M).filter(p=>p.u===me&&p.st==='active'&&p.l==='resp').map(p=>q('k',p.k).catch(()=>{})));
-  const was=JSON.stringify(S.places||{})+!!S.placesOn;S.places=M;S.placesOn=true;if(was!==JSON.stringify(M)+true){save();try{render()}catch(e){}}
+  const was=JSON.stringify(S.places||{})+!!S.placesOn;S.places=M;S.placesOn=true;if(was!==JSON.stringify(M)+true){save();try{rendreDoux()}catch(e){}}
   try{await propPull()}catch(e){}
  }catch(e){if(S.placesOn){S.placesOn=false;save()}}finally{plBusy=0}}
 async function plWrite(o){const c=chCode();const d=Object.assign({},o,{by:myUid(),at:Date.now()});await fsReq('PATCH','org/'+encodeURIComponent(c)+'/place/'+encodeURIComponent(o.k+'__'+o.u),fsDoc(d));S.places=S.places||{};S.places[o.k+'__'+o.u]=d;save();return d}

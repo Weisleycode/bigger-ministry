@@ -74,7 +74,7 @@ async function realSync(){try{memberSync();joinReqSync()}catch(e){}if(!ME||!ME.r
  const c=churchCfg();if(!c.reg){c.reg=Object.assign({},r,{legal:{},pushed:1,remote:1});ch=1}else{['admOk','admOkBy','admOkAt','siegeOk'].forEach(k=>{if(r[k]&&!c.reg[k]){c.reg[k]=r[k];ch=1}})}
  const pn=(r.pasteur||{}).name;if(pn&&!(ME.roles||[ME.role]).includes('pasteur')&&S.profile.pasteur!==pn){S.profile.pasteur=pn;S.profile.prenom=pn;ch=1}
  if(mine&&c.reg.siege&&!c.reg.siegeOk){try{const j=await fsReq('GET','pub/'+c.reg.siege+'/events/attach_'+code,null,true);const d=j&&JSON.parse(fsRead(j).json);if(d&&d.ok){c.reg.siegeOk=true;ch=1;regPush(c.reg).catch(()=>{});toast('✓ Votre église est rattachée au réseau ('+c.reg.siege+')')}}catch(e){}}
- if(ch){save();render()}}
+ if(ch){save();rendreDoux()}}
 function realAccept(x){if(!ME||!ME.real)return;
  if(!S.people.some(p=>norm(p.name)===norm(x.name))){S.people.push({id:'p'+uid(),name:x.name,phone:'',famille:'',statut:'En croissance',etape:/découvre/i.test(x.role)?'Visiteur':'Membre régulier',firstVisit:T(),lastContact:T(),regulier:false,birthday:'',moments:[],prayers:[],log:[],conf:[],resp:'pasteur',adresse:'',src:'Application',num:x.num||'',email:x.email||'',uid:x.uid||''})}
  if(x.staffy&&x.email&&x.uid){churchGet().then(g=>{if(!g||g.denied||g.owner!==myUid()){toast('Pour que '+x.name+' voie aussi les demandes, le créateur de l’espace doit l’ajouter à l’équipe.');return}const st=[...new Set([...(g.staff||[]),x.email])],us=[...new Set([...(g.staffUids||[]),x.uid])];return churchSave(st,false,us).then(()=>toast(x.name+' fait maintenant partie de l’équipe'))}).catch(e=>toast(fbMsg(e.message)))}}

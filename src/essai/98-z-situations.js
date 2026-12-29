@@ -22,7 +22,7 @@ A.siNonOk=()=>{const d=(ui.modal||{}).d;ui.modal=null;modal();if(!d||!condDayMe(
  D.filter(x=>x.o.non&&lsJ(x.o.d)&&x.uid!==myUid()&&condDayU(x.o.d,x.uid)).forEach(x=>{const at=+x.o.at||0,N=S.condNon=S.condNon||{};if(!N[x.o.d]||at>N[x.o.d].at)N[x.o.d]={u:x.uid,n:envNm(x.uid)||lsT(x.o.n,60)||'La personne désignée',at}})}catch(e){}}}
 
 /* 3. La trésorerie : une demande d'un service ou d'un ministre se compte avec les autres. moi : je peux décider ; mp : elle attend le ministre principal */
-function siDem(){const L=[];if(!S.fin||!(isTres()||gP()||ppIn()&&dbTete()))return L;const add=(k,x,t,a)=>{const haut=+x.m>S.fin.seuil,sien=selfReq(x.by,x.ub);L.push({k,m:+x.m||0,t:x.l||'Dépense',de:t,a,mp:haut||sien,moi:!sien&&(!haut||gP())})};
+function siDem(){const L=[];if(!S.fin||!(isTres()||((ME&&ME.roles)||[]).includes('tresorier')||gP()||ppIn()&&dbTete()))return L;const add=(k,x,t,a)=>{const haut=+x.m>S.fin.seuil,sien=selfReq(x.by,x.ub);L.push({k,m:+x.m||0,t:x.l||'Dépense',de:t,a,mp:haut||sien,moi:!sien&&(!haut||gP())})};
  try{Object.keys(S.dpt||{}).filter(k=>DEPTS[k]).forEach(k=>{const B=dBud(k);B.E.filter(x=>!x._c&&B.st(x)==='dem').forEach(x=>add(k,x,n2DeptN(k),`data-a="mdGo" data-k="${esc(k)}" data-t="budget"`))})}catch(e){}
  try{if(mbTete())mbGens().forEach(u=>mbAtt(u).forEach(x=>add('min',x,nlNom(u),'data-a="mbTous"')))}catch(e){}return L}
 function siDemL(){const L=siDem();return L.length?`${L.slice(0,4).map(x=>n2Row(x.a,x.t+' · '+evE(x.m),x.de+(x.moi?' attend votre accord':' · attend le ministre principal'),{dot:1})).join('')}${L.length>4?`<p class="prs">Et ${L.length-4} autre${L.length>5?'s':''}.</p>`:''}`:''}
@@ -33,8 +33,9 @@ const siSdN=k=>sdDe(k).filter(x=>x.st==='non'&&(S.sdVu||{})[x.id]!==x.at);
 {const f=A.sdO;A.sdO=function(el){const x=sdD.m[el.dataset.id];if(x&&x.st==='non'&&!sdRe(x.k)){(S.sdVu=S.sdVu||{})[x.id]=x.at;save()}return f.apply(this,arguments)}}
 /* Sur l'Accueil : ces quatre nouvelles, et rien de plus */
 {const f=dsAtt;dsAtt=function(R){const L=[];try{
- if(isTres()){const n=siDem().filter(x=>x.moi).length;if(n)L.push({t:n>1?n+' demandes de dépense attendent votre accord':'Une demande de dépense attend votre accord',a:'data-a="treso"',l:'Voir'})}
+ if(isTres()||((ME&&ME.roles)||[]).includes('tresorier')){const n=siDem().filter(x=>x.moi).length;if(n)L.push({t:n>1?n+' demandes de dépense attendent votre accord':'Une demande de dépense attend votre accord',a:'data-a="treso"',l:'Voir'})}
  mySvc().filter(x=>sdPeut(x.k)).flatMap(x=>siSdN(x.k)).filter((x,i,a)=>a.findIndex(y=>y.id===x.id)===i).slice(0,2).forEach(x=>L.push({t:sdN(x.k)+' ne peut pas : '+x.o.t,a:`data-a="sdO" data-id="${esc(x.id)}"`,l:'Lire'}));
+ sdSans().slice(0,2).forEach(x=>L.push({t:n2DeptN(x.k)+' n’a pas de responsable, et on lui demande : '+x.o.t,a:`data-a="sdO" data-id="${esc(x.id)}"`,l:'Lire'}));
  if(canDesig())Object.keys(S.condNon||{}).filter(d=>d>=T()&&siNon(d)&&siNon(d).u!==myUid()).slice(0,2).forEach(d=>L.push({t:siNon(d).n+' ne peut pas conduire le culte du '+fmtL(d),a:`data-a="siCond" data-k="${d}"`,l:'Choisir'}))}catch(e){}return [...L,...f(R)]}}
 A.siCond=el=>{A.condGo2(el);if(ui.view){ui.view.t='prep';render()}};
 

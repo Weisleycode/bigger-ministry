@@ -12,7 +12,7 @@ function ptQ(k){const R=new Set(),go=(n,f)=>{try{if(f())R.add(n)}catch(e){}},ed=
 /* Le même point sur la porte de l'espace : dans Mes espaces, sur l'Accueil et dans le menu de l'ordinateur */
 {const f=dsEspaces;dsEspaces=function(){const L=f.apply(this,arguments);L.forEach(x=>{const k=x.id==='evg'?'evang':/^r:/.test(x.id)?x.id.slice(2):'';if(!k||!DEPTS[k]||!ptQ(k).size)return;x.n=true;x.w=1});return L}}
 /* Un responsable reçoit les demandes des autres services sans avoir à ouvrir le sien */
-{const f=postRender;postRender=function(){f.apply(this,arguments);try{const v=ui.view&&ui.view.type;if((!v&&ui.tab==='jour'||v==='hats')&&Date.now()-sdD.at>3e5&&mySvc().some(x=>sdRe(x.k)))sdPull()}catch(e){}}}
+{const f=postRender;postRender=function(){f.apply(this,arguments);try{const v=ui.view&&ui.view.type;if((!v&&ui.tab==='jour'||v==='hats')&&Date.now()-sdD.at>3e5&&(mySvc().some(x=>sdRe(x.k))||iAmMp()&&SDS.some(sdSeul)))sdPull()}catch(e){}}}
 {const i=REGLES.findIndex(x=>x[0]==='liste');REGLES.splice(i<0?1:i,0,['pointdore','Le point doré','La brebis de notre logo : on vous attend ici.',[
  ['Ce qu’il dit','Un point doré sur un espace ou sur un outil : quelqu’un, ou quelque chose, attend votre geste. Dans notre logo, ce point est la brebis.','Un berger regarde d’abord celle qui attend.'],
  ['Quand il s’en va','Dès que vous avez répondu, appelé, envoyé ou accepté. Il ne s’éteint pas parce qu’on a regardé.','Regarder n’est pas encore prendre soin.'],
