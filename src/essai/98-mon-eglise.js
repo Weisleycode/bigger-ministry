@@ -1,0 +1,33 @@
+/* ---------- « Mon église » est la même chez tous (29 déc. 2026) ----------
+   Avant : la page restait sur l'appareil qui l'avait écrite, et chaque membre s'y lisait lui-même « Ministre principal ».
+   La page entière va dans pub/{c}/events/_adm_page : l'équipe l'écrit, les membres la lisent. La page publique (_page) ne change pas.
+   Ce qui est réservé à l'équipe n'y va pas : les membres pourraient le lire. */
+const pgK=['logo','cover','cultes','devise','pres','adresse','contact','council','photos','posts','vis'],pgVk=['logo','cover','cultes','devise','pres','adresse','contact','council'];
+let pgD=null,pgT=0,pgB=0,pgC='';
+const pgP=()=>'pub/'+chCode()+'/events/_adm_page',pgEd=()=>canEditPage()||isAdm(),pgIn=()=>ppIn()&&!cpageParam();
+const pgMp=()=>{if(iAmMp())return fullName();const u=Object.keys(S.qui||{}).find(u=>quR(u).includes('mp'));return u?String(S.qui[u].n||'').trim():''};
+const pgH=v=>{const s=JSON.stringify(v===undefined?'':v);let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))|0;return s.length+'.'+h};
+{const f=churchCfg;churchCfg=function(){return pgIn()&&!pgEd()?(pgC===chCode()&&pgD)||(pgD={logo:'',cultes:[]},pgC=chCode(),pgD):f()}}
+churchLogo=(f=>function(sz){if(!pgIn()||pgEd())return f(sz);const o=S.church;try{S.church=churchCfg();return f(sz)}finally{S.church=o}})(churchLogo);
+/* Le nom du ministre principal vient des fonctions de l'église, jamais du nom de qui regarde */
+{const f=pageCfg;pageCfg=function(){if(!pgIn())return f();const c=churchCfg(),n=pgMp(),h=headName,ph=p=>p.id==='ph2'&&p.role==='Ministre principal'&&!p.img&&!p.bio&&p.name!==n;
+ if(c.photos&&(c.pgA||c.photos.some(ph))){const L=c.photos.filter(p=>!ph(p)&&p.id!=='ph2');if(n)L.push({id:'ph2',name:n,role:'Ministre principal',img:'',vis:'public'});c.photos=L}
+ if(c.council&&(c.pgA||c.council.some(x=>x.fn==='Président du conseil'&&x.name===fullName()&&n!==x.name))){c.council=c.council.filter(x=>x.fn!=='Président du conseil'||x.name&&x.name!==fullName());if(n&&!c.council.some(x=>x.fn==='Président du conseil'))c.council.unshift({name:n,fn:'Président du conseil'})}
+ headName=()=>n;try{const r=f();r.photos=r.photos.filter(p=>p.name);r.council=r.council.filter(p=>p.name);if(n)delete r.pgA;else r.pgA=1;return r}finally{headName=h}}}
+const pgStrip=c=>{const ok=v=>v!=='equipe',o={};pgK.forEach(k=>{if(pgVk.includes(k)&&!ok((c.vis||{})[k]))return;o[k]=c[k]});o.photos=(o.photos||[]).filter(p=>ok(p.vis));o.posts=(o.posts||[]).filter(p=>ok(p.vis));return o};
+async function pgLit(){const r=fsRead(await fsReq('GET',pgP()));if(!r||!r.json)return null;const j=JSON.parse(r.json);return j&&j.v&&typeof j.v==='object'?j:null}
+const pgListe=(k,v)=>['cultes','council','photos','posts'].includes(k)?Array.isArray(v)?v.filter(x=>x&&typeof x==='object').slice(0,80):[]:k==='vis'?(v&&typeof v==='object'?v:{}):String(v||'');
+/* Ce que je n'ai pas touché prend la version de l'église ; ce que je viens de changer reste */
+function pgMele(d){const c=pageCfg(),b=S.chB||{},eq=L=>(L||[]).filter(p=>p.vis==='equipe');let ch=0;pgK.forEach(k=>{if(d.v[k]===undefined)return;const moi=c[k],change=b[k]!==undefined&&pgH(moi)!==b[k];if(change)return;let v=pgListe(k,d.v[k]);if(k==='photos'||k==='posts')v=[...v,...eq(moi)];if(pgH(v)!==pgH(moi)){c[k]=v;ch=1}});return ch}
+const pgBase=()=>{const c=pageCfg();S.chB={};pgK.forEach(k=>{S.chB[k]=pgH(c[k])})};
+async function pgPull(force){if(!pgIn()||!shareOn()||!realMember()||pgB||!force&&Date.now()-pgT<(ui.view&&ui.view.type==='cpage'?30000:18e5))return;pgB=1;pgT=Date.now();try{let d=await pgLit(),ch=0;
+ if(pgEd()){if(S.chW)await pgPart();else if(d&&!(ui.view||{}).edit){ch=pgMele(d);pgBase();if(ch)save()}}
+ else{if(!d){const p=fsRead(await fsReq('GET','pub/'+chCode()+'/events/_page',null,true));d=p&&p.json?{v:JSON.parse(p.json)}:{v:{}}}const o={logo:'',cultes:[]};pgK.forEach(k=>{if(d.v[k]!==undefined&&!(k==='council'&&!d.v[k].length))o[k]=pgListe(k,d.v[k])});ch=pgH(o)!==pgS;pgS=pgH(o);pgD=o;pgC=chCode()}
+ if(ch)envRe()}catch(e){if(dmDenied(e)&&S.chW){S.chW=0;S.chB=null;save()}}finally{pgB=0}}
+let pgS='';
+async function pgPart(){const d=await pgLit();if(d)pgMele(d);const j=JSON.stringify({v:pgStrip(pageCfg()),at:Date.now(),by:meFull()});if(j.length>900000)throw Error('lourd');await fsReq('PATCH',pgP(),fsJson(j));S.chW=0;pgBase();save();pgD=null}
+const pgEnv=()=>{if(!pgIn()||!pgEd())return;if(!S.chB)S.chB={};S.chW=1;save();pgPart().catch(e=>toast(e.message==='lourd'?'Les photos de la page sont trop lourdes : retirez-en une.':dmDenied(e)?'Gardé chez vous : le serveur demande un compte de l’équipe.':'Gardé chez vous. Ce sera envoyé dès le retour du réseau.'))};
+{const f=cpDone;cpDone=function(){const r=f.apply(this,arguments);pgEnv();return r}}
+['cuAdd','cuRm','chSave','chLogoRm','cnAdd','cnRm','cnInOk','cnOutOk'].forEach(k=>{const f=A[k];if(f)A[k]=function(){const a=pgIn()?pgH(pageCfg()):'',r=f.apply(this,arguments);if(pgIn()&&pgH(pageCfg())!==a)pgEnv();return r}});
+{const f=feedPull;feedPull=async function(){const r=await f.apply(this,arguments);await pgPull(arguments[0]===true);return r}}
+{const f=A.cpOpen;A.cpOpen=function(){const r=f.apply(this,arguments);pgPull(Date.now()-pgT>4000);return r}}

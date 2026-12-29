@@ -7823,7 +7823,7 @@ let egBusy=0;
 /* Seule l'équipe a les horaires sur son appareil ; les autres lisent la page de l'église, gardée quelques heures */
 const egMem=()=>{try{return JSON.parse(localStorage.getItem('bm-egl-'+chCode())||'null')||{}}catch(e){return {}}};
 function cuEgl(){const c=churchCfg(),m=cuReal()?egMem():{};return {cultes:(c.cultes||[]).length?c.cultes:Array.isArray(m.cultes)?m.cultes:[],adresse:String(c.adresse||m.adresse||'').slice(0,200)}}
-async function egPull(){if(!cuReal()||!dmOn()||egBusy||Date.now()-(egMem().at||0)<3*36e5)return;egBusy=1;try{let o={};try{o=JSON.parse((fsRead(await fsReq('GET','pub/'+chCode()+'/events/_page',null,true))||{}).json||'{}')||{}}catch(e){if(!/404|NOT_FOUND/i.test(String(e&&(e.message||e.code||e))))throw e}
+async function egPull(){if(!cuReal()||!dmOn()||egBusy||Date.now()-(egMem().at||0)<(ui.view&&ui.view.type==='eglise'?6e4:18e5))return;egBusy=1;try{let o={};try{o=JSON.parse((fsRead(await fsReq('GET','pub/'+chCode()+'/events/_page',null,true))||{}).json||'{}')||{}}catch(e){if(!/404|NOT_FOUND/i.test(String(e&&(e.message||e.code||e))))throw e}
   const n={at:Date.now(),cultes:(Array.isArray(o.cultes)?o.cultes:[]).filter(x=>x&&JOURS.includes(x.j)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x.h)).slice(0,10).map(x=>({j:x.j,h:x.h,n:cuZS(x.n,80)})),adresse:cuZS(o.adresse,200)},was=egMem();
   localStorage.setItem('bm-egl-'+chCode(),JSON.stringify(n));if(JSON.stringify([was.cultes,was.adresse])!==JSON.stringify([n.cultes,n.adresse])&&!ui.modal&&(!ui.view||ui.view.type==='eglise')&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))cuRe()}catch(e){}finally{egBusy=0}}
 {const f=postRender;postRender=function(){f.apply(this,arguments);try{if(!cpageParam())egPull()}catch(e){}}}
@@ -11634,6 +11634,41 @@ OU.unshift([/^je prepare dimanche$/,'star','dawn','Chacun sa part, ensemble']);
  ['Le mode scène','Écran sombre, grands accords, chant suivant d’un geste. L’écran reste allumé.','Le regard reste sur l’assemblée.'],
  ['Et les paroles ?','L’application garde les accords et la structure, pas les paroles.','Les paroles appartiennent à leurs auteurs. Il faut une licence pour les projeter ou les copier.']]])}
 
+/* ---------- Une annonce s'écrit une fois, et se lit là où l'on passe (29 déc. 2026) ----------
+   Avant : une annonce de l'église n'était que derrière les trois points de Communauté ; une correction ou un retrait ne quittait pas l'appareil ;
+   un responsable de service n'entrait pas seul dans la liste « Ministres et responsables ». */
+const anRec=a=>a&&a.from&&a.from<=T()&&diff(a.from,T())<=14;
+const anMoi=a=>a.by===myName()||a.by===meFull();
+const anNv=()=>annPub().filter(a=>anRec(a)&&!anMoi(a)&&(S.anLu||{})[a.id]!==(a.edited||1)).reverse();
+const anTx=(t,n)=>{t=String(t||'').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n-1).replace(/\s+\S*$/,'')+'…':t};
+function anLit(L){S.anLu=S.anLu||{};L.forEach(a=>{S.anLu[a.id]=a.edited||1});const K=Object.keys(S.anLu);if(K.length>400)K.slice(0,K.length-400).forEach(k=>delete S.anLu[k]);save()}
+/* Sur l'Accueil, tant qu'on ne l'a pas lue */
+{const f=dsAtt;dsAtt=function(R){const L=[];try{const N=anNv(),E=N.filter(a=>!eqDe(a.aud));if(E.length)L.push({t:E.length>1?E.length+' annonces de l’église : '+anTx(E[0].text,60):'Annonce : '+anTx(E[0].text,80),a:'data-a="cpAnn"',l:'Lire'});
+ const K=[...new Set(N.map(a=>eqDe(a.aud)).filter(Boolean))];K.slice(0,2).forEach(k=>L.push({t:(RSH[k]||DEPTS[k])+' : '+anTx(N.find(a=>eqDe(a.aud)===k).text,70),a:`data-a="anEq" data-k="${esc(k)}"`,l:'Lire'}))}catch(e){console.warn('annonces',e)}return [...f(R),...L]}}
+A.anEq=el=>{const k=el.dataset.k;anLit(anNv().filter(a=>eqDe(a.aud)===k));ui.modal=null;ui.msK=k;ui.msV='ens';ui.view={type:'mdept',k};render();scrollTo(0,0)};NAV.push('anEq');
+/* La fenêtre des annonces : la plus récente d'abord, avec qui l'écrit */
+const anL=()=>annPub().filter(a=>!eqDe(a.aud)).map((a,i)=>[a,i]).sort((x,y)=>String(y[0].from||'').localeCompare(String(x[0].from||''))||(x[0].from?y[1]-x[1]:x[1]-y[1])).map(x=>x[0]);
+{const f=modal0;modal0=function(){const M=ui.modal;if(!M||M.type!=='cpAnn')return f.apply(this,arguments);const L=anL();document.getElementById('modal').innerHTML=`<div class="ov" data-a="ovClose"><div class="sheet n2sheet" role="dialog" aria-modal="true" aria-label="Annonces de l’église"><span class="n2grip"></span><h2 class="n2t">Annonces de l’église</h2>${L.slice(0,M.tout?200:12).map(a=>`<div class="n2it"><span class="n2eb2">${esc(a.day||(a.from?agUp(fmtL(a.from)):''))}</span><div class="n2full2">${esc(a.text)}</div>${a.by||a.aud==='ministres'||a.edited?`<div class="small">${esc([a.aud==='ministres'?'ministres et responsables':'',a.by,a.edited?'corrigée le '+fmtS(a.edited):''].filter(Boolean).join(' · '))}</div>`:''}</div>`).join('')||'<p class="dsital">Aucune annonce pour l’instant.</p>'}${L.length>12&&!M.tout?'<button class="dslk n2all" data-a="anTout">Voir les plus anciennes</button>':''}</div></div>`;if(!M.lu){M.lu=1;const N=anNv().filter(a=>!eqDe(a.aud));if(N.length)anLit(N)}}}
+A.anTout=()=>{if(ui.modal)ui.modal.tout=1;modal()};
+{const f=A.close;A.close=function(){const a=ui.modal&&ui.modal.type==='cpAnn',r=f.apply(this,arguments);if(a)render();return r}}
+/* Dans Communauté : une ligne visible, sans passer par les trois points */
+const anCsl=()=>{const L=anL();return L.length?csLn('data-a="cpAnn"','Annonces de l’église',anTx([L[0].day,L[0].text].filter(Boolean).join(' : '),70)):''};
+{const f=cpChurch;cpChurch=function(){const h=f.apply(this,arguments),l=anCsl();if(!l)return h;return h.includes('<section class="cs cprep"><div class="csb">')?h.replace('<section class="cs cprep"><div class="csb">',x=>x+l):`<section class="cs cprep"><div class="csb">${l}</div></section>`+h}}
+{const f=csCom;csCom=function(m){f.apply(this,arguments);const g=m.querySelector('.csg.cscom');if(g&&anL().length&&!/Annonces de l’église/.test(g.textContent))g.insertAdjacentHTML('beforeend',csC({i:'cal',k:'y',t:'Annonces de l’église',b:anCsl().replace('Annonces de l’église','La dernière')}))}}
+/* Corriger, retirer : partout où elle est arrivée. Le fil refuse qu'on écrive sur la fiche d'un autre : on y joint alors la correction. */
+const anDit=()=>{if(ppIn())toast(cloud.shareErr||!shareOn()?'Changé chez vous. Pas encore envoyé : vérifiez Internet.':'C’est changé pour tous.')};
+{const f=A.annEditOk;A.annEditOk=function(el){const a=S.annonces.find(x=>x.id===el.dataset.id),t0=a&&a.text+'|'+(a.day||''),r=f.apply(this,arguments);if(ppIn()&&a&&t0!==a.text+'|'+(a.day||'')){a.ue=Date.now();save();cloud.shareErr='';feedPut('annst','st_'+a.id+'_'+myUid(),{ann:a.id,aud:a.aud||'eglise',status:a.status||'publiée',by:actorName(),tx:a.text,day:a.day||'',ed:a.edited,ue:a.ue}).then(anDit)}return r}}
+{const f=A.annDel;A.annDel=function(el){const a=S.annonces.find(x=>x.id===el.dataset.id);if(!a||!ppIn())return f.apply(this,arguments);a.status='retirée';a.validBy=actorName();save();render();cloud.shareErr='';return feedPut('annst','st_'+a.id+'_'+myUid(),{ann:a.id,aud:a.aud||'eglise',status:'retirée',by:actorName()}).then(anDit)}}
+{const f=feedPull;feedPull=async function(){const r=await f.apply(this,arguments);if(ppIn())try{const c=JSON.parse(localStorage.getItem('bm-anx-'+chCode()+'-'+myUid())||'null')||{};let ch=0;(S.annonces||[]).forEach(a=>{const o=c[a.id];if(o&&(+o.ue||0)>(+a.ue||0)){a.text=o.tx;a.day=o.day;a.edited=o.ed;a.ue=+o.ue;ch=1}});if(ch){save();envRe()}}catch(e){}return r}}
+{const f=feedList;feedList=async function(){const L=await f.apply(this,arguments);if(!ppIn())return L;try{const c={};L.forEach(x=>{const o=x&&x.kind==='annst'&&x.o;if(o&&o.tx&&(+o.ue||0)>(+(c[o.ann]||{}).ue||0))c[o.ann]={tx:envS(o.tx,4000),day:envS(o.day,80),ed:envS(o.ed,10),ue:+o.ue}});localStorage.setItem('bm-anx-'+chCode()+'-'+myUid(),JSON.stringify(c))}catch(e){}return L}}
+/* « Ministres et responsables » suit les places : une place de responsable ou d'adjoint y inscrit, sa fin en retire. Ce que le ministre principal a changé à la main ensuite reste. */
+let anAcB=0;
+async function anAcl(){if(anAcB||!dvReel()||!iAmMp()||!placeOn()||!S.acl||!(S.acl.mp||[]).includes(myUid()))return;anAcB=1;try{const P=Object.values(S.places||{}),rs=p=>p.st==='active'&&LRANK[p.l]>=LRANK.adj,ok=u=>P.some(p=>p.u===u&&rs(p))||quA(u,'as'),t0=+S.acl.at||0,V=S.anAc=typeof S.anAc==='object'&&S.anAc||{};
+ /* Chaque nomination n'inscrit qu'une fois : qui est retiré à la main ne revient pas tout seul */
+ const K=[...P.filter(rs).map(p=>[p.u,chCode()+'|'+p.u+'|'+(+p.at||0)]),...Object.keys(S.qui||{}).filter(u=>quA(u,'as')).map(u=>[u,chCode()+'|'+u+'|as'])].filter(([u,k])=>u&&!V[k]),A1=[...new Set(K.map(x=>x[0]))].filter(u=>!S.acl.min.includes(u)&&!S.acl.mr.includes(u)),R1=S.acl.mr.filter(u=>!ok(u)&&P.some(p=>p.u===u&&p.st!=='active'&&(+p.at||0)>t0));
+ if(A1.length||R1.length)await dvListe(o=>{o.mr=[...o.mr.filter(u=>!R1.includes(u)),...A1.filter(u=>!o.min.includes(u)&&!o.mr.includes(u))]});if(K.length){K.forEach(([,k])=>{V[k]=1});save()}}catch(e){console.warn('liste',e)}finally{anAcB=0}}
+{const f=placesPull;placesPull=async function(){const r=await f.apply(this,arguments);await anAcl();return r}}
+
 /* ---------- Une veste à deux faces (29 déc. 2026) ----------
    À l'endroit, « Je sers » : toutes les casquettes, sans l'administration. À l'envers, « Administration » : elle est seule.
    On y passe par sa photo, avec son mot de passe. Elle se referme d'elle-même : dix minutes sans y toucher, l'application quittée ou rouverte.
@@ -11936,6 +11971,39 @@ OU.unshift(...Object.values(LSW).map(w=>[new RegExp('^'+w.t.normalize('NFD').rep
  ['Dire un souci','« Le micro 2 ne marche plus » : quelques mots, et toute l’équipe le voit.','On cherche ensemble une solution avant le culte.'],
  ['Qui voit quoi','L’équipe du service. Le ministre principal peut ouvrir la page, il n’est pas averti à chaque geste. Pour un repas, on écrit le nombre de régimes, jamais les noms.','La santé d’une personne ne se lit pas dans une liste de courses.'],
  ['Sans réseau','Le geste est gardé, puis part tout seul au retour du réseau. Après deux mois, chaque téléphone efface ses gestes.','Le sous-sol d’une salle n’arrête pas l’équipe.']]])}
+/* ---------- « Mon église » est la même chez tous (29 déc. 2026) ----------
+   Avant : la page restait sur l'appareil qui l'avait écrite, et chaque membre s'y lisait lui-même « Ministre principal ».
+   La page entière va dans pub/{c}/events/_adm_page : l'équipe l'écrit, les membres la lisent. La page publique (_page) ne change pas.
+   Ce qui est réservé à l'équipe n'y va pas : les membres pourraient le lire. */
+const pgK=['logo','cover','cultes','devise','pres','adresse','contact','council','photos','posts','vis'],pgVk=['logo','cover','cultes','devise','pres','adresse','contact','council'];
+let pgD=null,pgT=0,pgB=0,pgC='';
+const pgP=()=>'pub/'+chCode()+'/events/_adm_page',pgEd=()=>canEditPage()||isAdm(),pgIn=()=>ppIn()&&!cpageParam();
+const pgMp=()=>{if(iAmMp())return fullName();const u=Object.keys(S.qui||{}).find(u=>quR(u).includes('mp'));return u?String(S.qui[u].n||'').trim():''};
+const pgH=v=>{const s=JSON.stringify(v===undefined?'':v);let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))|0;return s.length+'.'+h};
+{const f=churchCfg;churchCfg=function(){return pgIn()&&!pgEd()?(pgC===chCode()&&pgD)||(pgD={logo:'',cultes:[]},pgC=chCode(),pgD):f()}}
+churchLogo=(f=>function(sz){if(!pgIn()||pgEd())return f(sz);const o=S.church;try{S.church=churchCfg();return f(sz)}finally{S.church=o}})(churchLogo);
+/* Le nom du ministre principal vient des fonctions de l'église, jamais du nom de qui regarde */
+{const f=pageCfg;pageCfg=function(){if(!pgIn())return f();const c=churchCfg(),n=pgMp(),h=headName,ph=p=>p.id==='ph2'&&p.role==='Ministre principal'&&!p.img&&!p.bio&&p.name!==n;
+ if(c.photos&&(c.pgA||c.photos.some(ph))){const L=c.photos.filter(p=>!ph(p)&&p.id!=='ph2');if(n)L.push({id:'ph2',name:n,role:'Ministre principal',img:'',vis:'public'});c.photos=L}
+ if(c.council&&(c.pgA||c.council.some(x=>x.fn==='Président du conseil'&&x.name===fullName()&&n!==x.name))){c.council=c.council.filter(x=>x.fn!=='Président du conseil'||x.name&&x.name!==fullName());if(n&&!c.council.some(x=>x.fn==='Président du conseil'))c.council.unshift({name:n,fn:'Président du conseil'})}
+ headName=()=>n;try{const r=f();r.photos=r.photos.filter(p=>p.name);r.council=r.council.filter(p=>p.name);if(n)delete r.pgA;else r.pgA=1;return r}finally{headName=h}}}
+const pgStrip=c=>{const ok=v=>v!=='equipe',o={};pgK.forEach(k=>{if(pgVk.includes(k)&&!ok((c.vis||{})[k]))return;o[k]=c[k]});o.photos=(o.photos||[]).filter(p=>ok(p.vis));o.posts=(o.posts||[]).filter(p=>ok(p.vis));return o};
+async function pgLit(){const r=fsRead(await fsReq('GET',pgP()));if(!r||!r.json)return null;const j=JSON.parse(r.json);return j&&j.v&&typeof j.v==='object'?j:null}
+const pgListe=(k,v)=>['cultes','council','photos','posts'].includes(k)?Array.isArray(v)?v.filter(x=>x&&typeof x==='object').slice(0,80):[]:k==='vis'?(v&&typeof v==='object'?v:{}):String(v||'');
+/* Ce que je n'ai pas touché prend la version de l'église ; ce que je viens de changer reste */
+function pgMele(d){const c=pageCfg(),b=S.chB||{},eq=L=>(L||[]).filter(p=>p.vis==='equipe');let ch=0;pgK.forEach(k=>{if(d.v[k]===undefined)return;const moi=c[k],change=b[k]!==undefined&&pgH(moi)!==b[k];if(change)return;let v=pgListe(k,d.v[k]);if(k==='photos'||k==='posts')v=[...v,...eq(moi)];if(pgH(v)!==pgH(moi)){c[k]=v;ch=1}});return ch}
+const pgBase=()=>{const c=pageCfg();S.chB={};pgK.forEach(k=>{S.chB[k]=pgH(c[k])})};
+async function pgPull(force){if(!pgIn()||!shareOn()||!realMember()||pgB||!force&&Date.now()-pgT<(ui.view&&ui.view.type==='cpage'?30000:18e5))return;pgB=1;pgT=Date.now();try{let d=await pgLit(),ch=0;
+ if(pgEd()){if(S.chW)await pgPart();else if(d&&!(ui.view||{}).edit){ch=pgMele(d);pgBase();if(ch)save()}}
+ else{if(!d){const p=fsRead(await fsReq('GET','pub/'+chCode()+'/events/_page',null,true));d=p&&p.json?{v:JSON.parse(p.json)}:{v:{}}}const o={logo:'',cultes:[]};pgK.forEach(k=>{if(d.v[k]!==undefined&&!(k==='council'&&!d.v[k].length))o[k]=pgListe(k,d.v[k])});ch=pgH(o)!==pgS;pgS=pgH(o);pgD=o;pgC=chCode()}
+ if(ch)envRe()}catch(e){if(dmDenied(e)&&S.chW){S.chW=0;S.chB=null;save()}}finally{pgB=0}}
+let pgS='';
+async function pgPart(){const d=await pgLit();if(d)pgMele(d);const j=JSON.stringify({v:pgStrip(pageCfg()),at:Date.now(),by:meFull()});if(j.length>900000)throw Error('lourd');await fsReq('PATCH',pgP(),fsJson(j));S.chW=0;pgBase();save();pgD=null}
+const pgEnv=()=>{if(!pgIn()||!pgEd())return;if(!S.chB)S.chB={};S.chW=1;save();pgPart().catch(e=>toast(e.message==='lourd'?'Les photos de la page sont trop lourdes : retirez-en une.':dmDenied(e)?'Gardé chez vous : le serveur demande un compte de l’équipe.':'Gardé chez vous. Ce sera envoyé dès le retour du réseau.'))};
+{const f=cpDone;cpDone=function(){const r=f.apply(this,arguments);pgEnv();return r}}
+['cuAdd','cuRm','chSave','chLogoRm','cnAdd','cnRm','cnInOk','cnOutOk'].forEach(k=>{const f=A[k];if(f)A[k]=function(){const a=pgIn()?pgH(pageCfg()):'',r=f.apply(this,arguments);if(pgIn()&&pgH(pageCfg())!==a)pgEnv();return r}});
+{const f=feedPull;feedPull=async function(){const r=await f.apply(this,arguments);await pgPull(arguments[0]===true);return r}}
+{const f=A.cpOpen;A.cpOpen=function(){const r=f.apply(this,arguments);pgPull(Date.now()-pgT>4000);return r}}
 /* ---------- Les nouveaux venus : l'accueil n'oublie personne ----------
    Une personne qui souhaite être recontactée arrive chez l'équipe d'accueil. Quelqu'un dit « Je l'appelle », puis donne des nouvelles.
    La fiche et les gestes passent par anneq (équipe d'accueil seulement), kind word, champs nv et nvs : aucune règle ne change. La demande de prière n'y va jamais.
@@ -12023,6 +12091,71 @@ function nvDemo(){if(!n2Demo()||S.nvDx)return;S.nvDx=1;const a=(id,n,j,how,by)=>
  ['Répondre','« Oui, nous nous en occupons », ou « Pas possible cette fois » avec un mot.','Un non clair aide plus qu’un silence.'],
  ['Dans la liste','Un oui entre dans la prochaine liste du service qui répond. Son responsable l’envoie à l’équipe.','Ce qui est promis ne s’oublie pas.'],
  ['Qui lit','Les responsables des deux services et le ministre principal. Jamais le besoin d’une personne : pour cela, il y a « J’ai besoin de quelqu’un ».','Chaque chose à sa place.']]])}
+
+/* ---------- Prendre rendez-vous, pour de vrai (29 déc. 2026) ----------
+   Un ministre ouvre des heures : toute l'église les lit (la date, l'heure, le lieu, rien d'autre). Une personne en choisit une :
+   sa demande, avec son motif, part au ministre seul, par le chemin privé des envois (61). Il répond ; l'heure prise disparaît pour les autres.
+   L'un ou l'autre peut encore se retirer, et l'heure se libère. */
+ENK.rdv=['Rendez-vous demandé','cal','b','C’est d’accord'];envNon.rdv='Pas à cette heure';
+let rvO=[],rvT=0;
+const rvMin=()=>ME&&((ME.roles||[ME.role]).includes('pasteur'));
+const rvLoc=slotsGet;
+slotsGet=function(){const L=rvLoc();return ppIn()&&rvO.length?[...(L||[]),...rvO]:L};
+{const f=slotsSet;slotsSet=function(L){f((L||[]).filter(x=>!x._u));if(ppIn())rvPub()}}
+/* Ce que l'église peut lire de mes heures : celles qui restent libres */
+async function rvPub(){if(!ppIn()||!rvMin())return true;const L=(rvLoc()||[]).filter(x=>x.date>=T()&&!x.taken).slice(0,120).map(x=>({id:x.id,date:x.date,time:x.time,dur:+x.dur||45,lieu:envS(x.lieu,80)})),k='bm-rv-'+chCode()+'-'+myUid(),j=JSON.stringify(L);if((localStorage.getItem(k)||'[]')===j)return true;
+ if(!shareOn())return false;cloud.shareErr='';await feedPut('slots','slots_'+myUid(),{L});if(cloud.shareErr)return false;try{localStorage.setItem(k,j)}catch(e){}return true}
+{const f=feedList;feedList=async function(){const L=await f.apply(this,arguments);if(!ppIn())return L;try{const me=myUid(),D=/^\d{4}-\d\d-\d\d$/,H=/^\d\d:\d\d$/,N=[];
+ L.filter(x=>x&&x.kind==='slots'&&x.uid!==me&&quA(x.uid,'mp','ps')&&x.o&&Array.isArray(x.o.L)).forEach(x=>x.o.L.slice(0,120).forEach(s=>{if(s&&D.test(s.date||'')&&H.test(s.time||'')&&s.date>=T())N.push({id:envS(s.id,30)+'@'+x.uid,date:s.date,time:s.time,dur:Math.min(600,+s.dur||45),lieu:envS(s.lieu,80),by:envNm(x.uid)||'Un ministre',_u:x.uid,taken:null})}));
+ const ch=JSON.stringify(N)!==JSON.stringify(rvO);rvO=N;if(ch)envRe();await rvPub()}catch(e){console.warn('rendez-vous',e)}return L}}
+/* Mes demandes : celles qui comptent encore */
+const rvMes=()=>envOut().filter(x=>x.k==='rdv'&&x.c===chCode()&&x.d>=T()&&!x.fin);
+const rvEt=x=>{const t=x.to[0]||{};return t.rep==='ok'?'ok':t.rep==='non'?'non':t.ok===1?'att':t.ok===-1?'ref':'loc'};
+{const f=A.slBookOk;A.slBookOk=function(){if(!ppIn())return f.apply(this,arguments);const M=ui.modal,x=slotsGet().find(y=>y.id===(M||{}).id);if(!x||!x._u||x.taken){toast('Cette heure vient d’être prise.');ui.modal=null;render();return}
+ if(rvMes().some(y=>y.ref==='rv:'+x.id&&rvEt(y)!=='non')){toast('Vous l’avez déjà demandée.');ui.modal=null;render();return}const mo=val('sb_m')||'Rendez-vous';ui.modal=null;render();
+ return envEnv('rdv',[x._u],{ti:mo,w:x.lieu?'Lieu : '+x.lieu:'',d:x.date,h:x.time,ref:'rv:'+x.id}).then(p=>{toast(p===1?'Demande envoyée à '+x.by+'. Vous lirez la réponse ici.':p===0?'Pas encore partie : elle partira dès que le réseau revient.':'Le serveur a refusé cette demande.');render()})}}
+{const f=A.slAdd;A.slAdd=function(){if(!ppIn())return f.apply(this,arguments);if(!/^\d{4}-\d\d-\d\d$/.test(val('sl_d'))||val('sl_d')<T()||!/^\d\d:\d\d$/.test(val('sl_h'))){toast('Choisissez une date à venir et une heure.');return}
+ const t0=toast;toast=()=>{};try{f.apply(this,arguments)}finally{toast=t0}rvPub().then(ok=>toast(ok?'Vos heures sont ouvertes. Toute l’église les voit.':'Gardé chez vous. Pas encore envoyé : vérifiez Internet.'))}}
+/* Le ministre dit oui : l'heure est prise, chez lui et pour tous. Une heure déjà donnée ne l'est pas deux fois. */
+const rvA=x=>(rvLoc()||[]).find(s=>s.date===x.d&&s.time===x.h);
+{const f=envRep;envRep=async function(id,v,m){const x=envL().find(y=>y.id===id);if(!x||x.k!=='rdv')return f.apply(this,arguments);const s=rvA(x);if(v==='ok'&&s&&s.taken&&s.taken.srv!==id){toast('Cette heure est déjà donnée à '+s.taken.name+'. Proposez-en une autre avec un mot.');return false}
+ const ok=await f.apply(this,arguments);if(!ok)return ok;const L=(rvLoc()||[]).slice(),i=L.findIndex(y=>y.date===x.d&&y.time===x.h);
+ if(v==='ok'){const tk={name:x.n,motif:x.ti,at:T(),srv:id,u:x.uid};if(i>=0)L[i]={...L[i],taken:tk};else L.push({id:'sl'+uid(),by:dmMe(),date:x.d,time:x.h,dur:45,lieu:x.w.replace(/^Lieu : /,''),taken:tk})}else if(i>=0&&L[i].taken&&L[i].taken.srv===id)L[i]={...L[i],taken:null};slotsSet(L);return ok}}
+/* Se retirer : la personne reprend sa demande, le ministre annule avec un mot */
+A.rvFin=async el=>{const x=envOut().find(y=>y.id===el.dataset.id);if(!x||el.disabled)return;el.disabled=true;if(ppIn()&&(x.to[0]||{}).ok===1)try{await fsReq('DELETE',svPath(x.to[0].u,x.id))}catch(e){if(e.code!==404){el.disabled=false;toast('Pas retiré : vérifiez Internet.');return}}x.fin=1;save();render();toast('C’est retiré. L’heure est libre de nouveau.')};
+A.rvAn=el=>{ui.modal={type:'rvAn',id:el.dataset.id};modal()};
+A.rvAnOk=async()=>{const M=ui.modal,s=(rvLoc()||[]).find(y=>y.id===(M||{}).id),m=val('rv_m').trim();if(!s||!s.taken||M.busy)return;if(!m){formErr('Écrivez en quelques mots pourquoi.','rv_m');return}M.busy=1;if(ppIn()&&s.taken.srv){const ok=await envRep(s.taken.srv,'non',m);M.busy=0;if(!ok)return}else slotsSet((slotsGet()||[]).map(y=>y.id===s.id?{...y,taken:null}:y));ui.modal=null;render();toast(ppIn()?s.taken.name+' le lira.':'Le rendez-vous est annulé.')};
+/* À chaque lecture : une réponse a pu changer, une personne a pu se retirer */
+async function rvSuivi(){if(Date.now()-rvT<20000)return;rvT=Date.now();let ch=0;for(const x of rvMes().slice(0,12)){const t=x.to[0];if(!t||t.ok!==1)continue;try{const y=envRd(await fsReq('GET',svPath(t.u,x.id)));if(y&&y.v&&y.v!==t.rep){t.rep=y.v;t.m=y.m;x.nv=1;ch=1}}catch(e){}}
+ const L=(rvLoc()||[]).slice();for(const s of L.filter(s=>s.taken&&s.taken.srv&&s.date>=T()).slice(0,20))try{if(!await fsReq('GET',svPath(myUid(),s.taken.srv))){const n=s.taken.name;L[L.indexOf(s)]={...s,taken:null};slotsSet(L);(S.rvLib=S.rvLib||[]).push({id:s.id,n,d:s.date,h:s.time});ch=1}}catch(e){}
+ if(ch){save();envRe()}}
+{const f=prPull;prPull=async function(){const r=await f.apply(this,arguments);if(prReal())try{await rvSuivi()}catch(e){console.warn('rendez-vous',e)}return r}}
+A.rvVu=el=>{S.rvLib=(S.rvLib||[]).filter(x=>x.id!==el.dataset.id);save();render()};
+{const f=dsAtt;dsAtt=function(R){const L=(S.rvLib||[]).filter(x=>x.d>=T()).slice(0,1).map(x=>({t:x.n+' ne viendra pas le '+fmtS(x.d)+' à '+hm(x.h)+'. L’heure est libre de nouveau.',a:`data-a="rvVu" data-id="${esc(x.id)}"`,l:'C’est lu'}));return [...L,...f(R)]}}
+/* Dans l'agenda de la personne aussi */
+{const f=calItems;calItems=function(a,b){const L=f.apply(this,arguments);if(!ppIn())return L;rvMes().filter(x=>rvEt(x)==='ok'&&x.d>=a&&x.d<=b).forEach(x=>L.push({d:x.d,time:x.h,title:'Rendez-vous avec '+x.to[0].n,kind:'rdv',id:x.id,src:'rv'}));return L.sort((x,y)=>(x.d+(x.time||'')).localeCompare(y.d+(y.time||'')))}}
+{const f=dsAct;dsAct=function(x){return x.src==='rv'?'data-a="memGo" data-k="rdv"':x.src==='slot'?'data-a="rvMes"':f.apply(this,arguments)}}
+A.rvMes=()=>{ui.pltab='slots';ui.view={type:'planning'};render();scrollTo(0,0)};NAV.push('rvMes');
+/* Les deux pages */
+memSlots=(f=>function(){if(!ppIn())return f();const M=rvMes(),L=slotsGet()||[],Z=L.filter(x=>x._u&&!M.some(y=>y.ref==='rv:'+x.id&&rvEt(y)!=='non')).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)),W={ok:'c’est d’accord',non:'pas à cette heure',att:'on attend la réponse',ref:'refusé par le serveur',loc:'partira dès que le réseau revient'};
+ return `${M.length?`<section class="card" data-keep="1"><h2>Mes rendez-vous</h2>${M.map(x=>`<div class="rrow"><span class="grow"><b>${fmtS(x.d)} · ${hm(x.h)}</b> avec ${esc(x.to[0].n)}<span class="small" style="display:block">${W[rvEt(x)]}${x.to[0].m?'. « '+esc(x.to[0].m)+' »':''}</span></span>${rvEt(x)==='ok'?`<a class="btn btn2 mini" download="rdv.ics" href="${icsHref({date:x.d,time:x.h,dur:45,lieu:x.w.replace(/^Lieu : /,''),by:x.to[0].n})}">Agenda</a>`:''}<button class="btn3 mini" data-a="rvFin" data-id="${esc(x.id)}">${rvEt(x)==='ok'?'Je ne peux plus':'Retirer'}</button></div>`).join('')}</section>`:''}
+ <section class="card" data-keep="1"><h2>Prendre rendez-vous</h2><div class="small">Les heures ouvertes par vos ministres. Votre motif n’est lu que par la personne que vous rencontrez.</div>${Z.map(x=>`<button class="item" style="margin-top:6px" data-a="slBook" data-id="${esc(x.id)}"><div class="t">${agUp(fmtL(x.date))} · ${hm(x.time)}</div><div class="m">${esc([x.by,x.lieu,x.dur+' min'].filter(Boolean).join(' · '))}</div></button>`).join('')||'<div class="muted" style="margin-top:6px">Aucune heure libre pour l’instant.</div>'}</section>`})(memSlots);
+slotsAdmin=(f=>function(){let h=f();const L=(rvLoc()||[]);h=h.replace(/<input data-f="slnote:([^"]*)"[^>]*>/g,(m,id)=>m+`<div class="row2" style="margin-top:4px"><button class="btn3 danger mini" data-a="rvAn" data-id="${id}">Annuler ce rendez-vous</button></div>`);
+ if(ppIn()){const W=envAtt().filter(x=>x.k==='rdv');if(W.length)h=`<section class="card" data-keep="1"><h2>On vous demande</h2>${W.map(x=>`<button class="item" style="margin-top:6px" data-a="envO" data-id="${esc(x.id)}"><div class="t">${esc(x.n)} · ${esc(x.ti)}</div><div class="m">${agUp(envQd(x))}</div></button>`).join('')}</section>`+h}return h})(slotsAdmin);
+{const f=modal0;modal0=function(){const M=ui.modal;if(M&&M.type==='rvAn'){const s=(rvLoc()||[]).find(y=>y.id===M.id)||{},n=(s.taken||{}).name||'';document.getElementById('modal').innerHTML=`<div class="ov" data-a="ovClose"><div class="sheet n2sheet" role="dialog" aria-modal="true" aria-label="Annuler ce rendez-vous"><span class="n2grip"></span><h2 class="n2t">Annuler ce rendez-vous</h2><div class="svt"><b>${esc(n)}</b><span>${s.date?agUp(fmtL(s.date)):''}, ${s.time?hm(s.time):''}</span></div><label class="f" for="rv_m">Un mot pour ${esc(n)}</label><textarea id="rv_m" rows="3" maxlength="900"></textarea><button class="n2btn nv" data-a="rvAnOk">Annuler le rendez-vous</button><button class="dslk n2all" data-a="close">Le garder</button></div></div>`;return}return f.apply(this,arguments)}}
+
+/* ---------- Un service créé ou renommé l'est pour toute l'église (29 déc. 2026) ----------
+   Avant : le nouveau nom restait sur l'appareil de l'administrateur. La liste va dans pub/{c}/events/_adm_depts : l'équipe l'écrit, les membres la lisent. */
+let dxT=0,dxB=0;
+const dxP=()=>'pub/'+chCode()+'/events/_adm_depts';
+function dxNet(v){const o={};Object.entries(v&&typeof v==='object'?v:{}).slice(0,80).forEach(([k,x])=>{const n=envS((x||{}).n,60).trim();if(/^[a-zA-Z][\w-]{1,30}$/.test(k)&&n)o[k]=(x||{}).svc===undefined?{n}:{n,svc:!!x.svc}});return o}
+async function dxLit(){const r=fsRead(await fsReq('GET',dxP()));if(!r||!r.json)return {v:{},at:0};const j=JSON.parse(r.json);return {v:dxNet(j.v),at:+j.at||0}}
+async function dxPull(force){if(!ppIn()||!shareOn()||!realMember()||dxB||!force&&Date.now()-dxT<60000)return;dxB=1;dxT=Date.now();try{if(S.dxA)await dxPart();else{const d=await dxLit(),a=JSON.stringify(S.deptX||{});/* Ce qu'un administrateur avait créé avant ce partage part maintenant */const av=isAdm()||iAmMp()?Object.keys(dxNet(S.deptX)).filter(k=>!d.v[k]):[];if(av.length){S.dxA={};av.forEach(k=>{S.dxA[k]=1});await dxPart();envRe();return}const v={...(S.deptX||{}),...d.v};applyDepts();if(d.at&&JSON.stringify(v)!==a){S.deptX=v;applyDepts();save();envRe()}}}catch(e){/* Refusé par le serveur : ce changement n'attend plus, et la liste de l'église revient à la prochaine lecture */if(dmDenied(e)&&S.dxA){S.dxA=null;dxT=0;save()}}finally{dxB=0}}
+/* Seul ce que je viens de changer s'ajoute à ce qui est déjà en ligne */
+async function dxPart(){const M=S.dxA||{},d=await dxLit(),v={...d.v};Object.keys(M).forEach(k=>{if((S.deptX||{})[k])v[k]={...S.deptX[k]}});await fsReq('PATCH',dxP(),fsJson(JSON.stringify({v:dxNet(v),at:Date.now(),by:meFull()})));S.dxA=null;S.deptX={...(S.deptX||{}),...v};applyDepts();save()}
+{const f=A.dpEdOk;A.dpEdOk=function(){const a=JSON.parse(JSON.stringify(S.deptX||{})),r=f.apply(this,arguments);if(!ppIn())return r;const L=Object.keys(S.deptX||{}).filter(k=>JSON.stringify(a[k])!==JSON.stringify(S.deptX[k]));if(!L.length)return r;S.dxA={...(S.dxA||{})};L.forEach(k=>{S.dxA[k]=1});save();
+ dxPart().then(()=>toast('Toute l’église voit ce changement.')).catch(e=>toast(dmDenied(e)?'Gardé chez vous : le serveur demande un compte administrateur.':'Gardé chez vous. Ce sera envoyé dès le retour du réseau.'));return r}}
+{const f=feedPull;feedPull=async function(){const r=await f.apply(this,arguments);await dxPull(arguments[0]===true);return r}}
 /* ---------- Évangélisation et Conduite du culte : leurs outils existaient ailleurs, ils ont maintenant leur porte dans l'espace du service (29 déc. 2026) ----------
    Rien n'est copié : la porte ouvre la même page, et dit d'un coup d'œil où l'on en est. */
 const svIn=k=>dCanEdit(k)||mySvc().some(x=>x.k===k);
