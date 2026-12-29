@@ -1849,3 +1849,5 @@ html[data-ds] .ekq{display:grid;gap:10px}html[data-ds] .ekz{margin-top:16px}html
 html[data-ds][data-ds] #main .vip{position:relative}html[data-ds] .ptd{position:absolute;top:9px;right:9px;width:11px;height:11px;border-radius:50%;background:#C9A227;font-style:normal}html[data-ds] .vip:has(.ptd)>span{padding-right:17px}
 html[data-ds] .dspill.n2in .dot:not(.at){display:none}
 html[data-ds][data-ds] nav.tabs .in>button.on::after{width:16px;height:3px;margin-left:-8px;border-radius:2px}
+/* Le point doré sur une tuile d'outil */
+html[data-ds][data-ds] #main .ert{position:relative}

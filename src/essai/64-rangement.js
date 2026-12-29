@@ -5,7 +5,8 @@ const RGC=[['Chaque semaine',['ann','missions','depts']],['Qui décide, qui sert
 {const f=vEqHub;vEqHub=function(){const h0=f();const g=h0.match(/^<button class="glance[\s\S]*?<\/button>/);header('Gérer l’église','La vie de l’église, en quatre lieux');
  const X={cpage:['Mon église','Identité, photos, publications',0,'cpOpen'],gov:['Gouvernance','Qui décide quoi, et qui l’a décidé',0,'menuGo'],treso:['Trésorerie','Le mois, les budgets, les reçus',0,'menuGo']};
  [...EQT0(),...EQT()].forEach(([k,t,s,b])=>{X[k]=[t,s,b,'eqGo']});
- X.fin[1]='À valider, et les dons en ligne';
+ /* Le montant à valider se lit avant d'ouvrir */
+ {const P=X.fin[2]?finMonth(T().slice(0,7)).pend:[];X.fin[1]=P.length?eur(P.reduce((a,e)=>a+e.amount,0))+' à valider, et les dons en ligne':'Les dons en ligne'}
  const tl=k=>{const x=X[k];if(!x||k==='treso'&&!canTreso())return '';return `<button class="tile" data-a="${x[3]}" data-k="${k==='cpage'?'':k}"><span class="bar"></span>${x[2]?`<span class="tb">${x[2]}</span>`:''}<span>${esc(x[0])}</span><span class="ts">${esc(x[1])}</span></button>`};
  return (g?g[0]:'')+RGC.map(([t,L])=>`<section class="rgc"><h3>${t}</h3><div class="tiles">${L.map(tl).join('')}</div></section>`).join('')}}
 /* Dans Plus : l'aide et les essais avec l'aide, l'abonnement avec ce qui est à moi, la direction dans « Gérer l'église » */

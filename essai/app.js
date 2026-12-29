@@ -2546,7 +2546,7 @@ A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le mot
 
 // ===== Mise à jour automatique : la page compare sa version à celle du site (version.json), toutes les 20 s et à chaque retour. =====
 // Le numéro vient de essai/sw.js ; outils/assembler.js le recopie ici et dans essai/version.json. Ne pas le changer à la main.
-const APPV='v197';
+const APPV='v198';
 /* Jamais pendant un vocal, ni si quelque chose est commencé dans un champ : la barre propose alors la mise à jour */
 function updPris(){try{if(voR)return true}catch(e){}return [...document.querySelectorAll('main textarea,main input:not([type]),main input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)}
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto;font-size:16px';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}
@@ -8903,7 +8903,8 @@ const RGC=[['Chaque semaine',['ann','missions','depts']],['Qui décide, qui sert
 {const f=vEqHub;vEqHub=function(){const h0=f();const g=h0.match(/^<button class="glance[\s\S]*?<\/button>/);header('Gérer l’église','La vie de l’église, en quatre lieux');
  const X={cpage:['Mon église','Identité, photos, publications',0,'cpOpen'],gov:['Gouvernance','Qui décide quoi, et qui l’a décidé',0,'menuGo'],treso:['Trésorerie','Le mois, les budgets, les reçus',0,'menuGo']};
  [...EQT0(),...EQT()].forEach(([k,t,s,b])=>{X[k]=[t,s,b,'eqGo']});
- X.fin[1]='À valider, et les dons en ligne';
+ /* Le montant à valider se lit avant d'ouvrir */
+ {const P=X.fin[2]?finMonth(T().slice(0,7)).pend:[];X.fin[1]=P.length?eur(P.reduce((a,e)=>a+e.amount,0))+' à valider, et les dons en ligne':'Les dons en ligne'}
  const tl=k=>{const x=X[k];if(!x||k==='treso'&&!canTreso())return '';return `<button class="tile" data-a="${x[3]}" data-k="${k==='cpage'?'':k}"><span class="bar"></span>${x[2]?`<span class="tb">${x[2]}</span>`:''}<span>${esc(x[0])}</span><span class="ts">${esc(x[1])}</span></button>`};
  return (g?g[0]:'')+RGC.map(([t,L])=>`<section class="rgc"><h3>${t}</h3><div class="tiles">${L.map(tl).join('')}</div></section>`).join('')}}
 /* Dans Plus : l'aide et les essais avec l'aide, l'abonnement avec ce qui est à moi, la direction dans « Gérer l'église » */
@@ -12013,6 +12014,35 @@ function ptQ(k){const R=new Set(),go=(n,f)=>{try{if(f())R.add(n)}catch(e){}},ed=
  ['Quand il s’en va','Dès que vous avez répondu, appelé, envoyé ou accepté. Il ne s’éteint pas parce qu’on a regardé.','Regarder n’est pas encore prendre soin.'],
  ['Ce qu’il ne fait pas','Pas de nombre, pas de rouge, pas de son. Une simple information n’en porte pas.','Si tout brille, plus rien n’appelle.'],
  ['Qui le voit','Seulement la personne qui peut agir. Le ministre principal ne le voit pas pour chaque service.','Chacun porte sa part.']]])}
+
+/* ---------- Le point doré pour la trésorerie, l'assistanat et les ministres (29 déc. 2026) ----------
+   La même règle que dans les services : un point quand mon geste est attendu. Ce qui attend quelqu'un d'autre se lit, sans point.
+   Rien n'est envoyé ni gardé, et aucun droit ne change. */
+const ppDim=()=>addD(wkStart(T()),pd(T()).getDay()===0?6:-1);
+/* La collecte du dernier dimanche, quand l'église a l'habitude de la noter ici */
+const ppCol=()=>{const L=S.fin.entries.filter(e=>e.type==='recette'&&e.label==='Collecte du culte'&&e.status!=='annulé');return L.length>0&&!L.some(e=>e.date===ppDim())};
+const ppRep=()=>S.sermons.some(s=>s.responses.some(r=>r.type!=='touche'&&!r.handled));
+const PPQ={tresorier:()=>((ME&&ME.roles)||[ui.role]).includes('tresorier')&&ppCol(),
+ assistant:()=>S.tasks.some(t=>t.status==='todo')||ppRep(),
+ admin:()=>(admSeed(),S.admPend).some(p=>p.status==='attente'&&p.by!==actorName()),
+ gere:()=>finMonth(T().slice(0,7)).pend.length>0||S.annonces.some(a=>a.status==='en attente'||a.status==='du siège')||Object.values(S.plans||{}).some(p=>p.status==='soumis'),
+ /* Dans le ministère, il y a toujours à faire : seule une personne qui a demandé à parler, ou un appel confié, allume le point */
+ pasteur:()=>{const {wk,list}=weekly();return list.some(i=>/^A demandé à être contacté/.test(i.why[0]||'')&&stateOf(i,wk)==='à faire')||apCalls().some(x=>x.st==='dit')}};
+const ppQ=k=>{try{return !!(PPQ[k]&&PPQ[k]())}catch(e){return false}};
+{const f=dsEspaces;dsEspaces=function(){const L=f.apply(this,arguments);L.forEach(x=>{const k=x.id==='gere'?'gere':x.id==='treso'?'tresorier':/^r:/.test(x.id)?x.id.slice(2):'';if(k&&ppQ(k)){x.n=true;x.w=1}});return L}}
+/* Dans l'espace : l'outil attendu porte le point et passe devant ; ce que l'on utilise le plus vient ensuite */
+const PPO={tresorier:[/^collecte/,/^nouvelle operation/,/^dernieres/],assistant:[/^reponses/,/^agenda/,/^dates/,/^annonces/]};
+{const f=n2Inside;n2Inside=function(v){f.apply(this,arguments);try{const q=v&&!v.sec&&(v.type==='treso'?'tresorier':v.type==='dsEsp'&&v.k!=='moi'?v.r:'');if(q==='admin'&&!ppQ('admin'))document.querySelectorAll('#main .erh').forEach(h=>{const b=h.querySelector('.dspill');if(b&&/^À confirmer par un deuxième/.test((h.querySelector('.dstt')||{}).textContent||''))b.textContent='Chez un autre administrateur'});if(!PPO[q])return;
+ const m=document.getElementById('main'),nm=b=>erN((b.querySelector('b')||b).textContent).trim(),at=q==='tresorier'?ppQ('tresorier'):ppRep();
+ m.querySelectorAll('.ergr').forEach(g=>{const B=[...g.querySelectorAll(':scope>.ert')],r=b=>{const i=PPO[q].findIndex(x=>x.test(nm(b)));return i<0?99:i};if(!B.some(b=>r(b)<99))return;
+  const O=B.map((b,i)=>[b,i]).sort((a,b)=>r(a[0])-r(b[0])||a[1]-b[1]).map(x=>x[0]);
+  /* La collecte est notée : la nouvelle opération repasse devant */
+  if(q==='tresorier'&&!at&&O.length>1&&/^collecte/.test(nm(O[0])))O.splice(1,0,O.shift());
+  O.forEach(b=>g.append(b));if(at)O.filter(b=>PPO[q][0].test(nm(b))&&!b.querySelector('.ptd')).forEach(b=>b.insertAdjacentHTML('beforeend','<em class="ptd" aria-hidden="true"></em>'))});
+ /* Une dépense chez le ministre principal n'attend pas la trésorerie */
+ if(q==='tresorier')m.querySelectorAll('.era0').forEach(c=>{const L=[...c.querySelectorAll('.csln')],A0=L.filter(l=>/attend le ministre principal/.test(l.textContent));A0.forEach(l=>{const d=l.querySelector('.dot');if(d)d.remove()});const t=c.querySelector('.csh b');if(t&&L.length&&A0.length===L.length)t.textContent='Chez le ministre principal'})}catch(e){console.warn('point',e)}}}
+/* La fiche du point doré dit aussi ce qu'il montre ici */
+{const r=REGLES.find(x=>x[0]==='pointdore');if(r)r[3].push(['Trésorerie, assistance, direction','La collecte de dimanche à noter. Une mission ou une réponse à traiter. Un accès à confirmer. Une dépense, une annonce ou un plan à valider. Dans Mon ministère : une personne qui demande à parler, ou un appel confié.','Une dépense déjà envoyée attend le ministre principal : la trésorerie la lit, sans point.'])}
 /* Fin de l'application : premier affichage, puis fermeture du bloc ouvert dans 01-socle.js. Toujours en dernier. */
 setTimeout(()=>{try{render()}catch(e){}},0);
 }
