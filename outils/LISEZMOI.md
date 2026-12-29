@@ -39,4 +39,5 @@ Avec l'émulateur : `firebase/tests-culte-prive.js` (règles) et `firebase/tests
 - `essai-service.js` : l'espace d'un service (équipier, adjoint, responsable) : quatre lieux, qui voit quoi, décisions, sondage, budget de ce service seulement, qui publie pour toute l'église.
 - `essai-espaces.js` : Trésorerie, Administration, Gérer l'église : quatre lieux, aucun outil perdu, chaque retour au même lieu.
 - `essai-repertoire.js` : le répertoire, mon numéro et la note lue avec deux accords, pour six profils. Sur le serveur : `firebase/tests-repertoire.js` (règles) et `firebase/tests-repertoire-app.js` (plusieurs comptes).
+- `essai-boites.js` : chaque outil garde ses notes et rien d'une autre boîte ; « Toutes mes notes » les réunit ; « Mes mots et mon suivi » des services. Sur le serveur : `firebase/tests-mes-mots-app.js`.
 - `essai-ministere-complet.js` : le budget d'un ministère, les déplacements, le jour de repos, ceux que je forme, et le répertoire dans Communauté, pour six profils. Sur le serveur : `firebase/tests-budget-ministere.js` (règles) et `firebase/tests-budget-ministere-app.js` (plusieurs comptes).

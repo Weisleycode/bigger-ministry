@@ -23,20 +23,21 @@ function msDates(k){const L=[];(S.plannings||[]).filter(p=>p.dept===k).forEach(p
  dLive(dptS(k).prods).filter(p=>(p.d||'')>=T()).forEach(p=>L.push({d:p.d,t:p.t||'Service',h:p.h||'',a:`data-a="mdGo" data-k="${esc(k)}" data-t="taches"`}));return L.sort((a,b)=>(a.d+a.h).localeCompare(b.d+b.h))}
 /* Mes tâches d'abord, puis celles que personne n'a prises */
 function msTk(k){const D=dptS(k),moi=x=>x.who&&norm(x.who)===norm(meFull()),fait=x=>{const z=D.ticks[x.id];return z?!!z.done:!!x.done};return dLive(D.prods).filter(p=>(p.d||'')>=T()).sort((a,b)=>a.d.localeCompare(b.d)).flatMap(p=>dLive(p.tasks).map(x=>({x,p,moi:moi(x),fait:fait(x)}))).filter(o=>o.moi||!o.x.who).sort((a,b)=>a.fait-b.fait||b.moi-a.moi)}
-const msPolls=k=>{pollSeed();return S.polls.filter(p=>p.aud==='dept:'+k&&!p.closed&&(p.until||'')>=addD(T(),-14))};
+const msPolls=k=>{pollSeed();return S.polls.filter(p=>!p.rep&&p.aud==='dept:'+k&&!p.closed&&(p.until||'')>=addD(T(),-14))};
 const msAnn=k=>(S.annonces||[]).filter(a=>a.aud==='dept:'+k&&(a.status||'publiée')==='publiée'&&(!a.from||a.from<=T())).slice(-20).reverse();
 /* La case qui défile : seulement ce service */
 function msFil(k){const L=[],e=msDates(k)[0],d=(()=>{try{const P=new Set((S.plannings||[]).filter(p=>p.dept===k).map(p=>p.id));return svAtt().find(x=>P.has(x.pl))}catch(e){}})(),q=msPolls(k).find(p=>p.my==null&&p.until>=T()),c=msAnn(k).find(a=>a.dec&&(a.from||'')>=addD(T(),-7));
  if(d)L.push(erHero('dawn','On vous demande de servir',svLis(d)||'Une date à confirmer',agUp(svQd(d)),`data-a="svO" data-id="${esc(d.id)}"`,1));
  if(e)L.push(erHero(dsGr('r:'+k,'hall'),erDay(e.d)+(e.h?' · '+hm(e.h):''),e.t,'le prochain service de l’équipe',e.a,e.d===T()));
  if(k==='intercession'&&prInEq())L.push(erHero('dawn','Équipe de prière',prEq().length?'Des sujets à porter':'Aucun sujet confié',prEq().slice(0,2).map(x=>x.sj).join(' · ')||'ils arriveront ici','data-a="pri" data-k="eq"',prEq().length>0));
- if(q)L.push(erHero('sea','On vous demande votre avis',q.q,'un geste suffit','data-a="msT" data-k="ens"',1));
- if(c)L.push(erHero('green','Décidé',c.text.length>70?c.text.slice(0,68)+'…':c.text,c.by||'','data-a="msT" data-k="ens"'));
+ if(q)L.push(erHero('sea','On vous demande votre avis',q.q,'un geste suffit','data-a="msL" data-k="ens"',1));
+ if(c)L.push(erHero('green','Décidé',c.text.length>70?c.text.slice(0,68)+'…':c.text,c.by||'','data-a="msL" data-k="ens"'));
  if(!L.length)return erHero(dsGr('r:'+k,'hall'),n2DeptN(k),'Rien de prévu pour l’instant','La prochaine date de l’équipe paraîtra ici.');
  return L.length===1?L[0]:`<div class="mifil" tabindex="0" role="group" aria-label="Ce qui compte dans ce service">${L.join('')}</div>`}
 const msTu=L=>L.length?`<div class="ergr">${L.map(b=>b.outerHTML).join('')}</div>`:'';
+function msLieux(){return ''} /* les panneaux du service, 95 */
 function msJour(k,at,L){const K=msTk(k),R=K.filter(o=>!o.fait),V=[...R,...K.filter(o=>o.fait)].slice(0,4);
- return `${msFil(k)}${at}${csC({c:'erg',i:'hand',k:'g',t:'À faire',b:V.map(o=>csCk(o.fait,`data-a="mdTick" data-k="${esc(o.x.id)}" data-dep="${esc(k)}"`,o.x.t,'',(o.moi?'pour vous':'personne ne l’a prise')+' · '+fmtS(o.p.d))).join('')||csNo('Rien à faire pour l’équipe en ce moment.'),f:csL('Toutes les tâches',`data-a="mdGo" data-k="${esc(k)}" data-t="taches"`)})}${msCulte(k)}${L.length?'<div class="dssec"><b>Pour servir</b></div>'+msTu(L):''}`}
+ return `${msFil(k)}${msLieux(k)}${at}${csC({c:'erg',i:'hand',k:'g',t:'À faire',b:V.map(o=>csCk(o.fait,`data-a="mdTick" data-k="${esc(o.x.id)}" data-dep="${esc(k)}"`,o.x.t,'',(o.moi?'pour vous':'personne ne l’a prise')+' · '+fmtS(o.p.d))).join('')||csNo('Rien à faire pour l’équipe en ce moment.'),f:csL('Toutes les tâches',`data-a="mdGo" data-k="${esc(k)}" data-t="taches"`)})}${msCulte(k)}${L.length?'<div class="dssec"><b>Pour servir</b></div>'+msTu(L):''}`}
 function msEns(k,L){const cv=n2Convs().find(c=>c.dep===k),M=cv?(cv.msg||[]).slice(-2):[],A2=msAnn(k),ed=dCanEdit(k),G=dLive(dptS(k).goals).filter(g=>!g.done).slice(0,3);let po='';const P=S.polls;try{S.polls=msPolls(k);if(S.polls.length)po=pollsHtml().replace(/<h3[^>]*>Sondages<\/h3>/,'').replace(/ · pour équipe [^·<]*/g,' ')}finally{S.polls=P}
  return `<div class="ercs">${csC({c:'erg',i:'star',k:'y',t:'Décidé et à savoir',b:A2.slice(0,ui.msA?20:3).map(a=>`<div class="msan">${a.dec?'<em>Décidé</em>':''}<p>${esc(a.text)}</p><small>${esc([a.by,a.day||(a.from?fmtS(a.from):'')].filter(Boolean).join(' · '))}</small></div>`).join('')||csNo('Les décisions et les nouvelles de l’équipe se gardent ici.'),f:(ed?csL('Écrire à l’équipe',`data-a="msDire" data-k="${esc(k)}"`):'')+(A2.length>3&&!ui.msA?csL('Tout relire','data-a="msTout"'):'')})}
  ${csC({c:'erg',i:'msg',k:'b',t:'Conversation',b:M.map(x=>`<div class="msan"><p>${esc(x.t||'un vocal, une photo')}</p><small>${esc(x.me?'vous':x.by||'')}</small></div>`).join('')||csNo('Une question, un retard, une idée : l’équipe se parle ici.'),f:cv?csL('Ouvrir la conversation',`data-a="n2dm" data-k="${esc(cv.id)}"`):csL('Écrire à tous',`data-a="teamMsg" data-k="${esc(k)}"`)})}

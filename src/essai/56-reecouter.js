@@ -1,5 +1,5 @@
 /* ---------- Réécouter le message (27 déc. 2026) ----------
-   Dans le Dimanche partagé : un lien vers l'endroit où l'église publie déjà, ou un enregistrement déposé ici.
+   Dans un message partagé : un lien vers l'endroit où l'église publie déjà, ou un enregistrement déposé ici.
    Le son est rangé en morceaux à côté de la page (pub/{c}/part/{id}/s), derrière la même porte qu'elle.
    L'écoute continue quand on change de page. On ne dit jamais qui a écouté.
    Un lien peut être un direct : di = l'heure prévue. L'app dit l'heure, jamais « en ce moment » : elle ne peut pas le savoir.
