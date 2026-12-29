@@ -48,6 +48,8 @@ jobs:
         run: node outils/essai-chemins.js
       - name: La louange prépare dimanche
         run: node outils/essai-louange.js
+      - name: Les enfants de l'École du dimanche
+        run: node outils/essai-enfants.js
       - name: Mon ministère complet, budget, déplacements, repos
         run: node outils/essai-ministere-complet.js
       - name: Chaque fenêtre a une sortie visible

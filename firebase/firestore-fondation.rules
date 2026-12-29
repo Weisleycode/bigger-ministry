@@ -1211,6 +1211,96 @@ service cloud.firestore {
       allow delete: if signed() && resource.data.uid == request.auth.uid;
     }
 
+    // ================================================================
+    // LES ENFANTS, ÉCOLE DU DIMANCHE (29 déc. 2026)
+    // ================================================================
+    // ekid = la fiche (g = le groupe, par = les comptes des parents, pu = qui peut venir le chercher, st = dem, ok, inv).
+    // epre = arrivé, puis remis à une personne de la liste. eadu = les adultes présents. ecfg/gr = qui est avec quel groupe. esui = charte, formation, casier vu (une date).
+    // Un moniteur lit son groupe, un parent son enfant, le responsable et ses adjoints tout. Ni un ministre, ni l'administrateur, ni l'équipe technique.
+    function ekVoit(c, g) {
+      let p = placeOf(c, 'ecodim', request.auth.uid);
+      return p.st == 'active' && (p.l in ['resp', 'adj']
+        || request.auth.uid in get(/databases/$(db)/documents/pub/$(c)/ecfg/gr).data.get(g, []));
+    }
+    function ekDoc(c, k) { return get(/databases/$(db)/documents/pub/$(c)/ekid/$(k)).data; }
+    function ekG(g) { return g in ['g0', 'g1', 'g2']; }
+    // Un geste sans réseau peut arriver quelques heures plus tard, jamais en avance.
+    function ekH(f) {
+      return request.resource.data[f] is int && request.resource.data[f] > request.time.toMillis() - 43200000
+        && request.resource.data[f] < request.time.toMillis() + 600000;
+    }
+    function ekFiche() {
+      return request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'g', 'st', 'par', 'pu', 'fin'])
+        && request.resource.data.uid == request.auth.uid && okAt() && txt('json', 6000) && ekG(request.resource.data.g)
+        && request.resource.data.st in ['dem', 'ok', 'inv'] && request.resource.data.fin is int
+        && request.resource.data.par is list && request.resource.data.par.size() <= 4
+        && request.resource.data.pu is list && request.resource.data.pu.size() <= 12
+        && (request.resource.data.st != 'inv' || (request.resource.data.fin > 0
+          && request.resource.data.fin < request.time.toMillis() + 2764800000 && request.resource.data.par.size() == 0));
+    }
+    match /pub/{c}/ekid/{id} {
+      allow read: if isMember(c) && (request.auth.uid in resource.data.par || ekVoit(c, resource.data.g));
+      allow create: if isMember(c) && ekFiche() && (
+          (request.resource.data.st == 'dem' && request.resource.data.par == [request.auth.uid])
+          || placeLead(c, 'ecodim')
+          || (request.resource.data.st == 'inv' && request.resource.data.pu.size() == 1 && ekVoit(c, request.resource.data.g)));
+      // Le parent corrige la fiche, jamais le groupe ni l'accueil. Il peut aussi se retirer.
+      allow update: if isMember(c) && ekFiche() && (
+          (request.auth.uid in resource.data.par && diff().hasOnly(['json', 'pu', 'at', 'uid']))
+          || (request.auth.uid in resource.data.par && diff().hasOnly(['par', 'at', 'uid'])
+            && request.resource.data.par == resource.data.par.removeAll([request.auth.uid]))
+          || placeLead(c, 'ecodim'));
+      allow delete: if signed() && (request.auth.uid in resource.data.par || (isMember(c) && placeLead(c, 'ecodim')));
+    }
+    match /pub/{c}/epre/{id} {
+      allow read: if isMember(c) && (ekVoit(c, resource.data.g) || request.auth.uid in ekDoc(c, resource.data.k).par);
+      function ekLigne() {
+        return request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'd', 'k', 'g', 'st', 'ina', 'inu', 'outa', 'outu', 'to'])
+          && request.resource.data.uid == request.auth.uid && okAt() && txt('json', 6000) && txt('d', 11) && txt('k', 80)
+          && id == request.resource.data.d + '__' + request.resource.data.k;
+      }
+      function ekArrive() {
+        return request.resource.data.st == 'la' && request.resource.data.inu == request.auth.uid && ekH('ina')
+          && request.resource.data.outa == 0 && request.resource.data.outu == '' && request.resource.data.to == '';
+      }
+      allow create: if isMember(c) && ekLigne() && ekArrive() && ekVoit(c, request.resource.data.g)
+        && ekDoc(c, request.resource.data.k).g == request.resource.data.g && ekDoc(c, request.resource.data.k).st != 'dem';
+      allow update: if isMember(c) && ekLigne() && ekVoit(c, resource.data.g) && (
+          // Remis : à une personne écrite sur la fiche, sous le nom de l'adulte qui remet.
+          (resource.data.st == 'la' && request.resource.data.st == 'parti'
+            && diff().hasOnly(['st', 'outa', 'outu', 'to', 'json', 'at', 'uid'])
+            && request.resource.data.outu == request.auth.uid && ekH('outa')
+            && request.resource.data.to in ekDoc(c, resource.data.k).pu)
+          || (resource.data.st == 'la' && request.resource.data.st == 'err' && diff().hasOnly(['st', 'json', 'at', 'uid']))
+          || (resource.data.st == 'err' && ekArrive() && request.resource.data.g == resource.data.g)
+          // Une remise notée par erreur : le responsable seul la reprend.
+          || (resource.data.st == 'parti' && ekArrive() && request.resource.data.g == resource.data.g && placeLead(c, 'ecodim')));
+      // Une remise se garde. Elle s'efface après trois cents jours au moins.
+      allow delete: if isMember(c) && placeLead(c, 'ecodim') && resource.data.at < request.time.toMillis() - 25920000000;
+    }
+    match /pub/{c}/eadu/{id} {
+      allow read: if isMember(c) && placeAct(c, 'ecodim');
+      allow create, update: if isMember(c) && ekVoit(c, request.resource.data.g) && okAt()
+        && request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'd', 'g', 'n', 'fin'])
+        && request.resource.data.uid == request.auth.uid && id == request.resource.data.d + '__' + request.auth.uid
+        && ekG(request.resource.data.g) && txt('json', 10) && txt('d', 11) && txt('n', 120) && request.resource.data.fin is int;
+      allow delete: if signed() && resource.data.uid == request.auth.uid;
+    }
+    match /pub/{c}/ecfg/gr {
+      allow read: if isMember(c) && placeAct(c, 'ecodim');
+      allow write: if isMember(c) && placeLead(c, 'ecodim') && okAt()
+        && request.resource.data.keys().hasOnly(['g0', 'g1', 'g2', 'json', 'at', 'uid']) && request.resource.data.uid == request.auth.uid
+        && request.resource.data.g0 is list && request.resource.data.g1 is list && request.resource.data.g2 is list
+        && request.resource.data.g0.size() <= 60 && request.resource.data.g1.size() <= 60 && request.resource.data.g2.size() <= 60 && txt('json', 20000);
+    }
+    // Charte, formation, casier vu : des dates seulement. Personne n'écrit les siennes.
+    match /pub/{c}/esui/{u} {
+      allow read: if isMember(c) && (request.auth.uid == u || placeLead(c, 'ecodim'));
+      allow create, update: if isMember(c) && u != request.auth.uid && okAt() && (placeLead(c, 'ecodim') || mpC(c))
+        && request.resource.data.keys().hasOnly(['json', 'at', 'uid']) && request.resource.data.uid == request.auth.uid && txt('json', 400);
+      allow delete: if signed() && (request.auth.uid == u || (isMember(c) && placeLead(c, 'ecodim')));
+    }
+
     // Tout le reste est fermé.
     match /{document=**} {
       allow read, write: if false;
