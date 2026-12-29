@@ -6,13 +6,16 @@
    ========================================================================== */
 const csOn=()=>innerWidth>=1000&&!FICHE&&!INSCR;
 const CSI={cal:N2TOOL['cal|'],sun:'<circle cx="12" cy="12" r="3.6"/><path d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M5.6 18.4l1.7-1.7M16.7 7.3l1.7-1.7"/>',heart:N2TOOL['alerts|'],pray:CPI.pray,hand:CPI.hand,pen:CPI.pen,msg:CPI.msg,star:N2TOOL['prog|'],who:N2TOOL['tab|carnet'],home:N2I.home};
-const csC=(o)=>`<section class="cs ${o.c||''}" ${o.id?`data-cs="${esc(o.id)}"`:''}>${o.pic||''}${o.t?`<div class="csh"><i class="${o.k||'b'}">${N2(CSI[o.i]||CSI.cal,20)}</i><b>${esc(o.t)}</b>${o.r||''}</div>`:''}<div class="csb">${o.b||''}</div>${o.f?`<div class="csf">${o.f}</div>`:''}</section>`;
+/* Le point doré veut dire « on vous attend ici » : il ne se met devant une ligne que si elle attend un geste de cette personne */
+const csAttend=x=>/à répondre|à relire|à accueillir|à confirmer|à décider|à ranger|on attend votre|attend votre|votre accord est|pas encore répondu/i.test(x);
+const csAttT=/^(Ce qui attend|À répondre|On vous attend|On vous propose|À décider|À relire)/;
+const csC=(o)=>`<section class="cs ${o.c||''}" ${o.id?`data-cs="${esc(o.id)}"`:''}>${o.pic||''}${o.t?`<div class="csh"><i class="${o.k||'b'}">${N2(CSI[o.i]||CSI.cal,20)}</i><b>${esc(o.t)}</b>${o.r||''}</div>`:''}<div class="csb${csAttT.test(o.t||'')?' att':''}">${o.b||''}</div>${o.f?`<div class="csf">${o.f}</div>`:''}</section>`;
 const csL=(l,a)=>`<button class="dslk" ${a}>${l} →</button>`;
 const csPlus=(a,l)=>`<button class="csadd" ${a} aria-label="${l}">+</button>`;
 const csCk=(on,a,t,h='',s='')=>`<button class="csck ${on?'on':''}" aria-pressed="${!!on}" ${a}>${h?`<em>${esc(h)}</em>`:''}<i>${on?N2('<path d="M5 12.5l4.5 4.5L19 7"/>',15):''}</i><span>${esc(t)}${s?`<small>${esc(s)}</small>`:''}</span></button>`;
 /* « : », « ? » et « ! » ne commencent jamais une ligne */
 const csNb=t=>String(t).replace(/ (?=[:;?!»])/g,'\u00a0').replace(/« /g,'«\u00a0');
-const csLn=(a,t,s='',h='')=>`<button class="csln" ${a}>${h?`<em>${esc(h)}</em>`:'<i class="dot"></i>'}<span>${esc(csNb(t))}${s?`<small>${esc(csNb(s))}</small>`:''}</span><u>→</u></button>`;
+const csLn=(a,t,s='',h='')=>`<button class="csln${csAttend(t+' '+s)?' att':''}" ${a}>${h?`<em>${esc(h)}</em>`:'<i class="dot"></i>'}<span>${esc(csNb(t))}${s?`<small>${esc(csNb(s))}</small>`:''}</span><u>→</u></button>`;
 const csNo=t=>`<div class="csno">${t}</div>`;
 const csCol=x=>x.src==='mz'?'v':x.kind==='perso'?'g':['repet','mission','sermon'].includes(x.kind)?'y':'b';
 const csKd=x=>x.src==='mz'?'en famille':(KINDS[x.kind]||KINDS.perso)[0].toLowerCase();

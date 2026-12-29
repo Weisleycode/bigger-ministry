@@ -807,7 +807,6 @@ html[data-ds] :is(.csck,.csln) small{display:block;font-size:14px;color:var(--mu
 html[data-ds] :is(.csck,.csln)>em{font-style:normal;font-weight:600;font-size:14.5px;color:var(--navy);min-width:52px;white-space:nowrap}
 html[data-ds] .csln>u{text-decoration:none;color:var(--navy)}
 html[data-ds] .csln>.dot{width:10px;height:10px;border-radius:50%;background:#C9A227;flex:none}
-html[data-ds] [data-cs=grandir] .csln>.dot,html[data-ds] [data-cs=service] .csln>.dot{display:none}
 html[data-ds][data-ds] .cstime{background:linear-gradient(180deg,color-mix(in srgb,#5B8CC0 17%,var(--card)),color-mix(in srgb,#5B8CC0 5%,var(--card)))}
 html[data-ds] .cstime .csb>small{font-size:15px;color:var(--mute)}
 html[data-ds] .cs strong{font-weight:600}
@@ -1869,3 +1868,4 @@ html[data-ds] button.qm,html[data-ds] #protoX{position:relative}html[data-ds] bu
 html[data-ds] #main button[data-a=barTog]{position:relative}html[data-ds] #main button[data-a=barTog]::after{content:"";position:absolute;inset:-8px}
 html[data-ds] #main button:is([data-a=newSermon],[data-a=crNew],[data-a=settings]){position:relative}html[data-ds] #main button:is([data-a=newSermon],[data-a=crNew],[data-a=settings])::after{content:"";position:absolute;inset:-10px -4px}
 @media (max-width:379px){html[data-ds][data-ds] nav.tabs .in>button{letter-spacing:-.03em;padding-left:0;padding-right:0;overflow:visible}html[data-ds][data-ds] nav.tabs .in>button.on{font-weight:650}}
+html[data-ds] .csln:not(.att)>.dot{display:none}html[data-ds] .csb.att .csln>.dot{display:block}

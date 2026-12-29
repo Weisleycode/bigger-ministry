@@ -31,6 +31,10 @@ const pd=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m
 const today=()=>ds(new Date());
 const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
 const diff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+/* « Vendredi 1er janvier », et non « 1 janvier » : corrigé une fois, pour toute l'application */
+{const f=Date.prototype.toLocaleDateString;Date.prototype.toLocaleDateString=function(l,o){const r=f.apply(this,arguments);return o&&o.day==='numeric'&&o.month&&this.getDate()===1&&/^fr/.test(l||'')?r.replace(/(^|\D)1(?=\s+\D)/,'$11er'):r}}
+/* Une date courte en fin de phrase : un seul point (« le 1er janv. ») */
+const fmtP=s=>fmtS(s).replace(/\.$/,'')+'.';
 const fmtL=s=>pd(s).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
 const fmtS=s=>pd(s).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -263,7 +267,7 @@ if(!S.v8seed){S.v8seed=1;const t=today();const P3=n=>S.people.find(p=>p.name===n
  const mo=P3('Famille Moreau');if(mo){mo.phoneLbl='Jacques';mo.phone2='+33 6 00 00 00 20';mo.phone2Lbl='Hélène'}
  S.reqs=[{id:'q1',name:'Kevin Nzinga',type:'rdv',text:'Je voudrais un rendez-vous pour parler de mon orientation après mes examens.',pref:'enpersonne',conf:'pasteur',at:addD(t,-1)},{id:'q2',name:'Ruth Mensah',type:'visite',text:'Depuis ma chute je ne peux plus venir le dimanche. Une visite me ferait du bien.',pref:'appel',conf:'equipe',at:addD(t,-2)},{id:'q3',name:'Paul et Ana Silva',type:'besoin',text:'Besoin de bras pour notre déménagement samedi 19.',pref:'whatsapp',conf:'equipe',at:addD(t,-3)}];
  S.myReqs=(S.myPrayers||[]).map(x=>({id:uid(),type:'priere',text:x.text,at:x.at,pref:'aucun',conf:'equipe',status:'reçue'}));
- if(!S.myReqs.length)S.myReqs=[{id:uid(),type:'priere',text:'Pour mon nouveau travail.',at:addD(t,-12),pref:'aucun',conf:'equipe',status:'répondue',answer:'Le pasteur a prié pour vous et vous a appelé le '+fmtS(addD(t,-10))+'.'}];
+ if(!S.myReqs.length)S.myReqs=[{id:uid(),type:'priere',text:'Pour mon nouveau travail.',at:addD(t,-12),pref:'aucun',conf:'equipe',status:'répondue',answer:'Le pasteur a prié pour vous et vous a appelé le '+fmtP(addD(t,-10))+''}];
  S.weekly={}}
 if(!S.v11seed){S.v11seed=1;const t=today();S.churchCode=WHOK==='apotre-clarisse'?'SHOI-2208':'SHNO-7341';
  S.joinReqs=[{id:'j1',name:'Grace Okafor',role:'Responsable Communication',num:'BM-7QK4PD',at:addD(t,-1)},{id:'j2',name:'Daniel Mavinga',role:'Fidèle',num:'BM-H3W9TA',at:addD(t,-2)},{id:'j3',name:'Marc-Henri Bello',role:'Pasteur',num:'BM-Z82NUE',at:addD(t,0)}];
@@ -2865,7 +2869,7 @@ async function joinCheck(){const a=S.account;if(a&&(a.status==='validé'||a.stat
  const au=authGet();if(ok===null&&CLOUD_OK&&au){try{const j=await fsReq('GET','pub/'+a.code+'/events/join_'+au.uid);const d=JSON.parse(fsRead(j).json);if(d&&d.ok!=null){ok=!!d.ok;if(!ok&&d.susp)a._susp=1}}catch(e){}}
  if(ok===null)return;a.status=ok?'validé':(a._susp?'suspendu':'refusé');delete a._susp;if(ok){S.churchCode=a.code;try{if(shareOn())feedJoin()}catch(e){}}save();render();toast(ok?'✓ Vous êtes membre de l’église '+a.code:'Votre demande n’a pas été acceptée : parlez-en à votre pasteur')}
 function joinStatusCard(){const a=S.account;if(!a||!a.code)return '';const st=a.status==='validé'?'<span class="tag t-ok">✓ Membre</span>':a.status==='suspendu'?'<span class="tag t-imp">Accès suspendu</span>':a.status==='refusé'?'<span class="tag t-imp">Non acceptée</span>':'<span class="tag t-blue">En attente</span>';
- return `<section class="card" data-keep="1"><h2>Mon église</h2><div class="rrow"><span class="grow"><b>${esc(ME&&ME.real&&S.profile.eglise?S.profile.eglise+' · '+a.code:a.code)}</b> ${st}<span class="small" style="display:block">${a.status==='validé'?'Votre place a été confirmée. Vos casquettes : '+esc((a.roles||[]).map(r=>{try{return PLL(r)}catch(e){return r}}).join(', ')||'membre'):'Demande envoyée '+esc(a.sent||'')+' le '+fmtS(a.at)+'. Le pasteur ou un administrateur la valide.'}</span></span>${a.status==='en attente'?'<button class="btn2 mini" data-a="joinRe">Vérifier</button>':''}</div>${admLine()}${!signedIn()?'<div class="small" style="margin-top:6px">Astuce : créez votre compte (Mon compte, plus bas) pour retrouver tout cela sur un autre téléphone.</div>':''}</section>`}
+ return `<section class="card" data-keep="1"><h2>Mon église</h2><div class="rrow"><span class="grow"><b>${esc(ME&&ME.real&&S.profile.eglise?S.profile.eglise+' · '+a.code:a.code)}</b> ${st}<span class="small" style="display:block">${a.status==='validé'?'Votre place a été confirmée. Vos casquettes : '+esc((a.roles||[]).map(r=>{try{return PLL(r)}catch(e){return r}}).join(', ')||'membre'):'Demande envoyée '+esc(a.sent||'')+' le '+fmtP(a.at)+' Le pasteur ou un administrateur la valide.'}</span></span>${a.status==='en attente'?'<button class="btn2 mini" data-a="joinRe">Vérifier</button>':''}</div>${admLine()}${!signedIn()?'<div class="small" style="margin-top:6px">Astuce : créez votre compte (Mon compte, plus bas) pour retrouver tout cela sur un autre téléphone.</div>':''}</section>`}
 A.joinRe=()=>{toast('Vérification…');joinCheck().then(()=>{if(S.account&&S.account.status==='en attente')toast('Toujours en attente')})};
 setTimeout(()=>{try{joinCheck()}catch(e){}},2500);
 /* ---------- v61 : mode réel (vraies personnes, vraie église, sans exemples) ---------- */
@@ -4219,7 +4223,7 @@ function condHist(txt,instr){try{const d={id:'gd'+Date.now().toString(36)+Math.r
 Object.assign(A,{
  condDesig:el=>{const d=el.dataset.k;const n=val('cd_n').trim();const adm=!canDesig()&&isAdm();const instr=adm?val('cd_i').trim():'';if(!n){toast('Indiquez le nom de la personne');return}if(!canDesig()&&!adm)return;if(adm&&!instr){toast('Indiquez sur instruction de qui vous le faites (le Père ou le ministre principal).');return}
   const p=(S.svcDir||[]).find(x=>norm(x.n)===norm(n));S.condDay=S.condDay||{};S.condDay[d]={n,uid:p?p.uid:'',by:actorName(),instr,at:Date.now()};
-  if(instr)condHist('Conducteur du '+fmtS(d)+' : '+n+' (appliqué par l’administrateur).',instr);jlog('Culte','Conducteur du '+fmtS(d)+' : '+n);save();condDShare(d);render();toast(n+' conduit le culte du '+fmtS(d)+'. Pour ce culte seulement.')},
+  if(instr)condHist('Conducteur du '+fmtS(d)+' : '+n+' (appliqué par l’administrateur).',instr);jlog('Culte','Conducteur du '+fmtS(d)+' : '+n);save();condDShare(d);render();toast(n+' conduit le culte du '+fmtP(d)+' Pour ce culte seulement.')},
  condUndesig:el=>{const d=el.dataset.k;if(!canDesig()&&!isAdm())return;S.condDay=S.condDay||{};S.condDay[d]={n:'',uid:'',by:actorName(),at:Date.now(),off:1};save();condDShare(d);render();toast('Désignation retirée.')},
  condWhoSet:()=>{const w=val('cw_w');const mp=condMpOnly();const instr=mp?'':val('cw_i').trim();if(!mp&&!isAdm())return;if(!mp&&!instr){toast('Indiquez sur instruction de qui vous le faites (le Père ou le ministre principal).');return}
   S.condWho={w,by:actorName(),instr,at:Date.now()};condHist('Qui désigne le conducteur du jour : '+CWHO[w]+'.',instr);jlog('Culte','Désignation du conducteur du jour : '+CWHO[w]);save();try{if(ME&&ME.real&&shareOn())feedPut('condw','condw_'+myUid(),S.condWho)}catch(e){}render();toast('Enregistré et écrit dans l’historique de l’église.')}
@@ -5407,13 +5411,16 @@ dmScroll=function(){n2Bot()};
    ========================================================================== */
 const csOn=()=>innerWidth>=1000&&!FICHE&&!INSCR;
 const CSI={cal:N2TOOL['cal|'],sun:'<circle cx="12" cy="12" r="3.6"/><path d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M5.6 18.4l1.7-1.7M16.7 7.3l1.7-1.7"/>',heart:N2TOOL['alerts|'],pray:CPI.pray,hand:CPI.hand,pen:CPI.pen,msg:CPI.msg,star:N2TOOL['prog|'],who:N2TOOL['tab|carnet'],home:N2I.home};
-const csC=(o)=>`<section class="cs ${o.c||''}" ${o.id?`data-cs="${esc(o.id)}"`:''}>${o.pic||''}${o.t?`<div class="csh"><i class="${o.k||'b'}">${N2(CSI[o.i]||CSI.cal,20)}</i><b>${esc(o.t)}</b>${o.r||''}</div>`:''}<div class="csb">${o.b||''}</div>${o.f?`<div class="csf">${o.f}</div>`:''}</section>`;
+/* Le point doré veut dire « on vous attend ici » : il ne se met devant une ligne que si elle attend un geste de cette personne */
+const csAttend=x=>/à répondre|à relire|à accueillir|à confirmer|à décider|à ranger|on attend votre|attend votre|votre accord est|pas encore répondu/i.test(x);
+const csAttT=/^(Ce qui attend|À répondre|On vous attend|On vous propose|À décider|À relire)/;
+const csC=(o)=>`<section class="cs ${o.c||''}" ${o.id?`data-cs="${esc(o.id)}"`:''}>${o.pic||''}${o.t?`<div class="csh"><i class="${o.k||'b'}">${N2(CSI[o.i]||CSI.cal,20)}</i><b>${esc(o.t)}</b>${o.r||''}</div>`:''}<div class="csb${csAttT.test(o.t||'')?' att':''}">${o.b||''}</div>${o.f?`<div class="csf">${o.f}</div>`:''}</section>`;
 const csL=(l,a)=>`<button class="dslk" ${a}>${l} →</button>`;
 const csPlus=(a,l)=>`<button class="csadd" ${a} aria-label="${l}">+</button>`;
 const csCk=(on,a,t,h='',s='')=>`<button class="csck ${on?'on':''}" aria-pressed="${!!on}" ${a}>${h?`<em>${esc(h)}</em>`:''}<i>${on?N2('<path d="M5 12.5l4.5 4.5L19 7"/>',15):''}</i><span>${esc(t)}${s?`<small>${esc(s)}</small>`:''}</span></button>`;
 /* « : », « ? » et « ! » ne commencent jamais une ligne */
 const csNb=t=>String(t).replace(/ (?=[:;?!»])/g,'\u00a0').replace(/« /g,'«\u00a0');
-const csLn=(a,t,s='',h='')=>`<button class="csln" ${a}>${h?`<em>${esc(h)}</em>`:'<i class="dot"></i>'}<span>${esc(csNb(t))}${s?`<small>${esc(csNb(s))}</small>`:''}</span><u>→</u></button>`;
+const csLn=(a,t,s='',h='')=>`<button class="csln${csAttend(t+' '+s)?' att':''}" ${a}>${h?`<em>${esc(h)}</em>`:'<i class="dot"></i>'}<span>${esc(csNb(t))}${s?`<small>${esc(csNb(s))}</small>`:''}</span><u>→</u></button>`;
 const csNo=t=>`<div class="csno">${t}</div>`;
 const csCol=x=>x.src==='mz'?'v':x.kind==='perso'?'g':['repet','mission','sermon'].includes(x.kind)?'y':'b';
 const csKd=x=>x.src==='mz'?'en famille':(KINDS[x.kind]||KINDS.perso)[0].toLowerCase();
@@ -6193,7 +6200,7 @@ const ppCoRow=()=>ppIn()?'':signedIn()?n2Row('data-a="ppMine"','Ouvrir mon espac
 {const f=menuSheet;menuSheet=function(){let h=f();if(h.includes('data-a="appel"'))return h;const i=h.indexOf('data-k="priv"');const j=i>0?h.lastIndexOf('<button class="mtile"',i):-1;if(j<0)return h;return h.slice(0,j)+`<button class="mtile" data-a="appel" data-k=""><span class="mti">${SVG('<path d="M12 21v-9"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 15c0-3-2.4-5-6-5 0 3.400 2.400 5 6 5z"/>')}</span><span class="mtl">Mon appel</span></button>`+h.slice(j)}}
 
 /* ---------- L'Accueil de l'ordinateur : la même grande case, les mêmes lignes ---------- */
-{const f=csHome;csHome=function(jr){const s=jr.querySelector('#dsToday');const sl=s&&s.querySelector('.n2sl'),dt=s&&s.querySelector('.n2dt');const at=b=>[...b.attributes].filter(x=>/^data-/.test(x.name)).map(x=>`${x.name}="${esc(x.value)}"`).join(' ');const L=s?[...s.querySelectorAll('.dsl,.n2all')].map(b=>b.matches('.n2all')?`<button class="dslk" ${at(b)}>Réduire</button>`:b.matches('.n2et')?csLn(at(b),'Et aussi',b.querySelector('.t').textContent.replace(/^\s*Et aussi\s*/,'')):csLn(at(b),b.querySelector('.t').textContent)):[];
+{const f=csHome;csHome=function(jr){const s=jr.querySelector('#dsToday');const sl=s&&s.querySelector('.n2sl'),dt=s&&s.querySelector('.n2dt');const at=b=>[...b.attributes].filter(x=>/^data-/.test(x.name)).map(x=>`${x.name}="${esc(x.value)}"`).join(' ');const at1=h=>h.replace('class="csln"','class="csln att"'),L=s?[...s.querySelectorAll('.dsl,.n2all')].map(b=>b.matches('.n2all')?`<button class="dslk" ${at(b)}>Réduire</button>`:b.matches('.n2et')?at1(csLn(at(b),'Et aussi',b.querySelector('.t').textContent.replace(/^\s*Et aussi\s*/,''))):at1(csLn(at(b),b.querySelector('.t').textContent))):[];
  const une=sl?`<div class="cs csw ppune" data-cs="une">${sl.outerHTML}${dt?dt.outerHTML:''}</div>`:'';
  if(s)s.remove();f(jr);
  const u=jr.querySelector('.n2une');if(une&&u)u.outerHTML=une;
@@ -11044,7 +11051,7 @@ function vMb(){const u=ui.view.u,moi=u===mbMoi();if(!moi&&!mbTete()){A.mb();retu
  const G=mbDette(u),W=[...B.E,...B.I].filter(x=>B.st(x)==='dem'),li=(t,v,c)=>`<div class="mbl ${c||''}"><span>${t}</span><b>${v}</b></div>`;
  return `<div class="cuw prw mbw">${mbD.ko&&ppIn()?'<p class="cusa">Une partie n’est pas encore envoyée. Elle partira toute seule quand la connexion reviendra.</p>':''}
  <section class="cs mbg${B.ok&&B.reste<0?' neg':''}">${B.ok||B.inc?`<small>${B.reste<0?'Au-dessus du budget de':moi?'Il me reste':'Il lui reste'}</small><strong>${evE(Math.abs(B.reste))}</strong>`:`<small>Le montant de l’année n’est pas encore fixé</small>${moi?'<p class="prs">La trésorerie ou le ministre principal l’écrit.'+(mbIns()?' Vous pouvez déjà faire une demande.':'')+'</p>':''}`}
- ${li('Accordé par l’église',evE(B.al))}${B.inc?li('Entrées reçues','+ '+evE(B.inc)):''}${B.dep?li('Sorties','− '+evE(B.dep)):''}${B.pend?li('Demandes en attente','− '+evE(B.pend)):''}${G.rem?li(moi?'L’église vous doit':'L’église lui doit',evE(G.rem),'mbdu'):''}${G.rend?li(moi?'Vous devez à l’église':'À rendre à l’église',evE(G.rend),'mbdu'):''}${B.ok?`<p class="prs">Montant fixé par ${esc(B.D.alloc.by||'la trésorerie')}, le ${fmtS(B.D.alloc.d||T())}.</p>`:''}</section>
+ ${li('Accordé par l’église',evE(B.al))}${B.inc?li('Entrées reçues','+ '+evE(B.inc)):''}${B.dep?li('Sorties','− '+evE(B.dep)):''}${B.pend?li('Demandes en attente','− '+evE(B.pend)):''}${G.rem?li(moi?'L’église vous doit':'L’église lui doit',evE(G.rem),'mbdu'):''}${G.rend?li(moi?'Vous devez à l’église':'À rendre à l’église',evE(G.rend),'mbdu'):''}${B.ok?`<p class="prs">Montant fixé par ${esc(B.D.alloc.by||'la trésorerie')}, le ${fmtP(B.D.alloc.d||T())}</p>`:''}</section>
  ${moi?(mbIns()?`<button class="n2btn nv" data-a="mbDem">Faire une demande à la trésorerie</button>`:'<p class="cusa">Votre nom n’est pas encore inscrit dans la liste des ministres de votre église. Demandez-le au ministre principal : vos demandes pourront alors partir.</p>')
   :`<section class="cs"><div class="csb"><label class="f" for="mb_al">${B.ok?'Changer':'Fixer'} le montant de l’année (€)</label><div class="row2"><input id="mb_al" inputmode="decimal" placeholder="1200" style="flex:1"><button class="btn2" data-a="mbAl">Enregistrer</button></div></div><div class="csf">${csL('Écrire une dépense ou une entrée',`data-a="mbOp" data-u="${esc(u)}"`)}</div></section>`}
  <div class="cug">${W.length?csC({c:'cubx',i:'hand',k:'r',t:moi?'En attente':'Attend votre réponse',b:W.map(x=>mbRow(u,B,x,B.I.includes(x))).join('')}):''}

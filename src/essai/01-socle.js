@@ -31,6 +31,10 @@ const pd=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m
 const today=()=>ds(new Date());
 const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
 const diff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+/* « Vendredi 1er janvier », et non « 1 janvier » : corrigé une fois, pour toute l'application */
+{const f=Date.prototype.toLocaleDateString;Date.prototype.toLocaleDateString=function(l,o){const r=f.apply(this,arguments);return o&&o.day==='numeric'&&o.month&&this.getDate()===1&&/^fr/.test(l||'')?r.replace(/(^|\D)1(?=\s+\D)/,'$11er'):r}}
+/* Une date courte en fin de phrase : un seul point (« le 1er janv. ») */
+const fmtP=s=>fmtS(s).replace(/\.$/,'')+'.';
 const fmtL=s=>pd(s).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
 const fmtS=s=>pd(s).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -263,7 +267,7 @@ if(!S.v8seed){S.v8seed=1;const t=today();const P3=n=>S.people.find(p=>p.name===n
  const mo=P3('Famille Moreau');if(mo){mo.phoneLbl='Jacques';mo.phone2='+33 6 00 00 00 20';mo.phone2Lbl='Hélène'}
  S.reqs=[{id:'q1',name:'Kevin Nzinga',type:'rdv',text:'Je voudrais un rendez-vous pour parler de mon orientation après mes examens.',pref:'enpersonne',conf:'pasteur',at:addD(t,-1)},{id:'q2',name:'Ruth Mensah',type:'visite',text:'Depuis ma chute je ne peux plus venir le dimanche. Une visite me ferait du bien.',pref:'appel',conf:'equipe',at:addD(t,-2)},{id:'q3',name:'Paul et Ana Silva',type:'besoin',text:'Besoin de bras pour notre déménagement samedi 19.',pref:'whatsapp',conf:'equipe',at:addD(t,-3)}];
  S.myReqs=(S.myPrayers||[]).map(x=>({id:uid(),type:'priere',text:x.text,at:x.at,pref:'aucun',conf:'equipe',status:'reçue'}));
- if(!S.myReqs.length)S.myReqs=[{id:uid(),type:'priere',text:'Pour mon nouveau travail.',at:addD(t,-12),pref:'aucun',conf:'equipe',status:'répondue',answer:'Le pasteur a prié pour vous et vous a appelé le '+fmtS(addD(t,-10))+'.'}];
+ if(!S.myReqs.length)S.myReqs=[{id:uid(),type:'priere',text:'Pour mon nouveau travail.',at:addD(t,-12),pref:'aucun',conf:'equipe',status:'répondue',answer:'Le pasteur a prié pour vous et vous a appelé le '+fmtP(addD(t,-10))+''}];
  S.weekly={}}
 if(!S.v11seed){S.v11seed=1;const t=today();S.churchCode=WHOK==='apotre-clarisse'?'SHOI-2208':'SHNO-7341';
  S.joinReqs=[{id:'j1',name:'Grace Okafor',role:'Responsable Communication',num:'BM-7QK4PD',at:addD(t,-1)},{id:'j2',name:'Daniel Mavinga',role:'Fidèle',num:'BM-H3W9TA',at:addD(t,-2)},{id:'j3',name:'Marc-Henri Bello',role:'Pasteur',num:'BM-Z82NUE',at:addD(t,0)}];
