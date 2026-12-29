@@ -1561,6 +1561,25 @@ service cloud.firestore {
     }
 
     // ================================================================
+    // DEMANDER À UN AUTRE SERVICE (29 déc. 2026)
+    // ================================================================
+    // k = le service à qui l'on demande, de = celui qui demande (« min » pour un ministre), st = dem, oui, non. Le responsable du service k répond.
+    // Lue par l'auteur, les responsables des deux services et le ministre principal.
+    match /pub/{c}/sdem/{id} {
+      allow read: if isMember(c) && (resource.data.uid == request.auth.uid || placeLead(c, resource.data.k) || placeLead(c, resource.data.de) || mpC(c));
+      allow create: if isMember(c) && okAt()
+        && request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'k', 'de', 'st'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.st == 'dem'
+        && txt('json', 2000) && txt('k', 60) && txt('de', 60) && request.resource.data.k != request.resource.data.de
+        && ((request.resource.data.de == 'min' && inMin(c)) || placeLead(c, request.resource.data.de));
+      allow update: if isMember(c) && okAt() && placeLead(c, resource.data.k)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 'rep', 'rn', 'ru', 'at'])
+        && request.resource.data.st in ['oui', 'non'] && txt('rep', 400) && txt('rn', 100)
+        && request.resource.data.ru == request.auth.uid;
+      allow delete: if signed() && resource.data.uid == request.auth.uid;
+    }
+
+    // ================================================================
     // LES ENFANTS, ÉCOLE DU DIMANCHE (29 déc. 2026)
     // ================================================================
     // ekid = la fiche (g = le groupe, par = les comptes des parents, pu = qui peut venir le chercher, st = dem, ok, inv).
