@@ -50,6 +50,8 @@ jobs:
         run: node outils/essai-louange.js
       - name: Les enfants de l'École du dimanche
         run: node outils/essai-enfants.js
+      - name: La liste du service
+        run: node outils/essai-liste.js
       - name: Mon ministère complet, budget, déplacements, repos
         run: node outils/essai-ministere-complet.js
       - name: Chaque fenêtre a une sortie visible
