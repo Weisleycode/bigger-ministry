@@ -21,12 +21,13 @@ echo "Base de données : $LIEU. Fonctions : $REGION."
 if [ "${1:-}" = "--arreter" ]; then
   g scheduler jobs delete bm-resume --location="$REGION" || true
   g functions delete message --gen2 --region="$REGION" || true
+  g functions delete message-reseau --gen2 --region="$REGION" || true
   g functions delete resume --gen2 --region="$REGION" || true
   echo "Arrêté."
   exit 0
 fi
 if [ "${1:-}" != "--oui" ]; then
-  echo "Serait créé : un compte de service limité, la fonction « message » (à chaque message), la fonction « resume » (toutes les 15 minutes)."
+  echo "Serait créé : un compte de service limité, les fonctions « message » (à chaque message) et « message-reseau » (groupes entre églises), la fonction « resume » (toutes les 15 minutes)."
   echo "Pour le faire : bash $0 --oui"
   exit 0
 fi
@@ -54,16 +55,21 @@ g run services add-iam-policy-binding resume --region="$REGION" --member="servic
 
 echo "4/5 Fonction « message »"
 # La première fois, Google met quelques minutes à préparer les événements : on réessaie.
-for i in 1 2 3; do
-  g functions deploy message "${COMMUN[@]}" --entry-point=message --trigger-location="$LIEU" --trigger-service-account="$SA" \
-    --trigger-event-filters=type=google.cloud.firestore.document.v1.created \
-    --trigger-event-filters=database='(default)' \
-    --trigger-event-filters-path-pattern=document='pub/{c}/{genre}/{conv}/m/{mid}' && break
-  [ "$i" = 3 ] && exit 1
-  echo "Nouvel essai dans 90 secondes…"
-  sleep 90
-done
-g run services add-iam-policy-binding message --region="$REGION" --member="serviceAccount:$SA" --role=roles/run.invoker >/dev/null
+ecoute() { # nom de la fonction, chemin écouté
+  for i in 1 2 3; do
+    g functions deploy "$1" "${COMMUN[@]}" --entry-point=message --trigger-location="$LIEU" --trigger-service-account="$SA" \
+      --trigger-event-filters=type=google.cloud.firestore.document.v1.created \
+      --trigger-event-filters=database='(default)' \
+      --trigger-event-filters-path-pattern=document="$2" && break
+    [ "$i" = 3 ] && exit 1
+    echo "Nouvel essai dans 90 secondes…"
+    sleep 90
+  done
+  g run services add-iam-policy-binding "$1" --region="$REGION" --member="serviceAccount:$SA" --role=roles/run.invoker >/dev/null
+}
+ecoute message 'pub/{c}/{genre}/{conv}/m/{mid}'
+echo "    Les groupes entre églises : fonction « message-reseau »"
+ecoute message-reseau 'rg/{id}/m/{mid}'
 
 echo "5/5 Le passage toutes les 15 minutes"
 FAIRE=create

@@ -13,7 +13,7 @@ async function reVide(){Object.keys(localStorage).filter(k=>/^bm-/.test(k)&&!reG
 /* Ce qui n'existe que sur cet appareil : on le dit avant */
 async function reSeul(){const L=[];try{await dgLire();const n=dgL.filter(m=>!m.ok).length;if(n)L.push(n>1?n+' passages de direct':'un passage de direct')}catch(e){}
  try{const I=[...new Set([...(S.notes||[]),...(S.sermons||[])].flatMap(x=>x.imgs||[]).filter(i=>i!=='demo-berger'))];let n=0;for(const i of I)if(await imgGet(i))n++;if(n)L.push(n>1?n+' images de vos notes':'une image de vos notes')}catch(e){}return L}
-{const f=A.outReal;A.outReal=async function(){if(dirC){toast('Quittez d’abord le direct.');return}ui.outL=await reSeul();return f.apply(this,arguments)}}
+{const f=A.outReal;A.outReal=async function(){if(dirC){toast('Quittez d’abord '+dirLe()+'.');return}ui.outL=await reSeul();return f.apply(this,arguments)}}
 {const f=modal0;modal0=function(){const r=f.apply(this,arguments);if(ui.modal&&ui.modal.type==='outReal'&&(ui.outL||[]).length){const b=document.querySelector('#modal [data-a=outRealOk]');if(b){b.textContent='Se déconnecter et les effacer';b.parentElement.insertAdjacentHTML('beforebegin',`<p class="reseul" role="alert">Gardé seulement ici : ${esc(ui.outL.join(' et '))}. ${ui.outL.length>1||/^\d/.test(ui.outL[0])?'Ils seront effacés.':'Cela sera effacé.'}</p>`)}}return r}}
 /* La sortie se fait d'abord proprement : l'espace est enregistré, puis tout part */
 A.outRealOk=async el=>{const force=el&&el.dataset&&el.dataset.k==='force';if(!force){toast('Enregistrement de vos données…');await cloudPush();if(cloud.state!=='ok'){const b=document.querySelector('#modal [data-a=outRealOk]');

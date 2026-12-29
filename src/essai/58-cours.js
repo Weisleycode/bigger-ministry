@@ -39,7 +39,7 @@ const crVw=id=>{const V=S.crsV||(S.crsV={});return V[id]||(V[id]={f:{},n:{}})};
 const crFait=(c,l)=>!!(crV(c.id).f||{})[l.i];
 const crSuite=c=>c.L.find(l=>!crFait(c,l))||null;
 const crVu=c=>!!crV(c.id).at,crFini=c=>c.L.length>0&&!crSuite(c);
-const crReprend=()=>crPub().filter(c=>crVu(c)&&!crFini(c)).sort((a,b)=>crV(b.id).at-crV(a.id).at)[0]||null;
+let crReprend=()=>crPub().filter(c=>crVu(c)&&!crFini(c)).sort((a,b)=>crV(b.id).at-crV(a.id).at)[0]||null;
 const crQuoi=l=>l.so?(reDirectOn(l.so)?'en direct '+reQd(l.so.di).replace(/^(Auj|Dem)/,c=>c.toLowerCase()):reFini(l.so)?'le direct est terminé':l.so.k==='fic'?'à écouter'+(l.so.du?', '+reDit(l.so.du):''):'à écouter '+reOu(l.so.u)):'à lire';
 const crEt=c=>{const n=crVu(c)&&crSuite(c);return crFini(c)?'Terminé':n?'La suite : '+n.t:c.L.length>1?c.L.length+' leçons':'Une leçon'};
 
@@ -55,7 +55,7 @@ function vCours(){dsTitle('Apprendre','Les cours','à son rythme');if(crReal()&&
 A.crs=()=>{ui.modal=null;ui.view={type:'crs'};render();scrollTo(0,0);crPull(Date.now()-crD.at>6e4)};
 A.crAll=()=>{ui.crAll=1;reRe()};A.crEvg=el=>{ui.view={type:'evg',tab:'cours',c:el.dataset.k};render();scrollTo(0,0)};
 /* ---------- Un cours ---------- */
-const crGet=v=>v.br?crBr().find(b=>b.id===v.id):v.rl?crProp().find(p=>p.id===v.id):crPub().find(c=>c.id===v.id);
+let crGet=v=>v.br?crBr().find(b=>b.id===v.id):v.rl?crProp().find(p=>p.id===v.id):crPub().find(c=>c.id===v.id);
 A.crP=el=>{const d=el.dataset;ui.modal=null;ui.view={type:'crP',id:d.id,...(d.rl?{rl:1}:{}),...(d.br?{br:1}:{})};render();scrollTo(0,0)};
 A.crL=el=>{const d=el.dataset;ui.modal=null;ui.view={type:'crL',id:d.id,l:d.l,...(d.rl?{rl:1}:{}),...(d.br?{br:1}:{})};if(!d.rl&&!d.br){const v=crVw(d.id);v.at=Date.now();v.d=d.l;save()}render();scrollTo(0,0)};
 const crPerdu=()=>{dsTitle('Les cours','Un cours','');return `<div class="n2full prw" data-keep="1">${crReal()&&crD.on===null&&dmOn()?csNo('Le cours arrive…'):prPic('hall','Les cours','Ce cours n’est plus là','Il a été retiré par la personne qui l’a écrit, ou par l’église.')+'<button class="n2btn nv prgo" data-a="crs">Voir les cours</button>'}</div>`};

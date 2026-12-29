@@ -9,10 +9,10 @@
 let gmK='',gmD=null,gmErr='',gmBusy=0,gmAt=0;
 function gmS(){const k='bm-gm-'+chCode()+'-'+myUid();if(gmK!==k){gmK=k;gmD=null;try{gmD=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}}return gmD||(gmD={g:{},m:{},r:{},ok:0})}
 function gmSave(){try{localStorage.setItem(gmK,JSON.stringify(gmD))}catch(e){}}
-const gmName=u=>u===myUid()?dmMe():((S.memList||[]).find(m=>m.uid===u)||{}).name||'';
+let gmName=u=>u===myUid()?dmMe():((S.memList||[]).find(m=>m.uid===u)||{}).name||'';
 /* Le message porte le nom complet ; on ne le croit que s'il contient le nom inscrit dans l'église */
 const gmNm=(u,n)=>{const m=gmName(u);return m&&n&&norm(n).includes(norm(m))?n:m||n||''};
-const gmBase=id=>'pub/'+chCode()+'/'+(/^[gc]_/.test(id)?'grp/':'gm/')+encodeURIComponent(id);
+let gmBase=id=>'pub/'+chCode()+'/'+(/^[gc]_/.test(id)?'grp/':'gm/')+encodeURIComponent(id);
 const gmF=o=>{const V=v=>Array.isArray(v)?{arrayValue:{values:v.map(V)}}:typeof v==='number'?{integerValue:String(v)}:{stringValue:String(v)};return {fields:Object.fromEntries(Object.entries(o).map(([k,v])=>[k,V(v)]))}};
 const gmU=d=>{const V=x=>x.arrayValue?(x.arrayValue.values||[]).map(V):x.integerValue!=null?+x.integerValue:x.stringValue!=null?x.stringValue:'';return Object.fromEntries(Object.entries(d.fields||{}).map(([k,x])=>[k,V(x)]))};
 const gmMask=o=>'?'+Object.keys(o).map(k=>'updateMask.fieldPaths='+k).join('&');
@@ -24,7 +24,7 @@ function gmIds(){const D=gmS(),me=myUid(),L=[];if(!dmOn()||!D.ok)return L;
  if(S.placesOn)Object.values(S.places||{}).filter(p=>p.u===me&&p.st==='active'&&DEPTS[p.k]).forEach((p,i)=>L.push({id:'s_'+p.k,dep:p.k,ti:'Équipe '+n2DeptN(p.k).toLowerCase(),or:{resp:'Je suis responsable',adj:'Je suis adjoint(e)'}[p.l]||'Je sers ici',lv:p.l,f:'srv',g:n2DeptN(p.k)[0],c:['ye','bl','gr'][i%3],n:Object.values(S.places).filter(x=>x.k===p.k&&x.st==='active').length}));
  Object.entries(D.g).filter(([,g])=>(g.mem||[]).includes(me)).forEach(([id,g])=>{const own=g.by===me;if(g.k==='cell'){const c=(S.cells||[]).find(x=>x.id===g.cell);if(c&&c.status==='fermee')return;L.push({id,ti:c?c.name:g.ti,or:own?'Cellule · je suis responsable':'Cellule',lv:own?'resp':'',f:'srv',g:'C',c:'gr',n:g.mem.length,grp:g})}else L.push({id,ti:g.ti,or:'Groupe',f:'grp',g:(g.ti[0]||'G').toUpperCase(),c:'be',n:g.mem.length,own,grp:g})});
  return L}
-const gmLead=(c,u)=>c.dep?(plA(u,c.dep)||{}).l==='resp':!!c.grp&&c.grp.by===u;
+let gmLead=(c,u)=>c.dep?(plA(u,c.dep)||{}).l==='resp':!!c.grp&&c.grp.by===u;
 function gmConvs(){const D=gmS(),me=myUid();return gmIds().map(c=>{const M=D.m[c.id]||[];const msg=[],mos=[],B={};let pin='',pna=0,men='';
   M.forEach(m=>{if(m.pin!=null){if(gmLead(c,m.uid)){pin=m.pin;pna=m.pin&&m.uid!==me&&m.at>(D.r[c.id]||0)?1:0}}else if(m.mo)mos.push({...m.mo,id:m.id,at:msg.length,vi:[]});else if(m.rs){const o=mos.find(x=>x.id===m.rs);if(o){const n=gmNm(m.uid,m.n);o.vi=o.vi.filter(x=>x!==n);if(m.r==='oui')o.vi.push(n);if(m.uid===me)o.r=m.r}}else if(m.rx||m.vt){const e=B[m.rx||m.vt],k=m.rx?'rx':'v';if(e&&(m.rx||e.po)){e[k]=e[k].filter(y=>y.u!==m.uid);if(m.r)e[k].push({u:m.uid,me:m.uid===me?1:0,n:m.uid===me?'Vous':gmNm(m.uid,m.n),r:m.r})}}
    else if(m.t||m.po){const by=gmNm(m.uid,m.n),q=m.re&&B[m.re];const e={id:m.id,uid:m.uid,me:m.uid===me?1:0,by,t:m.t||'',vo:m.vo||'',ms:m.at,pend:m.pend,po:m.po,rx:[],v:[],re:q?{by:q.me?'Vous':q.by,t:q.t||(q.po||{}).q||''}:null};B[m.id]=e;msg.push(e);
