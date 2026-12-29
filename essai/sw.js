@@ -1,8 +1,8 @@
 // BIGGER MINISTRY (copie bm-essai-) : ne supprime que ses propres caches.
 // BIGGER MINISTRY : fonctionne hors connexion. Réseau d'abord pour la page (mises à jour), cache en secours.
 // Les Bibles sont gardées dans leur propre cache : chacune n'est téléchargée qu'une fois, même après une mise à jour.
-const C='bm-essai-v196';const CB='bm-bibles-1';
-const FILES=["./", "index.html", "style.css", "design.css", "fonts/inter-latin.woff2", "fonts/source-serif-latin.woff2", "fonts/fraunces-latin-500-normal.woff2", "fonts/fraunces-latin-600-normal.woff2", "fonts/fraunces-latin-400-italic.woff2", "qrcode.js", "marque.svg", "app.js", "manifest.webmanifest", "../icons/icon-192.png", "../icons/icon-512.png", "../icons/icon-180.png"];
+const C='bm-essai-v197';const CB='bm-bibles-1';
+const FILES=["./", "index.html", "style.css", "design.css", "fonts/inter-latin.woff2", "fonts/source-serif-latin.woff2", "fonts/fraunces-latin-500-normal.woff2", "fonts/fraunces-latin-600-normal.woff2", "fonts/fraunces-latin-400-italic.woff2", "qrcode.js", "marque.svg", "app.js", "manifest.webmanifest", "icones/icon-192.png", "icones/icon-512.png", "icones/icon-180.png"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x.startsWith('bm-essai-')).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;if(/version\.json/.test(r.url))return;
@@ -16,7 +16,7 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;i
  // Réseau lent : après 3 s on montre la version gardée sur le téléphone ; la nouvelle est rangée pour la prochaine ouverture.
  e.respondWith(nav?new Promise(ok=>{let done=0;const t=setTimeout(()=>fb().then(m=>{if(m&&!done){done=1;ok(m)}}),3000);net.then(res=>{if(!done){done=1;clearTimeout(t);ok(res)}}).catch(()=>fb().then(m=>{if(!done){done=1;clearTimeout(t);ok(m||Response.error())}}))}):net.catch(fb))});
 // Notifications : l'avis dit seulement qu'un message attend, jamais ce qu'il contient ni qui l'a écrit.
-const ICO=new URL('../icons/icon-192.png',self.registration.scope).href;
+const ICO=new URL('icones/icon-192.png',self.registration.scope).href;
 const fen=()=>self.clients.matchAll({type:'window',includeUncontrolled:true}).then(L=>L.filter(c=>c.url.startsWith(self.registration.scope)));
 self.addEventListener('push',e=>{let d={};try{d=e.data.json()||{}}catch(x){}const g=String(d.g||'resume').slice(0,200);
  e.waitUntil(fen().then(L=>{const la=L.some(c=>c.visibilityState==='visible'),doux=!!d.s||la;L.forEach(c=>c.postMessage({nt:'new'}));

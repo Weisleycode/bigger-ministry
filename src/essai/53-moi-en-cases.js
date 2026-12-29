@@ -16,7 +16,7 @@ const moiCiel=()=>{const h=new Date().getHours();return h>=7&&h<17?'sea':h>=17&&
   const L=[...s.querySelectorAll('.n2l')].map(b=>({b,a:b.dataset.a,at:erAt(b),t:b.querySelector('b').textContent,x:b.querySelector('small').textContent,d:!!b.querySelector('.dot')}));
   const mz0=L.find(x=>/^mz(Open|Add)$/.test(x.a)),co=L.find(x=>/^pp(Co|Mine)$/.test(x.a)),R=L.filter(x=>x!==mz0&&x!==co),m=mzM();
   const face=m&&m.who.length?`<span class="moif" aria-hidden="true">${m.who.slice(0,4).map(p=>mzFace(p,46)).join('')}</span>`:'';
-  const H=`${mz0?dsPic(m&&m.g||'hall',mz().img.maison,`<span class="dsin">${mz0.d?'<span class="dspill n2in"><span class="dot"></span>À voir</span>':''}<span class="dstt">${esc(mz0.t)}</span><span class="dsst">${esc(mz0.x)}</span></span>${face||`<span class="moih" aria-hidden="true">${N2(N2I.home,24)}</span>`}`,'moim',mz0.at):''}
+  const H=`${mz0?dsPic(m&&m.g||'hall',mz().img.maison,`<span class="dsin">${mz0.d?'<span class="dspill n2in"><span class="dot at"></span>À voir</span>':''}<span class="dstt">${esc(mz0.t)}</span><span class="dsst">${esc(mz0.x)}</span></span>${face||`<span class="moih" aria-hidden="true">${N2(N2I.home,24)}</span>`}`,'moim',mz0.at):''}
   ${co?`<button class="moico" ${co.at}><i>${N2(N2I.lock,20)}</i><span><b>${esc(co.t)}</b><small>${esc(co.x)}</small></span><u aria-hidden="true">→</u></button>`:''}
   <div class="moig">${R.map(x=>{const [i,k]=MOI[x.a]||['star','n'];return `<button class="moit" ${x.at}><i class="${k}">${N2(ERI[i],22)}</i><b>${esc(x.t)}</b><small>${esc(x.x)}</small>${x.d?'<i class="dot"></i>':''}</button>`}).join('')}</div>`;
   L.forEach(x=>x.b.remove());s.insertAdjacentHTML('beforeend',H)}
