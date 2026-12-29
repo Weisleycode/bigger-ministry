@@ -3,7 +3,7 @@
    Pour changer de logo : remplacer essai/marque.svg (un dessin rond).
    Pour changer de nom : modifier MARQUE ci-dessous.
    À part, car le système les lit avant l'application : l'icône installée
-   (icons/), le titre d'essai/index.html, essai/manifest.webmanifest, et le
+   (essai/icones/, faites par outils/icones.js), le titre d'essai/index.html, essai/manifest.webmanifest, et le
    logo animé de « Ce que dit notre logo » (LOGO_SVG).
    ========================================================================== */
 const MARQUE={a:'BIGGER',b:'MINISTRY',img:'marque.svg'};

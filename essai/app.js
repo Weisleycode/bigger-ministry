@@ -2546,7 +2546,7 @@ A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le mot
 
 // ===== Mise à jour automatique : la page compare sa version à celle du site (version.json), toutes les 20 s et à chaque retour. =====
 // Le numéro vient de essai/sw.js ; outils/assembler.js le recopie ici et dans essai/version.json. Ne pas le changer à la main.
-const APPV='v196';
+const APPV='v197';
 /* Jamais pendant un vocal, ni si quelque chose est commencé dans un champ : la barre propose alors la mise à jour */
 function updPris(){try{if(voR)return true}catch(e){}return [...document.querySelectorAll('main textarea,main input:not([type]),main input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)}
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto;font-size:16px';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}
@@ -4988,7 +4988,7 @@ function dsEspaces(){const L=[];const add=o=>{if(!L.some(x=>x.id===o.id))L.push(
  const O=E.ord||[];const ix=x=>{const i=O.indexOf(x.id);return i<0?99:i};return L.map((x,i)=>[x,i]).sort((a,b)=>ix(a[0])-ix(b[0])||a[1]-b[1]).map(x=>x[0])}
 const dsEspOn=()=>{const off=((S.profile.esp||{}).off)||[];return dsEspaces().filter(x=>!off.includes(x.id))};
 const dsEspAt=x=>`data-a="${esc(x.a)}" ${x.r?`data-r="${esc(x.r)}"`:''} ${x.k?`data-k="${esc(x.k)}"`:''} ${x.i0?`data-id="${esc(x.i0)}"`:''} data-esp="${esc(x.id)}"`;
-const dsTile=(x,big)=>dsPic(x.g,x.i,`${x.n?'<span class="dspill"><span class="dot"></span>Nouveau</span>':big?`<span class="n2eb">${esc(x.e)}</span>`:''}<span class="dsin"><span class="dstt">${esc(x.t)}</span><span class="dsst">${esc(big?x.s:x.n?x.s:x.e)}</span></span>`,big?'n2tb':'n2ti',dsEspAt(x));
+const dsTile=(x,big)=>dsPic(x.g,x.i,`${x.n?'<span class="dspill"><span class="dot"></span>'+(x.w?'On vous attend':'Nouveau')+'</span>':big?`<span class="n2eb">${esc(x.e)}</span>`:''}<span class="dsin"><span class="dstt">${esc(x.t)}</span><span class="dsst">${esc(big?x.s:x.n?x.s:x.e)}</span></span>`,big?'n2tb':'n2ti',dsEspAt(x));
 /* Un espace de rôle : ce que l'ancien accueil montrait, à sa place */
 {const f=render;render=function(){const v=ui.view;
  if(!v&&ui.tab==='jour'||v&&['cal','eglise','plus','dm','dm0','prog','hats','dsRang','dsMz','dsProfil','dsBarre'].includes(v.type)){if(ui.homeR){[ui.role,ui.space]=ui.homeR;ui.homeR=null;ui.mode=null}else if(!v&&ME&&ME.roles&&ME.roles.length>1&&ME.role&&ui.role!==ME.role&&ME.roles.includes(ME.role)){ui.role=ME.role;ui.space='service'}else if(!v&&ui.space==='moi'&&!isMem())ui.space='service'}
@@ -6241,7 +6241,7 @@ const erTile=(at,t,s)=>{let m=erM(t);if(!m[0])m=[0,...ouIc(t),''];return `<butto
 function erPv(c){const x=c.cloneNode(true);x.querySelectorAll('h2,.foldh,.qm,svg,label,select,textarea').forEach(y=>y.remove());
  const B=[...new Set([...x.querySelectorAll('b,strong')].map(b=>b.textContent.replace(/\s+/g,' ').trim()).filter(s=>s.length>2&&s.length<46&&!/^\d+$/.test(s)))].slice(0,2);if(B.length)return B.join(' · ');
  x.querySelectorAll('button,.m,small').forEach(b=>{b.before(' ');b.after(' ')});const s=x.textContent.replace(/\s+/g,' ').trim().split(/(?<=[.!?…])\s*(?=[A-ZÀÉÈ«])/)[0]||'';return s.length>76?s.slice(0,74).replace(/\s+\S*$/,'')+'…':s}
-const erHero=(g,eb,t,s,at,dot,img)=>dsPic(g,img||'',`<span class="dsin"><span class="dspill n2in">${dot?'<span class="dot"></span>':''}${esc(eb)}</span><span class="dstt">${esc(t)}</span>${s?`<span class="dsst">${esc(s)}</span>`:''}</span>`,'erh',at||'');
+const erHero=(g,eb,t,s,at,dot,img)=>dsPic(g,img||'',`<span class="dsin"><span class="dspill n2in">${dot?'<span class="dot at"></span>':''}${esc(eb)}</span><span class="dstt">${esc(t)}</span>${s?`<span class="dsst">${esc(s)}</span>`:''}</span>`,'erh',at||'');
 const erDay=d=>d===T()?'Aujourd’hui':d===addD(T(),1)?'Demain':fmtL(d).replace(/^./,c=>c.toUpperCase());
 /* Mon ministère : mes rencontres, les personnes, mon message, mes tâches du jour */
 function erMin(){const t=T(),now=mzT();const R=(S.rdv||[]).filter(r=>!/annul|fait|refus/.test(r.status||'')&&(r.date>t||r.date===t&&(!r.time||r.time>=now))).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
@@ -6429,7 +6429,7 @@ vN2Quiet=function(){if(!ntOn()){ui.view={type:'dm0'};return vN2Msgs()}dsTitle('M
  const G=[['srv','Mes équipes'],['grp','Mes groupes'],['per','Les personnes'],['cul','Le culte']].map(([f,t])=>[t,L.filter(c=>c.f===f)]).filter(([,l])=>l.length);
  const sw=(a,on,t,d)=>`<button class="ntsw" data-a="${a}" role="switch" aria-checked="${!!on}"><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true"></i></button>`;
  return `<div class="n2full ntpg">${ntCarte()}
- <div class="ntg"><div class="n2box ntav" aria-label="Exemple d’avis"><span class="ntk">Ce que l’on voit sur l’écran</span><div class="ntex"><img src="../icons/icon-192.png" alt=""><span><b>BIGGER MINISTRY</b><small>Un nouveau message vous attend.</small></span></div><p>Ni le message, ni le nom de la personne : rien de privé sur un écran verrouillé.</p></div>
+ <div class="ntg"><div class="n2box ntav" aria-label="Exemple d’avis"><span class="ntk">Ce que l’on voit sur l’écran</span><div class="ntex"><img src="icones/icon-192.png" alt=""><span><b>BIGGER MINISTRY</b><small>Un nouveau message vous attend.</small></span></div><p>Ni le message, ni le nom de la personne : rien de privé sur un écran verrouillé.</p></div>
  <div class="n2box ntre"><span class="ntk">Mes temps de repos</span>${sw('ntNuit',s.calme,'La nuit',s.calme?'Tout attend le matin.':'Les avis arrivent à toute heure.')}${s.calme?`<div class="nthe"><label>De<input type="time" id="nt_a" value="${esc(s.calme[0])}"></label><label>à<input type="time" id="nt_b" value="${esc(s.calme[1])}"></label></div>`:''}${sw('ntCul',s.culte,'Pendant le culte',C.length?esc(C.slice(0,3).map(x=>JOURS[x.j]+' '+ntH(x.a)).join(', ')):'Dès que l’église aura noté ses horaires.')}</div></div>
  ${G.map(([t,l])=>`<div class="dseb">${t}</div><div class="n2box n2kvs ntcv">${l.map(c=>`<button class="n2kv" data-a="ntCh" data-k="${esc(c.id)}"><span class="av ${esc(c.c)}">${esc(c.g||c.ti[0])}</span><span>${esc(c.ti)}</span><b>${ntL(ntVal(c))} <em aria-hidden="true">›</em></b></button>`).join('')}</div>`).join('')||'<div class="dsital n2pad">Vos conversations apparaîtront ici dès le premier message.</div>'}
  <div class="n2note">Dans une équipe ou un groupe, si quelqu’un vous appelle avec @, vous êtes prévenu(e) tout de suite, sauf avec « Jamais » et pendant vos temps de repos.</div></div>`};
@@ -8145,7 +8145,7 @@ const moiCiel=()=>{const h=new Date().getHours();return h>=7&&h<17?'sea':h>=17&&
   const L=[...s.querySelectorAll('.n2l')].map(b=>({b,a:b.dataset.a,at:erAt(b),t:b.querySelector('b').textContent,x:b.querySelector('small').textContent,d:!!b.querySelector('.dot')}));
   const mz0=L.find(x=>/^mz(Open|Add)$/.test(x.a)),co=L.find(x=>/^pp(Co|Mine)$/.test(x.a)),R=L.filter(x=>x!==mz0&&x!==co),m=mzM();
   const face=m&&m.who.length?`<span class="moif" aria-hidden="true">${m.who.slice(0,4).map(p=>mzFace(p,46)).join('')}</span>`:'';
-  const H=`${mz0?dsPic(m&&m.g||'hall',mz().img.maison,`<span class="dsin">${mz0.d?'<span class="dspill n2in"><span class="dot"></span>À voir</span>':''}<span class="dstt">${esc(mz0.t)}</span><span class="dsst">${esc(mz0.x)}</span></span>${face||`<span class="moih" aria-hidden="true">${N2(N2I.home,24)}</span>`}`,'moim',mz0.at):''}
+  const H=`${mz0?dsPic(m&&m.g||'hall',mz().img.maison,`<span class="dsin">${mz0.d?'<span class="dspill n2in"><span class="dot at"></span>À voir</span>':''}<span class="dstt">${esc(mz0.t)}</span><span class="dsst">${esc(mz0.x)}</span></span>${face||`<span class="moih" aria-hidden="true">${N2(N2I.home,24)}</span>`}`,'moim',mz0.at):''}
   ${co?`<button class="moico" ${co.at}><i>${N2(N2I.lock,20)}</i><span><b>${esc(co.t)}</b><small>${esc(co.x)}</small></span><u aria-hidden="true">→</u></button>`:''}
   <div class="moig">${R.map(x=>{const [i,k]=MOI[x.a]||['star','n'];return `<button class="moit" ${x.at}><i class="${k}">${N2(ERI[i],22)}</i><b>${esc(x.t)}</b><small>${esc(x.x)}</small>${x.d?'<i class="dot"></i>':''}</button>`}).join('')}</div>`;
   L.forEach(x=>x.b.remove());s.insertAdjacentHTML('beforeend',H)}
@@ -8537,7 +8537,7 @@ NAV.push('crs','crP','crL','crE','crNew','crEvg');
    Pour changer de logo : remplacer essai/marque.svg (un dessin rond).
    Pour changer de nom : modifier MARQUE ci-dessous.
    À part, car le système les lit avant l'application : l'icône installée
-   (icons/), le titre d'essai/index.html, essai/manifest.webmanifest, et le
+   (essai/icones/, faites par outils/icones.js), le titre d'essai/index.html, essai/manifest.webmanifest, et le
    logo animé de « Ce que dit notre logo » (LOGO_SVG).
    ========================================================================== */
 const MARQUE={a:'BIGGER',b:'MINISTRY',img:'marque.svg'};
@@ -8693,7 +8693,7 @@ A.dirFinOk=()=>dpCall(async()=>{const o=dirC?dirC.o:dirNow();if(!o)return;if(dir
 /* ---------- Ailleurs dans l'application : une petite barre, tant qu'on y est ---------- */
 function dirBar(){let b=document.getElementById('dirbar');const C=dirC,v=!!C&&!(ui.view&&/^(dir|reu|pub)$/.test(ui.view.type))&&!document.querySelector('.n2comp,.vor');document.documentElement.classList.toggle('dion',v);if(!v){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='dirbar';b.setAttribute('role','region');document.body.append(b)}b.setAttribute('aria-label',C.k==='reu'?'La réunion':'Le direct');
  const P=C.P,mn=C.h&&C.k==='reu'?C.V.filter(x=>+x.ha).length:0,n=C.h&&(C.M.length||mn||C.k!=='reu'&&ouvC&&ouvC.H.length),h=`${P?`<button class="reb2" data-a="dirMi" aria-label="${P.mi?'Rallumer mon micro':'Couper mon micro'}">${N2(P.mi?DIRI.mu:DIRI.mic,22)}</button>`:`<span class="reb2" aria-hidden="true">${N2(DIRI.onde,22)}</span>`}<button class="rebt" data-a="dir"><b>${esc(C.o.t)}</b><small>${n?mn?'Une personne lève la main':C.k==='reu'?'Une personne attend d’entrer':'Une personne demande la parole':C.k==='reu'?'Réunion ouverte':C.p&&!P?'Vous avez la parole':'En direct'}</small></button>${C.h&&C.k!=='reu'?'':`<button class="rebx" data-a="dirSort" aria-label="Quitter ${dirLe()}">${N2(REI.x,20)}</button>`}`;if(b._h!==h){b.innerHTML=h;b._h=h}}
-{const f=postRender;postRender=function(){f.apply(this,arguments);try{dirBar();if(cpageParam())return;dirPull();const m=document.getElementById('main'),o=dirNow();if(!ui.view&&ui.tab==='jour'&&!ui.inEsp&&o&&!dirC&&dirOk()&&innerWidth<1000&&!m.querySelector('.dirac')){const t=m.querySelector('#dsToday,.pracc'),h=dsPic(dirQ(o)[2],'',`<span class="dsin"><span class="dspill n2in"><span class="dot"></span>En direct</span><span class="dstt">${esc(o.t)}</span><span class="dsst">${esc(o.by)}</span></span>`,'cs dpac dirac','data-a="dir"');if(t)t.insertAdjacentHTML('beforebegin',h);else m.insertAdjacentHTML('afterbegin',h)}}catch(e){}}}
+{const f=postRender;postRender=function(){f.apply(this,arguments);try{dirBar();if(cpageParam())return;dirPull();const m=document.getElementById('main'),o=dirNow();if(!ui.view&&ui.tab==='jour'&&!ui.inEsp&&o&&!dirC&&dirOk()&&innerWidth<1000&&!m.querySelector('.dirac')){const t=m.querySelector('#dsToday,.pracc'),h=dsPic(dirQ(o)[2],'',`<span class="dsin"><span class="dspill n2in"><span class="dot at"></span>En direct</span><span class="dstt">${esc(o.t)}</span><span class="dsst">${esc(o.by)}</span></span>`,'cs dpac dirac','data-a="dir"');if(t)t.insertAdjacentHTML('beforebegin',h);else m.insertAdjacentHTML('afterbegin',h)}}catch(e){}}}
 setInterval(()=>{if(!document.hidden&&!dirC)try{dirPull()}catch(e){}},6e4);
 /* À l'ordinateur, le direct ouvre la grande case de l'Accueil */
 {const f=dsPourTel;dsPourTel=function(L){let o=null;try{o=innerWidth>=1000&&dirOk()&&!dirC&&dirNow()}catch(e){}return f(o?[{ti:o.t,eg:1,dv:1,p:'En direct',s:o.by,g:dirQ(o)[2],t:o.t,a:'data-a="dir"',l:'Écouter'},...L]:L)}}
@@ -9535,7 +9535,7 @@ function reuDedans(){const C=dirC,o=C.o,P=C.P,V=C.V.length?C.V:[{u:dirMoi(),n:di
  <section class="cs prf"><h3>Faire entrer quelqu’un</h3><button class="n2btn nv" data-a="reuAjout">Ajouter une personne de l’église</button><button class="n2btn ol" data-a="reuLien">${o.ln?'Renvoyer le lien':'Inviter par un lien'}</button>${o.ln?'<button class="dslk" data-a="reuLienX">Fermer le lien</button>':'<p class="prs">Pour quelqu’un qui n’a pas l’application. Le lien ne sert plus une fois la réunion finie.</p>'}</section>`:`${reuQbloc(C)}<section class="cs prf"><h3>Bon à savoir</h3><p class="prs">${o.r?'Si vous prenez la parole, votre voix sera gardée dans l’enregistrement. Si vous écoutez, rien de vous n’est gardé.':poPage()?'Rien n’est enregistré. Votre nom s’affiche pendant la réunion, puis il s’efface.':'Vous pouvez partir et revenir tant que la réunion dure. Vous pouvez aussi aller lire la Bible ou écrire une note : la réunion continue.'}</p></section>`}</div></div>`}
 function reuFinie(){const F=reuD.fin,o=F.o;return `<div class="prg dpg2"><div>${prPic('sea',F.ouverte?'Vous êtes parti(e)':reuMot(o)+(o.cr?' est fini':' est finie'),o.t,F.ouverte?'Vous pouvez revenir quand vous voulez.':o.r||o.en?'La personne qui l’a donné choisit s’il pourra être réécouté.':'Rien n’a été enregistré.')}</div><div class="dpst crst">${fcCarte()}${F.ouverte?`<button class="n2btn nv" data-a="reuVa" data-id="${esc(o.id)}">Revenir</button>`:''}${F.sel.length?`<section class="cs prf"><h3>Garder ce groupe ?</h3><p class="prs">Vous pourrez vous écrire, et relancer une réunion en une touche. Sinon, rien ne reste.</p><button class="n2btn nv" data-a="reuGarde">Garder le groupe</button><button class="n2btn ol" data-a="reuLaisse">Non, merci</button></section>`:!F.ouverte&&o.g&&reuGr().some(c=>c.id===o.g)?`<button class="n2btn nv" data-a="n2dm" data-k="${esc(o.g)}">Revenir à la conversation</button>`:''}<button class="dslk" data-a="reuN0">Lancer une autre réunion</button></div></div>`}
 A.reuN0=()=>{reuD.fin=null;ui.reuN=null;A.reu()};
-const reuCarte=(o,c='')=>`<div class="reuc ${c}">${dsPic('sea','',`<span class="dsin"><span class="dspill n2in"><span class="dot"></span>${o.cr?'Un cours a commencé':'Une réunion est ouverte'}</span><span class="dstt">${esc(o.t)}</span><span class="dsst">${esc([o.gt&&o.gt!==o.t?o.gt:'','avec '+o.by].filter(Boolean).join(', '))}</span><span class="n2yn"><button class="on" data-a="reuVa" data-id="${esc(o.id)}">Rejoindre</button>${c?`<button data-a="reuNon" data-id="${esc(o.id)}">Pas maintenant</button>`:''}</span></span>`,'cs')}</div>`;
+const reuCarte=(o,c='')=>`<div class="reuc ${c}">${dsPic('sea','',`<span class="dsin"><span class="dspill n2in"><span class="dot at"></span>${o.cr?'Un cours a commencé':'Une réunion est ouverte'}</span><span class="dstt">${esc(o.t)}</span><span class="dsst">${esc([o.gt&&o.gt!==o.t?o.gt:'','avec '+o.by].filter(Boolean).join(', '))}</span><span class="n2yn"><button class="on" data-a="reuVa" data-id="${esc(o.id)}">Rejoindre</button>${c?`<button data-a="reuNon" data-id="${esc(o.id)}">Pas maintenant</button>`:''}</span></span>`,'cs')}</div>`;
 function vReu(){dsTitle('Messages',dirC&&dirC.k==='reu'?'Réunion':'Réunions','se parler, chacun son micro');const w=h=>`<div class="n2full prw reup" data-keep="1">${h}</div>`;
  if(!reuOk())return w(prPic('sea','Bientôt ici','Les réunions s’ouvriront bientôt','Votre église les prépare.'));if(dirC&&dirC.k==='reu')return w(reuDedans());if(reuD.fin)return w(reuFinie());
  return w(reuNow().map(o=>reuCarte(o)).join('')+reuForm())}
@@ -11990,6 +11990,29 @@ function sgDemo(){if(!n2Demo()||S.sgDx)return;S.sgDx=1;const G=evgS();if(!dLive(
  ['Les personnes rencontrées','Le panneau dit combien attendent votre appel. Leur nom n’y paraît pas.','Une rencontre continue le lendemain.'],
  ['Le déroulé','La conduite du culte ouvre le déroulé depuis son espace, et voit ce qui attend son accord.','Le dimanche se prépare à un seul endroit.'],
  ['Rien en double','Ce sont les mêmes pages que dans Communauté et Planning. Ce qu’on y écrit se voit partout.','Deux copies finissent toujours par se contredire.']]])}
+/* ---------- L'outil du métier d'abord, puis les personnes, puis ce qui sert à tous ---------- */
+{const f=vmLieux,G=['cond','evg','nv','ek','jp','ls','vm','sd'];vmLieux=function(k){const h=f.apply(this,arguments),i=h.indexOf('<div class="vig">');if(i<0)return h;const a=i+17,z=h.indexOf('</div>',a),B=h.slice(a,z).match(/<button class="vip"[\s\S]*?<\/button>/g)||[];if(B.join('')!==h.slice(a,z))return h;
+ const r=b=>{const n=G.indexOf((b.match(/data-a="(\w+)"/)||[])[1]);return n<0?G.length:n};return h.slice(0,a)+B.map((b,n)=>[r(b),n,b]).sort((x,y)=>x[0]-y[0]||x[1]-y[1]).map(x=>x[2]).join('')+h.slice(z)}}
+/* ---------- Le point doré (29 déc. 2026) : la brebis de notre logo. Il dit une seule chose : on vous attend ici ----------
+   Un point, jamais un nombre, jamais de rouge. Il s'en va dès que l'on a répondu. Rien n'est envoyé ni gardé : il se lit dans ce que l'application connaît déjà. */
+function ptQ(k){const R=new Set(),go=(n,f)=>{try{if(f())R.add(n)}catch(e){}},ed=dCanEdit(k),sert=mySvc().some(x=>x.k===k);if(!sert)return R;
+ go('ls',()=>lsIn(k)&&lsAct(k).some(l=>l.d>=T()&&(l.L.some(x=>lsPour(x)&&!lsF(l.o,x.i).some(m=>m.moi)&&!lsOk(l.o,x.i))||ed&&(!lsEnv(k)[l.o]||l.L.some(x=>lsPb(l.o,x.i))))));
+ go('nv',()=>k===NVK&&nvIn()&&nvL().some(x=>{const s=nvSt(x.id);return !s||s.e==='re'}));
+ go('sd',()=>sdPeut(k)&&sdVers(k).some(x=>x.st==='dem'));
+ go('ek',()=>k===EKS&&ekLead()&&ekKids().some(x=>x.st==='dem'));
+ go('jp',()=>k===JPK&&jpEd()&&jpSl(jpJ()).length>0&&!jpEnv(jpJ()));
+ go('contacts',()=>k==='evang'&&sgDu()>0);
+ go('cond',()=>k==='conduite'&&cuWait(cuLs(cuNext().d)).length>0);return R}
+{const f=vmLieux;vmLieux=function(k){const h=f.apply(this,arguments),Q=ptQ(k);if(!Q.size)return h;return h.replace(/<button class="vip" data-a="(\w+)"([^>]*)>/g,(m,a,r)=>Q.has(a==='evg'?(r.match(/data-k="(\w+)"/)||[])[1]:a)?m+'<em class="ptd" aria-hidden="true"></em>':m)}}
+/* Le même point sur la porte de l'espace : dans Mes espaces, sur l'Accueil et dans le menu de l'ordinateur */
+{const f=dsEspaces;dsEspaces=function(){const L=f.apply(this,arguments);L.forEach(x=>{const k=x.id==='evg'?'evang':/^r:/.test(x.id)?x.id.slice(2):'';if(!k||!DEPTS[k]||!ptQ(k).size)return;x.n=true;x.w=1});return L}}
+/* Un responsable reçoit les demandes des autres services sans avoir à ouvrir le sien */
+{const f=postRender;postRender=function(){f.apply(this,arguments);try{const v=ui.view&&ui.view.type;if((!v&&ui.tab==='jour'||v==='hats')&&Date.now()-sdD.at>3e5&&mySvc().some(x=>sdRe(x.k)))sdPull()}catch(e){}}}
+{const i=REGLES.findIndex(x=>x[0]==='liste');REGLES.splice(i<0?1:i,0,['pointdore','Le point doré','La brebis de notre logo : on vous attend ici.',[
+ ['Ce qu’il dit','Un point doré sur un espace ou sur un outil : quelqu’un, ou quelque chose, attend votre geste. Dans notre logo, ce point est la brebis.','Un berger regarde d’abord celle qui attend.'],
+ ['Quand il s’en va','Dès que vous avez répondu, appelé, envoyé ou accepté. Il ne s’éteint pas parce qu’on a regardé.','Regarder n’est pas encore prendre soin.'],
+ ['Ce qu’il ne fait pas','Pas de nombre, pas de rouge, pas de son. Une simple information n’en porte pas.','Si tout brille, plus rien n’appelle.'],
+ ['Qui le voit','Seulement la personne qui peut agir. Le ministre principal ne le voit pas pour chaque service.','Chacun porte sa part.']]])}
 /* Fin de l'application : premier affichage, puis fermeture du bloc ouvert dans 01-socle.js. Toujours en dernier. */
 setTimeout(()=>{try{render()}catch(e){}},0);
 }

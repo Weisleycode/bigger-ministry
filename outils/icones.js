@@ -1,0 +1,6 @@
+/* Les icônes installées de la copie d'essai, dessinées à partir du logo : la houlette, le cercle doré, la brebis.
+   Lancer après un changement du logo : node outils/icones.js */
+const {chromium}=require('playwright');const path=require('path'),fs=require('fs');const O=path.join(__dirname,'..','essai','icones');fs.mkdirSync(O,{recursive:true});
+/* z = place du dessin. Android coupe le bord des icônes « maskable » : le dessin y est plus petit. */
+const D=(z,p)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${p}" height="${p}" style="display:block"><rect width="64" height="64" fill="#1A3A5C"/><g transform="translate(32 32) scale(${z}) translate(-32 -32)"><circle cx="32" cy="32" r="26" fill="none" stroke="#D9B544" stroke-width="2.200"/><path d="M38 47V25a8 8 0 0 0-16 0v1.600" fill="none" stroke="#fff" stroke-width="4.400" stroke-linecap="round"/><circle cx="22" cy="33.200" r="3.700" fill="#D9B544"/></g></svg>`;
+(async()=>{const b=await chromium.launch();for(const [n,p,z] of [['icon-180',180,1],['icon-192',192,1],['icon-512',512,1],['icon-maskable-512',512,.86]]){const g=await b.newPage({viewport:{width:p,height:p}});await g.setContent(`<style>body{margin:0}</style>${D(z,p)}`);await g.screenshot({path:path.join(O,n+'.png')});await g.close()}await b.close()})();

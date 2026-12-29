@@ -26,7 +26,7 @@ const erTile=(at,t,s)=>{let m=erM(t);if(!m[0])m=[0,...ouIc(t),''];return `<butto
 function erPv(c){const x=c.cloneNode(true);x.querySelectorAll('h2,.foldh,.qm,svg,label,select,textarea').forEach(y=>y.remove());
  const B=[...new Set([...x.querySelectorAll('b,strong')].map(b=>b.textContent.replace(/\s+/g,' ').trim()).filter(s=>s.length>2&&s.length<46&&!/^\d+$/.test(s)))].slice(0,2);if(B.length)return B.join(' · ');
  x.querySelectorAll('button,.m,small').forEach(b=>{b.before(' ');b.after(' ')});const s=x.textContent.replace(/\s+/g,' ').trim().split(/(?<=[.!?…])\s*(?=[A-ZÀÉÈ«])/)[0]||'';return s.length>76?s.slice(0,74).replace(/\s+\S*$/,'')+'…':s}
-const erHero=(g,eb,t,s,at,dot,img)=>dsPic(g,img||'',`<span class="dsin"><span class="dspill n2in">${dot?'<span class="dot"></span>':''}${esc(eb)}</span><span class="dstt">${esc(t)}</span>${s?`<span class="dsst">${esc(s)}</span>`:''}</span>`,'erh',at||'');
+const erHero=(g,eb,t,s,at,dot,img)=>dsPic(g,img||'',`<span class="dsin"><span class="dspill n2in">${dot?'<span class="dot at"></span>':''}${esc(eb)}</span><span class="dstt">${esc(t)}</span>${s?`<span class="dsst">${esc(s)}</span>`:''}</span>`,'erh',at||'');
 const erDay=d=>d===T()?'Aujourd’hui':d===addD(T(),1)?'Demain':fmtL(d).replace(/^./,c=>c.toUpperCase());
 /* Mon ministère : mes rencontres, les personnes, mon message, mes tâches du jour */
 function erMin(){const t=T(),now=mzT();const R=(S.rdv||[]).filter(r=>!/annul|fait|refus/.test(r.status||'')&&(r.date>t||r.date===t&&(!r.time||r.time>=now))).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));

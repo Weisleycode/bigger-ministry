@@ -53,7 +53,7 @@ function dsEspaces(){const L=[];const add=o=>{if(!L.some(x=>x.id===o.id))L.push(
  const O=E.ord||[];const ix=x=>{const i=O.indexOf(x.id);return i<0?99:i};return L.map((x,i)=>[x,i]).sort((a,b)=>ix(a[0])-ix(b[0])||a[1]-b[1]).map(x=>x[0])}
 const dsEspOn=()=>{const off=((S.profile.esp||{}).off)||[];return dsEspaces().filter(x=>!off.includes(x.id))};
 const dsEspAt=x=>`data-a="${esc(x.a)}" ${x.r?`data-r="${esc(x.r)}"`:''} ${x.k?`data-k="${esc(x.k)}"`:''} ${x.i0?`data-id="${esc(x.i0)}"`:''} data-esp="${esc(x.id)}"`;
-const dsTile=(x,big)=>dsPic(x.g,x.i,`${x.n?'<span class="dspill"><span class="dot"></span>Nouveau</span>':big?`<span class="n2eb">${esc(x.e)}</span>`:''}<span class="dsin"><span class="dstt">${esc(x.t)}</span><span class="dsst">${esc(big?x.s:x.n?x.s:x.e)}</span></span>`,big?'n2tb':'n2ti',dsEspAt(x));
+const dsTile=(x,big)=>dsPic(x.g,x.i,`${x.n?'<span class="dspill"><span class="dot"></span>'+(x.w?'On vous attend':'Nouveau')+'</span>':big?`<span class="n2eb">${esc(x.e)}</span>`:''}<span class="dsin"><span class="dstt">${esc(x.t)}</span><span class="dsst">${esc(big?x.s:x.n?x.s:x.e)}</span></span>`,big?'n2tb':'n2ti',dsEspAt(x));
 /* Un espace de rôle : ce que l'ancien accueil montrait, à sa place */
 {const f=render;render=function(){const v=ui.view;
  if(!v&&ui.tab==='jour'||v&&['cal','eglise','plus','dm','dm0','prog','hats','dsRang','dsMz','dsProfil','dsBarre'].includes(v.type)){if(ui.homeR){[ui.role,ui.space]=ui.homeR;ui.homeR=null;ui.mode=null}else if(!v&&ME&&ME.roles&&ME.roles.length>1&&ME.role&&ui.role!==ME.role&&ME.roles.includes(ME.role)){ui.role=ME.role;ui.space='service'}else if(!v&&ui.space==='moi'&&!isMem())ui.space='service'}

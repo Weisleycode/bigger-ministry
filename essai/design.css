@@ -1844,3 +1844,8 @@ html[data-ds] .ekl{display:flex;align-items:center;gap:12px;border-top:1px solid
 html[data-ds] .eks{display:inline-block;margin-top:4px;padding:3px 9px;border-radius:8px;background:#FBE3DF;color:#8A2A1C;font-style:normal;font-size:13px;font-weight:600;overflow-wrap:anywhere}html[data-ds][data-ds] #main .ekb{flex:none;min-height:44px}html[data-ds][data-ds] #main .ekb.on{background:#1A3A5C!important;border-color:#1A3A5C!important;color:#fff!important}html[data-ds] .ekok{flex:none;font-size:14px;font-weight:600;color:#2F5A2B;background:#E3EEDF;padding:6px 12px;border-radius:99px}
 html[data-ds] .eka{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 10px;font-size:15px}html[data-ds] .eka span{min-width:0}html[data-ds] .ekw{margin:0 0 10px;padding:10px 14px;border-radius:12px;background:#FBF1D3;color:#5E4808;font-size:15px;line-height:1.45}html[data-ds] .ekt{font-size:18px;margin:0 0 14px;color:var(--ink)}html[data-ds] .ekt span{color:var(--mute);font-size:15px}
 html[data-ds] .ekq{display:grid;gap:10px}html[data-ds] .ekz{margin-top:16px}html[data-ds] .ekz p{margin:4px 0 8px}html[data-ds] .ekd p{margin:0 0 12px;line-height:1.45}
+
+/* Le point doré : on vous attend ici. Les étiquettes qui ne font qu'informer n'en portent plus ; l'onglet ouvert porte un trait. */
+html[data-ds][data-ds] #main .vip{position:relative}html[data-ds] .ptd{position:absolute;top:9px;right:9px;width:11px;height:11px;border-radius:50%;background:#C9A227;font-style:normal}html[data-ds] .vip:has(.ptd)>span{padding-right:17px}
+html[data-ds] .dspill.n2in .dot:not(.at){display:none}
+html[data-ds][data-ds] nav.tabs .in>button.on::after{width:16px;height:3px;margin-left:-8px;border-radius:2px}

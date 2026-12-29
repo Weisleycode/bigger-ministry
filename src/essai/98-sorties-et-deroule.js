@@ -18,3 +18,6 @@ function sgDemo(){if(!n2Demo()||S.sgDx)return;S.sgDx=1;const G=evgS();if(!dLive(
  ['Les personnes rencontrées','Le panneau dit combien attendent votre appel. Leur nom n’y paraît pas.','Une rencontre continue le lendemain.'],
  ['Le déroulé','La conduite du culte ouvre le déroulé depuis son espace, et voit ce qui attend son accord.','Le dimanche se prépare à un seul endroit.'],
  ['Rien en double','Ce sont les mêmes pages que dans Communauté et Planning. Ce qu’on y écrit se voit partout.','Deux copies finissent toujours par se contredire.']]])}
+/* ---------- L'outil du métier d'abord, puis les personnes, puis ce qui sert à tous ---------- */
+{const f=vmLieux,G=['cond','evg','nv','ek','jp','ls','vm','sd'];vmLieux=function(k){const h=f.apply(this,arguments),i=h.indexOf('<div class="vig">');if(i<0)return h;const a=i+17,z=h.indexOf('</div>',a),B=h.slice(a,z).match(/<button class="vip"[\s\S]*?<\/button>/g)||[];if(B.join('')!==h.slice(a,z))return h;
+ const r=b=>{const n=G.indexOf((b.match(/data-a="(\w+)"/)||[])[1]);return n<0?G.length:n};return h.slice(0,a)+B.map((b,n)=>[r(b),n,b]).sort((x,y)=>x[0]-y[0]||x[1]-y[1]).map(x=>x[2]).join('')+h.slice(z)}}
