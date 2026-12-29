@@ -1,0 +1,10 @@
+/* ---------- Ce qui paraissait partagé et ne l'était pas (29 déc. 2026) ----------
+   1. Les prédications ajoutées à la liste de l'église : chacun les lit (fil partagé, genre « preche »).
+   2. « Qui voit les finances » : cette liste ne donnait aucun droit réel. Dans un vrai espace, elle dit ce qui est vrai.
+   3. « Indisponibilités » d'un ancien écran : chacun les indique lui-même dans son agenda. */
+{const f=A.preachSave;A.preachSave=function(){const n=(S.preach||[]).length,r=f.apply(this,arguments),x=(S.preach||[])[n];if(ppIn()&&x&&shareOn())feedPut('preche',x.id,{d:x.date,c:x.culte,by:x.by,t:x.title,th:x.theme||'',r:x.refs||''});return r}}
+let psL=[];
+{const f=feedList;feedList=async function(){const L=await f.apply(this,arguments);if(ppIn())psL=L.filter(x=>x&&x.kind==='preche'&&x.o&&/^\d{4}-\d\d-\d\d$/.test(x.o.d||'')&&x.o.t&&(quA(x.uid,'mp','ps','as','ad')||x.uid===myUid()||((S.acl||{}).min||[]).includes(x.uid)||((S.acl||{}).mr||[]).includes(x.uid))).slice(0,400).map(x=>({id:envS(x.id,60),date:x.o.d,culte:envS(x.o.c,60)||'Culte',by:envS(x.o.by,80),title:envS(x.o.t,160),theme:envS(x.o.th,60),refs:envS(x.o.r,80)}));return L}}
+{const f=allPreach;allPreach=function(){const L=f.apply(this,arguments);if(!ppIn())return L;const vu=new Set(L.map(x=>x.id));return [...L,...psL.filter(x=>!vu.has(x.id))].sort((a,b)=>b.date.localeCompare(a.date))}}
+{const f=accFold;accFold=function(){if(!ppIn())return f.apply(this,arguments);return fold('f_acc','Qui voit les finances','La trésorerie et le ministre principal','<div class="small">Les comptes complets restent chez la personne qui tient la trésorerie et chez le ministre principal. Un responsable voit seulement le budget de son service, un ministre celui de son ministère. Pour confier la trésorerie à quelqu’un, le ministre principal lui donne la place dans « Qui sert où ».</div>')}}
+{const f=postRender;postRender=function(){f.apply(this,arguments);if(ppIn())document.querySelectorAll('#main [data-a=unavAdd]').forEach(b=>{const d=b.closest('details');if(d)d.remove()})}}

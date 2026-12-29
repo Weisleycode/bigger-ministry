@@ -44,7 +44,7 @@ A.jpOk=()=>{if(!jpEd())return;const d=jpJ(),c=jpCh(d);if(!c.L.length){toast('Ajo
  p.q=jpQ(o);p.ch=o;p.until=d;jpAge(d,c.r);jlog('Annonces','Chants du '+fmtS(d)+' envoyés à l’équipe');save();render();
  /* Le conducteur du culte montre les mêmes titres, s'il existe déjà et n'est pas validé */
  try{if((S.conducteurs||{})[d]&&canCond()&&!condOk(d)){condTouch(d);condShare()}}catch(e){}
- if(ME&&ME.real){cloud.shareErr='';feedPut('poll',p.id,stripPoll(p)).finally(()=>{toast(cloud.shareErr?'Gardé chez vous. Pas encore envoyé : vérifiez Internet.':neuf?'Envoyé à l’équipe':'L’équipe a la nouvelle liste')});try{dptShare()}catch(e){}}else toast(neuf?'Écrit pour l’équipe':'L’équipe a la nouvelle liste')};
+ if(ME&&ME.real){cloud.shareErr='';feedPut('poll',p.id,stripPoll(p)).finally(()=>{toast(cloud.shareErr?'Gardé chez vous. Ce sera envoyé tout seul au retour du réseau.':neuf?'Envoyé à l’équipe':'L’équipe a la nouvelle liste')});try{dptShare()}catch(e){}}else toast(neuf?'Écrit pour l’équipe':'L’équipe a la nouvelle liste')};
 /* ---------- Changer de tonalité ----------
    Seulement les morceaux de ligne qui ne contiennent que des accords : « Refrain : Sol Do Ré » bouge, une consigne écrite ne bouge pas. */
 const JPN=['Do','Do♯','Ré','Mi♭','Mi','Fa','Fa♯','Sol','La♭','La','Si♭','Si'],JPB={do:0,'ré':2,re:2,mi:4,fa:5,sol:7,la:9,si:11,c:0,d:2,e:4,f:5,g:7,a:9,b:11},JPI=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
