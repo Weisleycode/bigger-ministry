@@ -2,7 +2,7 @@
    Une seule sorte de note, écrite dans la Bible ou librement. Tout est facultatif sauf le texte : passages (refs), prédications (sids),
    moment (src). Une note reliée paraît toute seule sous ses versets et dans ses messages : la même, jamais une copie.
    ref et sermonId restent remplis avec le premier passage et le premier message, pour ce qui a été écrit avant. */
-const RVSRC=[['lis','en lisant'],['preche','pendant une prédication'],['prie','en priant'],['jour','dans la journée']];
+const RVSRC=[['lis','en lisant'],['preche','en écoutant une prédication'],['prie','en priant'],['jour','dans la journée']];
 function rvR(v){return Array.isArray(v.refs)?v.refs:v.ref?[v.ref]:[]}
 function rvS(v){return Array.isArray(v.sids)?v.sids:v.sermonId?[v.sermonId]:[]}
 function rvPose(v,R,L){if(R){v.refs=[...new Set(R)];v.ref=v.refs[0]||''}if(L){v.sids=[...new Set(L)];v.sermonId=v.sids[0]||''}return v}
@@ -17,7 +17,15 @@ function rvL(){return (S.revel||[]).filter(v=>!v.vide).slice().sort((a,b)=>Strin
 const rvTouche=(v,R)=>rvR(v).some(r=>{const k=rvN(r);return R.some(x=>overlap(x,k))});
 const rvMsg=()=>miMin()&&!isAsst()?S.sermons.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))):[];
 /* Tout ce qui, chez moi, parle de ces passages */
-function rvSur(refs){const R=refs.map(rvN).filter(Boolean);return {v:rvL().filter(v=>rvTouche(v,R)),s:rvMsg().filter(s=>rvRefs(s.refs).some(k=>R.some(x=>overlap(x,k))))}}
+function rvSur(refs){const R=refs.map(rvN).filter(Boolean);return {v:rvL().filter(v=>rvTouche(v,R)),s:rvMsg().filter(s=>rvRefs(s.refs).some(k=>R.some(x=>overlap(x,k)))),n:rvNotes().filter(n=>rvPre(n)&&rvTouche(n,R))}}
+/* Deux mondes : les notes de tous les jours (courses, choses à faire, pensées) restent dans « Mes notes », sans étoile et hors de la Bible ;
+   les paroles reçues et ce qui prépare une prédication se retrouvent depuis un verset. « Pour une prédication » : liée à un message, ou rangée dans le dossier Prédications. */
+const rvNotes=()=>(isAsst()?[]:miMin()?S.notes||[]:mpN()).filter(n=>!n.bx);
+const rvPre=n=>!!(n.sermonId&&sermon(n.sermonId))||fpath(n.folder||'').some(f=>f.name==='Prédications');
+const rvNo=n=>n.x?'Fermé à clé':[n.title,n.body].filter(Boolean).join(' : ')||'Sans titre';
+const rvNi=(n,a)=>{const s=n.sermonId&&sermon(n.sermonId);return `<button class="rvi" ${a||`data-a="${miMin()?'openNote':'mpNote'}"`} data-id="${esc(n.id)}"><span class="rvt">${esc(bbCourt(rvNo(n),200))}</span>${rvR(n).length&&!a?`<span class="rvc">${rvR(n).map(r=>`<i>${esc(r)}</i>`).join('')}</span>`:''}<small>${esc([dayLbl(n.updated),s?'«\u00a0'+(s.title||'Sans titre')+'\u00a0»':''].filter(Boolean).join(' · '))}</small></button>`};
+/* Trois sortes, trois titres, partout les mêmes */
+const rvDeux=(N,a)=>[['Pour une prédication',N.filter(rvPre)],['Mes notes',N.filter(n=>!rvPre(n))]].map(([t,L])=>L.length?`<h3 class="rvg">${t}</h3>${L.map(n=>rvNi(n,a)).join('')}`:'').join('');
 const rvTx=v=>{if(!v.x)return v.text||'';const d=nzLit(v);return d&&d.b||''};
 const rvClos=v=>!!v.x&&!rvTx(v);
 const rvBib=()=>{if(!BFULL){const p=bibleLoad();if(p)p.then(()=>{if(ui.view&&/^(nzr|rv[vql])$/.test(ui.view.type)&&!document.activeElement.matches('input,textarea'))render()})}};
@@ -30,7 +38,7 @@ const rvCh=(ph)=>`<label class="n2find bbfi">${N2(BBI.loup,20)}<input type="sear
 const rvQui=(v,q)=>{const t=norm([rvTx(v),...rvR(v),rvSrcN(v),...rvS(v).map(sermon).filter(Boolean).map(s=>s.title)].join(' '));return q.split(/\s+/).filter(Boolean).every(w=>t.includes(norm(w)))};
 function rvListe(){const q=(ui.q.rv||'').trim(),k=ui.rvT==='s'&&!rvMsg().length?'d':ui.rvT||'d',T0=rvL(),L=q?T0.filter(v=>rvQui(v,q)):T0,G=(t,W)=>W.length?`<h3 class="rvg">${t}</h3>${W.map(v=>revItem(v)).join('')}`:'';let h='';
  if(!T0.length)return `<div class="bbvi"><b>Rien d’écrit pour l’instant.</b><p>Dans la Bible, touchez un verset, puis « Noter ». Ou écrivez librement : le passage peut venir plus tard.</p></div>`;
- if(T0.length>3||q)h+=rvCh('Un mot dont je me souviens');
+ if(T0.length||q)h+=rvCh('Un mot dont je me souviens');
  h+=`<div class="bbsg" role="group" aria-label="Ranger par">${[['d','Date'],['p','Passage'],...(rvMsg().length?[['s','Prédication']]:[])].map(([a,l])=>`<button data-a="rvT" data-k="${a}" class="${k===a?'on':''}" aria-pressed="${k===a}">${l}</button>`).join('')}</div>`;
  if(!L.length)h+=`<div class="bbvi"><p>Aucune note avec ces mots.${T0.some(rvClos)?' Celles fermées à clé se cherchent après votre code.':''}</p></div>`;
  else if(k==='p'){const M=new Map();L.forEach(v=>rvR(v).forEach(r=>{const x=rvN(r)||{b:'',c:0,a:0,label:r};if(!M.has(x.label))M.set(x.label,{x,W:[]});M.get(x.label).W.push(v)}));h+=[...M.values()].sort((a,b)=>rvPar(a.x,b.x)).map(g=>G(esc(g.x.label),g.W)).join('')+G('Sans passage pour l’instant',L.filter(v=>!rvR(v).length))}
@@ -72,40 +80,41 @@ let rvVu=null;
 
 /* ---------- Depuis un verset : tout ce que j'ai dessus ---------- */
 const rvSel=K=>bbNom(K).split(' ; ').flatMap(x=>{const L=x.split(', ');const c=L[0].replace(/:.*/,'');return L.map((y,i)=>i?c+':'+y:y)}).filter(Boolean);
-function rvLigne(K){const R=rvSel(K),o=rvSur(R),n=o.v.length,m=o.s.length,l=(a,b,c)=>`<button class="rvln" data-a="${a}"><span>${b}<small>${c}</small></span><u aria-hidden="true">→</u></button>`;
+function rvLigne(K){const R=rvSel(K),o=rvSur(R),n=o.v.length+o.n.length,m=o.s.length,l=(a,b,c)=>`<button class="rvln" data-a="${a}"><span>${b}<small>${c}</small></span><u aria-hidden="true">→</u></button>`;
  return n||m?l('rvVa',K.length>1?'Ce que j’ai sur ces versets':'Ce que j’ai sur ce verset',[n?'mes notes':'',m?m>1?'mes prédications':'une prédication':''].filter(Boolean).join(', ')):rvL().length||(S.notes||[]).length?l('rvVq','Retrouver une note',K.length>1?'et la relier à ces versets':'et la relier à ce verset'):''}
 A.rvVa=()=>{const r=rvSel(bbTri());A.bbShX();ui.view={type:'rvv',refs:r};render();scrollTo(0,0)};
 A.rvVq=()=>{const r=rvSel(bbTri());A.bbShX();rvCherche({refs:r})};
 A.rvQ=el=>rvCherche(el.dataset.s?{s:el.dataset.s}:{refs:el.dataset.k.split(' ; ')});
-function rvCherche(o){ui.modal=null;ui.q.rv='';ui.rvF='';ui.rvMo='';ui.view={type:'rvq',...o};render();scrollTo(0,0);const e=document.querySelector('[data-q=rv]');if(e)e.focus({preventScroll:true})}
+function rvCherche(o){ui.modal=null;ui.q.rv='';ui.rvF='';ui.rvMo='';ui.rvMn=0;ui.view={type:'rvq',...o};render();scrollTo(0,0);const e=document.querySelector('[data-q=rv]');if(e)e.focus({preventScroll:true})}
 const rvMs=s=>`<button class="rvi" data-a="openSermon" data-id="${esc(s.id)}"><b>${esc(s.title||'Sans titre')}</b><small>${s.preached?'prêché le':'pour le'} ${esc(fmtS(s.date))}</small></button>`;
 function vRvv(w){rvBib();const o=rvSur(w.refs),n=w.refs.join(' ; '),un=w.refs.length===1&&(rvN(w.refs[0])||{}).a===(rvN(w.refs[0])||{}).z;dsTitle('La Bible',un?'Ce que j’ai sur ce verset':'Ce que j’ai sur ces versets',n);
  const K=w.refs.map(rvN).filter(Boolean).flatMap(r=>r.z<900?[...Array(r.z-r.a+1)].map((_,i)=>r.b+' '+r.c+':'+(r.a+i)):[]),h=K.map(k=>(S.hl||{})[k]).find(Boolean),F=w.refs.some(r=>S.favs.some(f=>f.ref===r)),inf=[h?'surligné le '+fmtS(ds(new Date(h.at))):'',F?'dans mes favoris':''].filter(Boolean).join(' · ');
  return `<div class="cuw prw rvw"><button class="rvver" data-a="goVerse" data-k="${esc(w.refs[0])}" data-v="${esc(w.refs[0])}"><span class="${h?'rvh hl-'+h.c:''}">${esc(w.refs.map(r=>vtext(r)).join(' ')||'…')}</span></button>${inf?`<p class="prs">${esc(inf.replace(/^./,c=>c.toUpperCase()))}</p>`:''}
- ${o.v.length?`<h3 class="rvg">${RVN}</h3>${o.v.map(v=>revItem(v)).join('')}`:''}${o.s.length?`<h3 class="rvg">Mes prédications</h3>${o.s.map(rvMs).join('')}`:''}${!o.v.length&&!o.s.length?'<p class="prs">Rien d’écrit ici pour l’instant.</p>':''}
+ ${o.v.length?`<h3 class="rvg">${RVN}</h3>${o.v.map(v=>revItem(v)).join('')}`:''}${o.s.length?`<h3 class="rvg">Mes prédications</h3>${o.s.map(rvMs).join('')}`:''}${rvDeux(o.n)}${!o.v.length&&!o.s.length&&!o.n.length?'<p class="prs">Rien d’écrit ici pour l’instant.</p>':''}
  <button class="n2btn nv prgo" data-a="rvNew" data-k="${esc(n)}">${o.v.length?'Noter autre chose':'Noter'}</button><button class="n2btn ol rv2" data-a="rvQ" data-k="${esc(n)}">Retrouver une note et la relier</button></div>`}
 
 /* ---------- Je me souviens d'une note : la retrouver, la relire, la relier ---------- */
 const rvDit=w=>w.s?'« '+((sermon(w.s)||{}).title||'ce message')+' »':w.refs.join(' ; ');
 const rvDeja=(v,w)=>w.s?rvS(v).includes(w.s):w.refs.every(r=>rvR(v).includes(r));
 /* Les notes ordinaires aussi : c'est là que beaucoup de paroles reçues ont été écrites */
-const rvLibres=()=>(miMin()?S.notes||[]:mpN()).filter(n=>!n.x&&!n.bx&&!(n.imgs||[]).length&&(n.title||n.body));
+const rvLibres=()=>rvNotes().filter(n=>!n.x&&(n.title||n.body));
 const rvMois=d=>{const [y,m]=String(d).split('-');return new Date(+y,+m-1,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'})};
-function vRvq(w){dsTitle(w.s?'Mes prédications':'La Bible','Retrouver une note','Pour '+rvDit(w));const q=(ui.q.rv||'').trim(),T0=rvL().filter(v=>!rvDeja(v,w)),Mo=[...new Set(T0.map(v=>String(v.date).slice(0,7)))],Sr=RVSRC.filter(([k])=>T0.some(v=>v.src===k)),L=T0.filter(v=>(!q||rvQui(v,q))&&(!ui.rvF||v.src===ui.rvF)&&(!ui.rvMo||String(v.date).startsWith(ui.rvMo))),mots=q.split(/\s+/).filter(Boolean),N=ui.rvF||ui.rvMo?[]:rvLibres().filter(n=>q&&mots.every(x=>norm(n.title+' '+n.body).includes(norm(x)))).slice(0,20),va=(h,id,n)=>h.replace('data-a="nzRev"',`data-a="rvOu"${n?' data-n="1"':''}`);
+function vRvq(w){dsTitle(w.s?'Mes prédications':'La Bible','Retrouver une note','Pour '+rvDit(w));const q=(ui.q.rv||'').trim(),T0=rvL().filter(v=>!rvDeja(v,w)),Mo=[...new Set(T0.map(v=>String(v.date).slice(0,7)))],Sr=RVSRC.filter(([k])=>T0.some(v=>v.src===k)),L=T0.filter(v=>(!q||rvQui(v,q))&&(!ui.rvF||v.src===ui.rvF)&&(!ui.rvMo||String(v.date).startsWith(ui.rvMo))),mots=q.split(/\s+/).filter(Boolean),N=ui.rvF||ui.rvMo?[]:rvLibres().filter(n=>q&&(rvPre(n)||ui.rvMn&&(w.s||!(n.imgs||[]).length))&&!(w.s?n.sermonId===w.s:w.refs.every(r=>rvR(n).includes(r)))&&mots.every(x=>norm(n.title+' '+n.body).includes(norm(x)))).slice(0,20),va=(h,id,n)=>h.replace('data-a="nzRev"',`data-a="rvOu"${n?' data-n="1"':''}`);
  return `<div class="cuw prw rvw">${rvCh('Un mot suffit')}${Sr.length>1||Mo.length>1?`<div class="rvcs">${Sr.length>1?Sr.map(([k,l])=>`<button class="chip ${ui.rvF===k?'on':''}" data-a="rvFi" data-k="${k}" aria-pressed="${ui.rvF===k}">${l}</button>`).join(''):''}${Mo.length>1?`<select id="rvMo" aria-label="Quand"><option value="">Tous les mois</option>${Mo.map(m=>`<option value="${m}"${ui.rvMo===m?' selected':''}>${esc(rvMois(m))}</option>`).join('')}</select>`:''}</div>`:''}
- <div class="rvls">${L.slice(0,30).map(v=>va(revItem(v))).join('')}${N.length?`<h3 class="rvg">Dans mes autres notes</h3>${N.map(n=>`<button class="rvi" data-a="rvOu" data-n="1" data-id="${esc(n.id)}"><span class="rvt">${esc(bbCourt([n.title,n.body].filter(Boolean).join(' : '),200))}</span><small>${esc(dayLbl(n.updated))}</small></button>`).join('')}`:''}
- ${!L.length&&!N.length?`<div class="bbvi"><p>${q||ui.rvF||ui.rvMo?'Rien avec ces mots. Essayez un autre mot, plus court.':rvLibres().length?'Tapez un mot dont vous vous souvenez.':'Vous n’avez pas encore d’autre note.'}</p></div>`:''}</div>${rvL().some(rvClos)?`<p class="prs">Les notes fermées à clé se cherchent après votre code.</p>${csL('Ouvrir avec mon code','data-a="cfPage"')}`:''}</div>`}
+ <div class="rvls">${L.length&&N.length?`<h3 class="rvg">${RVN}</h3>`:''}${L.slice(0,30).map(v=>va(revItem(v))).join('')}${rvDeux(N,'data-a="rvOu" data-n="1"')}
+ ${q&&!ui.rvMn&&!ui.rvF&&!ui.rvMo&&rvLibres().some(n=>!rvPre(n))?`<button class="n2btn ol rv2" data-a="rvMn">Chercher aussi dans mes notes de tous les jours</button>`:''}${!L.length&&!N.length?`<div class="bbvi"><p>${q||ui.rvF||ui.rvMo?'Rien avec ces mots. Essayez un autre mot, plus court.':rvLibres().length?'Tapez un mot dont vous vous souvenez.':'Vous n’avez pas encore d’autre note.'}</p></div>`:''}</div>${rvL().some(rvClos)?`<p class="prs">Les notes fermées à clé se cherchent après votre code.</p>${csL('Ouvrir avec mon code','data-a="cfPage"')}`:''}</div>`}
+A.rvMn=()=>{ui.rvMn=1;render()};
 A.rvFi=el=>{ui.rvF=ui.rvF===el.dataset.k?'':el.dataset.k;render()};
 document.addEventListener('change',e=>{if(e.target.id==='rvMo'){ui.rvMo=e.target.value;render()}});
 A.rvOu=el=>{const w=ui.view;ui.view={type:'rvl',id:el.dataset.id,n:el.dataset.n||'',refs:w.refs,s:w.s};render();scrollTo(0,0)};
-function vRvl(w){rvBib();const n=w.n&&rvLibres().find(x=>x.id===w.id),v=n?{date:n.created||n.updated}:rvIci();if(!v)return '';dsTitle(w.s?'Mes prédications':'La Bible','Ma note',[dayLbl(v.date),n?'':rvSrcN(v)].filter(Boolean).join(' · '));
- const t=n?[n.title,n.body].filter(Boolean).join('\n\n'):rvClos(v)?'Fermé à clé':rvTx(v),R=n?[]:rvR(v);
- return `<div class="cuw prw rvw"><section class="card" data-keep="1" data-noclip="1"><p class="rvlu">${esc(t)}</p>${R.length?`<span class="rvc">${R.map(r=>`<i>${esc(r)}</i>`).join('')}</span>`:''}</section><h3 class="rvg">Je la relie à</h3><section class="card" data-keep="1" data-noclip="1"><b>${esc(rvDit(w))}</b>${w.s?'':`<div class="scripture">${esc(bbCourt(w.refs.map(r=>vtext(r)).join(' '),260))}</div>`}</section><button class="n2btn nv prgo" data-a="rvLi">Relier à ${w.s?'ce message':w.refs.length>1||/-/.test(w.refs[0])?'ces versets':'ce verset'}</button>${n?`<p class="prs">Elle quittera vos autres notes pour « ${RVN} ».</p>`:''}</div>`}
-/* Une note ordinaire change de place : une seule note, jamais deux */
-function rvPrend(n){const v=rvPose({id:uid(),text:[n.title,n.body].filter(Boolean).join('\n\n'),date:n.created||n.updated||T(),src:''},[],n.sermonId?[n.sermonId]:[]);S.revel.push(v);S.notes=S.notes.filter(x=>x.id!==n.id);return v}
-A.rvLi=()=>{const w=ui.view,n=w.n&&rvLibres().find(x=>x.id===w.id),v=n?rvPrend(n):rvIci();if(!v)return;const R=rvR(v),L=rvS(v);rvPose(v,w.s?null:[...R,...w.refs],w.s?[...L,w.s]:null);save();
+function vRvl(w){rvBib();const n=w.n&&rvLibres().find(x=>x.id===w.id),au=n&&w.s&&n.sermonId&&sermon(n.sermonId),v=n?{date:n.created||n.updated}:rvIci();if(!v)return '';dsTitle(w.s?'Mes prédications':'La Bible','Ma note',[n?(rvPre(n)?'Pour une prédication':'Mes notes'):'',dayLbl(v.date),n?'':rvSrcN(v)].filter(Boolean).join(' · '));
+ const t=n?[n.title,n.body].filter(Boolean).join('\n\n'):rvClos(v)?'Fermé à clé':rvTx(v),R=rvR(n||v);
+ return `<div class="cuw prw rvw"><section class="card" data-keep="1" data-noclip="1"><p class="rvlu">${esc(t)}</p>${R.length?`<span class="rvc">${R.map(r=>`<i>${esc(r)}</i>`).join('')}</span>`:''}</section>${au?`<p class="prs">Cette note est déjà pour « ${esc(au.title||'Sans titre')} ».</p><button class="n2btn ol rv2" data-a="openNote" data-id="${esc(n.id)}">Ouvrir la note</button>`:`<h3 class="rvg">Je la relie à</h3><section class="card" data-keep="1" data-noclip="1"><b>${esc(rvDit(w))}</b>${w.s?'':`<div class="scripture">${esc(bbCourt(w.refs.map(r=>vtext(r)).join(' '),260))}</div>`}</section><button class="n2btn nv prgo" data-a="rvLi">Relier à ${w.s?'ce message':w.refs.length>1||/-/.test(w.refs[0])?'ces versets':'ce verset'}</button>${n?`<p class="prs">${w.s?'Elle paraîtra dans les notes liées de ce message.':rvPre(n)?'Elle reste avec sa prédication.':'Elle quittera vos notes de tous les jours pour « '+RVN+' ».'}</p>`:''}`}</div>`}
+/* Sur demande seulement : une note simple devient une parole reçue */
+function rvPrend(n){const v=rvPose({id:uid(),text:[n.title,n.body].filter(Boolean).join('\n\n'),date:n.created||n.updated||T(),src:''},rvR(n),[]);S.revel.push(v);S.notes=S.notes.filter(x=>x.id!==n.id);return v}
+A.rvLi=()=>{const w=ui.view,n0=w.n&&rvLibres().find(x=>x.id===w.id),pr=n0&&!w.s&&!rvPre(n0),n=pr?null:n0,v=n||(pr?rvPrend(n0):rvIci());if(!v)return;const R=rvR(v),L=rvS(v),av=v.sermonId||'';if(n){if(w.s){if(av&&sermon(av))return;n.sermonId=w.s}else n.refs=[...new Set([...R,...w.refs])]}else rvPose(v,w.s?null:[...R,...w.refs],w.s?[...L,w.s]:null);save();
  const dans=t=>t&&t.view&&/^rv[vql]$/.test(t.view.type);while(ui.stack.length&&dans(ui.stack[ui.stack.length-1]))popNav();popNav();if(!w.s&&ui.tab==='bible'&&!ui.view)BB.saut=w.refs[0];render();
- rvAnn('Reliée à '+rvDit(w),()=>{if(n){S.revel=S.revel.filter(x=>x!==v&&x.id!==v.id);S.notes.push(n)}else{const x=S.revel.find(y=>y.id===v.id);if(x)rvPose(x,R,L)}})};
+ rvAnn('Reliée à '+rvDit(w),()=>{if(pr){S.revel=S.revel.filter(x=>x.id!==v.id);S.notes.push(n0)}else if(n){const x=S.notes.find(y=>y.id===n.id);if(x){x.refs=R;x.sermonId=av}}else{const x=S.revel.find(y=>y.id===v.id);if(x)rvPose(x,R,L)}})};
 /* Ce qui vient d'être fait se défait d'un geste, pendant quelques secondes */
 let rvDe=null,rvTo=0,rvOuA='';
 const rvSig=()=>[ui.tab,(ui.view||{}).type,(ui.view||{}).id,ui.q.bible].join('|');
@@ -114,13 +123,20 @@ const rvSig=()=>[ui.tab,(ui.view||{}).type,(ui.view||{}).id,ui.q.bible].join('|'
 function rvAnn(t,f){const o=document.getElementById('rvAn');if(o)o.remove();const e=document.createElement('div');e.id='rvAn';e.setAttribute('role','status');e.innerHTML=`<span>${esc(t)}</span><button data-a="rvAnn">Annuler</button>`;document.body.append(e);rvDe=f;rvOuA=rvSig();clearTimeout(rvTo);rvTo=setTimeout(()=>{e.remove();rvDe=null},8000)}
 A.rvAnn=()=>{const f=rvDe,e=document.getElementById('rvAn');rvDe=null;if(e)e.remove();if(!f)return;f();const y=scrollY;save();render();scrollTo(0,y)};
 A.rvRg=el=>{const n=rvLibres().find(x=>x.id===el.dataset.id);if(!n)return;rvPrend(n);save();const y=popNav();render();scrollTo(0,y||0);const id=S.revel[S.revel.length-1].id;rvAnn('Rangée dans « '+RVN+' »',()=>{S.revel=S.revel.filter(x=>x.id!==id);S.notes.push(n)})};
-{const f=vNote;vNote=function(n){const h=f(n);if(!rvLibres().includes(n))return h;const i=h.indexOf('<section class="card"><label class="f" style="margin-top:0">Dossier');return i<0?h:h.slice(0,i)+`<section class="card" data-keep="1" data-noclip="1"><button class="btn2" style="width:100%" data-a="rvRg" data-id="${esc(n.id)}">Ranger dans « ${RVN} »</button><p class="prs">Pour une parole reçue. Vous pourrez la relier à des versets et à vos messages.</p></section>`+h.slice(i)}}
+{const f=vNote;vNote=function(n){const h=f(n),R=rvR(n),k='<section class="card"><label class="f" style="margin-top:0">Dossier',i=h.indexOf(k);if(i<0||!rvNotes().includes(n))return h;
+ return h.slice(0,i)+(R.length?`<section class="card rvw" data-keep="2" data-noclip="1"><h2>${R.length>1?'Passages':'Passage'}</h2><div class="rvps">${R.map((r,j)=>`<span class="rvp"><button data-a="goVerse" data-k="${esc(r)}" data-v="${esc(r)}">${esc(r)}</button><button class="x" data-a="rvNx" data-id="${esc(n.id)}" data-i="${j}" aria-label="Retirer ${esc(r)}">✕</button></span>`).join('')}</div></section>`:'')+(rvLibres().includes(n)&&!rvPre(n)&&!(n.imgs||[]).length?`<section class="card" data-keep="1" data-noclip="1"><button class="btn2" style="width:100%" data-a="rvRg" data-id="${esc(n.id)}">Ranger dans « ${RVN} »</button><p class="prs">Pour une parole reçue. Vous pourrez la relier à des versets et à vos messages.</p></section>`:'')+h.slice(i)}}
+A.rvNx=el=>{const n=S.notes.find(x=>x.id===el.dataset.id);if(!n)return;n.refs=rvR(n).filter((_,i)=>i!==+el.dataset.i);rvRe()};
 
 /* ---------- En préparant un message ---------- */
-function rvSer(s){const R=rvRefs(s.refs),D=rvL().filter(v=>rvS(v).includes(s.id)),P=R.length?rvL().filter(v=>!D.includes(v)&&rvTouche(v,R)):[],M=R.length?rvMsg().filter(x=>x.id!==s.id&&rvRefs(x.refs).some(k=>R.some(y=>overlap(y,k)))):[],it=(v,on)=>`<div class="rvse">${revItem(v)}<button class="chip ${on?'on':''}" data-a="rvPr" data-id="${esc(v.id)}" data-s="${esc(s.id)}" aria-pressed="${on}">${on?'Prise dans ce message':'Prendre dans ce message'}</button></div>`;
- return `${D.length?`<h3 class="rvg">${RVN}</h3>${D.map(v=>it(v,true)).join('')}`:''}${P.length?`<h3 class="rvg">J’ai déjà noté sur ces passages</h3>${P.map(v=>it(v,false)).join('')}`:''}${M.length?`<h3 class="rvg">Sur ces passages, dans d’autres messages</h3>${M.slice(0,5).map(rvMs).join('')}`:''}${rvL().length||(S.notes||[]).length?`<button class="btn2" style="width:100%;margin-top:10px" data-a="rvQ" data-s="${esc(s.id)}">Retrouver une note</button>`:''}`}
+function rvSer(s){const R=rvRefs(s.refs),D=rvL().filter(v=>rvS(v).includes(s.id)),P=R.length?rvL().filter(v=>!D.includes(v)&&rvTouche(v,R)):[],N=R.length?rvNotes().filter(n=>rvPre(n)&&n.sermonId!==s.id&&rvTouche(n,R)):[],M=R.length?rvMsg().filter(x=>x.id!==s.id&&rvRefs(x.refs).some(k=>R.some(y=>overlap(y,k)))):[],it=(v,on)=>`<div class="rvse">${revItem(v)}<button class="chip ${on?'on':''}" data-a="rvPr" data-id="${esc(v.id)}" data-s="${esc(s.id)}" aria-pressed="${on}">${on?'Prise dans ce message':'Prendre dans ce message'}</button></div>`;
+ return `${D.length?`<h3 class="rvg">${RVN}</h3>${D.map(v=>it(v,true)).join('')}`:''}${P.length?`<h3 class="rvg">J’ai déjà noté sur ces passages</h3>${P.map(v=>it(v,false)).join('')}`:''}${rvDeux(N)}${M.length?`<h3 class="rvg">Sur ces passages, dans d’autres messages</h3>${M.slice(0,5).map(rvMs).join('')}`:''}${rvL().length||(S.notes||[]).length?`<button class="btn2" style="width:100%;margin-top:10px" data-a="rvQ" data-s="${esc(s.id)}">Retrouver une note</button>`:''}`}
 function rvSerMaj(id){const e=document.getElementById('rvSer'),s=sermon(id);if(e&&s)e.innerHTML=rvSer(s)}
 A.rvPr=el=>{const v=S.revel.find(x=>x.id===el.dataset.id),i=el.dataset.s;if(!v)return;const L=rvS(v);rvPose(v,null,L.includes(i)?L.filter(x=>x!==i):[...L,i]);save();rvSerMaj(i)};
 NAV.push('rvs','rvNew','rvVa','rvVq','rvQ','rvOu','biSur');
 /* Depuis la petite fenêtre de la Bible */
 A.biSur=()=>{const r=rvSel([...BIW.sel].sort((a,b)=>a-b).map(n=>BIW.ref+':'+n));A.biOff();ui.modal=null;ui.view={type:'rvv',refs:r};render();scrollTo(0,0)};
+
+/* ---------- La loupe : un mot, et l'on retrouve sa note sans savoir où elle est ---------- */
+A.loupe=()=>{ui.modal=null;ui.q.glob='';ui.sAll='';A.search()};NAV.push('loupe');
+{const f=postRender;postRender=function(){f.apply(this,arguments);if(innerWidth>=1000)return;const a=document.querySelector('#top .bihb')||ui.tab==='bible'&&!ui.view&&document.querySelector('#top .row2 .dsav');const o=document.getElementById('top'),l=!!a&&!document.querySelector('#top .hb');if(o)o.classList.toggle('alp',l);if(l&&!document.querySelector('.lphb'))a.insertAdjacentHTML('beforebegin',`<button class="cxhb lphb" data-a="loupe" aria-label="Rechercher">${N2(BBI.loup,22)}</button>`)}}
+{const f=dskNav;dskNav=function(){f.apply(this,arguments);const c=document.querySelector('nav.tabs .dsk .bidk');if(c&&!c.querySelector('.lpdk'))c.insertAdjacentHTML('afterbegin',`<button class="lpdk" data-a="loupe">${N2(BBI.loup,20)}<span>Rechercher</span></button>`)}}
