@@ -26,7 +26,7 @@ A.viVa=el=>{A.dsEsp({dataset:{esp:'r:pasteur',r:'pasteur'}});ui.minT=el.dataset.
 OU.unshift([/^mes revelations$/,'pen','dawn','Écrivez ce que vous recevez'],[/^j.ai besoin de quelqu.un$/,'who','hall','On n’est pas seul']);
 {const r=REGLES.find(x=>x[0]==='ministere');if(r)r[3].unshift(
  ['Chaque lieu à sa place','« Aujourd’hui » montre ce qui compte, puis des panneaux mènent à chaque lieu : Mes révélations, Prendre soin, Former, Mes déplacements, Budget.','Un seul geste pour aller où l’on veut, comme dans une petite ville.'],
- ['Mes révélations','Vos notes, ce que le Seigneur vous montre, vos prédications et vos messages partagés.','On écrit et on prépare au même endroit.'],
+ ['Mes révélations','Vos notes, ce que le Seigneur vous montre, vos prédications et vos prédications partagées.','On écrit et on prépare au même endroit.'],
  ['J’ai besoin de quelqu’un','Prière, écoute, aide, dépense : vous dites pour quoi, l’application ouvre la bonne page.','On ne cherche pas la porte, on dit son besoin.'],
  ['Déclarer un voyage','Dans le déplacement, « Déclarer ce que j’ai dépensé » : un seul total suffit. Votre budget et la trésorerie le savent aussitôt.','On écrit une fois, les deux comptes suivent.'],
  ['Qui doit quoi ?','La trésorerie répond : c’est réglé, l’église rembourse, le ministre rend, ou l’église l’offre. Ce qui reste à régler s’affiche des deux côtés, jusqu’à « C’est réglé ».','Rien ne reste dans le flou entre l’église et celui qui sert.'])}

@@ -1,5 +1,5 @@
 /* ---------- Réécouter le message (27 déc. 2026) ----------
-   Dans un message partagé : un lien vers l'endroit où l'église publie déjà, ou un enregistrement déposé ici.
+   Dans une prédication partagée : un lien vers l'endroit où l'église publie déjà, ou un enregistrement déposé ici.
    Le son est rangé en morceaux à côté de la page (pub/{c}/part/{id}/s), derrière la même porte qu'elle.
    L'écoute continue quand on change de page. On ne dit jamais qui a écouté.
    Un lien peut être un direct : di = l'heure prévue. L'app dit l'heure, jamais « en ce moment » : elle ne peut pas le savoir.
@@ -112,7 +112,7 @@ Object.assign(A,{
   if(er){reRe();toast(reEchec(er));return}
   h.so={k:'fic',p:R?p:'exempleexemple00',id,n,ty:f.ty,du:f.du,mo:[]};reUrl.set(id,f.u);save();reRe();toast('L’enregistrement est prêt.')},
  reRetire:()=>{const s=reCur();ui.modal={type:'reRet',l:dpSh(s).so.k==='lien'};modal()},
- reRetOk:async()=>{const s=reCur(),h=dpSh(s);ui.modal=null;await reOte(h);save();reRe();toast(h.aud?'C’est retiré. Mettez à jour le message partagé.':'C’est retiré.')},
+ reRetOk:async()=>{const s=reCur(),h=dpSh(s);ui.modal=null;await reOte(h);save();reRe();toast(h.aud?'C’est retiré. Mettez à jour la prédication partagée.':'C’est retiré.')},
  reMoi:()=>{const h=dpSh(reCur()),k=reKey(h.so),t=reP.k===k?reP.t:rePos(k);ui.modal={type:'reMo',t:Math.round(t)};modal();const i=document.getElementById('re_l');if(i)i.focus()},
  reMoOk:()=>{const h=dpSh(reCur()),l=val('re_l').trim(),m=/^(?:(\d{1,2}):)?(\d{1,3}):([0-5]\d)$/.exec(val('re_h').trim());formClr();if(!m){formErr('Écrivez le moment comme 12:30.','#re_h');return}if(!l){formErr('Donnez un nom à ce moment.','#re_l');return}const t=(+m[1]||0)*3600+ +m[2]*60+ +m[3];if(h.so.du&&t>h.so.du){formErr('Le message dure '+reT(h.so.du)+'.','#re_h');return}h.so.mo=reMo([...(h.so.mo||[]),[t,l]]);ui.modal=null;save();reRe()},
  reMoX:el=>{const h=dpSh(reCur());h.so.mo=reMo(h.so.mo).filter((x,i)=>i!==+el.dataset.i);save();reRe()}});

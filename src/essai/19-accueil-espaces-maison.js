@@ -37,7 +37,7 @@ const ESPG={maison:'night',pasteur:'sea',admin:'dawn',tresorier:'hall',assistant
 function dsEspaces(){const L=[];const add=o=>{if(!L.some(x=>x.id===o.id))L.push(o)};const P={resp:'Responsable',adj:'Adjoint(e)',equipe:'Équipier(ère)'};
  const m=mzM();if(m){const la=[...(m.msg||[])].reverse().find(x=>x.by);add({id:'maison',t:'Maison',e:m.nom||'Ma famille',s:mzSig().length>1?'des autorisations à signer':mzSig().length?'une autorisation à signer':la&&!m.seen?la.by+' a écrit':m.nom,g:m.g||'night',i:mz().img.maison,n:mzNew(),a:'mzOpen'})}
  const R=(ME&&ME.roles)||[ui.role];const r1=(r,t,e,s,g)=>add({id:'r:'+r,t,e,s,g,a:'dsEsp',r});
- if(R.includes('pasteur'))r1('pasteur','Mon ministère',ME&&ME.fonction&&ME.fonction.length<22?ME.fonction:'Ministre','carnet, sermons, visites',ESPG.pasteur);
+ if(R.includes('pasteur'))r1('pasteur','Mon ministère',ME&&ME.fonction&&ME.fonction.length<22?ME.fonction:'Ministre','carnet, prédications, visites',ESPG.pasteur);
  if(R.includes('assistant'))r1('assistant','Assistance','Assistant(e)','ce que le ministre confie',ESPG.assistant);
  if(R.includes('admin'))r1('admin','Administration','Église','accès, réglages, départements',ESPG.admin);
  if(R.includes('tresorier')||isTres())r1('tresorier','Trésorerie','Trésorier(ère)','collecte, dépenses, clôture',ESPG.tresorier);else if(finOk())add({id:'treso',t:'Trésorerie',e:'Trésorier(ère)',s:'collecte, dépenses, clôture',g:ESPG.tresorier,a:'treso'});

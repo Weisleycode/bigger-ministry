@@ -60,6 +60,8 @@ jobs:
         run: node outils/essai-bible-espace.js
       - name: Ce que le Seigneur m’a montré, relié à la Bible
         run: node outils/essai-revelations.js
+      - name: J’écris, puis je choisis
+        run: node outils/essai-ecrire.js
       - name: Le point doré et les icônes
         run: node outils/essai-point-dore.js
       - name: L'essentiel d'abord, le reste prêt à s'ouvrir
