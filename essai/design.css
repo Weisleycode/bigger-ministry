@@ -1998,3 +1998,5 @@ html[data-ds] .bidk:has(.lpdk){flex-wrap:wrap}html[data-ds] [data-q=glob]{margin
 @media (max-width:999px){html[data-ds][data-ds][data-ds] #top.aghd.alp .sub{margin-bottom:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 @media (max-width:360px){html[data-ds][data-ds][data-ds] #top.top.alp .sub{font-size:12.5px;letter-spacing:.01em;max-width:104px}}
 @media (max-width:999px){html[data-ds][data-ds][data-ds] #top.top.aghd.alp:has(button.agl) .eglchip{width:calc(100% - 214px)}html[data-ds][data-ds][data-ds] #top.top.aghd.alp:not(:has(button.agl)) .eglchip{width:calc(100% - 164px)}}
+/* Pendant une écoute, le « + » du Planning monte au-dessus de la petite barre : il en cachait la croix */
+@media (max-width:999px){html[data-ds]:is(.dion,.reon) .dsfab{bottom:calc(160px + env(safe-area-inset-bottom))}html[data-ds]:is(.dion,.reon) #main:has(.dsfab){padding-bottom:236px!important}}
