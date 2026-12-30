@@ -1430,7 +1430,7 @@ html[data-ds] .emtx{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15.5px
 /* Boutons ronds de l'en-tête : l'icône garde sa place ; le nom du lieu ne passe jamais dessous */
 html[data-ds][data-ds][data-ds][data-ds] :is(#top,#main) button.bell{padding:0!important}
 html[data-ds][data-ds] .bell svg{flex:none}
-@media (max-width:999px){html[data-ds][data-ds][data-ds] #top.aghd button.agl{position:absolute;top:14px;left:auto;right:126px;margin:0}html[data-ds][data-ds][data-ds] #top.aghd:not(:has(>.hb)) .sub{margin-right:114px}html[data-ds][data-ds][data-ds] #top.aghd:has(button.agl) .sub{margin-right:164px}html[data-ds][data-ds][data-ds] #top.aghd .sub.aglf{text-align:left}}
+@media (max-width:999px){html[data-ds][data-ds][data-ds] #top.aghd button.agl{position:absolute;top:14px;left:auto;right:126px;margin:0}html[data-ds][data-ds][data-ds] #top.aghd:not(:has(>.hb)) .sub{margin-right:114px}html[data-ds][data-ds][data-ds] #top.aghd:has(button.agl) .sub{margin-right:164px}html[data-ds][data-ds][data-ds] #top.aghd .sub.aglf{text-align:left;display:block;align-content:center}}
 /* Dans Plus, deux noms longs côte à côte ne se touchent plus */
 @media (max-width:420px){html[data-ds][data-ds] #main .n2rac.n2ptg{column-gap:10px}html[data-ds][data-ds] #main .n2rac.n2ptg>button{letter-spacing:-.015em}}
 /* Dans « Mon Accueil », la première ligne laisse respirer le bandeau */
@@ -1878,10 +1878,10 @@ html[data-ds] .csln:not(.att)>.dot{display:none}html[data-ds] .csb.att .csln>.do
 html[data-tx=tg][data-ds] .n2code{flex-wrap:wrap}
 html[data-tx=tg][data-ds][data-ds] nav.tabs .in>button{letter-spacing:-.04em;font-size:10.4px;padding-left:0;padding-right:0;overflow:visible;min-width:0}}
 /* La page de l'église, tout en haut de Communauté ; les demandes et les choix d'une cellule (30 déc. 2026) */
-html[data-ds][data-ds] #main .pgln{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;min-height:62px;margin:0 0 14px;padding:10px 14px;border-radius:18px;background:var(--navy,#1A3A5C);color:#fff;cursor:pointer}
+html[data-ds][data-ds] #main .pgln{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;min-height:62px;margin:0 0 14px;padding:10px 14px;border-radius:18px;background:var(--navy,#1A3A5C);color:var(--card,#fff);cursor:pointer}
 html[data-ds][data-ds] #main .pgln:focus-visible{outline:3px solid #C9A227;outline-offset:2px}
 html[data-ds] .pgln img,html[data-ds] .pgln>i{width:42px;height:42px;border-radius:50%;flex:none;object-fit:cover;background:#fff;color:#1A3A5C;display:grid;place-items:center}
-html[data-ds] .pgln span{flex:1;min-width:0}html[data-ds] .pgln b{display:block;font-size:17px;line-height:1.25}html[data-ds] .pgln small{display:block;font-size:14px;opacity:.86;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html[data-ds] .pgln u{text-decoration:none;font-size:20px;color:#E3C35A}
+html[data-ds] .pgln span{flex:1;min-width:0}html[data-ds] .pgln b{display:block;font-size:17px;line-height:1.25}html[data-ds] .pgln small{display:block;font-size:14px;opacity:.9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html[data-ds] .pgln u{text-decoration:none;font-size:20px;color:inherit}
 html[data-ds] .celq{border-top:1px solid var(--line);padding:12px 0}html[data-ds] .celq:first-child{border-top:0;padding-top:2px}html[data-ds] .celq>b{display:block;font-size:17px}html[data-ds] .celq>small{color:var(--muted)}html[data-ds] .celq p{margin:6px 0}
 html[data-ds] .celq .ekq{grid-template-columns:1fr 1fr;margin-top:10px}html[data-ds][data-ds] #main .celq .btn2{min-height:46px;width:100%}html[data-ds][data-ds] #main .celq .btn2.nv{background:#1A3A5C!important;color:#fff!important;border-color:#1A3A5C!important}
 html[data-ds][data-ds] #main .mbw>.dirf label:not(:first-of-type){margin-top:14px}
@@ -1998,9 +1998,14 @@ html[data-ds] .bidk:has(.lpdk){flex-wrap:wrap}html[data-ds] [data-q=glob]{margin
 @media (max-width:999px){html[data-ds][data-ds][data-ds] #top.aghd.alp .sub{margin-bottom:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 @media (max-width:360px){html[data-ds][data-ds][data-ds] #top.top.alp .sub{font-size:12.5px;letter-spacing:.01em;max-width:104px}}
 @media (max-width:999px){html[data-ds][data-ds][data-ds] #top.top.aghd.alp:has(button.agl) .eglchip{width:calc(100% - 214px)}html[data-ds][data-ds][data-ds] #top.top.aghd.alp:not(:has(button.agl)) .eglchip{width:calc(100% - 164px)}}
+/* Pendant une écoute, le « + » du Planning monte au-dessus de la petite barre : il en cachait la croix */
+@media (max-width:999px){html[data-ds]:is(.dion,.reon) .dsfab{bottom:calc(160px + env(safe-area-inset-bottom))}html[data-ds]:is(.dion,.reon) #main:has(.dsfab){padding-bottom:236px!important}}
+@media (max-width:360px){html[data-ds][data-ds] .dirms1 .n2yn button{padding:0 11px;white-space:nowrap}}
+/* La tuile de ce qu'on écoute, en haut de l'Accueil : tant qu'on la voit, la petite barre se retire */
+.ecvu #dirbar,.ecvu #rebar{display:none}html[data-ds] #ectu .n2yn{flex-wrap:wrap}html[data-ds][data-ds] #ectu .n2yn button{min-height:44px;white-space:nowrap}
 /* J'écris, puis je choisis */
 html[data-ds] .ecrw{display:grid;grid-template-columns:1fr 1.12fr;gap:10px;margin:14px 0 2px}
-html[data-ds][data-ds] .ecbt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:11px;min-height:72px;padding:11px 14px;border-radius:20px;background:var(--navy);color:#fff;-webkit-tap-highlight-color:transparent}html[data-ds][data-ds] .ecbt.b{background:var(--card);color:var(--ink);border:1px solid var(--line)}html[data-ds] .ecbt i{flex:none;display:grid}html[data-ds] .ecbt b{display:block;font-size:17px;line-height:1.25}html[data-ds] .ecbt small{display:block;font-size:14px;line-height:1.3}html[data-ds] .ecbt.b small{color:var(--mute)}html[data-ds] .ecbt:focus-visible{outline:3px solid #C9A227;outline-offset:2px}
+html[data-ds][data-ds] .ecbt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:11px;min-height:72px;padding:11px 14px;border-radius:20px;background:var(--navy);color:var(--card);-webkit-tap-highlight-color:transparent}html[data-ds][data-ds] .ecbt.b{background:var(--card);color:var(--ink);border:1px solid var(--line)}html[data-ds] .ecbt i{flex:none;display:grid}html[data-ds] .ecbt b{display:block;font-size:17px;line-height:1.25}html[data-ds] .ecbt small{display:block;font-size:14px;line-height:1.3}html[data-ds] .ecbt.b small{color:var(--mute)}html[data-ds] .ecbt:focus-visible{outline:3px solid #C9A227;outline-offset:2px}
 @media (max-width:360px){html[data-ds][data-ds] .ecbt{padding:10px;gap:8px}}
 html[data-ds] .ecpl{margin:14px 0}html[data-ds] .ecpl>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;padding:0 4px;font-weight:600;color:var(--navy);list-style-position:inside}html[data-ds] .ecpl>summary::before{content:'+';width:22px;font-size:20px}html[data-ds] .ecpl[open]>summary::before{content:'−'}html[data-ds] .ecpl>summary::-webkit-details-marker{display:none}
 html[data-ds] .ecks{display:flex;flex-wrap:wrap;gap:8px}html[data-ds] .ecpp .chip{margin:0 8px 8px 0}
@@ -2013,3 +2018,25 @@ html[data-ds][data-ds][data-ds] :is(.ectr button,.ecrt){all:unset;box-sizing:bor
 html[data-ds][data-ds] :is(.ectr button,.ecrt):focus-visible{outline:3px solid #C9A227;outline-offset:2px}
 html[data-ds] .ecls{margin-top:10px}html[data-ds] .ecbas{margin-top:22px}html[data-ds] .rvw .rvcs{margin-bottom:10px}
 html[data-ds] .rvw>.prgo+.bbfi{margin-top:14px}
+/* Écouter : une seule porte */
+html[data-ds] .ecop{margin-bottom:16px}html[data-ds] .ecol>span,html[data-ds] .rjco>span{min-width:0;overflow-wrap:anywhere}html[data-ds] .ecol em{margin-left:auto;font-style:normal;font-weight:600;font-size:14px;padding:5px 12px;border-radius:99px;background:#F2D27A;color:#14212F;white-space:nowrap}html[data-ds] :is(.ecol,.rjco) em.f{margin-left:auto;padding:0;background:none;color:var(--navy);font-style:normal;font-size:19px}
+html[data-ds][data-ds][data-ds] .rjco{display:flex;box-sizing:border-box;width:auto;max-width:calc(100% - 32px);margin:16px;padding:13px;gap:13px;align-items:center;background:var(--card)}html[data-ds][data-ds] .rjco:focus-visible{outline:3px solid #C9A227;outline-offset:2px}
+html[data-ds] .ecot{display:flex;gap:4px;padding:4px;margin:0 0 16px;border-radius:99px;background:var(--soft);max-width:440px}html[data-ds][data-ds][data-ds] .ecot button{all:unset;box-sizing:border-box;flex:1;min-height:46px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:99px;font-weight:600;font-size:16px;color:var(--ink);cursor:pointer}html[data-ds][data-ds][data-ds] .ecot button.on{background:var(--navy);color:var(--card)}html[data-ds][data-ds][data-ds] .ecot button:focus-visible{outline:3px solid #C9A227;outline-offset:2px}
+html[data-ds] .prx[role=radio]>svg{margin-left:auto;flex:none;color:#8A6A0A}
+/* La radio de l'église */
+html[data-ds] .radp{margin-bottom:16px}html[data-ds] .radh{border-radius:inherit}html[data-ds] .radh>div{width:100%;box-sizing:border-box}html[data-ds] .radb{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:16px}html[data-ds][data-ds][data-ds] .radb button{all:unset;box-sizing:border-box;cursor:pointer;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#fff}html[data-ds][data-ds][data-ds] .radb button.p{width:68px;height:68px;background:#F2D27A;color:#1A3A5C}html[data-ds][data-ds][data-ds] .radb button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+html[data-ds] #radl{display:flex;align-items:center;gap:12px;margin:14px 0;padding:10px 12px;border-radius:20px;background:var(--card);border:1px solid var(--line)}html[data-ds][data-ds][data-ds] #radl button{all:unset;box-sizing:border-box;cursor:pointer}html[data-ds][data-ds][data-ds] #radl .reb2{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#1A3A5C;color:#fff;flex:none}html[data-ds][data-ds][data-ds] #radl .t{flex:1;min-width:0;min-height:46px}html[data-ds] #radl b{display:block;font-size:16px;line-height:1.3}html[data-ds] #radl small{display:block;font-size:14.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html[data-ds][data-ds][data-ds] #radl button:focus-visible{outline:3px solid #C9A227;outline-offset:2px}
+/* Le titre de la radio est en haut de l'image, là où le dégradé est clair : un voile pour le lire */
+html[data-ds][data-ds] .radh .dsov{background:linear-gradient(rgba(14,27,44,.58),rgba(14,27,44,.72))}
+/* La radio, sur grand écran : une ligne sous la grande image, qui ne prend pas la place d'une case */
+@media (min-width:1000px){html[data-ds] #main>.csg>#radl{grid-column:1/-1;margin:0}}
+html[data-ds][data-ds] .csun.pl{background:none;border-left-color:transparent;color:var(--navy);font-weight:600}
+html[data-ds][data-ds] .cswk .csun{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;padding-bottom:0;border-bottom:4px solid transparent}
+html[data-ds] .csev b{hyphens:auto;-webkit-hyphens:auto}
+/* Une dépense à valider : le texte d'abord, les deux gestes en dessous ; sinon il s'écrit un mot par ligne */
+@media (max-width:640px){html[data-ds] .sl:has(>[data-a=mdDec]){flex-wrap:wrap}html[data-ds] .sl:has(>[data-a=mdDec])>span:first-child{flex:1 1 100%!important}}
+/* Très grand texte : une étiquette passe dessous plutôt que d'écraser le titre ; un long mot se coupe avec un tiret */
+html[data-ds] .ecol:has(>em:not(.f)){flex-wrap:wrap}html[data-ds] .ecol:has(>em:not(.f))>span{flex:1 1 8em}
+html[data-ds] #main button b{hyphens:auto;-webkit-hyphens:auto}
+html[data-ds] .cpgr{color:var(--ds-gold-ink,#7A5C10)}
+@media (max-width:599px){html[data-ds][data-ds][data-tx=tg] #main .vip{flex-direction:column;align-items:flex-start;justify-content:center}html[data-ds][data-tx=tg] .vip>span{width:100%}}

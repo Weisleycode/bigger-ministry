@@ -49,7 +49,7 @@ function n2Money(){let F;try{F=finMonth(T().slice(0,7))}catch(e){return ''}const
 A.n2fin=()=>{pushNav();A.eqGo({dataset:{k:'fin'}})};
 
 /* La trésorerie du trésorier est maintenant un espace, plus son Accueil */
-{const f=A.treso;A.treso=function(){if(isTres()){A.dsEsp({dataset:{r:'tresorier'}});return}return f.apply(this,arguments)}}
+{const f=A.treso;A.treso=function(){if(isTres()||ppIn()&&((ME&&ME.roles)||[]).includes('tresorier')){A.dsEsp({dataset:{r:'tresorier'}});return}return f.apply(this,arguments)}}
 
 /* ---------- Mon service ---------- */
 const n2Lv={resp:'je suis responsable',adj:'j’aide le responsable',equipe:'je sers dans l’équipe'};

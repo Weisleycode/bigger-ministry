@@ -989,6 +989,48 @@ service cloud.firestore {
     }
 
     // ================================================================
+    // LA RADIO DE L'ÉGLISE (30 déc. 2026)
+    // Tout membre écoute ce qui est validé ; rien ne dit au serveur qui écoute quoi.
+    // Le responsable de la louange propose les chants, celui des médias les prédications. Le ministre principal valide, ou la personne à qui il confie cela.
+    // rad/{id} : k = 'chant' ou 'pred', st = 'att', 'ok' ou 'non'. Le texte proposé ne change plus. radc/conf : del = la personne qui valide.
+    // ================================================================
+    function radDel(c) { return get(/databases/$(db)/documents/pub/$(c)/radc/conf).data.del == request.auth.uid; }
+    function radVal(c) { return mpC(c) || radDel(c); }
+    function radRes(c, k) {
+      let p = placeOf(c, k == 'chant' ? 'chant' : 'media', request.auth.uid);
+      return p.st == 'active' && p.l == 'resp';
+    }
+    function radDoc(c, id) { return get(/databases/$(db)/documents/pub/$(c)/rad/$(id)).data; }
+    match /pub/{c}/radc/conf {
+      allow read: if isMember(c);
+      allow write: if isMember(c) && mpC(c) && okAt() && request.resource.data.keys().hasOnly(['del', 'n', 'at', 'uid'])
+        && request.resource.data.uid == request.auth.uid && txt('del', 129) && txt('n', 121);
+    }
+    match /pub/{c}/rad/{id} {
+      allow read: if isMember(c) && (resource.data.st == 'ok' || resource.data.uid == request.auth.uid || radVal(c));
+      allow create: if isMember(c) && okAt() && id.matches('[a-z0-9]{16,40}')
+        && request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'k', 'st'])
+        && request.resource.data.uid == request.auth.uid && txt('json', 4000)
+        && request.resource.data.k in ['chant', 'pred']
+        && (request.resource.data.st == 'att' ? (radRes(c, request.resource.data.k) || mpC(c))
+          : request.resource.data.st == 'ok' && mpC(c));
+      allow update: if isMember(c) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st'])
+        && request.resource.data.st in ['ok', 'non'] && radVal(c);
+      allow delete: if signed() && (resource.data.uid == request.auth.uid || (isMember(c) && radVal(c)));
+    }
+    // Le son se dépose avant la proposition, et ne change plus ensuite
+    match /pub/{c}/rad/{id}/s/{p} {
+      allow get: if signed() && (resource.data.uid == request.auth.uid || (isMember(c) && (radDoc(c, id).st == 'ok' || radVal(c))));
+      allow create: if isMember(c) && okAt() && request.resource.data.uid == request.auth.uid
+        && id.matches('[a-z0-9]{16,40}') && p.matches('[a-z0-9]{8,20}_[0-5]?[0-9]')
+        && request.resource.data.keys().hasOnly(['d', 'at', 'uid'])
+        && request.resource.data.d is bytes && request.resource.data.d.size() <= 1000000
+        && !exists(/databases/$(db)/documents/pub/$(c)/rad/$(id))
+        && (radRes(c, 'chant') || radRes(c, 'pred') || mpC(c));
+      allow delete: if signed() && (resource.data.uid == request.auth.uid || (isMember(c) && radVal(c)));
+    }
+
+    // ================================================================
     // LE CULTE, LES ANNONCES D'ÉQUIPE, LES MOMENTS OCCUPÉS (27 déc. 2026)
     // ================================================================
     // Le serveur compte chaque vérification (1 000 au plus) : l'appartenance à l'église n'est donc vérifiée qu'une fois, dans chaque règle.

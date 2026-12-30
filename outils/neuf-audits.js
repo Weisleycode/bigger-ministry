@@ -2,10 +2,10 @@
    Usage : node outils/neuf-audits.js <passage 1 à 5> [comptes séparés par des virgules, ou « tous »] [secondes par compte, 40]
    1 : téléphone 390, clair, église d'exemple        2 : petit téléphone 360, sombre, église toute neuve et vide
    3 : ordinateur 1440, clair, église très remplie, noms très longs   4 : téléphone 390, sombre, très grand texte, le 1er janvier à minuit cinq
-   5 : tablette 768, clair, sans Internet, un dimanche à l'heure du culte */
+   5 : tablette 768, clair, sans Internet, un dimanche à l'heure du culte      6 : téléphone 390, une vraie église où tous les outils gardés en réserve sont ouverts */
 const {chromium}=require('playwright');const fs=require('fs'),http=require('http'),path=require('path');const R=path.join(__dirname,'..');
 const PAS=+process.argv[2]||1,SEC=+process.argv[4]||40,OUT=process.env.SORTIE||path.join(require('os').tmpdir(),'neuf');fs.mkdirSync(OUT,{recursive:true});
-const MODE={1:{w:390,h:844},2:{w:360,h:640,nuit:1,neuf:1},3:{w:1440,h:900,plein:1},4:{w:390,h:844,nuit:1,grand:1,le:'2027-01-01T00:05:00+01:00'},5:{w:768,h:1024,coupe:1,le:'2027-01-31T10:00:00+01:00'}}[PAS];
+const MODE={1:{w:390,h:844},2:{w:360,h:640,nuit:1,neuf:1},3:{w:1440,h:900,plein:1},4:{w:390,h:844,nuit:1,grand:1,le:'2027-01-01T00:05:00+01:00'},5:{w:768,h:1024,coupe:1,le:'2027-01-31T10:00:00+01:00'},6:{w:390,h:844,neuf:1,ouvert:1}}[PAS];
 /* Chaque type de compte : la personne d'exemple, et le service qu'on lui donne */
 const SV=['chant','ecodim','accueil','comm','logistique','restauration','entretien','evenementiel','intercession','media','conduite','evang'];
 const C={fidele:['membre'],famille:['papa-honore'],enfant:['inaya'],ministre:['prophetesse-rosalie'],assistante:['apotre-clarisse'],principal:['pasteur-matthias'],fondateur:['apotre-gabriel'],tresoriere:['bishop-hortense'],administrateur:['prophete-barnabe'],'resp-finances':['membre','finances','resp']};
@@ -28,6 +28,8 @@ const VOIR=()=>{const m=document.querySelector('#modal .sheet,#modal .ov'),rt=m|
   if(r.right>W+2||r.left<-2){let p=b.parentElement,sc=0;while(p){const o=getComputedStyle(p).overflowX;if(/auto|scroll/.test(o))sc=1;p=p.parentElement}if(!sc)put('hors de l’écran',n.slice(0,40))}}
  /* Le texte : couleur lisible, rien de coupé sans suite */
  const vu=new Set();let k=0;const it=document.createTreeWalker(rt,NodeFilter.SHOW_TEXT);let q;while((q=it.nextNode())&&k<500){const e=q.parentElement,t=q.textContent.trim();if(t.length<2||vu.has(e)||!vis(e)||e.closest('svg,script,style,option')||!m&&e.closest('#modal'))continue;vu.add(e);k++;const c=getComputedStyle(e),fs=parseFloat(c.fontSize);if(fs>0&&fs<11&&!e.closest('nav'))put('écrit trop petit',fs.toFixed(1)+' px : '+t.slice(0,40));
+  /* Un texte écrit un mot par ligne : la place lui a été prise par les boutons d'à côté */
+  const bl=e.closest('span,div,p,button,li,td')||e,rb=bl.getBoundingClientRect(),lh=parseFloat(getComputedStyle(bl).lineHeight)||fs*1.4,tb=tx(bl);if(rb.width<100&&rb.height>lh*4.5&&tb.split(' ').length>4&&tb.length/(rb.height/lh)<9&&!bl.querySelector('button,svg,img'))put('un mot par ligne',tb.slice(0,60));
   if(e.scrollWidth>e.clientWidth+2&&/hidden|clip/.test(c.overflowX)&&c.textOverflow!=='ellipsis'&&e.clientWidth>0&&c.display!=='inline')put('texte coupé',t.slice(0,60));
   let z=e,f=null,op=1;while(z&&z.nodeType===1){const s=getComputedStyle(z);op*=+s.opacity;if(s.backgroundImage!=='none')break;const a=px(s.backgroundColor);if(a[3]>240){f=a;break}if(a[3]>8)break;z=z.parentElement}if(!f||op<.95)continue;const a=lu(px(c.color)),b=lu(f),co=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);if(co<(fs>=20?3:4.5)-.1&&!e.closest(':disabled'))put('peu lisible',co.toFixed(1)+' : '+t.slice(0,40))}
  /* Le bas de la page n'est pas caché par la barre */
@@ -38,6 +40,7 @@ const un=async(b,nom)=>{const [pr,k,l]=C[nom]||[nom],c=await b.newContext({bypas
  if(MODE.le)await p.clock.setFixedTime(new Date(MODE.le));
  await p.goto(`http://localhost:${s.address().port}/essai/?p=${pr}&tour=0`);await p.waitForFunction(()=>window.__d);await p.waitForTimeout(500);const dur=k?SEC*.6:SEC*1.6;if(MODE.coupe)await c.setOffline(true);
  const O=await p.evaluate(async ([SEC,k,l,M,voir,nom])=>{const d=window.__d,W=ms=>new Promise(r=>setTimeout(r,ms)),A=d('A'),VOIR=(0,eval)('('+voir+')');window.open=()=>null;window.print=()=>{};window.confirm=()=>false;
+  if(M.ouvert)window.__toutOuvert=1;
   if(k)d(`S.svcLvl={${k}:'${l}'};1`);
   if(M.neuf){const RO={principal:['principal','ministre'],fondateur:['fondateur','admin'],tresoriere:['membre','tres'],administrateur:['admin','membre']}[nom];d(`(()=>{const r=(ME.roles||[ME.role]).slice(),s0=S.svcLvl,z=ME.dept;${RO?`Object.assign(ME,realProf({prenom:'Ada',nom:'Lune',code:'NEUF-0001',roles:${JSON.stringify(RO)}}));`:''}ME.prenom=ME.prenom||'Ada';ME.nom=ME.nom||'Lune';MZ0={img:{}};ME.real=true;S.account={code:'NEUF-0001',status:'validé',roles:['membre']};S.churchCode='NEUF-0001';S.realInit=0;realInit();S.profile.eglise='Église Neuve';if(s0)S.svcLvl=s0;ui.role=ME.role;ui.view=null;ui.modal=null;render()})();1`)}
   if(M.plein)d(`(()=>{const lg=' de la Très Longue Assemblée des Nations du Bassin Septentrional';const enfle=(o,n)=>{for(const k in o){const v=o[k];if(Array.isArray(v)&&v.length&&v.length<60&&v[0]&&typeof v[0]==='object'&&!/^(adminLog|hist|photos|gconseil|eglises)$/.test(k)){const L=v.slice();for(let i=0;v.length<45;i++){const x=JSON.parse(JSON.stringify(L[i%L.length]));if(x.id!==undefined)x.id=x.id+'_'+i;for(const c of ['name','title','n','t','nom'])if(typeof x[c]==='string'&&/ /.test(x[c])&&i%3===0)x[c]+=lg;v.push(x)}}}};enfle(S,0);render()})();1`);
@@ -49,8 +52,8 @@ const un=async(b,nom)=>{const [pr,k,l]=C[nom]||[nom],c=await b.newContext({bypas
   const id=x=>x.m?'F:'+x.m.replace(/\d+/g,'#'):'P:'+x.h.replace(/\d+/g,'#')+'|'+x.s.replace(/\d+/g,'#')+'|'+x.on.replace(/\d+/g,'#');
   const BAD=/^(clOut|del|delete|wipe|reset|raz|signOut|accDel|logout|ovClose|close|noop|af|afGo|afLost|hat|who)$/i,t0=performance.now(),Q=[];
   const add=(u,x,via)=>{const i=id(x);if(!ST[i]){ST[i]={...x,via};Q.push([i,u])}return i};
-  const D0=k?[`A.mdept({dataset:{k:'${k}'}})`]:["ui.tab='jour'","A.plus()","A.hats()","A.p5plan()","A.p5comm()","A.p5msg()"];
-  for(const js of D0){put(UI0);d('ui.view=null;ui.modal=null;ui.stack=[];ui.hdepth=0;ui.tab="jour";render();'+js+';render();modal();1');await W(20);add(UI(),see(),js)}
+  const D0=k?[`A.mdept({dataset:{k:'${k}'}})`]:["ui.tab='jour'","A.plus()","A.hats()","A.p5plan()","A.p5comm()","A.p5msg()","A.nts()","A.miBi()","A.crs({dataset:{}})","A.cells({dataset:{}})","A.cpOpen({dataset:{}})","A.en()"];
+  for(const js of D0){put(UI0);d('ui.view=null;ui.modal=null;ui.stack=[];ui.hdepth=0;ui.tab="jour";render();'+(k||/^ui|^A\.(plus|hats|p5)/.test(js)?js:'try{'+js+'}catch(e){}')+';render();modal();1');await W(20);add(UI(),see(),js)}
   if(k){put(UI0);await W(10);for(const x of d('dsEspaces()'))if(x.a&&A[x.a]){put(UI0);try{A[x.a]({dataset:{esp:x.id,k:x.k||'',r:x.r||''}})}catch(e){}await W(12);add(UI(),see(),'espace '+x.t)}}
   let n=0;while(Q.length&&performance.now()-t0<SEC*1000){const [i,u]=Q.shift(),t1=performance.now();put(u);const dt=performance.now()-t1;if(dt>mx[0])mx=[Math.round(dt),i];await W(5);for(const g of VOIR())(G[g[0]]=G[g[0]]||{})[i.slice(0,60)+' › '+g[1]]=1;
    const root=ST[i].m?'#modal':'#main',L=[...document.querySelectorAll(root+' [data-a]')].filter(e=>/^(BUTTON|A)$/.test(e.tagName)&&e.offsetWidth&&!e.disabled).map(e=>({a:e.dataset.a,c:JSON.stringify({...e.dataset}),n:(tx(e)||e.getAttribute('aria-label')||'').slice(0,70)}));ST[i].b=L.length;ST[i].inp=document.querySelectorAll(root+' :is(input,textarea,select)').length;
