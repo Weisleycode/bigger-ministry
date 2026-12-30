@@ -2501,7 +2501,7 @@ A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le mot
 
 // ===== Mise à jour automatique : la page compare sa version à celle du site (version.json), toutes les 20 s et à chaque retour. =====
 // Le numéro vient de essai/sw.js ; outils/assembler.js le recopie ici et dans essai/version.json. Ne pas le changer à la main.
-const APPV='v215';
+const APPV='v216';
 /* Jamais pendant un vocal, ni si quelque chose est commencé dans un champ : la barre propose alors la mise à jour */
 function updPris(){try{if(voR)return true}catch(e){}return [...document.querySelectorAll('main textarea,main input:not([type]),main input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)}
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto;font-size:16px';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}
@@ -13422,6 +13422,29 @@ async function msFerme(x,geste){let ko=0;for(const z of msEnv(x)){for(const t of
 {const f=vEquipe;vEquipe=function(){let h=f.apply(this,arguments);if(typeof h!=='string')return h;(S.tasks||[]).filter(t=>t.status==='todo').forEach(t=>{const id=esc(t.id);if(isAsst()&&t.srv)h=h.replace(`<button data-a="taskDone" data-id="${id}">Marquer comme fait</button>`,m=>m+`<button class="btn2" data-a="envO" data-id="${esc(t.srv)}">Répondre autrement</button>`)});return h}}
 /* Chez qui confie : deux listes, deux noms ; une liste vide ne se montre pas */
 {const f=vEquipe;vEquipe=function(part){let h=f.apply(this,arguments);if(typeof h!=='string'||isAsst()||part!=='missions')return h;const d=document.createElement('div');d.innerHTML=h;d.querySelectorAll('section.card').forEach(s=>{const t=s.querySelector('h2');if(!t)return;const v=/^Missions en cours/.test(t.textContent),z=/^Missions terminées/.test(t.textContent);if(!v&&!z)return;if(!s.querySelector('.pn')){s.remove();return}t.firstChild.textContent=v?'Confiées à l’assistance ':'Faites par l’assistance ';const q=t.querySelector('.qm,button');if(q)q.remove()});return d.innerHTML}}
+/* « Moi » et « Réglages » ne font plus qu'une page, la même pour tous : trois ou quatre onglets, une chose à la fois.
+   Avant : les mêmes choix (photo, apparence, texte, compte) sous deux noms, dans une longue page à dérouler. */
+const MO=[['cpt','Compte'],['app','Style'],['hab','Habitudes'],['don','Données']];
+const moIci=()=>ui.view?ui.view.type==='eq'&&ui.view.k==='reglages':ui.tab==='moi'&&(simpleRole()||isAsst());
+function moRange(){const m=document.getElementById('main');if(!m||!moIci()||m.querySelector('.motb'))return;const R=m.querySelector('#reglages');if(!R)return;
+ /* La grande carte se partage : l'apparence d'abord, puis les habitudes et mes informations */
+ const H=document.createElement('section');H.className='card';H.id='moHab';H.dataset.keep='1';const A0=[...R.children],i=A0.findIndex(e=>/^Pour lire sans effort/.test(e.textContent.trim()));
+ const h=R.querySelector(':scope>h2');if(h)h.remove();if(i>=0)A0.slice(i+1).forEach(e=>{if(e!==h)H.append(e)});
+ H.querySelectorAll('[data-a=myData],[data-a=priv]').forEach(b=>b.classList.add('mo-dbl'));
+ const B={cpt:[],app:[R],hab:[],don:[]},sim=simpleRole()||isAsst();
+ [...m.querySelectorAll(':scope>section.card')].forEach(c=>{if(c===R)return;const t=((c.querySelector('h2')||{}).textContent||'').trim();B[/^(Mes données|À propos)/.test(t)?'don':/^Raccourcis/.test(t)?'don':'cpt'].push(c)});
+ if(H.children.length)B[sim?'cpt':'hab'].push(H);R.after(H);m.querySelectorAll('.clampBtn').forEach(b=>b.remove());[...B.cpt,...B.app,...B.hab,...B.don].forEach(c=>{c.classList.remove('cclip','cz');c.querySelectorAll('.foldb,.czb').forEach(b=>b.remove())});if(sim)m.querySelectorAll('[data-a=night],.trow[data-a=search]').forEach(b=>b.remove());
+ const L=MO.filter(([k])=>B[k].length);if(!L.some(([k])=>k===ui.mot))ui.mot='cpt';
+ MO.forEach(([k])=>B[k].forEach(c=>{c.hidden=k!==ui.mot;c.classList.toggle('mo-off',k!==ui.mot)}));
+ const n=document.createElement('div');n.className='n2tabs motb';n.setAttribute('role','tablist');n.innerHTML=L.map(([k,l])=>`<button role="tab" aria-selected="${k===ui.mot}" class="${k===ui.mot?'on':''}" data-a="moTab" data-k="${k}">${sim&&k==='don'?'Aide':l}</button>`).join('');m.prepend(n);
+ const T0=document.querySelector('#top h1');if(T0)T0.textContent='Moi'}
+A.moTab=el=>{ui.mot=el.dataset.k;render();scrollTo(0,0)};
+{const f=A.settings;A.settings=function(el){ui.mot=el&&el.dataset&&el.dataset.mo||'cpt';const r=f.apply(this,arguments);scrollTo(0,0);return r}}
+/* Dans Plus : une seule porte, et rien de ce qu'elle contient déjà */
+function moPlus(){const m=document.getElementById('main');if(!m)return;const S0=m.querySelector('[data-a=menuGo][data-k=settings]');if(!S0)return;
+ const w=document.createTreeWalker(S0,4);let x;while(x=w.nextNode())if(x.data.trim()==='Réglages')x.data='Compte et réglages';
+ m.querySelectorAll('[data-a=tab][data-k=moi],[data-a=txCycle]').forEach(b=>b.remove())}
+{const f=render;render=function(){const r=f.apply(this,arguments);try{moRange();moPlus()}catch(e){console.warn('moi',e)}return r}}
 /* Fin de l'application : premier affichage, puis fermeture du bloc ouvert dans 01-socle.js. Toujours en dernier. */
 setTimeout(()=>{try{render()}catch(e){}},0);
 }
