@@ -17,6 +17,7 @@ const TRI={
  gouvernance:{n:'La gouvernance',s:'Écrire qui décide quoi, et garder la trace des décisions.',e:4,p:/^((menuGo|eqGo|riverGo)\|gov\b|gov\w*\|)/,v:v=>v.type==='gov',c:/^Gouvernance/,r:['gouvernance','gov'],q:()=>iAmMp()||isFond(),va:()=>A.menuGo({dataset:{k:'gov'}})},
  publications:{n:'Les publications et les autres églises',s:'Lire les messages d’autres églises, et suivre celles de son réseau.',e:4,p:/^((menuGo|riverGo)\|disc\b|disc\w*\||sui\w*\|)/,v:v=>/^(disc|sui|suiL)$/.test(v.type),r:['publications','suivre'],va:()=>A.menuGo({dataset:{k:'disc'}})},
  niveaux:{n:'Les trois niveaux de trésorier',s:'Quand plusieurs églises rendent compte ensemble.',e:4,p:/^n2sec\|lestroisniveaux/,v:v=>/^lestroisniveaux/.test(v.sec||''),c:/^Les trois niveaux/,q:()=>isTres(),va:()=>A.treso(E0)},
+ radio:{n:'La radio de l’église',e:0,p:/^rad\w*\|/,v:v=>/^rad/.test(v.type),r:['radio']},
  conseils:{n:'Les conseils',e:0,p:/^(eqGo\|conseils\b|cn[A-Z]\w*\|)/,v:v=>v.type==='eq'&&v.k==='conseils',c:/^(Conseils|Conseil de l)/,r:['conseils']},
  abonnement:{n:'Mon abonnement',e:0,p:/^(eqGo\|abo\b|plan(Pick|Pay)\|)/,v:v=>v.type==='eq'&&v.k==='abo',c:/^Mon abonnement/},
  prix:{n:'Le prix des billets',e:0},

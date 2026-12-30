@@ -12,11 +12,11 @@ const reDi=t=>{t=Math.floor(+t||0);return t>16e11&&t<41e11?t:0};
 const reDirectOn=so=>!!(so&&so.di&&Date.now()<so.di+108e5);
 const reQd=di=>{const d=dsIso(di),j=d.slice(0,10),t=T();return (j===t?'Aujourd’hui':j===addD(t,1)?'Demain':fmtL(j).replace(/^./,c=>c.toUpperCase()))+' à '+hm(new Date(di).toTimeString().slice(0,5))};
 function reSafe(o){if(!o||typeof o!=='object')return undefined;if(o.k==='lien'){const u=reU(o.u);const di=reDi(o.di);return u?{k:'lien',u,mo:reMo(o.mo),...(di?{di}:{})}:undefined}
- return o.k==='fic'&&/^[a-z0-9]{8,20}$/.test(o.id)&&/^[a-z0-9]{16,40}$/.test(o.p)&&o.n>0&&o.n<=60&&RETY.includes(o.ty)?{k:'fic',p:o.p,id:o.id,n:Math.floor(o.n),ty:o.ty,du:Math.max(0,Math.min(36000,+o.du||0)),mo:reMo(o.mo),...(o.f==='crs'?{f:'crs'}:{}),...reSeg(o)}:o.k==='fic'&&o.dem?{k:'fic',dem:1,id:/^exemple\d$/.test(o.id)?o.id:'exemple1',du:reSeg(o).s1?Math.min(60,+o.du||60):60,mo:reMo(o.mo),...reSeg(o)}:undefined}
+ return o.k==='fic'&&/^[a-z0-9]{8,20}$/.test(o.id)&&/^[a-z0-9]{16,40}$/.test(o.p)&&o.n>0&&o.n<=60&&RETY.includes(o.ty)?{k:'fic',p:o.p,id:o.id,n:Math.floor(o.n),ty:o.ty,du:Math.max(0,Math.min(36000,+o.du||0)),mo:reMo(o.mo),...(o.f==='crs'||o.f==='rad'?{f:o.f}:{}),...reSeg(o)}:o.k==='fic'&&o.dem?{k:'fic',dem:1,id:/^exemple\d$/.test(o.id)?o.id:'exemple1',du:reSeg(o).s1?Math.min(60,+o.du||60):60,mo:reMo(o.mo),...reSeg(o)}:undefined}
 /* Une leçon peut n'être qu'un moment du son : de s0 à s1, en secondes. Le même son sert à toutes, il n'est jamais découpé. */
 function reSeg(o){const a=Math.max(0,Math.min(36000,Math.floor(+o.s0||0))),b=Math.max(0,Math.min(36000,Math.floor(+o.s1||0)));return a||b>a?{s0:a,...(b>a?{s1:b}:{})}:{}}
 const reS0=()=>(reP.o||{}).s0||0,reUk=k=>String(k).split('-')[0];
-const reBase=so=>so.f==='crs'?'/crs/':'/part/';
+const reBase=so=>so.f==='crs'?'/crs/':so.f==='rad'?'/rad/':'/part/';
 /* Une réunion (Meet, Zoom…) ne garde rien : une fois finie, son lien ne sert plus à réécouter */
 const reVisio=u=>{try{return /(^|\.)(meet\.google\.com|zoom\.us|whatsapp\.com|teams\.microsoft\.com|teams\.live\.com|jit\.si)$/.test(new URL(u).hostname)}catch(e){return false}},reFini=so=>!!(so&&so.k==='lien'&&so.di&&!reDirectOn(so)&&reVisio(so.u));
 const reDirect=so=>so.k==='lien'&&/\.(mp3|m4a|aac|ogg|opus)$/i.test(new URL(so.u).pathname),reKey=so=>so.k==='fic'?so.id+(so.s0||so.s1?'-'+(so.s0||0):''):'l'+[...so.u].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7).toString(36);
@@ -46,7 +46,7 @@ function reBar(){let b=document.getElementById('rebar');const x=reM.get(reP.k),i
 
 /* ---------- Le son ---------- */
 function reLect(){if(reA)return reA;const a=reA=new Audio();a.preload='auto';const moi=()=>a._k&&a._k===reP.k;
- const fin=()=>{if(!moi())return;rePos(reP.k,0);reP={...reP,k:'',on:0,t:0};a._k='';reDes()};
+ const fin=()=>{if(!moi())return;const x=reM.get(reP.k);rePos(reP.k,0);reP={...reP,k:'',on:0,t:0};a._k='';if(x&&x.ra&&radFin(x.ra))return;reDes()};
  a.addEventListener('timeupdate',()=>{if(!moi())return;const s1=reP.o&&reP.o.s1;if(s1&&a.currentTime>=s1){fin();a.pause();return}reP.t=Math.max(0,a.currentTime-reS0());if(Math.abs(reP.t-reP.at)>4){reP.at=reP.t;rePos(reP.k,reP.t)}reTic()});
  a.addEventListener('durationchange',()=>{if(!moi()||!isFinite(a.duration)||!(a.duration>0))return;const d=Math.min(reP.o&&reP.o.s1||a.duration,a.duration)-reS0();if(Math.abs(d-reP.d)>1){reP.d=d;reDes()}});
  a.addEventListener('play',()=>{if(moi()&&!reP.on){reP.on=1;reDes()}});a.addEventListener('pause',()=>{if(moi()&&reP.on&&!a.ended){reP.on=0;rePos(reP.k,a.currentTime-reS0());reDes()}});
@@ -78,7 +78,7 @@ document.addEventListener('change',e=>{const r=e.target;if(!r.classList||!r.clas
 {const f=voLance;voLance=function(){if(reP.on&&reA)reA.pause();return f.apply(this,arguments)}}{const f=voDebut;voDebut=function(){if(reP.on&&reA)reA.pause();return f.apply(this,arguments)}}
 {const f=A.clOut;A.clOut=function(){reStop();reM.clear();reUrl.forEach(u=>URL.revokeObjectURL(u));reUrl.clear();try{caches.delete(REC);Object.keys(localStorage).filter(k=>k.startsWith('bm-re-')).forEach(k=>localStorage.removeItem(k))}catch(e){}reDes();return f.apply(this,arguments)}}
 /* Un message qui n'est plus partagé avec moi ne reste pas sur mon appareil */
-{const f=dpPull;dpPull=async function(){const a=dpD.at;await f.apply(this,arguments);if(dpD.on!==1||dpD.at===a||!dmOn())return;try{const C=await reCache();if(!C)return;const Q=crSons();if(!Q)return;const K=[...Q,...dpD.got,...(S.sermons||[]).map(s=>s.share||{})].map(x=>x.so&&x.so.id).filter(Boolean);for(const r of await C.keys())if(!K.includes(r.url.split('/').pop()))await C.delete(r)}catch(e){}}}
+{const f=dpPull;dpPull=async function(){const a=dpD.at;await f.apply(this,arguments);if(dpD.on!==1||dpD.at===a||!dmOn())return;try{const C=await reCache();if(!C)return;const Q=crSons();if(!Q)return;const K=[...Q,...radD.L.map(x=>x.so),...dpD.got,...(S.sermons||[]).map(s=>s.share||{})].map(x=>x.so&&x.so.id).filter(Boolean);for(const r of await C.keys())if(!K.includes(r.url.split('/').pop()))await C.delete(r)}catch(e){}}}
 
 /* ---------- Le ministre : ajouter le son ---------- */
 function rePrep(s,h){const so=h.so&&reSafe(h.so),t='<div class="dprow"><h3>Le message à écouter</h3></div>';if(reE&&reE.s===s.id)return `<section class="cs prf">${t}<div class="reen"><i class="rew"></i><span><b>L’enregistrement part…</b><small id="reReste">${reReste()}</small></span></div><p class="prs">Gardez cette page ouverte.</p><button class="dslk" data-a="reAnnule">Annuler</button></section>`;
@@ -106,7 +106,7 @@ Object.assign(A,{
  reJoue:el=>{const k=el.dataset.k;if(reP.k!==k)return reLance(k);if(reP.w){reStop();reDes();return}if(reP.on)reA.pause();else{reP.on=1;reA.play().catch(()=>{reP.on=0;reDes()});reDes()}},
  reSaut:el=>reVa(reP.t+ +el.dataset.s),reVite:()=>{reP.v=reP.v===1?1.25:reP.v===1.25?1.5:reP.v===1.5?.8:1;if(reA)reA.playbackRate=reP.v;reDes()},
  reMom:el=>{const k=el.dataset.k,t=+el.dataset.s;if(reP.k===k&&!reP.w){reVa(t);if(!reP.on)reA.play().catch(()=>{})}else reLance(k,t)},
- reFin:()=>{reStop();reDes()},reVoir:()=>{const x=reM.get(reP.k),so=x&&x.so;if(!so)return;pushNav();if(x.cr)return A.crL({dataset:{id:x.cr[0],l:x.cr[1]}});const s=(S.sermons||[]).find(s=>s.share&&s.share.so&&reKey(s.share.so)===reP.k),g=dpGot().find(o=>o.so&&reKey(o.so)===reP.k);if(g)A.dpPage({dataset:{id:g.id}});else if(s&&s.share.aud){ui.view={type:'dpage',id:s.share.pid,me:1};render();scrollTo(0,0)}else if(s)A.dpOpen({dataset:{id:s.id,t:'prep'}})},
+ reFin:()=>{reStop();reDes()},reVoir:()=>{const x=reM.get(reP.k),so=x&&x.so;if(!so)return;pushNav();if(x.ra)return A.rad();if(x.cr)return A.crL({dataset:{id:x.cr[0],l:x.cr[1]}});const s=(S.sermons||[]).find(s=>s.share&&s.share.so&&reKey(s.share.so)===reP.k),g=dpGot().find(o=>o.so&&reKey(o.so)===reP.k);if(g)A.dpPage({dataset:{id:g.id}});else if(s&&s.share.aud){ui.view={type:'dpage',id:s.share.pid,me:1};render();scrollTo(0,0)}else if(s)A.dpOpen({dataset:{id:s.id,t:'prep'}})},
  reFichier:()=>{const s=reCur();if(s)reChoisir({s:s.id})},
  reLien:()=>{ui.modal={type:'reLien'};modal();const i=document.getElementById('re_u');if(i)i.focus()},
  reLienOk:()=>{const s=reCur(),L=reLienLu();if(!L)return;dpSh(s).so=L;ui.modal=null;save();reRe();toast(L.di?'Le direct est annoncé dans le message.':'Le lien est ajouté.')},

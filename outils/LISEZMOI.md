@@ -49,3 +49,4 @@ Avec l'émulateur : `firebase/tests-culte-prive.js` (règles) et `firebase/tests
 - `essai-revelations.js` : une note avec ou sans verset ; du verset vers mes notes, d’un souvenir vers le verset, avec une Bible en papier, et en préparant un message. Vérifie qu’une note n’est jamais copiée et que tout ce qui était écrit avant reste.
 
 - `essai-ecouter.js` : Plus › « Écouter », un seul replay par jour au moment choisi, un replay qui devient un cours (pour soi, ou pour l’église avec accord). Avec l’émulateur : `firebase/tests-ecouter.js`.
+- `essai-radio.js` : la radio de l’église ; jamais lancée seule, titre suivant, minuteur, pause pendant un direct, proposer, valider, retirer, et fermée dans une vraie église. Avec l’émulateur : `firebase/tests-radio.js`.
