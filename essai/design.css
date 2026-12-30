@@ -1893,6 +1893,7 @@ html[data-ds] .celh{margin:8px 0 0!important}
 .csh+.trl{border-top:0}
 .trl>div{flex:1;min-width:0}.trl b{font-size:1rem}.trl p{margin:3px 0 0;color:var(--mute,inherit);line-height:1.4}.trl small{display:block;margin-top:5px;opacity:.75}
 #main .trl .trb{flex:none;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid currentColor;background:none;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+#main .trl .trd{flex:none;color:var(--mute,inherit);font-style:italic;font-size:.92rem}
 #main .trl .trb.f{opacity:.8;font-weight:500}
 @media(max-width:340px){.trl{flex-wrap:wrap}}
 /* ---------- La Bible, un espace à part (30 déc. 2026) ---------- */

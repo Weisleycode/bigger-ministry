@@ -249,7 +249,28 @@ async function resume(maintenant = Date.now()) {
   return n;
 }
 
-ff.cloudEvent('message', e => message(String(e.document || e.subject || '').replace(/^documents\//, '')));
-ff.http('resume', async (q, r) => { await resume(); r.status(204).end(); });
+/* ---------- Un outil peut s'ouvrir (98-z-tri.js) ----------
+   Le jour prévu, à partir de 9 h à Paris, le ministre principal et l'administrateur de chaque église l'apprennent, une seule fois.
+   Rien ne s'ouvre ici : eux seuls ouvrent, dans l'application. Une église qui a déjà ouvert ou refermé l'outil n'est pas dérangée. */
+const OUVRABLES = [{ k: 'cellules', des: '2027-01-11', b: 'Les cellules peuvent s’ouvrir dans votre église.' }];
+async function ouvrables(maintenant = Date.now()) {
+  let n = 0; const jour = new Date(maintenant).toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' }), h = heure(maintenant, 'Europe/Paris').m;
+  for (const o of OUVRABLES.filter(x => x.des === jour)) {
+    if (h < 540 || h >= 1260) continue;
+    const E = await db.collection('churches').select().limit(2000).get();
+    for (const c of E.docs.map(d => d.id).filter(x => x !== '_app')) {
+      const [R, V] = await Promise.all([db.collection(`org/${c}/roles`).where('state', '==', 'active').get(), db.collection(`pub/${c}/feed`).where('__name__', '>=', db.doc(`pub/${c}/feed/ouv_`)).where('__name__', '<', db.doc(`pub/${c}/feed/ouv\u0060`)).get()]);
+      const Q = R.docs.filter(d => (d.data().f || []).some(x => x === 'mp' || x === 'admin')).map(d => d.id);
+      if (!Q.length || V.docs.some(d => Q.includes(d.data().uid) && ((lire(d.data().json).L || {})[o.k] || {}).at)) continue;
+      const neuf = await db.runTransaction(async t => { const r = db.doc(`notif/ouv_${o.k}_${c}`); if ((await t.get(r)).exists) return false; t.set(r, { at: maintenant }); return true; });
+      if (!neuf) continue;
+      for (const u of Q) { const b = await boite(u); if (b.ap.length && await membre(c, u)) n += await envoyer(u, b.ap, { b: o.b, g: 'ouvrir', k: 'ouv', c, s: calme(reglages(b.reg), maintenant) ? 1 : 0 }); }
+    }
+  }
+  return n;
+}
 
-module.exports = { message, resume, cle, adresseOk, reglages, calme, apres, db, _poster: f => { poster = f; } };
+ff.cloudEvent('message', e => message(String(e.document || e.subject || '').replace(/^documents\//, '')));
+ff.http('resume', async (q, r) => { await resume(); await ouvrables().catch(e => console.warn('ouvrables', e.code || e.message)); r.status(204).end(); });
+
+module.exports = { message, resume, ouvrables, cle, adresseOk, reglages, calme, apres, db, _poster: f => { poster = f; } };
