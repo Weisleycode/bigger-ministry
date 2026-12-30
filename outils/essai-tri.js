@@ -1,0 +1,17 @@
+// L'essentiel d'abord (98-z-tri.js), sans serveur : une vraie église commence avec l'essentiel, les exemples montrent tout.
+// Le trajet complet entre plusieurs comptes est dans firebase/tests-tri.js. Usage : node outils/essai-tri.js
+const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');const R=path.join(__dirname,'..');
+const TY={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2','.json':'application/json'};
+const s=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';let b;try{b=fs.readFileSync(path.join(R,p))}catch(e){r.writeHead(404);return r.end()}if(p.endsWith('essai/app.js')){b=b.toString();const i=b.lastIndexOf('}');b=b.slice(0,i)+';window.__bmDbg=c=>eval(c);'+b.slice(i)}r.writeHead(200,{'content-type':TY[path.extname(p)]||'application/octet-stream'});r.end(b)});
+let n=0,ko=0;const t=(k,v,x)=>{n++;if(!v){ko++;console.log('✗',k,'→',String(typeof x==='string'?x:JSON.stringify(x)).slice(0,400))}};
+const FERME=/^(crs|cells|evg|dir|reuN0|dp|dpNew|dpOpen|rgNew)\||\|(cells|group|evg|gov|disc|conseils|abo|depts|dash|partage)$/;
+const un=async(b,[pr,w])=>{const c=await b.newContext({bypassCSP:true,viewport:{width:w,height:900},serviceWorkers:'block',reducedMotion:'reduce',locale:'fr-FR',timezoneId:'Europe/Paris'});await c.route(/googleapis|gstatic|open-meteo/,r=>r.abort());const p=await c.newPage(),D=x=>p.evaluate(x=>window.__bmDbg(x),x);p.on('pageerror',e=>t(pr+' erreur',false,e.message));
+ try{await p.goto(`http://localhost:${s.address().port}/essai/?p=${pr}&tour=0`);await p.waitForFunction(()=>window.__bmDbg);await p.waitForTimeout(400);
+  const M=()=>D("JSON.stringify(srchMods().map(x=>x[2]+'|'+(x[3]||'')))").then(JSON.parse),Pl=async()=>{await D("ui.modal=null;ui.view=null;ui.tab='jour';A.plus();1");await p.waitForTimeout(150);return p.evaluate(()=>[...document.querySelectorAll('#main [data-a]')].map(e=>(e.dataset.k2||e.dataset.a)+'|'+(e.dataset.k||'')))};
+  const m0=await M();t(pr+' : l’exemple montre tout',m0.some(x=>FERME.test(x))&&await D("!triFermes().length"),m0);t(pr+' : pas de page « Ouvrir un outil » dans un exemple',!await D('triPeut()'));
+  await D("ME.real=true;render();1");const m1=await M();t(pr+' : vraie église, la recherche ne propose que l’essentiel',m1.length>5&&!m1.some(x=>FERME.test(x)),m1.filter(x=>FERME.test(x)));const P=await Pl();t(pr+' : ni la page Plus',P.length>5&&!P.some(x=>FERME.test(x)),P.filter(x=>FERME.test(x)));
+  await D("ui.view={type:'crs'};render();1");t(pr+' : un ancien lien ramène à l’Accueil',await D('!ui.view'));
+  await D("S.ouv={c:chCode()||'',L:{cours:{on:1,at:Date.now(),n:'x'},conseils:{on:1,at:Date.now(),n:'x'}}};1");t(pr+' : ouvert, il revient',(await M()).some(x=>x[0]==='c'&&/^crs/.test(x))&&await D("estOuvert('cours')"));t(pr+' : ce qui est inachevé ne s’ouvre pas',!await D("estOuvert('conseils')"));
+  await D("S.ouv={c:'AUTRE-1',L:{cours:{on:1,at:1}}};1");t(pr+' : le choix d’une autre église ne suit pas',!await D("estOuvert('cours')"));
+ }catch(e){t(pr+' : parcours',false,e.message)}finally{await c.close()}};
+s.listen(0,async()=>{const b=await chromium.launch();await Promise.all([['pasteur-matthias',390],['pasteur-matthias',1440],['membre',390]].map(x=>un(b,x)));await b.close();s.close();console.log((n-ko)+' sur '+n);process.exit(ko?1:0)});

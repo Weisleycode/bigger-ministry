@@ -60,6 +60,8 @@ jobs:
         run: node outils/essai-bible-espace.js
       - name: Le point doré et les icônes
         run: node outils/essai-point-dore.js
+      - name: L'essentiel d'abord, le reste prêt à s'ouvrir
+        run: node outils/essai-tri.js
       - name: Un compte, deux faces
         run: node outils/essai-deux-faces.js
       - name: Une église toute neuve, le premier janvier, les très grands caractères
