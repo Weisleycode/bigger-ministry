@@ -503,7 +503,7 @@ const A={
  revAll:()=>{ui.modal={type:'revels'};modal()},
  saveRevel:el=>{const t=val('rv');if(!t){document.getElementById('rv')?.focus();return}const sid=val('rvs');let v;if(el.dataset.id){v=S.revel.find(x=>x.id===el.dataset.id);v.text=t;v.sermonId=sid}else{v={id:uid(),ref:el.dataset.k,text:t,date:T(),sermonId:sid};S.revel.push(v);
   if(document.getElementById('rvn')?.checked){let f=S.folders.find(x=>x.name==='Révélations'&&!x.parent);if(!f){f={id:uid(),name:'Révélations',parent:''};S.folders.push(f)}S.notes.push({id:uid(),title:'Révélation : '+v.ref,body:t+'\n\n« '+vtext(v.ref)+' » ('+v.ref+')',folder:f.id,imgs:[],sermonId:sid,created:T(),updated:T()})}}
-  ui.modal=null;save();render();toast('Révélation enregistrée')},
+  ui.modal=null;save();render();toast('Enregistré dans « Ce que le Seigneur m’a montré »')},
  delRevel:el=>{S.revel=S.revel.filter(x=>x.id!==el.dataset.id);ui.modal=null;save();render()},
  evSend:async()=>{try{const t=await idToken();await fbPost('https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key='+FB.apiKey,{requestType:'VERIFY_EMAIL',idToken:t,continueUrl:SITE+'?ev=1'});toast('E-mail envoyé : ouvrez-le et touchez le lien')}catch(e){toast('Envoi impossible pour le moment')}},
  evRe:()=>{toast('Vérification…');cloud.evAsk=1;evRecheck()},
