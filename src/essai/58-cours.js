@@ -5,7 +5,7 @@
    Où j'en suis et ma note restent à moi (S.crsV) : personne ne voit ce que j'ai écouté. */
 var crD={on:null,pub:[],prop:[],at:0,busy:0};
 const crReal=()=>dpReal(),crZ=(v,n)=>String(v==null?'':v).slice(0,n);
-const crSafe=o=>{o=o&&typeof o==='object'?o:{};const K={};return {t:crZ(o.t,160),d:crZ(o.d,1200),by:crZ(o.by,120),L:(Array.isArray(o.L)?o.L:[]).slice(0,30).map((l,i)=>{l=l&&typeof l==='object'?l:{};let k=/^[a-z0-9]{4,20}$/.test(l.i)&&!K[l.i]?l.i:'l'+i+'zz';K[k]=1;return {i:k,t:crZ(l.t,160),x:crZ(l.x,6000),rf:crZ(l.rf,300),so:reSafe(l.so)}})}};
+const crSafe=o=>{o=o&&typeof o==='object'?o:{};const K={};return {...(o.rp?{rp:{by:crZ(o.rp.by,120),q:o.rp.q==='moi'?'moi':'dit'}}:{}),t:crZ(o.t,160),d:crZ(o.d,1200),by:crZ(o.by,120),L:(Array.isArray(o.L)?o.L:[]).slice(0,30).map((l,i)=>{l=l&&typeof l==='object'?l:{};let k=/^[a-z0-9]{4,20}$/.test(l.i)&&!K[l.i]?l.i:'l'+i+'zz';K[k]=1;return {i:k,t:crZ(l.t,160),x:crZ(l.x,6000),rf:crZ(l.rf,300),so:reSafe(l.so)}})}};
 const crFrom=d=>{const o=gmU(d);let j={};try{j=JSON.parse(o.json)}catch(e){}return {id:decodeURIComponent(d.name.split('/').pop()),uid:o.uid,at:o.at,st:o.st||'',mot:o.mot||'',js:o.json,...crSafe(j)}};
 const crP=(k,x)=>'pub/'+chCode()+'/'+k+(x?'/'+x:'');
 /* Ce qui part : jamais une leçon vide */
@@ -91,8 +91,10 @@ document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset
 /* En quittant un champ, l'état et les boutons suivent */
 document.addEventListener('change',e=>{if(!(e.target.dataset&&e.target.dataset.crf)||!crCur())return;save();setTimeout(()=>{const a=document.activeElement;if(crCur()&&!ui.modal&&!(a&&/INPUT|TEXTAREA/.test(a.tagName)))reRe()},180)});
 const crNo=()=>'l'+prId().replace(/[^a-z0-9]/g,'').slice(0,11);
+/* Le son d'une prédication partagée n'appartient pas au cours qui s'en sert : le cours ne l'efface jamais */
+function crASoi(so){return !!so&&so.k==='fic'&&so.f==='crs'}
 /* Un son retiré disparaît du serveur, sauf s'il est encore dans le cours publié ou en relecture */
-async function crOteSon(b,so){if(!so||so.k!=='fic')return;const g=[crPub().find(x=>x.id===b.id),crProp().find(x=>x.id===b.id)].some(c=>c&&c.L.some(l=>l.so&&l.so.id===so.id));if(g){if(reP.k===reKey(so))reStop();return}await reOte({so})}
+async function crOteSon(b,so){if(!crASoi(so)||b.L.some(l=>l.so&&l.so.id===so.id))return;const g=[crPub().find(x=>x.id===b.id),crProp().find(x=>x.id===b.id)].some(c=>c&&c.L.some(l=>l.so&&l.so.id===so.id));if(g){if(reP.k===reKey(so))reStop();return}await reOte({so})}
 const crMsg=(ti,t,b,a,at='')=>{ui.modal={type:'crQ',ti,t,b,a,at};modal()};
 Object.assign(A,{
  crPlie:el=>{ui.view={...ui.view,l:el.dataset.l};render();const s=document.querySelector('.crle');if(s)s.scrollIntoView({block:'start'});else scrollTo(0,0)},
@@ -115,9 +117,9 @@ Object.assign(A,{
  crOter:el=>crMsg('Retirer ce cours ?','Il disparaît pour toute l’église, avec ses enregistrements. La personne qui l’a écrit garde son texte.','Retirer','crOterOk',el.dataset.id),
  crOterOk:()=>dpCall(async()=>{const c=crPub().find(x=>x.id===ui.modal.at);if(!c)return;if(!await crEfface(c.id,[])){toast('Pas retiré : vérifiez Internet.');return}ui.modal=null;A.crs();toast('Le cours est retiré.')})});
 /* Publier, puis retirer les sons que la nouvelle version n'utilise plus */
-async function crPublie(p){const av=crPub().find(c=>c.id===p.id);await fsReq('PATCH',crP('crs',p.id),gmF({json:p.js,at:Date.now(),uid:p.uid,by:myUid()}));const N=crSafe(JSON.parse(p.js)).L.map(l=>(l.so||{}).id);for(const l of av?av.L:[])if(l.so&&l.so.k==='fic'&&!N.includes(l.so.id))await reOte({so:l.so})}
+async function crPublie(p){const av=crPub().find(c=>c.id===p.id);await fsReq('PATCH',crP('crs',p.id),gmF({json:p.js,at:Date.now(),uid:p.uid,by:myUid()}));const N=crSafe(JSON.parse(p.js)).L.map(l=>(l.so||{}).id);for(const l of av?av.L:[])if(crASoi(l.so)&&!N.includes(l.so.id))await reOte({so:l.so})}
 async function crEfface(id,L){const c=crPub().find(x=>x.id===id),p=crProp().find(x=>x.id===id);if(!crReal()){const X=crDemo();X.pub=X.pub.filter(x=>x.id!==id);X.prop=X.prop.filter(x=>x.id!==id);return true}
- const F={};[...L,...(c?c.L:[]),...(p?p.L:[])].forEach(l=>{if(l.so&&l.so.k==='fic')F[l.so.id]=l.so});try{if(c)await fsReq('DELETE',crP('crs',id));if(p)await fsReq('DELETE',crP('crp',id))}catch(e){return false}for(const k in F)await reOte({so:F[k]});await crPull(true);return true}
+ const F={};[...L,...(c?c.L:[]),...(p?p.L:[])].forEach(l=>{if(crASoi(l.so))F[l.so.id]=l.so});try{if(c)await fsReq('DELETE',crP('crs',id));if(p)await fsReq('DELETE',crP('crp',id))}catch(e){return false}for(const k in F)await reOte({so:F[k]});await crPull(true);return true}
 /* Le son choisi va à la leçon, pas au sermon */
 {const f=A.reOk;A.reOk=async function(){const M=ui.modal;if(!M||!M.cr)return f.apply(this,arguments);formClr();if(!M.q){formErr('Dites qui parle dans cet enregistrement.','[data-a=reQui]');return}const b=crBr().find(x=>x.id===M.cr),l=b&&b.L.find(x=>x.i===M.l),F=M.f;ui.modal=null;if(!l){modal();return}const id=prId().replace(/[^a-z0-9]/g,'').slice(0,16),R=crReal(),E=reE={s:b.id+l.i,r:F.b.size,x:0};reRe();const er=R?await reMonte('pub/'+chCode()+'/crs/'+b.id+'/s/'+id+'_',F,E):0;reE=null;if(er){reRe();toast(reEchec(er));return}
   l.so={k:'fic',f:'crs',p:b.id,id,n:Math.ceil(F.b.size/REPART),ty:F.ty,du:F.du,mo:[]};reUrl.set(id,F.u);b.at=Date.now();save();reRe();toast('L’enregistrement est prêt.')}}
@@ -144,4 +146,4 @@ NAV.push('crs','crP','crL','crE','crNew','crEvg');
 /* L'Accueil : reprendre là où l'on s'était arrêté, ou un cours à relire */
 {const f=dsPourTel;dsPourTel=function(L){let X=[];try{const r=crReprend();if(r&&Date.now()-crV(r.id).at<14*864e5&&Date.now()-crV(r.id).at>36e5)X=[{t:'Reprendre le cours : '+r.t,a:`data-a="crL" data-id="${esc(r.id)}" data-l="${esc(crSuite(r).i)}"`,l:'Reprendre'}];if(crReal())X=X.concat(crARelire().slice(0,1).map(p=>({t:'Un cours à relire : '+p.t,a:`data-a="crP" data-id="${esc(p.id)}" data-rl="1"`,l:'Relire'})))}catch(e){}return f([...L,...X])}}
 /* Supprimer son compte retire ses cours et leurs sons */
-{const f=gmWipe;gmWipe=async function(c,u){try{const L=[...crD.pub,...crD.prop].filter(x=>x.uid===u);const F={};[...L,...crBr()].forEach(x=>(x.L||[]).forEach(l=>{if(l.so&&l.so.k==='fic'&&!l.so.dem)F[l.so.id]=l.so}));for(const x of L){await fsReq('DELETE','pub/'+c+'/crs/'+x.id).catch(()=>{});await fsReq('DELETE','pub/'+c+'/crp/'+x.id).catch(()=>{})}for(const k in F)await reOte({so:F[k]},c)}catch(e){}return f.apply(this,arguments)}}
+{const f=gmWipe;gmWipe=async function(c,u){try{const L=[...crD.pub,...crD.prop].filter(x=>x.uid===u);const F={};[...L,...crBr()].forEach(x=>(x.L||[]).forEach(l=>{if(crASoi(l.so)&&!l.so.dem)F[l.so.id]=l.so}));for(const x of L){await fsReq('DELETE','pub/'+c+'/crs/'+x.id).catch(()=>{});await fsReq('DELETE','pub/'+c+'/crp/'+x.id).catch(()=>{})}for(const k in F)await reOte({so:F[k]},c)}catch(e){}return f.apply(this,arguments)}}

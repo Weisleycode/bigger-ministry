@@ -2018,3 +2018,8 @@ html[data-ds][data-ds][data-ds] :is(.ectr button,.ecrt){all:unset;box-sizing:bor
 html[data-ds][data-ds] :is(.ectr button,.ecrt):focus-visible{outline:3px solid #C9A227;outline-offset:2px}
 html[data-ds] .ecls{margin-top:10px}html[data-ds] .ecbas{margin-top:22px}html[data-ds] .rvw .rvcs{margin-bottom:10px}
 html[data-ds] .rvw>.prgo+.bbfi{margin-top:14px}
+/* Écouter : une seule porte */
+html[data-ds] .ecop{margin-bottom:16px}html[data-ds] .ecol>span,html[data-ds] .rjco>span{min-width:0;overflow-wrap:anywhere}html[data-ds] .ecol em{margin-left:auto;font-style:normal;font-weight:600;font-size:14px;padding:5px 12px;border-radius:99px;background:#F2D27A;color:#14212F;white-space:nowrap}html[data-ds] :is(.ecol,.rjco) em.f{margin-left:auto;padding:0;background:none;color:var(--navy);font-style:normal;font-size:19px}
+html[data-ds][data-ds][data-ds] .rjco{display:flex;box-sizing:border-box;width:auto;max-width:calc(100% - 32px);margin:16px;padding:13px;gap:13px;align-items:center;background:var(--card)}html[data-ds][data-ds] .rjco:focus-visible{outline:3px solid #C9A227;outline-offset:2px}
+html[data-ds] .ecot{display:flex;gap:4px;padding:4px;margin:0 0 16px;border-radius:99px;background:var(--soft);max-width:440px}html[data-ds][data-ds][data-ds] .ecot button{all:unset;box-sizing:border-box;flex:1;min-height:46px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:99px;font-weight:600;font-size:16px;color:var(--ink);cursor:pointer}html[data-ds][data-ds][data-ds] .ecot button.on{background:var(--navy);color:var(--card)}html[data-ds][data-ds][data-ds] .ecot button:focus-visible{outline:3px solid #C9A227;outline-offset:2px}
+html[data-ds] .prx[role=radio]>svg{margin-left:auto;flex:none;color:#8A6A0A}

@@ -47,3 +47,5 @@ Avec l'émulateur : `firebase/tests-culte-prive.js` (règles) et `firebase/tests
 - `essai-cellules.js` : les cellules et la page de l’église dans l’église d’exemple, cinq écrans. Sur le serveur : `firebase/tests-cellules.js` (règles) et `firebase/tests-cellules-app.js` (plusieurs comptes et un lien sans compte).
 - `essai-ecrire.js` : « J’écris, puis je choisis » ; les quatre rangements, les dossiers, une note jamais copiée, la préparation d’un fidèle visible de lui seul, et 150 prédications sans longue liste.
 - `essai-revelations.js` : une note avec ou sans verset ; du verset vers mes notes, d’un souvenir vers le verset, avec une Bible en papier, et en préparant un message. Vérifie qu’une note n’est jamais copiée et que tout ce qui était écrit avant reste.
+
+- `essai-ecouter.js` : Plus › « Écouter », un seul replay par jour au moment choisi, un replay qui devient un cours (pour soi, ou pour l’église avec accord). Avec l’émulateur : `firebase/tests-ecouter.js`.

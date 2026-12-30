@@ -12,11 +12,14 @@ const reDi=t=>{t=Math.floor(+t||0);return t>16e11&&t<41e11?t:0};
 const reDirectOn=so=>!!(so&&so.di&&Date.now()<so.di+108e5);
 const reQd=di=>{const d=dsIso(di),j=d.slice(0,10),t=T();return (j===t?'Aujourd’hui':j===addD(t,1)?'Demain':fmtL(j).replace(/^./,c=>c.toUpperCase()))+' à '+hm(new Date(di).toTimeString().slice(0,5))};
 function reSafe(o){if(!o||typeof o!=='object')return undefined;if(o.k==='lien'){const u=reU(o.u);const di=reDi(o.di);return u?{k:'lien',u,mo:reMo(o.mo),...(di?{di}:{})}:undefined}
- return o.k==='fic'&&/^[a-z0-9]{8,20}$/.test(o.id)&&/^[a-z0-9]{16,40}$/.test(o.p)&&o.n>0&&o.n<=60&&RETY.includes(o.ty)?{k:'fic',p:o.p,id:o.id,n:Math.floor(o.n),ty:o.ty,du:Math.max(0,Math.min(36000,+o.du||0)),mo:reMo(o.mo),...(o.f==='crs'?{f:'crs'}:{})}:o.k==='fic'&&o.dem?{k:'fic',dem:1,id:/^exemple\d$/.test(o.id)?o.id:'exemple1',du:60,mo:reMo(o.mo)}:undefined}
+ return o.k==='fic'&&/^[a-z0-9]{8,20}$/.test(o.id)&&/^[a-z0-9]{16,40}$/.test(o.p)&&o.n>0&&o.n<=60&&RETY.includes(o.ty)?{k:'fic',p:o.p,id:o.id,n:Math.floor(o.n),ty:o.ty,du:Math.max(0,Math.min(36000,+o.du||0)),mo:reMo(o.mo),...(o.f==='crs'?{f:'crs'}:{}),...reSeg(o)}:o.k==='fic'&&o.dem?{k:'fic',dem:1,id:/^exemple\d$/.test(o.id)?o.id:'exemple1',du:reSeg(o).s1?Math.min(60,+o.du||60):60,mo:reMo(o.mo),...reSeg(o)}:undefined}
+/* Une leçon peut n'être qu'un moment du son : de s0 à s1, en secondes. Le même son sert à toutes, il n'est jamais découpé. */
+function reSeg(o){const a=Math.max(0,Math.min(36000,Math.floor(+o.s0||0))),b=Math.max(0,Math.min(36000,Math.floor(+o.s1||0)));return a||b>a?{s0:a,...(b>a?{s1:b}:{})}:{}}
+const reS0=()=>(reP.o||{}).s0||0,reUk=k=>String(k).split('-')[0];
 const reBase=so=>so.f==='crs'?'/crs/':'/part/';
 /* Une réunion (Meet, Zoom…) ne garde rien : une fois finie, son lien ne sert plus à réécouter */
 const reVisio=u=>{try{return /(^|\.)(meet\.google\.com|zoom\.us|whatsapp\.com|teams\.microsoft\.com|teams\.live\.com|jit\.si)$/.test(new URL(u).hostname)}catch(e){return false}},reFini=so=>!!(so&&so.k==='lien'&&so.di&&!reDirectOn(so)&&reVisio(so.u));
-const reDirect=so=>so.k==='lien'&&/\.(mp3|m4a|aac|ogg|opus)$/i.test(new URL(so.u).pathname),reKey=so=>so.k==='fic'?so.id:'l'+[...so.u].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7).toString(36);
+const reDirect=so=>so.k==='lien'&&/\.(mp3|m4a|aac|ogg|opus)$/i.test(new URL(so.u).pathname),reKey=so=>so.k==='fic'?so.id+(so.s0||so.s1?'-'+(so.s0||0):''):'l'+[...so.u].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7).toString(36);
 const reT=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x};
 const reDit=s=>{const m=Math.round(s/60);return m<1?'moins d’une minute':m<60?m+' minute'+(m>1?'s':''):Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')};
 const reOu=u=>{const h=new URL(u).hostname.replace(/^(www|m)\./,'');return /(^|\.)youtube\.com$|^youtu\.be$/.test(h)?'sur YouTube':/(^|\.)soundcloud\.com$/.test(h)?'sur SoundCloud':/(^|\.)spotify\.com$/.test(h)?'sur Spotify':/(^|\.)facebook\.com$|^fb\.watch$/.test(h)?'sur Facebook':/^podcasts\.apple\.com$/.test(h)?'sur Apple Podcasts':/(^|\.)vimeo\.com$/.test(h)?'sur Vimeo':'sur '+h};
@@ -43,10 +46,11 @@ function reBar(){let b=document.getElementById('rebar');const x=reM.get(reP.k),i
 
 /* ---------- Le son ---------- */
 function reLect(){if(reA)return reA;const a=reA=new Audio();a.preload='auto';const moi=()=>a._k&&a._k===reP.k;
- a.addEventListener('timeupdate',()=>{if(!moi())return;reP.t=a.currentTime;if(Math.abs(reP.t-reP.at)>4){reP.at=reP.t;rePos(reP.k,reP.t)}reTic()});
- a.addEventListener('durationchange',()=>{if(moi()&&isFinite(a.duration)&&a.duration>0&&Math.abs(a.duration-reP.d)>1){reP.d=a.duration;reDes()}});
- a.addEventListener('play',()=>{if(moi()&&!reP.on){reP.on=1;reDes()}});a.addEventListener('pause',()=>{if(moi()&&reP.on&&!a.ended){reP.on=0;rePos(reP.k,a.currentTime);reDes()}});
- a.addEventListener('ended',()=>{if(!moi())return;rePos(reP.k,0);reP={...reP,k:'',on:0,t:0};a._k='';reDes()});return a}
+ const fin=()=>{if(!moi())return;rePos(reP.k,0);reP={...reP,k:'',on:0,t:0};a._k='';reDes()};
+ a.addEventListener('timeupdate',()=>{if(!moi())return;const s1=reP.o&&reP.o.s1;if(s1&&a.currentTime>=s1){fin();a.pause();return}reP.t=Math.max(0,a.currentTime-reS0());if(Math.abs(reP.t-reP.at)>4){reP.at=reP.t;rePos(reP.k,reP.t)}reTic()});
+ a.addEventListener('durationchange',()=>{if(!moi()||!isFinite(a.duration)||!(a.duration>0))return;const d=Math.min(reP.o&&reP.o.s1||a.duration,a.duration)-reS0();if(Math.abs(d-reP.d)>1){reP.d=d;reDes()}});
+ a.addEventListener('play',()=>{if(moi()&&!reP.on){reP.on=1;reDes()}});a.addEventListener('pause',()=>{if(moi()&&reP.on&&!a.ended){reP.on=0;rePos(reP.k,a.currentTime-reS0());reDes()}});
+ a.addEventListener('ended',fin);return a}
 /* Un message d'exemple : trois accords doux, fabriqués ici */
 function reDemo(){const f=8000,n=f*60,b=new Uint8Array(44+n),v=new DataView(b.buffer),W=(i,s)=>[...s].forEach((c,j)=>b[i+j]=c.charCodeAt(0));W(0,'RIFF');v.setUint32(4,36+n,true);W(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,f,true);v.setUint32(28,f,true);v.setUint16(32,1,true);v.setUint16(34,8,true);W(36,'data');v.setUint32(40,n,true);
  const A3=[[196,247,294],[220,262,330],[196,262,330]];for(let i=0;i<n;i++){const t=i/f,q=t%5,e=Math.min(1,q*1.5)*Math.min(1,(5-q)*.8);b[44+i]=128+Math.round(e*A3[Math.floor(t/5)%3].reduce((s,h)=>s+Math.sin(6.2832*h*t),0)*11)}return new Blob([b],{type:'audio/wav'})}
@@ -54,19 +58,20 @@ const REC='bm-son-1',reCle=id=>new URL('son/'+id,location.href.split(/[?#]/)[0])
 const reCache=async()=>{try{return window.caches?await caches.open(REC):null}catch(e){return null}};
 const reOctets=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 /* Le son arrive par quatre morceaux à la fois, puis reste sur l'appareil : on le réécoute sans Internet */
-async function reCherche(k,x){if(reUrl.has(k))return reUrl.get(k);const so=x.so;let B=null;if(so.dem)B=reDemo();else{const C=x.an?null:await reCache(),m=C&&await C.match(reCle(so.id));if(m)B=await m.blob();else{const P=Array(so.n);let i=0;
+async function reCherche(k,x){k=reUk(k);if(reUrl.has(k))return reUrl.get(k);const B=await reBlob(x),u=URL.createObjectURL(B);reUrl.set(k,u);return u}
+async function reBlob(x){const so=x.so;let B=null;if(so.dem)B=reDemo();else{const C=x.an?null:await reCache(),m=C&&await C.match(reCle(so.id));if(m)B=await m.blob();else{const P=Array(so.n);let i=0;
   const un=async()=>{while(i<so.n){const j=i++,u='pub/'+x.c+reBase(so)+so.p+'/s/'+so.id+'_'+j;let d;for(let e=0;;e++)try{d=await fsReq('GET',u,null,x.an&&!signedIn());break}catch(z){if(z.code||e>1)throw z;await new Promise(r=>setTimeout(r,900))}if(!d||!d.fields)throw Object.assign(new Error('parti'),{parti:1});P[j]=reOctets(d.fields.d.bytesValue)}};
   await Promise.all([un(),un(),un(),un()]);B=new Blob(P,{type:so.ty});if(C)try{await C.put(reCle(so.id),new Response(B,{headers:{'content-type':so.ty}}));const L=await C.keys();for(const r of L.slice(0,-3))await C.delete(r)}catch(e){}}
   if(B.type!==so.ty)B=new Blob([B],{type:so.ty})}
- const u=URL.createObjectURL(B);reUrl.set(k,u);return u}
+ return B}
 async function reLance(k,t){const x=reM.get(k);if(!x)return;const a=reLect();voStop();if(voR)voJette();if(reP.k&&reP.k!==k)rePos(reP.k,reP.t);const v=reP.v;t=t===undefined?rePos(k):t;a._k='';a.pause();const di=x.so.k==='lien';
  /* L'iPhone n'accepte un son que dans le geste lui-même : on ouvre le lecteur tout de suite */
- if(!di&&!reUrl.has(k)){a.src=VOZ;a.play().catch(()=>{})}reP={k,o:x.so,on:1,at:t,t,d:x.so.du||0,v,w:di||reUrl.has(k)?0:1};reDes();
- try{const u=di?x.so.u:await reCherche(k,x);if(reP.k!==k)return;reP.w=0;a.src=u;a.playbackRate=v;if(t){const go=()=>{try{a.currentTime=t}catch(e){}};if(a.readyState)go();else a.addEventListener('loadedmetadata',go,{once:true})}if(!reP.on){a._k=k;reDes();return}a._k=k;await a.play();reMs(x);reDes()}
+ if(!di&&!reUrl.has(reUk(k))){a.src=VOZ;a.play().catch(()=>{})}reP={k,o:x.so,on:1,at:t,t,d:x.so.du||0,v,w:di||reUrl.has(reUk(k))?0:1};reDes();
+ try{const u=di?x.so.u:await reCherche(k,x);if(reP.k!==k)return;reP.w=0;a.src=u;a.playbackRate=v;const z0=x.so.s0||0;if(t+z0){const go=()=>{try{a.currentTime=t+z0}catch(e){}};if(a.readyState)go();else a.addEventListener('loadedmetadata',go,{once:true})}if(!reP.on){a._k=k;reDes();return}a._k=k;await a.play();reMs(x);reDes()}
  catch(e){if(e.name==='AbortError'||reP.k!==k)return;a._k='';reP={...reP,k:'',on:0,w:0};reDes();toast(e.parti?'Cet enregistrement a été retiré.':dmDenied(e)?'Ce message n’est plus partagé avec vous.':/NotSupported/.test(e.name)?'Cet appareil ne sait pas lire cet enregistrement.':/NotAllowed/.test(e.name)?'Touchez encore une fois pour écouter.':'Le message n’arrive pas : vérifiez Internet.')}}
 /* L'écran verrouillé et les écouteurs commandent aussi */
 function reMs(x){const m=navigator.mediaSession;if(!m||!window.MediaMetadata)return;try{m.metadata=new MediaMetadata({title:x.t,artist:x.by,album:'BIGGER MINISTRY'});for(const [a,f] of [['play',()=>reA.play()],['pause',()=>reA.pause()],['seekbackward',()=>reVa(reP.t-15)],['seekforward',()=>reVa(reP.t+30)]])m.setActionHandler(a,f)}catch(e){}}
-const reVa=t=>{if(!reA||reA._k!==reP.k)return;reP.t=reA.currentTime=Math.max(0,Math.min(t,(reP.d||1e6)-1));rePos(reP.k,reP.t);reTic()};
+const reVa=t=>{if(!reA||reA._k!==reP.k)return;reP.t=Math.max(0,Math.min(t,(reP.d||1e6)-1));reA.currentTime=reP.t+reS0();rePos(reP.k,reP.t);reTic()};
 function reStop(){if(reP.k)rePos(reP.k,reP.t);if(reA){reA._k='';reA.pause()}reP={...reP,k:'',on:0,w:0,t:0}}
 document.addEventListener('input',e=>{const r=e.target;if(!r.classList||!r.classList.contains('resk'))return;r._g=1;const t=r.closest('.rec').querySelector('.ret1');if(t)t.textContent=reT(+r.value)});
 document.addEventListener('change',e=>{const r=e.target;if(!r.classList||!r.classList.contains('resk'))return;r._g=0;reVa(+r.value)});
@@ -95,7 +100,7 @@ let reIp=null;
 async function reLit(f){const x=(f.name.match(/\.(\w+)$/)||[])[1],ty=REEXT[String(x||'').toLowerCase()]||(RETY.includes(f.type)?f.type:/m4a|mp4/.test(f.type)?RETY[1]:'');if(!ty)return {no:/wav|aif|flac/i.test(x+f.type)?'Ce format est trop lourd pour le téléphone de chacun. Enregistrez-le en MP3 ou en M4A, puis revenez.':'Choisissez un fichier audio, MP3 ou M4A.'};if(f.size>REMAX)return {no:'Ce fichier est trop lourd ('+Math.round(f.size/1e6)+' Mo, 58 au plus). En MP3 à 64 kbit/s, une heure de message tient en 29 Mo.'};if(!f.size)return {no:'Ce fichier est vide.'};
  const b=new Blob([f],{type:ty}),u=URL.createObjectURL(b);const du=await new Promise(r=>{const a=new Audio();const t=setTimeout(()=>r(0),6000);a.preload='metadata';a.onloadedmetadata=()=>{clearTimeout(t);r(isFinite(a.duration)?a.duration:0)};a.onerror=()=>{clearTimeout(t);r(-1)};a.src=u});if(du<0){URL.revokeObjectURL(u);return {no:'Ce fichier ne se lit pas. Essayez de l’enregistrer en MP3.'}}return {b,u,ty,du:Math.round(du),n:f.name}}
 /* Effacer le son du serveur, puis de cet appareil */
-async function reOte(h,c){const so=h.so;if(!so)return;const k=reKey(so);if(reP.k===k)reStop();delete h.so;rePos(k,0);if(so.k!=='fic'||so.dem)return;if(reUrl.has(k)){URL.revokeObjectURL(reUrl.get(k));reUrl.delete(k)}try{const C=await reCache();if(C)await C.delete(reCle(so.id))}catch(e){}
+async function reOte(h,c){const so=h.so;if(!so)return;const k=reKey(so);if(reP.k===k)reStop();delete h.so;rePos(k,0);if(so.k!=='fic'||so.dem)return;if(reUrl.has(reUk(k))){URL.revokeObjectURL(reUrl.get(reUk(k)));reUrl.delete(reUk(k))}try{const C=await reCache();if(C)await C.delete(reCle(so.id))}catch(e){}
  if(dpReal()||c)for(let i=0;i<so.n;i++)await fsReq('DELETE','pub/'+(c||chCode())+reBase(so)+so.p+'/s/'+so.id+'_'+i).catch(()=>{})}
 Object.assign(A,{
  reJoue:el=>{const k=el.dataset.k;if(reP.k!==k)return reLance(k);if(reP.w){reStop();reDes();return}if(reP.on)reA.pause();else{reP.on=1;reA.play().catch(()=>{reP.on=0;reDes()});reDes()}},

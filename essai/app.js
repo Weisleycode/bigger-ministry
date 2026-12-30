@@ -4887,7 +4887,7 @@ function dsPour(m){const L=[];const t=m.querySelector('#dsToday');
 const dsVers=()=>{const v=verseOfDay();return dsPic('green','',`<span class="dsin"><span class="dspill n2in"><span class="dot"></span>Verset du jour</span><span class="dstt">«\u00a0${esc(v[1].trim())}\u00a0»</span><span class="dsst">${esc(v[0])}</span></span>`,'n2une n2jour n2vers','data-a="tab" data-k="bible"')};
 function dsPourTel(L){const ug=L.find(y=>y.u&&!y.ti);const W=dsAtt(L.filter(y=>!y.ti&&y!==ug));
  const pic=x=>dsPic(x.g||'dawn','',`<span class="dsin"><span class="dspill n2in"><span class="dot"></span>${esc(x.p||'À voir maintenant')}</span><span class="dstt">${esc(x.ti||x.t)}</span><span class="dsst">${esc(x.s||'Touchez pour ouvrir')}</span></span>`,'n2une n2jour',x.a);
- const SL=[];if(ug)SL.push(pic(ug));{/* Le culte passe devant, de la veille au soir jusqu'à sa fin */const cu=cuSl();if(cu)L=L.filter(y=>!(y.ti&&y.eg&&/data-a="calEv"/.test(y.a)&&cuList().some(c=>c.d===T()&&c.t===y.ti)));const x=L.find(y=>y.ti&&y.eg&&!y.dv)||L.find(y=>y.ti&&!y.dv);if(x)SL.push(pic(x));const e=dsUne2();if(e&&!(x&&e.includes('>'+esc(x.ti)+'<')))SL.push(e);if(SL.length>2)SL.length=2;if(cu)SL.splice(ug?1:0,0,cu.h);const mt=mtSlide();if(mt&&!mt.ask)SL.splice(Math.min(cu&&ug?2:1,SL.length),0,mt.h);SL.push(dsVers());if(mt&&mt.ask)SL.push(mt.h);/* Un direct en cours passe avant tout */const dv=L.find(y=>y.dv);if(dv)SL.unshift(pic(dv))}
+ const SL=[];if(ug)SL.push(pic(ug));{/* Le culte passe devant, de la veille au soir jusqu'à sa fin */const cu=cuSl();if(cu)L=L.filter(y=>!(y.ti&&y.eg&&/data-a="calEv"/.test(y.a)&&cuList().some(c=>c.d===T()&&c.t===y.ti)));const x=L.find(y=>y.ti&&y.eg&&!y.dv)||L.find(y=>y.ti&&!y.dv);if(x)SL.push(pic(x));const e=dsUne2();if(e&&!(x&&e.includes('>'+esc(x.ti)+'<')))SL.push(e);if(SL.length>2)SL.length=2;if(cu)SL.splice(ug?1:0,0,cu.h);const mt=mtSlide();if(mt&&!mt.ask)SL.splice(Math.min(cu&&ug?2:1,SL.length),0,mt.h);const rj=rjSlide();if(rj&&rj.m)SL.splice(ug?1:0,0,rj.h);else if(rj)SL.push(rj.h);SL.push(dsVers());if(mt&&mt.ask)SL.push(mt.h);/* Un direct en cours passe avant tout */const dv=L.find(y=>y.dv);if(dv)SL.unshift(pic(dv))}
  const i=(ui.slI||0)%SL.length;const gr=[];W.forEach(y=>{const z=y.mz&&gr.find(q=>q.mz);if(z)z.L.push(y);else gr.push({...y,L:[y]})});gr.forEach(z=>{if(z.L.length>1){const N=[...new Set(z.L.map(y=>y.w))];z.t=N.length>1?'À signer pour '+N.slice(0,-1).join(', ')+' et '+N[N.length-1]:z.t}});
  const all=ui.dsAll&&gr.length>3;const V=all?W:gr.slice(0,gr.length>3?2:3);const re=all?[]:gr.slice(V.length);
  return `<section id="dsToday"><h2 class="n2ph"><span>Pour vous aujourd’hui</span></h2>
@@ -6627,7 +6627,7 @@ function vDpPub(){const q=dpParam(),top=document.getElementById('top');document.
 {const f=postRender;postRender=function(){f.apply(this,arguments);try{document.querySelectorAll('#main .n2bb').forEach(b=>{const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT);let n,L=[];while(n=w.nextNode())if(dpRe.test(n.textContent))L.push(n);L.forEach(n=>{const m=n.textContent.match(dpRe);if(decodeURIComponent(m[1]).toUpperCase()!==chCode())return;n.textContent=n.textContent.replace(dpRe,'').trimEnd();const x=document.createElement('button');x.className='dpbb';x.dataset.a='dpPage';x.dataset.id=m[2];x.textContent='Lire le message';b.after(x);if(b.classList.contains('me'))x.classList.add('me')})})}catch(e){}
  try{const m=document.getElementById('main');if(!m||cpageParam())return;const v=ui.view,o=dpNew();
   /* L'Accueil : le message de la semaine, tant qu'il est récent */
-  if(!v&&ui.tab==='jour'&&!ui.inEsp&&o&&innerWidth<1000&&!m.querySelector('.dpac')){const h=dsPic(dsGrad(o.t),'',`<span class="dsin"><span class="dspill n2in"><span class="dot"></span>${reDirectOn(o.so)?'En direct':o.so?'À réécouter':'Prédication partagée'}</span><span class="dstt">${esc(o.t)}</span><span class="dsst">${esc(reDirectOn(o.so)?reQd(o.so.di):o.pt[0]||o.by)}</span></span>`,'cs dpac',`data-a="dpPage" data-id="${esc(o.id)}"`);const t=m.querySelector('.pracc');if(t)t.insertAdjacentHTML('beforebegin',h)}
+  if(!v&&ui.tab==='jour'&&!ui.inEsp&&o&&!rjOk(o)&&innerWidth<1000&&!m.querySelector('.dpac')){const h=dsPic(dsGrad(o.t),'',`<span class="dsin"><span class="dspill n2in"><span class="dot"></span>${reDirectOn(o.so)?'En direct':o.so?'À réécouter':'Prédication partagée'}</span><span class="dstt">${esc(o.t)}</span><span class="dsst">${esc(reDirectOn(o.so)?reQd(o.so.di):o.pt[0]||o.by)}</span></span>`,'cs dpac',`data-a="dpPage" data-id="${esc(o.id)}"`);const t=m.querySelector('.pracc');if(t)t.insertAdjacentHTML('beforebegin',h)}
   /* « Tous les messages » : ceux que l'on m'a partagés d'abord */
   if(m.querySelector('[data-q=preach]')&&!m.querySelector('.dpli')){const L=dpGot().slice(0,6);if(L.length)m.insertAdjacentHTML('afterbegin',`<div class="n2full dpli"><div class="dssec"><b>Prédications partagées</b></div><div class="ergs">${L.map(x=>`<button class="item erse" data-a="dpPage" data-id="${esc(x.id)}"><span class="ersi dsimg ${dsGrad(x.t)}" aria-hidden="true">${DSHILLS}</span><div class="t">${esc(x.t)}</div><div class="m">${esc([x.by,x.d?fmtS(x.d):'',reDirectOn(x.so)?'en direct':x.so?'à réécouter':''].filter(Boolean).join(' · '))}</div></button>`).join('')}</div></div>`)}
  }catch(e){console.warn('dp',e)}}}
@@ -6638,7 +6638,7 @@ A.waShare=A.preview=el=>{pushNav();A.dpOpen({dataset:{id:el.dataset.id}})};
 {const f=srchMods;srchMods=function(){const L=f();if(ui.role==='pasteur')L.push(['Mes prédications partagées','dimanche partage sermon partager whatsapp resume phrases reponses fidele message','dpGoTab','',1]);return L}}
 A.dpGoTab=()=>{pushNav();ui.modal=null;ui.view=null;ui.tab='sermons';ui.stab='partage';render();scrollTo(0,0)};
 /* À l'ordinateur, le message de la semaine ouvre la grande case de l'Accueil */
-{const f=dsPourTel;dsPourTel=function(L){const o=innerWidth>=1000&&dpNew();return f(o?[{ti:o.t,eg:1,p:reDirectOn(o.so)?'En direct':'Prédication partagée',s:reDirectOn(o.so)?reQd(o.so.di):o.pt[0]||o.by,g:dsGrad(o.t),t:o.t,a:`data-a="dpPage" data-id="${esc(o.id)}"`,l:reDirectOn(o.so)?'Suivre en direct':o.so?'Réécouter':'Lire'},...L]:L)}}
+{const f=dsPourTel;dsPourTel=function(L){let o=innerWidth>=1000&&dpNew();if(o&&rjOk(o))o=null;return f(o?[{ti:o.t,eg:1,p:reDirectOn(o.so)?'En direct':'Prédication partagée',s:reDirectOn(o.so)?reQd(o.so.di):o.pt[0]||o.by,g:dsGrad(o.t),t:o.t,a:`data-a="dpPage" data-id="${esc(o.id)}"`,l:reDirectOn(o.so)?'Suivre en direct':o.so?'Réécouter':'Lire'},...L]:L)}}
 /* Supprimer son compte retire aussi ses demandes, ses sujets de prière, ses prédications partagées et ses réponses */
 {const f=gmWipe;gmWipe=async function(c,u){const del=p=>fsReq('DELETE','pub/'+c+'/'+p).catch(()=>{});
  for(const x of prMine().filter(x=>x.srv)){if(x.to==='eq'){await del('pri/'+x.id);await del('prio/'+x.id)}else await del('dem/'+x.to+'/m/'+x.id)}
@@ -8131,11 +8131,14 @@ const reDi=t=>{t=Math.floor(+t||0);return t>16e11&&t<41e11?t:0};
 const reDirectOn=so=>!!(so&&so.di&&Date.now()<so.di+108e5);
 const reQd=di=>{const d=dsIso(di),j=d.slice(0,10),t=T();return (j===t?'Aujourd’hui':j===addD(t,1)?'Demain':fmtL(j).replace(/^./,c=>c.toUpperCase()))+' à '+hm(new Date(di).toTimeString().slice(0,5))};
 function reSafe(o){if(!o||typeof o!=='object')return undefined;if(o.k==='lien'){const u=reU(o.u);const di=reDi(o.di);return u?{k:'lien',u,mo:reMo(o.mo),...(di?{di}:{})}:undefined}
- return o.k==='fic'&&/^[a-z0-9]{8,20}$/.test(o.id)&&/^[a-z0-9]{16,40}$/.test(o.p)&&o.n>0&&o.n<=60&&RETY.includes(o.ty)?{k:'fic',p:o.p,id:o.id,n:Math.floor(o.n),ty:o.ty,du:Math.max(0,Math.min(36000,+o.du||0)),mo:reMo(o.mo),...(o.f==='crs'?{f:'crs'}:{})}:o.k==='fic'&&o.dem?{k:'fic',dem:1,id:/^exemple\d$/.test(o.id)?o.id:'exemple1',du:60,mo:reMo(o.mo)}:undefined}
+ return o.k==='fic'&&/^[a-z0-9]{8,20}$/.test(o.id)&&/^[a-z0-9]{16,40}$/.test(o.p)&&o.n>0&&o.n<=60&&RETY.includes(o.ty)?{k:'fic',p:o.p,id:o.id,n:Math.floor(o.n),ty:o.ty,du:Math.max(0,Math.min(36000,+o.du||0)),mo:reMo(o.mo),...(o.f==='crs'?{f:'crs'}:{}),...reSeg(o)}:o.k==='fic'&&o.dem?{k:'fic',dem:1,id:/^exemple\d$/.test(o.id)?o.id:'exemple1',du:reSeg(o).s1?Math.min(60,+o.du||60):60,mo:reMo(o.mo),...reSeg(o)}:undefined}
+/* Une leçon peut n'être qu'un moment du son : de s0 à s1, en secondes. Le même son sert à toutes, il n'est jamais découpé. */
+function reSeg(o){const a=Math.max(0,Math.min(36000,Math.floor(+o.s0||0))),b=Math.max(0,Math.min(36000,Math.floor(+o.s1||0)));return a||b>a?{s0:a,...(b>a?{s1:b}:{})}:{}}
+const reS0=()=>(reP.o||{}).s0||0,reUk=k=>String(k).split('-')[0];
 const reBase=so=>so.f==='crs'?'/crs/':'/part/';
 /* Une réunion (Meet, Zoom…) ne garde rien : une fois finie, son lien ne sert plus à réécouter */
 const reVisio=u=>{try{return /(^|\.)(meet\.google\.com|zoom\.us|whatsapp\.com|teams\.microsoft\.com|teams\.live\.com|jit\.si)$/.test(new URL(u).hostname)}catch(e){return false}},reFini=so=>!!(so&&so.k==='lien'&&so.di&&!reDirectOn(so)&&reVisio(so.u));
-const reDirect=so=>so.k==='lien'&&/\.(mp3|m4a|aac|ogg|opus)$/i.test(new URL(so.u).pathname),reKey=so=>so.k==='fic'?so.id:'l'+[...so.u].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7).toString(36);
+const reDirect=so=>so.k==='lien'&&/\.(mp3|m4a|aac|ogg|opus)$/i.test(new URL(so.u).pathname),reKey=so=>so.k==='fic'?so.id+(so.s0||so.s1?'-'+(so.s0||0):''):'l'+[...so.u].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7).toString(36);
 const reT=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x};
 const reDit=s=>{const m=Math.round(s/60);return m<1?'moins d’une minute':m<60?m+' minute'+(m>1?'s':''):Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')};
 const reOu=u=>{const h=new URL(u).hostname.replace(/^(www|m)\./,'');return /(^|\.)youtube\.com$|^youtu\.be$/.test(h)?'sur YouTube':/(^|\.)soundcloud\.com$/.test(h)?'sur SoundCloud':/(^|\.)spotify\.com$/.test(h)?'sur Spotify':/(^|\.)facebook\.com$|^fb\.watch$/.test(h)?'sur Facebook':/^podcasts\.apple\.com$/.test(h)?'sur Apple Podcasts':/(^|\.)vimeo\.com$/.test(h)?'sur Vimeo':'sur '+h};
@@ -8162,10 +8165,11 @@ function reBar(){let b=document.getElementById('rebar');const x=reM.get(reP.k),i
 
 /* ---------- Le son ---------- */
 function reLect(){if(reA)return reA;const a=reA=new Audio();a.preload='auto';const moi=()=>a._k&&a._k===reP.k;
- a.addEventListener('timeupdate',()=>{if(!moi())return;reP.t=a.currentTime;if(Math.abs(reP.t-reP.at)>4){reP.at=reP.t;rePos(reP.k,reP.t)}reTic()});
- a.addEventListener('durationchange',()=>{if(moi()&&isFinite(a.duration)&&a.duration>0&&Math.abs(a.duration-reP.d)>1){reP.d=a.duration;reDes()}});
- a.addEventListener('play',()=>{if(moi()&&!reP.on){reP.on=1;reDes()}});a.addEventListener('pause',()=>{if(moi()&&reP.on&&!a.ended){reP.on=0;rePos(reP.k,a.currentTime);reDes()}});
- a.addEventListener('ended',()=>{if(!moi())return;rePos(reP.k,0);reP={...reP,k:'',on:0,t:0};a._k='';reDes()});return a}
+ const fin=()=>{if(!moi())return;rePos(reP.k,0);reP={...reP,k:'',on:0,t:0};a._k='';reDes()};
+ a.addEventListener('timeupdate',()=>{if(!moi())return;const s1=reP.o&&reP.o.s1;if(s1&&a.currentTime>=s1){fin();a.pause();return}reP.t=Math.max(0,a.currentTime-reS0());if(Math.abs(reP.t-reP.at)>4){reP.at=reP.t;rePos(reP.k,reP.t)}reTic()});
+ a.addEventListener('durationchange',()=>{if(!moi()||!isFinite(a.duration)||!(a.duration>0))return;const d=Math.min(reP.o&&reP.o.s1||a.duration,a.duration)-reS0();if(Math.abs(d-reP.d)>1){reP.d=d;reDes()}});
+ a.addEventListener('play',()=>{if(moi()&&!reP.on){reP.on=1;reDes()}});a.addEventListener('pause',()=>{if(moi()&&reP.on&&!a.ended){reP.on=0;rePos(reP.k,a.currentTime-reS0());reDes()}});
+ a.addEventListener('ended',fin);return a}
 /* Un message d'exemple : trois accords doux, fabriqués ici */
 function reDemo(){const f=8000,n=f*60,b=new Uint8Array(44+n),v=new DataView(b.buffer),W=(i,s)=>[...s].forEach((c,j)=>b[i+j]=c.charCodeAt(0));W(0,'RIFF');v.setUint32(4,36+n,true);W(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,f,true);v.setUint32(28,f,true);v.setUint16(32,1,true);v.setUint16(34,8,true);W(36,'data');v.setUint32(40,n,true);
  const A3=[[196,247,294],[220,262,330],[196,262,330]];for(let i=0;i<n;i++){const t=i/f,q=t%5,e=Math.min(1,q*1.5)*Math.min(1,(5-q)*.8);b[44+i]=128+Math.round(e*A3[Math.floor(t/5)%3].reduce((s,h)=>s+Math.sin(6.2832*h*t),0)*11)}return new Blob([b],{type:'audio/wav'})}
@@ -8173,19 +8177,20 @@ const REC='bm-son-1',reCle=id=>new URL('son/'+id,location.href.split(/[?#]/)[0])
 const reCache=async()=>{try{return window.caches?await caches.open(REC):null}catch(e){return null}};
 const reOctets=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 /* Le son arrive par quatre morceaux à la fois, puis reste sur l'appareil : on le réécoute sans Internet */
-async function reCherche(k,x){if(reUrl.has(k))return reUrl.get(k);const so=x.so;let B=null;if(so.dem)B=reDemo();else{const C=x.an?null:await reCache(),m=C&&await C.match(reCle(so.id));if(m)B=await m.blob();else{const P=Array(so.n);let i=0;
+async function reCherche(k,x){k=reUk(k);if(reUrl.has(k))return reUrl.get(k);const B=await reBlob(x),u=URL.createObjectURL(B);reUrl.set(k,u);return u}
+async function reBlob(x){const so=x.so;let B=null;if(so.dem)B=reDemo();else{const C=x.an?null:await reCache(),m=C&&await C.match(reCle(so.id));if(m)B=await m.blob();else{const P=Array(so.n);let i=0;
   const un=async()=>{while(i<so.n){const j=i++,u='pub/'+x.c+reBase(so)+so.p+'/s/'+so.id+'_'+j;let d;for(let e=0;;e++)try{d=await fsReq('GET',u,null,x.an&&!signedIn());break}catch(z){if(z.code||e>1)throw z;await new Promise(r=>setTimeout(r,900))}if(!d||!d.fields)throw Object.assign(new Error('parti'),{parti:1});P[j]=reOctets(d.fields.d.bytesValue)}};
   await Promise.all([un(),un(),un(),un()]);B=new Blob(P,{type:so.ty});if(C)try{await C.put(reCle(so.id),new Response(B,{headers:{'content-type':so.ty}}));const L=await C.keys();for(const r of L.slice(0,-3))await C.delete(r)}catch(e){}}
   if(B.type!==so.ty)B=new Blob([B],{type:so.ty})}
- const u=URL.createObjectURL(B);reUrl.set(k,u);return u}
+ return B}
 async function reLance(k,t){const x=reM.get(k);if(!x)return;const a=reLect();voStop();if(voR)voJette();if(reP.k&&reP.k!==k)rePos(reP.k,reP.t);const v=reP.v;t=t===undefined?rePos(k):t;a._k='';a.pause();const di=x.so.k==='lien';
  /* L'iPhone n'accepte un son que dans le geste lui-même : on ouvre le lecteur tout de suite */
- if(!di&&!reUrl.has(k)){a.src=VOZ;a.play().catch(()=>{})}reP={k,o:x.so,on:1,at:t,t,d:x.so.du||0,v,w:di||reUrl.has(k)?0:1};reDes();
- try{const u=di?x.so.u:await reCherche(k,x);if(reP.k!==k)return;reP.w=0;a.src=u;a.playbackRate=v;if(t){const go=()=>{try{a.currentTime=t}catch(e){}};if(a.readyState)go();else a.addEventListener('loadedmetadata',go,{once:true})}if(!reP.on){a._k=k;reDes();return}a._k=k;await a.play();reMs(x);reDes()}
+ if(!di&&!reUrl.has(reUk(k))){a.src=VOZ;a.play().catch(()=>{})}reP={k,o:x.so,on:1,at:t,t,d:x.so.du||0,v,w:di||reUrl.has(reUk(k))?0:1};reDes();
+ try{const u=di?x.so.u:await reCherche(k,x);if(reP.k!==k)return;reP.w=0;a.src=u;a.playbackRate=v;const z0=x.so.s0||0;if(t+z0){const go=()=>{try{a.currentTime=t+z0}catch(e){}};if(a.readyState)go();else a.addEventListener('loadedmetadata',go,{once:true})}if(!reP.on){a._k=k;reDes();return}a._k=k;await a.play();reMs(x);reDes()}
  catch(e){if(e.name==='AbortError'||reP.k!==k)return;a._k='';reP={...reP,k:'',on:0,w:0};reDes();toast(e.parti?'Cet enregistrement a été retiré.':dmDenied(e)?'Ce message n’est plus partagé avec vous.':/NotSupported/.test(e.name)?'Cet appareil ne sait pas lire cet enregistrement.':/NotAllowed/.test(e.name)?'Touchez encore une fois pour écouter.':'Le message n’arrive pas : vérifiez Internet.')}}
 /* L'écran verrouillé et les écouteurs commandent aussi */
 function reMs(x){const m=navigator.mediaSession;if(!m||!window.MediaMetadata)return;try{m.metadata=new MediaMetadata({title:x.t,artist:x.by,album:'BIGGER MINISTRY'});for(const [a,f] of [['play',()=>reA.play()],['pause',()=>reA.pause()],['seekbackward',()=>reVa(reP.t-15)],['seekforward',()=>reVa(reP.t+30)]])m.setActionHandler(a,f)}catch(e){}}
-const reVa=t=>{if(!reA||reA._k!==reP.k)return;reP.t=reA.currentTime=Math.max(0,Math.min(t,(reP.d||1e6)-1));rePos(reP.k,reP.t);reTic()};
+const reVa=t=>{if(!reA||reA._k!==reP.k)return;reP.t=Math.max(0,Math.min(t,(reP.d||1e6)-1));reA.currentTime=reP.t+reS0();rePos(reP.k,reP.t);reTic()};
 function reStop(){if(reP.k)rePos(reP.k,reP.t);if(reA){reA._k='';reA.pause()}reP={...reP,k:'',on:0,w:0,t:0}}
 document.addEventListener('input',e=>{const r=e.target;if(!r.classList||!r.classList.contains('resk'))return;r._g=1;const t=r.closest('.rec').querySelector('.ret1');if(t)t.textContent=reT(+r.value)});
 document.addEventListener('change',e=>{const r=e.target;if(!r.classList||!r.classList.contains('resk'))return;r._g=0;reVa(+r.value)});
@@ -8214,7 +8219,7 @@ let reIp=null;
 async function reLit(f){const x=(f.name.match(/\.(\w+)$/)||[])[1],ty=REEXT[String(x||'').toLowerCase()]||(RETY.includes(f.type)?f.type:/m4a|mp4/.test(f.type)?RETY[1]:'');if(!ty)return {no:/wav|aif|flac/i.test(x+f.type)?'Ce format est trop lourd pour le téléphone de chacun. Enregistrez-le en MP3 ou en M4A, puis revenez.':'Choisissez un fichier audio, MP3 ou M4A.'};if(f.size>REMAX)return {no:'Ce fichier est trop lourd ('+Math.round(f.size/1e6)+' Mo, 58 au plus). En MP3 à 64 kbit/s, une heure de message tient en 29 Mo.'};if(!f.size)return {no:'Ce fichier est vide.'};
  const b=new Blob([f],{type:ty}),u=URL.createObjectURL(b);const du=await new Promise(r=>{const a=new Audio();const t=setTimeout(()=>r(0),6000);a.preload='metadata';a.onloadedmetadata=()=>{clearTimeout(t);r(isFinite(a.duration)?a.duration:0)};a.onerror=()=>{clearTimeout(t);r(-1)};a.src=u});if(du<0){URL.revokeObjectURL(u);return {no:'Ce fichier ne se lit pas. Essayez de l’enregistrer en MP3.'}}return {b,u,ty,du:Math.round(du),n:f.name}}
 /* Effacer le son du serveur, puis de cet appareil */
-async function reOte(h,c){const so=h.so;if(!so)return;const k=reKey(so);if(reP.k===k)reStop();delete h.so;rePos(k,0);if(so.k!=='fic'||so.dem)return;if(reUrl.has(k)){URL.revokeObjectURL(reUrl.get(k));reUrl.delete(k)}try{const C=await reCache();if(C)await C.delete(reCle(so.id))}catch(e){}
+async function reOte(h,c){const so=h.so;if(!so)return;const k=reKey(so);if(reP.k===k)reStop();delete h.so;rePos(k,0);if(so.k!=='fic'||so.dem)return;if(reUrl.has(reUk(k))){URL.revokeObjectURL(reUrl.get(reUk(k)));reUrl.delete(reUk(k))}try{const C=await reCache();if(C)await C.delete(reCle(so.id))}catch(e){}
  if(dpReal()||c)for(let i=0;i<so.n;i++)await fsReq('DELETE','pub/'+(c||chCode())+reBase(so)+so.p+'/s/'+so.id+'_'+i).catch(()=>{})}
 Object.assign(A,{
  reJoue:el=>{const k=el.dataset.k;if(reP.k!==k)return reLance(k);if(reP.w){reStop();reDes();return}if(reP.on)reA.pause();else{reP.on=1;reA.play().catch(()=>{reP.on=0;reDes()});reDes()}},
@@ -8271,7 +8276,7 @@ A.pmEcrire=()=>{const i=document.querySelector('#main [data-q=dm]');if(i)i.focus
    Où j'en suis et ma note restent à moi (S.crsV) : personne ne voit ce que j'ai écouté. */
 var crD={on:null,pub:[],prop:[],at:0,busy:0};
 const crReal=()=>dpReal(),crZ=(v,n)=>String(v==null?'':v).slice(0,n);
-const crSafe=o=>{o=o&&typeof o==='object'?o:{};const K={};return {t:crZ(o.t,160),d:crZ(o.d,1200),by:crZ(o.by,120),L:(Array.isArray(o.L)?o.L:[]).slice(0,30).map((l,i)=>{l=l&&typeof l==='object'?l:{};let k=/^[a-z0-9]{4,20}$/.test(l.i)&&!K[l.i]?l.i:'l'+i+'zz';K[k]=1;return {i:k,t:crZ(l.t,160),x:crZ(l.x,6000),rf:crZ(l.rf,300),so:reSafe(l.so)}})}};
+const crSafe=o=>{o=o&&typeof o==='object'?o:{};const K={};return {...(o.rp?{rp:{by:crZ(o.rp.by,120),q:o.rp.q==='moi'?'moi':'dit'}}:{}),t:crZ(o.t,160),d:crZ(o.d,1200),by:crZ(o.by,120),L:(Array.isArray(o.L)?o.L:[]).slice(0,30).map((l,i)=>{l=l&&typeof l==='object'?l:{};let k=/^[a-z0-9]{4,20}$/.test(l.i)&&!K[l.i]?l.i:'l'+i+'zz';K[k]=1;return {i:k,t:crZ(l.t,160),x:crZ(l.x,6000),rf:crZ(l.rf,300),so:reSafe(l.so)}})}};
 const crFrom=d=>{const o=gmU(d);let j={};try{j=JSON.parse(o.json)}catch(e){}return {id:decodeURIComponent(d.name.split('/').pop()),uid:o.uid,at:o.at,st:o.st||'',mot:o.mot||'',js:o.json,...crSafe(j)}};
 const crP=(k,x)=>'pub/'+chCode()+'/'+k+(x?'/'+x:'');
 /* Ce qui part : jamais une leçon vide */
@@ -8357,8 +8362,10 @@ document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset
 /* En quittant un champ, l'état et les boutons suivent */
 document.addEventListener('change',e=>{if(!(e.target.dataset&&e.target.dataset.crf)||!crCur())return;save();setTimeout(()=>{const a=document.activeElement;if(crCur()&&!ui.modal&&!(a&&/INPUT|TEXTAREA/.test(a.tagName)))reRe()},180)});
 const crNo=()=>'l'+prId().replace(/[^a-z0-9]/g,'').slice(0,11);
+/* Le son d'une prédication partagée n'appartient pas au cours qui s'en sert : le cours ne l'efface jamais */
+function crASoi(so){return !!so&&so.k==='fic'&&so.f==='crs'}
 /* Un son retiré disparaît du serveur, sauf s'il est encore dans le cours publié ou en relecture */
-async function crOteSon(b,so){if(!so||so.k!=='fic')return;const g=[crPub().find(x=>x.id===b.id),crProp().find(x=>x.id===b.id)].some(c=>c&&c.L.some(l=>l.so&&l.so.id===so.id));if(g){if(reP.k===reKey(so))reStop();return}await reOte({so})}
+async function crOteSon(b,so){if(!crASoi(so)||b.L.some(l=>l.so&&l.so.id===so.id))return;const g=[crPub().find(x=>x.id===b.id),crProp().find(x=>x.id===b.id)].some(c=>c&&c.L.some(l=>l.so&&l.so.id===so.id));if(g){if(reP.k===reKey(so))reStop();return}await reOte({so})}
 const crMsg=(ti,t,b,a,at='')=>{ui.modal={type:'crQ',ti,t,b,a,at};modal()};
 Object.assign(A,{
  crPlie:el=>{ui.view={...ui.view,l:el.dataset.l};render();const s=document.querySelector('.crle');if(s)s.scrollIntoView({block:'start'});else scrollTo(0,0)},
@@ -8381,9 +8388,9 @@ Object.assign(A,{
  crOter:el=>crMsg('Retirer ce cours ?','Il disparaît pour toute l’église, avec ses enregistrements. La personne qui l’a écrit garde son texte.','Retirer','crOterOk',el.dataset.id),
  crOterOk:()=>dpCall(async()=>{const c=crPub().find(x=>x.id===ui.modal.at);if(!c)return;if(!await crEfface(c.id,[])){toast('Pas retiré : vérifiez Internet.');return}ui.modal=null;A.crs();toast('Le cours est retiré.')})});
 /* Publier, puis retirer les sons que la nouvelle version n'utilise plus */
-async function crPublie(p){const av=crPub().find(c=>c.id===p.id);await fsReq('PATCH',crP('crs',p.id),gmF({json:p.js,at:Date.now(),uid:p.uid,by:myUid()}));const N=crSafe(JSON.parse(p.js)).L.map(l=>(l.so||{}).id);for(const l of av?av.L:[])if(l.so&&l.so.k==='fic'&&!N.includes(l.so.id))await reOte({so:l.so})}
+async function crPublie(p){const av=crPub().find(c=>c.id===p.id);await fsReq('PATCH',crP('crs',p.id),gmF({json:p.js,at:Date.now(),uid:p.uid,by:myUid()}));const N=crSafe(JSON.parse(p.js)).L.map(l=>(l.so||{}).id);for(const l of av?av.L:[])if(crASoi(l.so)&&!N.includes(l.so.id))await reOte({so:l.so})}
 async function crEfface(id,L){const c=crPub().find(x=>x.id===id),p=crProp().find(x=>x.id===id);if(!crReal()){const X=crDemo();X.pub=X.pub.filter(x=>x.id!==id);X.prop=X.prop.filter(x=>x.id!==id);return true}
- const F={};[...L,...(c?c.L:[]),...(p?p.L:[])].forEach(l=>{if(l.so&&l.so.k==='fic')F[l.so.id]=l.so});try{if(c)await fsReq('DELETE',crP('crs',id));if(p)await fsReq('DELETE',crP('crp',id))}catch(e){return false}for(const k in F)await reOte({so:F[k]});await crPull(true);return true}
+ const F={};[...L,...(c?c.L:[]),...(p?p.L:[])].forEach(l=>{if(crASoi(l.so))F[l.so.id]=l.so});try{if(c)await fsReq('DELETE',crP('crs',id));if(p)await fsReq('DELETE',crP('crp',id))}catch(e){return false}for(const k in F)await reOte({so:F[k]});await crPull(true);return true}
 /* Le son choisi va à la leçon, pas au sermon */
 {const f=A.reOk;A.reOk=async function(){const M=ui.modal;if(!M||!M.cr)return f.apply(this,arguments);formClr();if(!M.q){formErr('Dites qui parle dans cet enregistrement.','[data-a=reQui]');return}const b=crBr().find(x=>x.id===M.cr),l=b&&b.L.find(x=>x.i===M.l),F=M.f;ui.modal=null;if(!l){modal();return}const id=prId().replace(/[^a-z0-9]/g,'').slice(0,16),R=crReal(),E=reE={s:b.id+l.i,r:F.b.size,x:0};reRe();const er=R?await reMonte('pub/'+chCode()+'/crs/'+b.id+'/s/'+id+'_',F,E):0;reE=null;if(er){reRe();toast(reEchec(er));return}
   l.so={k:'fic',f:'crs',p:b.id,id,n:Math.ceil(F.b.size/REPART),ty:F.ty,du:F.du,mo:[]};reUrl.set(id,F.u);b.at=Date.now();save();reRe();toast('L’enregistrement est prêt.')}}
@@ -8410,7 +8417,7 @@ NAV.push('crs','crP','crL','crE','crNew','crEvg');
 /* L'Accueil : reprendre là où l'on s'était arrêté, ou un cours à relire */
 {const f=dsPourTel;dsPourTel=function(L){let X=[];try{const r=crReprend();if(r&&Date.now()-crV(r.id).at<14*864e5&&Date.now()-crV(r.id).at>36e5)X=[{t:'Reprendre le cours : '+r.t,a:`data-a="crL" data-id="${esc(r.id)}" data-l="${esc(crSuite(r).i)}"`,l:'Reprendre'}];if(crReal())X=X.concat(crARelire().slice(0,1).map(p=>({t:'Un cours à relire : '+p.t,a:`data-a="crP" data-id="${esc(p.id)}" data-rl="1"`,l:'Relire'})))}catch(e){}return f([...L,...X])}}
 /* Supprimer son compte retire ses cours et leurs sons */
-{const f=gmWipe;gmWipe=async function(c,u){try{const L=[...crD.pub,...crD.prop].filter(x=>x.uid===u);const F={};[...L,...crBr()].forEach(x=>(x.L||[]).forEach(l=>{if(l.so&&l.so.k==='fic'&&!l.so.dem)F[l.so.id]=l.so}));for(const x of L){await fsReq('DELETE','pub/'+c+'/crs/'+x.id).catch(()=>{});await fsReq('DELETE','pub/'+c+'/crp/'+x.id).catch(()=>{})}for(const k in F)await reOte({so:F[k]},c)}catch(e){}return f.apply(this,arguments)}}
+{const f=gmWipe;gmWipe=async function(c,u){try{const L=[...crD.pub,...crD.prop].filter(x=>x.uid===u);const F={};[...L,...crBr()].forEach(x=>(x.L||[]).forEach(l=>{if(crASoi(l.so)&&!l.so.dem)F[l.so.id]=l.so}));for(const x of L){await fsReq('DELETE','pub/'+c+'/crs/'+x.id).catch(()=>{});await fsReq('DELETE','pub/'+c+'/crp/'+x.id).catch(()=>{})}for(const k in F)await reOte({so:F[k]},c)}catch(e){}return f.apply(this,arguments)}}
 /* ==========================================================================
    Le logo et le nom, à un seul endroit.
    Pour changer de logo : remplacer essai/marque.svg (un dessin rond).
@@ -12995,6 +13002,111 @@ let triObs=null;function triNet(){if(!(ME&&ME.real)||window.__toutOuvert)return;
  ['Ce que chacun trouve au début','L’agenda, le planning, les messages, la Bible, la prière, et tout ce qui sert à préparer un dimanche.','Trop d’outils le premier jour, et l’on n’en utilise aucun.'],
  ['Ouvrir un outil','Le ministre principal ou un administrateur : Administration › Église › Ouvrir un outil. Chaque personne concernée le voit sur son Accueil.','On ouvre quand l’église en a besoin, pas avant.'],
  ['Refermer un outil','Au même endroit. Ce qui est écrit est gardé, et revient quand on l’ouvre de nouveau.','Essayer ne doit rien faire perdre.']]])}
+/* ============ ÉCOUTER : UNE SEULE PORTE, UN REPLAY PAR JOUR, UN REPLAY DEVIENT UN COURS (30 déc. 2026) ============
+   1. Plus › « Écouter » rassemble le direct, les replays et les cours. Un outil fermé n'y paraît pas.
+   2. Un seul replay par jour, dans la tuile de l'Accueil qui défile, au moment que la personne a choisi. L'application ne devine rien.
+   3. Un replay devient un cours sans être enregistré deux fois. Pour soi : aucune autorisation, rien ne part. Pour l'église : le ministre principal publie. */
+
+/* ---------- Les replays ---------- */
+/* Un message que l'on peut réécouter : il a un son, et ce n'est pas un direct à venir */
+function rjOk(o){return !!(o&&o.so&&!reDirectOn(o.so)&&!reFini(o.so))}
+const rjTri=L=>L.filter(rjOk).sort((a,b)=>String(b.d||'').localeCompare(String(a.d||''))||(b.at||0)-(a.at||0));
+/* Ceux que j'ai partagés, puis ceux que l'on m'a partagés */
+const rjTous=()=>rjTri([...(dpReal()||ui.role==='pasteur'?dpMine().filter(s=>s.share&&s.share.so).map(s=>({id:s.share.pid,me:1,at:s.share.sent,...dpOut(s)})):[]),...dpGot()]);
+const rjAt=o=>o.me?`data-a="deOuvre" data-id="${esc(o.id)}" data-k="me"`:`data-a="deOuvre" data-id="${esc(o.id)}"`;
+
+/* ---------- Le replay du jour ---------- */
+const RJH=[['tout','À tout moment','Il reste là toute la journée',0,24,'À réécouter aujourd’hui'],['matin','Le matin','7 h à 9 h',7,9,'Ce matin, à réécouter'],['midi','À midi','12 h à 14 h',12,14,'Ce midi, à réécouter'],['retour','Au retour','17 h à 19 h',17,19,'Sur le retour, à réécouter'],['soir','Le soir','21 h à 23 h',21,23,'Ce soir, à réécouter'],['jamais','Jamais','Les replays restent dans Écouter',0,0,'']];
+const rjH=()=>RJH.find(x=>x[0]===S.rjH)||RJH[0];
+const rjLa=()=>{const [,,,a,b]=rjH(),h=new Date().getHours();return h>=a&&h<b};
+/* Un message partagé depuis moins de deux jours passe d'abord ; ensuite, un autre chaque jour, à tour de rôle */
+function rjJour(){const L=rjTri(dpGot()),n=L.find(o=>Date.now()-(o.at||0)<1728e5);if(n)return n;const j=Math.round(Date.parse(T()+'T12:00:00Z')/864e5);return L[j%L.length]||null}
+function rjSlide(){try{if(!rjLa())return null;const o=rjJour();if(!o||reP.k===reKey(o.so))return null;const m=rjH()[0]!=='tout';
+ return {m,h:dsPic(dsGrad(o.t),'',`<span class="dsin"><span class="dspill n2in"><span class="dot"></span>${rjH()[5]}</span><span class="dstt">${esc(o.t)}</span><span class="dsst">${esc([o.by,o.so.du?reDit(o.so.du):''].filter(Boolean).join(', '))}</span></span>`,'n2une n2jour rjsl',rjAt(o))}}catch(e){return null}}
+/* L'heure choisie arrive ou passe pendant que l'Accueil est ouvert */
+{let av=null;setInterval(()=>{let k;try{k=rjLa()+T()}catch(e){return}if(av===null||av===k){av=k;return}const a=document.activeElement;if(document.visibilityState!=='visible'||ui.modal||a&&/INPUT|TEXTAREA/.test(a.tagName))return;av=k;if(!ui.view&&ui.tab==='jour'&&!ui.inEsp&&!cpageParam())reRe()},30000)}
+A.rjQ=()=>{ui.modal={type:'rjQ'};modal()};
+A.rjQOk=el=>{S.rjH=el.dataset.k;save();ui.modal=null;reRe();toast(S.rjH==='jamais'?'Aucun replay sur votre Accueil.':'C’est choisi : '+rjH()[1].toLowerCase()+'.')};
+
+/* ---------- La page ---------- */
+A.eco=()=>{ui.modal=null;ui.view={type:'eco'};render();scrollTo(0,0);if(estOuvert('direct')&&dirOk())dirPull(true);dpPull()};
+A.ecoR=()=>{ui.modal=null;ui.view={type:'ecoR'};render();scrollTo(0,0);dpPull()};
+const ecoLn=(a,i,c,t,s,b='')=>`<button class="prx ecol" data-a="${a}"><i class="${c}">${N2(i,22)}</i><span><b>${esc(t)}</b><small>${esc(s)}</small></span>${b||'<em class="f" aria-hidden="true">→</em>'}</button>`;
+const ecoDir=()=>estOuvert('direct')&&dirOk(),ecoIci=()=>ecoDir()||estOuvert('cours')||rjTous().length>0;
+const RJI='<path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v4h4"/><path d="M10.500 9v6l4.500-3z" fill="currentColor"/>';
+function vEco(){dsTitle('Plus','Écouter','');const o=ecoDir()?dirC?dirC.o:dirNow():null,R=rjTous(),r=estOuvert('cours')?crReprend():null;
+ return `<div class="n2full prw" data-keep="1"><div class="cs prf ecop"><div class="prol">${ecoDir()?ecoLn('dir',DIRI.onde,'b','En direct',o?[o.t,o.by].filter(Boolean).join(', '):'Rien pour le moment. On peut commencer ici.',o?'<em>Maintenant</em>':''):''}${ecoLn('ecoR',RJI,'y','Les replays',R[0]?'Le dernier : '+R[0].t:'Les prédications à réécouter')}${estOuvert('cours')?ecoLn('crs',ERI.book,'g','Les cours',r?'Reprendre : '+r.t:'Ceux de l’église, et les miens'):''}</div></div>
+ <div class="cs prf ecop"><h3>Un replay par jour, sur l’Accueil</h3><div class="prol">${ecoLn('rjQ',ERI.sun,'y',rjH()[1],rjH()[2])}</div></div></div>`}
+function vEcoR(){dsTitle('Écouter','Les replays','');const L=rjTous();return `<div class="n2full prw" data-keep="1">${L.length?`<div class="cs prf ecop"><div class="prol ecls">${ecTour(L,'rj',o=>`<button class="prx ecol" ${rjAt(o)}><i class="y">${N2(VOI.play,22)}</i><span><b>${esc(o.t)}</b><small>${esc([o.me?'le mien':o.by,o.d?fmtS(o.d):'',o.so.du?reDit(o.so.du):''].filter(Boolean).join(' · '))}</small></span><em class="f" aria-hidden="true">→</em></button>`)}</div></div>`:prPic('hall','Les replays','Rien à réécouter pour le moment','Quand un ministre partage une prédication avec le son, elle vient ici.')}</div>`}
+{const f=render0;render0=function(){const v=ui.view&&ui.view.type;if(v!=='eco'&&v!=='ecoR'||cpageParam())return f.apply(this,arguments);tabs();const h=v==='eco'?vEco():vEcoR();document.getElementById('main').innerHTML=h;modal()}}
+NAV.push('eco','ecoR');
+/* Plus : « Écouter » prend la place de « En direct », qui est sa première ligne */
+{const f=vPlus;vPlus=function(){const h=f.apply(this,arguments).replace(/<button data-a="dir" data-k=""><span>(?:(?!<\/button>)[\s\S])*?<\/span>En direct<\/button>/,'');if(!ecoIci())return h;const b=`<button data-a="eco" data-k=""><span>${N2(DIRI.onde,24)}</span>Écouter</button>`,i=h.indexOf('<b>Mes outils</b>');if(i<0)return h;const j=h.indexOf('</div>',h.indexOf('<div class="n2rac">',i));return h.slice(0,j)+b+h.slice(j)}}
+{const f=srchMods;srchMods=function(){return [...f.apply(this,arguments),...(ecoIci()?[['Écouter','ecouter audio son replay reecouter predication message direct','eco','',1],['Les replays','replay reecouter predication message audio son','ecoR','',1]]:[])]}}
+
+/* ---------- Un replay devient un cours ---------- */
+/* Mes cours à moi : seulement ici, jamais envoyés à l'église. Leur son reste celui de la prédication : si elle n'est plus partagée, il s'arrête. */
+function crMoi(){return (S.crsM||[]).map(c=>({id:c.id,uid:c.uid,at:c.at,moi:1,...crSafe(c)}))}
+{const f=crGet;crGet=v=>f(v)||!v.rl&&!v.br&&crMoi().find(c=>c.id===v.id)||undefined}
+{const f=crReprend;crReprend=()=>{const a=f(),b=crMoi().filter(c=>crVu(c)&&!crFini(c)).sort((x,y)=>crV(y.id).at-crV(x.id).at)[0];return !b?a:!a||crV(b.id).at>crV(a.id).at?b:a}}
+const rjMo=so=>so.k==='fic'?reMo(so.mo):[],rjEst=o=>o&&(o.mien||o.me);
+/* Les leçons : une par moment, ou tout le message */
+function rjLec(o,f){const so=o.so,M=rjMo(so),nu=x=>{const y={...so,mo:[],...x};return y};
+ if(f!=='mo'||M.length<2)return [{i:crNo(),t:o.t,x:'',rf:o.vr||'',so:{...so,mo:rjMo(so)}}];
+ return M.map(([s,t],i)=>{const a=i?s:0,b=M[i+1]?M[i+1][0]:so.du||0;return {i:crNo()+i,t,x:'',rf:i?'':o.vr||'',so:nu({s0:a,...(b>a?{s1:b,du:b-a}:{du:0})})}}).filter((l,i,L)=>!L[i+1]||L[i+1].so.s0>l.so.s0)}
+const rjBr=q=>q==='egl'?crBr().filter(b=>(b.L||[]).length<30):S.crsM||[];
+A.crRj=()=>{const o=dpCur();if(!o||!rjOk(o))return;const n=rjMo(o.so).length>1;ui.modal={type:'crRj',e:crEcr()?1:2,q:'moi',f:n?'mo':'un',o};modal()};
+A.crRjQ=el=>{ui.modal.q=el.dataset.k;ui.modal.f=rjMo(ui.modal.o.so).length>1?'mo':'un';modal()};
+A.crRjS=()=>{ui.modal.e=2;modal()};A.crRjR=()=>{ui.modal.e=1;modal()};
+A.crRjF=el=>{ui.modal.f=el.dataset.k;ui.modal.aj=el.dataset.id||'';modal()};
+A.crRjA=()=>{ui.modal.ac=!ui.modal.ac;modal()};
+A.crRjOk=()=>dpCall(async()=>{const M=ui.modal,o=M.o,egl=M.q==='egl',R=dpReal();formClr();if(egl&&!rjEst(o)&&!M.ac){formErr('Demandez d’abord son accord à la personne qui a prêché.','[data-a=crRjA]');return}
+ if(egl&&R&&!dmOn()){toast('Connectez-vous à votre église.');return}if(egl&&reE){toast('Un autre enregistrement est en route.');return}
+ const L=rjLec(o,M.f==='aj'?(rjMo(o.so).length>1?'mo':'un'):M.f),B=egl?crBr():S.crsM||(S.crsM=[]);let b=M.f==='aj'?B.find(x=>x.id===M.aj):null;const neuf=!b;
+ if(b&&b.L.length+L.length>30){toast('Ce cours aurait plus de trente leçons.');return}
+ if(b&&b.L.length===1&&!b.L[0].t&&!b.L[0].x&&!b.L[0].so)b.L=[];
+ if(neuf){b={id:prId(),t:o.t,d:'',by:o.by||'',at:Date.now(),L:[],...(egl?{}:{uid:R?myUid():'moi'})};B.push(b)}
+ if(egl)b.rp={by:o.by||'',q:rjEst(o)&&(!b.rp||b.rp.q==='moi')?'moi':'dit'};
+ b.L.push(...L);b.at=Date.now();ui.modal=null;
+ if(!egl){save();pushNav();A.crP({dataset:{id:b.id}});toast(neuf?'Votre cours est prêt. Vous seul le voyez.':'Ajouté à votre cours.');return}
+ /* Pour l'église, le son est copié dans le cours : retirer la prédication ne coupe pas le cours, et chacun peut l'entendre */
+ const cop=R&&o.so.k==='fic'&&!o.so.dem;if(cop)L.forEach(l=>{l.so0=l.so;delete l.so});save();pushNav();ui.view={type:'crE',id:b.id,l:L[0].i};render();scrollTo(0,0);if(!cop){toast(crPeut()?"Relisez-le, puis publiez-le.":"Relisez-le, puis proposez-le.");return}
+ const E=reE={s:b.id+L[0].i,r:(o.so.n||1)*REPART,x:0},id=prId().replace(/[^a-z0-9]/g,'').slice(0,16);reRe();let er=0,f=null;
+ try{f=await reBlob({so:o.so,c:chCode()});E.r=f.size;er=await reMonte('pub/'+chCode()+'/crs/'+b.id+'/s/'+id+'_',{b:f},E)}catch(e){er=e||1}reE=null;
+ if(er){b.L=b.L.filter(l=>!L.includes(l));if(neuf)S.crsD=crBr().filter(x=>x!==b);save();if(ui.view&&ui.view.type==='crE'&&ui.view.id===b.id)neuf?A.crs():reRe();toast(er==='x'?'C’est annulé.':'Le son n’a pas pu être copié. Le cours n’est pas créé : recommencez avec Internet.');return}
+ L.forEach(l=>{const {s0,s1}=l.so0;l.so={k:'fic',f:'crs',p:b.id,id,n:Math.ceil(f.size/REPART),ty:o.so.ty,du:l.so0.du,mo:l.so0.mo||[],...reSeg({s0,s1})};delete l.so0});save();reRe();toast('Le cours est prêt à relire.')});
+{const f=modal0;modal0=function(){const M=ui.modal;if(!M||!/^(rjQ|crRj)$/.test(M.type))return f.apply(this,arguments);
+ const rad=(a,on,t,s,at='')=>`<button class="prx ${on?'on':''}" role="radio" aria-checked="${!!on}" data-a="${a}" ${at}><span><b>${esc(t)}</b><small>${esc(s)}</small></span>${on?N2(CRI.ok,20):''}</button>`,G=(l,h)=>`<div class="prol" role="radiogroup" aria-label="${l}">${h}</div>`;
+ if(M.type==='rjQ')return fenN('Quand vous proposer un replay ?','<p class="lead">Un seul par jour, sur l’Accueil. Vous choisissez.</p>'+G('Le moment',RJH.map(x=>rad('rjQOk',rjH()[0]===x[0],x[1],x[2],`data-k="${x[0]}"`)).join('')));
+ const o=M.o,n=rjMo(o.so).length,egl=M.q==='egl';
+ if(M.e===1)return fenN('En faire un cours',G('Pour qui',rad('crRjQ',!egl,'Pour moi','Il va dans mes cours. Personne d’autre ne le voit.','data-k="moi"')+rad('crRjQ',egl,'Pour l’église',crPeut()?'Vous le relisez, puis vous le publiez.':'Vous le proposez, le ministre principal l’autorise.','data-k="egl"'))+'<button class="n2btn nv" data-a="crRjS">Continuer</button>');
+ const J=rjBr(M.q).slice().sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,3);
+ fenN(egl?'Un cours pour l’église':'Un cours pour moi',G('Sa forme',(n>1?rad('crRjF',M.f==='mo','Une leçon par moment',rjMo(o.so).map(x=>x[1]).join(', '),'data-k="mo"'):'')+rad('crRjF',M.f==='un','Une seule leçon','Tout le message, d’un seul tenant','data-k="un"')+J.map(b=>rad('crRjF',M.f==='aj'&&M.aj===b.id,'L’ajouter à un cours',b.t||'Sans titre',`data-k="aj" data-id="${esc(b.id)}"`)).join(''))
+  +(egl&&!rjEst(o)?`<button class="ntsw" role="switch" aria-checked="${!!M.ac}" data-a="crRjA"><span><b>${esc(o.by||'La personne qui a prêché')} est d’accord</b><small>je lui ai demandé si l’on peut en faire un cours</small></span><i></i></button>`:'')
+  +(!crEcr()?'<p class="tkn">Vous seul le voyez. Pour toute l’église, un ministre le propose et le ministre principal l’autorise.</p>':'')
+  +`<button class="n2btn nv" data-a="crRjOk">${egl?'Préparer le cours':'Créer mon cours'}</button>${crEcr()?'<button class="dslk" data-a="crRjR">Revenir</button>':''}`)}}
+/* Sous le lecteur d'un message */
+{const f=vDpage;vDpage=function(){const h=f.apply(this,arguments),o=dpCur();if(!o||o.no||!rjOk(o)||!estOuvert('cours')||dpD.pub)return h;const i=h.indexOf('<section class="rec'),j=i<0?-1:h.indexOf('</section>',i);if(j<0)return h;return h.slice(0,j+10)+`<button class="prx rjco" data-a="crRj"><i class="g">${N2(ERI.book,21)}</i><span><b>En faire un cours</b><small>sans l’enregistrer une deuxième fois</small></span><em class="f" aria-hidden="true">→</em></button>`+h.slice(j+10)}}
+/* Celui qui relit sait d'où vient le son */
+{const f=vCourP;vCourP=function(){let h=f.apply(this,arguments);const v=ui.view||{},c=crGet(v);if(!c)return h;
+ if(v.rl&&c.rp)h=h.replace('<section class="cs prf"><h3>Votre réponse à',x=>`<section class="cs prf"><h3>Tiré d’un replay</h3><p class="prs">${c.rp.q==='moi'?'C’est la personne qui a prêché qui le propose.':`Message de ${esc(c.rp.by||'une autre personne')}. Son accord a été demandé, d’après la personne qui propose ce cours.`}</p></section>`+x);
+ if(!v.br&&!v.rl&&c.moi){const i=h.lastIndexOf('</div></div></div>');h=h.slice(0,i)+`<p class="prs crmv">Vous seul voyez ce cours.</p><button class="dslk" data-a="crMoiX" data-id="${esc(c.id)}">Supprimer ce cours</button>`+h.slice(i)}return h}}
+A.crMoiX=el=>crMsg('Supprimer ce cours ?','Vos notes sur ce cours sont effacées aussi. La prédication reste dans les replays.','Supprimer','crMoiOk',`data-id="${esc(el.dataset.id)}"`);
+A.crMoiOk=el=>{const id=el.dataset.id;S.crsM=(S.crsM||[]).filter(c=>c.id!==id);if(S.crsV)delete S.crsV[id];ui.modal=null;save();ui.crT='moi';A.crs();toast('Le cours est supprimé.')};
+/* Les cours : ceux de l'église, et les miens */
+A.crOng=el=>{ui.crT=el.dataset.k;reRe()};
+{const f=vCours;vCours=function(){const h=f.apply(this,arguments),moi=ui.crT==='moi',tb=`<div class="ecot" role="group" aria-label="Quels cours">${[['egl','Ceux de l’église'],['moi','Mes cours']].map(([k,t])=>`<button data-a="crOng" data-k="${k}" class="${moi===(k==='moi')?'on':''}" aria-pressed="${moi===(k==='moi')}">${t}</button>`).join('')}</div>`;
+ if(!moi)return h.replace(/^(\s*<div class="n2full[^>]*>)/,(m,a)=>a+tb);
+ const P=crMoi().sort((a,b)=>(b.at||0)-(a.at||0)),Su=crPub().filter(crVu),L=[...P,...Su];
+ return `<div class="n2full prw" data-keep="1">${tb}${L.length?`<div class="cs prf ecop"><div class="prol ecls">${ecTour(L,'crm',c=>`<button class="prx ecol" data-a="crP" data-id="${esc(c.id)}"><i class="g">${N2(ERI.book,22)}</i><span><b>${esc(c.t||'Sans titre')}</b><small>${esc(crEt(c)+(c.moi?' · visible de vous seul':' · cours de l’église'))}</small></span><em class="f" aria-hidden="true">→</em></button>`)}</div></div>`:prPic('green','Mes cours','Rien ici pour le moment','Un cours commencé vient ici tout seul. Vous pouvez aussi en faire un à partir d’un replay.')}${rjTous().length?'<button class="n2btn ol" data-a="ecoR">Choisir un replay</button>':''}</div>`}}
+
+/* ---------- Comment et pourquoi ---------- */
+{const i=REGLES.findIndex(x=>x[0]==='ecrire');REGLES.splice(i<0?1:i+1,0,['ecouter','Écouter','Une seule porte pour tout ce qui s’écoute.',[
+ ['Où','Plus, puis « Écouter » : les replays, et ce que votre église a ouvert.','On ne cherche pas dans trois endroits.'],
+ ['La petite barre','Elle suit l’écoute partout. En haut de l’Accueil, une tuile prend sa place.','On continue ce que l’on fait sans perdre le message.'],
+ ['Un replay par jour','Un seul, dans la tuile de l’Accueil qui défile. Vous choisissez le moment, ou jamais.','L’application propose sans insister, et ne devine pas vos habitudes.'],
+ ['Un replay devient un cours','Sous le message, « En faire un cours ». Pour vous seul, tout de suite. Pour l’église, un ministre le propose et le ministre principal l’autorise.','Rien n’est enregistré deux fois, et rien ne paraît sans autorité.'],
+ ['L’accord de la personne qui a prêché','Si c’est une autre personne, son accord est demandé avant.','Une parole appartient d’abord à celui qui l’a portée.']]])}
 /* ============ J'ÉCRIS, PUIS JE CHOISIS ============
    Une seule porte, « Écrire ». Le texte d'abord ; ensuite seulement : une note, ce que le Seigneur m'a montré, une prédication, un cours.
    Sans choix, cela reste une note de tous les jours. Une chose écrite n'existe qu'à un endroit : la changer de place la déplace, sans copie.
@@ -13117,7 +13229,7 @@ function vNtl(w){const k=w.k,V=(t,s)=>`<div class="bbvi"><b>${t}</b><p>${s}</p><
   return `<div class="cuw prw rvw"><button class="n2btn nv prgo" data-a="ecrire" data-f="${esc(f.id)}">Écrire ici</button>${s.length?`<div class="bbls">${s.map(ecFo).join('')}</div>`:''}<div class="rvls">${ecTour(L,'dos'+f.id,n=>rvNi(n))||(s.length?'':V('Ce dossier est vide.','Écrivez ici, ou choisissez ce dossier dans une note.'))}</div><div class="row2"><button class="btn2" data-a="newFolder">Nouveau dossier ici</button><button class="btn3" data-a="editFolder" data-id="${esc(f.id)}">Modifier</button></div></div>`}
  if(k==='pred'){dsTitle('Mes notes','Mes prédications','');const P=mm&&!(ui.q.pr||'').trim()&&!ui.prE&&!(ui.prB&&ui.prB.p.length)?ecP().filter(n=>n.so!=='pred'):[];
   return `<div class="cuw prw rvw"><button class="n2btn nv prgo" ${mm?'data-a="newSermon"':'data-a="ecrire" data-k="pred"'}>Préparer une prédication</button>${mm?'':'<p class="prs">Pour une méditation, un partage, un message que l’on vous a confié. Visible de vous seul : rien ne paraît dans l’église.</p>'}${ecPreds()}${P.length?`<h3 class="rvg">Notes pour une prédication</h3><div class="rvls">${ecTour(P,'pre',n=>rvNi(n))}</div>`:''}</div>`}
- if(k==='cours'){const C=ecC(),G=ecLc(),Su=[...crPub(),...Object.values(suiD.C).filter(c=>dirReal()||suiOn(c.ch))].filter((c,i,A)=>crVu(c)&&A.findIndex(x=>x.id===c.id)===i).sort((a,b)=>crV(b.id).at-crV(a.id).at),un=w.f&&G.find(g=>g[0].id===w.f);
+ if(k==='cours'){const C=ecC(),G=ecLc(),Su=[...crMoi(),...crPub(),...Object.values(suiD.C).filter(c=>dirReal()||suiOn(c.ch))].filter((c,i,A)=>crVu(c)&&A.findIndex(x=>x.id===c.id)===i).sort((a,b)=>crV(b.id).at-crV(a.id).at),un=w.f&&G.find(g=>g[0].id===w.f);
   /* Un cours : mes notes, leçon après leçon */
   if(w.f){dsTitle('Mes cours',un?un[0].t:'Un cours','');const pb=crGet({id:w.f});return `<div class="cuw prw rvw">${pb?`<button class="n2btn nv prgo" data-a="crP" data-id="${esc(w.f)}">Ouvrir le cours</button>`:''}<div class="ecls rvls">${un?ecTour(un[1],'c'+w.f,ecLeB):V('Aucune note sur ce cours.','Ce que vous écrivez dans une leçon paraît ici.')}</div></div>`}
   dsTitle('Mes notes','Mes cours','');
