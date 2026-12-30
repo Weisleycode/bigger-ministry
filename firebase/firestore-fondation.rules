@@ -1725,7 +1725,9 @@ service cloud.firestore {
       return isMember(c) && (mpC(c) || request.auth.uid in get(/databases/$(db)/documents/pub/$(c)/acl/cel).data.u || celCrea(c));
     }
     function celCrea(c) { return church(c).owner == request.auth.uid && (!hasAcl(c) || aclDoc(c).get('mp', []).size() == 0); }
-    function celIn(c, id) { return request.auth != null && get(/databases/$(db)/documents/pub/$(c)/cel/$(id)/p/$(request.auth.uid)).data.st == 'ok'; }
+    // Accueilli : la personne venue du dehors (g = 1), ou celle qui est toujours membre. Quitter l'église referme donc l'adresse.
+    function celP(c, id) { return get(/databases/$(db)/documents/pub/$(c)/cel/$(id)/p/$(request.auth.uid)).data; }
+    function celIn(c, id) { return request.auth != null && celP(c, id).st == 'ok' && (celP(c, id).g == 1 || isMember(c)); }
     function celChef(c, id) { return signed() && celD(c, id).ru == request.auth.uid && isMember(c); }
     function celOk() {
       return request.resource.data.keys().hasOnly(['n', 'v', 'd', 'r', 'ru', 'st', 'ou', 'o', 'pe', 'ne', 'egl', 'uid', 'at']) && okAt()
