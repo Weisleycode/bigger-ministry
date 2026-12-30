@@ -1748,6 +1748,10 @@ html[data-ds][data-ds] .rgad{display:flex;gap:8px;margin-top:12px;align-items:ce
 .rgf>div:first-child{display:grid;gap:14px;align-content:start}
 .rgb{display:block;width:100%;text-align:left}.rgb b,.rgb small,.rgb span{display:block;overflow-wrap:anywhere}.rgb span{margin-top:4px;font-size:15px}
 .rgok{display:flex;align-items:center;gap:10px;margin:14px 0;min-height:44px}
+/* Ce dont on s'occupe : une ligne calme, le point n'attend personne */
+html[data-ds][data-ds] #main .sulg :is(.d,.dot){background:transparent;box-shadow:inset 0 0 0 2px var(--mute)}
+/* Une étiquette longue pousse le titre au lieu de le recouvrir */
+html[data-ds][data-ds][data-ds] #main .n2pic.prh>.dsin:has(>.n2in){padding-top:16px}html[data-ds][data-ds][data-ds] #main .n2pic.prh>.dsin>.dspill.n2in{position:relative!important;top:auto!important;left:auto!important;align-self:flex-start;margin:0 0 auto!important}html[data-ds][data-ds][data-ds] #main .n2pic.prh>.dsin>.dspill.n2in+.dstt{padding-top:14px}
 /* Ouvert à tous, et suivre une autre église */
 html[data-ds] .ouvq{margin-bottom:16px}html[data-ds] .ouvb{border-color:#C9A227}html[data-ds] .ouvb.res{border-color:var(--line)}
 html[data-ds][data-ds] .n2btn.or{background:#E9C964;color:#2A2208;border-color:#E9C964}
