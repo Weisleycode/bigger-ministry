@@ -12,7 +12,7 @@ function roleHereCard(k){const me=mySvc().find(x=>x.k===k);if(!me)return '';cons
 /* Mes espaces : chaque responsabilité ouvre son propre espace de gestion */
 function isEvangeliste(){const t=(ME&&ME.titre)||((S.account||{}).titre)||'';return /vang[ée]liste/i.test(t)}
 function hats(){const H=[];const R=(ME&&ME.roles)||[ui.role];const sw=r=>({a:'space',r,k:'service'});
- if(R.includes('pasteur'))H.push({ic:'⛪',t:(ME&&ME.fonction)||'Ministre',s:'Ma journée de ministre, le carnet, les sermons',...sw('pasteur')});
+ if(R.includes('pasteur'))H.push({ic:'⛪',t:(ME&&ME.fonction)||'Ministre',s:'Ma journée de ministre, le carnet, les prédications',...sw('pasteur')});
  if(R.includes('assistant'))H.push({ic:'🤝',t:'Assistant(e) du ministre',s:'Ce que le ministre vous confie',...sw('assistant')});
  if(isEvangeliste()||mySvc().some(x=>x.k==='evang'))H.push({ic:'📣',t:isEvangeliste()?'Évangéliste':'Évangélisation',s:'Sorties, contacts, équipe, cours',a:'evg'});
  mySvc().filter(x=>DEPTS[x.k]&&x.k!=='evang').forEach(x=>H.push({ic:'👥',t:(x.l==='resp'?'Responsable':x.l==='adj'?'Adjoint(e)':'Équipier(ère)')+' · '+DEPTS[x.k],s:x.l==='equipe'?'Mes tâches, le planning, les annonces':'Gérer : équipe, tâches, planning'+(x.l==='resp'?', budget':'')+', objectifs',a:'mdept',k:x.k}));
