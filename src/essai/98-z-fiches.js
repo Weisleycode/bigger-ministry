@@ -28,7 +28,7 @@
  ['La personne','Elle le voit sur son Accueil. Elle peut dire « Je ne peux pas ce jour-là », sans dire pourquoi. Le ministre principal le lit et choisit quelqu’un d’autre.','Servir est un choix.']]],
 ['reponses','Une réponse revient toujours','Rien ne reste sans suite.',[
  ['La fiche de bienvenue','L’accueil l’écrit, l’équipe pastorale la reçoit, avec la demande de prière. Le reste de l’équipe d’accueil ne lit pas cette prière.','Une prière se confie à un berger.'],
- ['Une mission','On répond « Je m’en occupe », puis « C’est fait ». La personne qui l’a confiée suit les deux.','On porte ensemble, sans se surveiller.'],
+ ['Je m’en occupe, puis c’est fait','Une mission, un incident, une urgence, une demande d’un autre service : on répond « Je m’en occupe ». Une ligne reste alors sur l’Accueil. On la touche plus tard pour dire « C’est fait », et la personne qui l’a confié suit les deux.','On porte ensemble, sans se surveiller.'],
  ['Un refus entre services','Il s’affiche chez celui qui a demandé, avec la raison.','Il reste du temps pour chercher ailleurs.'],
  ['Une dépense','La trésorerie voit un point doré dès qu’un service demande. Au-delà de la limite, la demande attend le ministre principal.','Personne n’avance l’argent sans réponse.']]],
 ['sansreseau','Sans Internet','Ce que vous écrivez n’est pas perdu.',[
