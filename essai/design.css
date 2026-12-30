@@ -1966,6 +1966,8 @@ html[data-ds] .bb .dslk{min-height:44px;display:inline-flex;align-items:center}
 html[data-ds] .bblv{grid-template-columns:repeat(2,minmax(0,1fr))}html[data-ds][data-ds] .bblv button{min-width:0;overflow-wrap:anywhere}
 @media (min-width:1000px){html[data-ds] .bblv{grid-template-columns:repeat(4,minmax(0,1fr))}}
 html[data-ds] .bbvr u{text-decoration:none}@media (max-width:359px){html[data-ds][data-ds] .bbac2 button{font-size:12.5px}html[data-ds] .bbco{gap:10px}}
+/* « Ce que j'ai gardé » : le troisième nom est long, il tient sur deux ou trois lignes */
+html[data-ds] .bbsg.gd{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:minmax(0,1fr) minmax(0,.9fr) minmax(0,1.7fr)}html[data-ds][data-ds] .bbsg.gd button{font-size:14px;overflow-wrap:normal}
 
 /* Les trois points, à côté de « Partager » ; qui peut modifier la page (30 déc. 2026) */
 html[data-ds] .cpbar{display:flex;gap:10px;align-items:stretch;margin:4px 0 14px}html[data-ds][data-ds] #main .cpbar .n2fab.n2haut{flex:1;width:auto;margin:0}html[data-ds][data-ds] #main .cpbar .btn2{flex:1}
