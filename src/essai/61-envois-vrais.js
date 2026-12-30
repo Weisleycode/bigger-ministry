@@ -109,7 +109,6 @@ envSur('cvSave',/fidèles/,()=>{if(!quA(myUid(),'mp','ps')&&!iAmMp())return 'Gar
  ['eglAnnOk',/envoyé/,'Gardé pour vous. L’autre église ne le reçoit pas encore.'],['giveOk',/./,'Aucun paiement n’a été fait : les dons en ligne ne sont pas encore ouverts.'],['mprSend',/envoyée/,'Gardée pour vous. Pour la confier vraiment : Prière, puis « Demander la prière ».'],
  ['accStep',/Lien envoyé/,'Étape notée. Envoyez le lien à la personne vous-même.']].forEach(([k,re,t])=>envSur(k,re,(m)=>k==='giveOk'&&/Indiquez/.test(m)?m:t));
 {const g=A.recusSend;A.recusSend=function(){if(!prReal())return g.apply(this,arguments);toast('Les reçus ne partent pas encore par e-mail. Rien n’a été envoyé.')}}
-{const g=A.groupAdd;A.groupAdd=function(){const n=(S.groups||[]).length,r=g.apply(this,arguments);if(prReal()&&(S.groups||[]).length>n)toast('Groupe gardé pour vous. Pour écrire à plusieurs : Messages, puis « Nouveau groupe ».');return r}}
 /* Une nomination : l'église et les ministres la reçoivent par les annonces ; la personne et le réseau, pas encore */
 {const g=A.nomStep;A.nomStep=function(el){if(!prReal())return g.apply(this,arguments);const n=(S.noms||[]).find(x=>x.id===el.dataset.id),s=n&&n.steps[+el.dataset.k],t0=toast;toast=()=>{};let r;try{r=g.apply(this,arguments)}finally{toast=t0}if(!s)return r;
  if(s.aud==='personne'){toast('Noté. Dites-le vous-même à la personne : rien ne lui a été envoyé.');return r}if(s.aud==='reseau'){toast('Noté. Les autres églises ne le reçoivent pas encore.');return r}

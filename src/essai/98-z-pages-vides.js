@@ -2,7 +2,6 @@
 A.pvRdv=()=>{pushNav();prN().t='rdv';A.pri({dataset:{}})};
 const pvB=(a,l,k)=>`<button class="n2btn ol" style="margin-top:12px" data-a="${a}"${k?` data-k="${k}"`:''}>${l}</button>`;
 {const f=memSlots;memSlots=function(){const h=f.apply(this,arguments);return ppIn()&&/Aucune heure libre/.test(h)?h.replace('Aucune heure libre pour l’instant.</div>','Aucune heure libre pour l’instant. Vous pouvez demander un moment : on vous répondra.</div>'+pvB('pvRdv','Demander un rendez-vous')):h}}
-{const f=memGroupCard;memGroupCard=function(){const h=f.apply(this,arguments);if(h||!(ui.view&&ui.view.type==='mv'&&ui.view.k==='group'))return h;return `<section class="card" data-keep="1"><h2>Pas encore de groupe</h2><p class="prs">Une cellule, c’est quelques personnes qui se retrouvent près de chez vous, pour prier et s’entraider.</p>${pvB('cells','Voir les cellules')}</section>`}}
 /* Ma Maison, sur un vrai compte : le lien entre deux téléphones n'existe pas encore. On ne montre donc pas un code qui ne marcherait pas,
    et on dit en haut, pas en bas, que les mots écrits ici restent sur ce téléphone. */
 {const f=mzCodeV;mzCodeV=function(){if(!(ME&&ME.real))return f.apply(this,arguments);const cj=ui.mzc==='conj';dsTitle('Ma famille',cj?'Relier mon conjoint':'Ajouter mon enfant','Pas encore possible');

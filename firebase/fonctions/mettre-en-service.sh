@@ -22,12 +22,13 @@ if [ "${1:-}" = "--arreter" ]; then
   g scheduler jobs delete bm-resume --location="$REGION" || true
   g functions delete message --gen2 --region="$REGION" || true
   g functions delete message-reseau --gen2 --region="$REGION" || true
+  g functions delete message-cellule --gen2 --region="$REGION" || true
   g functions delete resume --gen2 --region="$REGION" || true
   echo "Arrêté."
   exit 0
 fi
 if [ "${1:-}" != "--oui" ]; then
-  echo "Serait créé : un compte de service limité, les fonctions « message » (à chaque message) et « message-reseau » (groupes entre églises), la fonction « resume » (toutes les 15 minutes)."
+  echo "Serait créé : un compte de service limité, les fonctions « message » (à chaque message) , « message-reseau » (groupes entre églises) et « message-cellule » (demandes pour venir dans une cellule), la fonction « resume » (toutes les 15 minutes)."
   echo "Pour le faire : bash $0 --oui"
   exit 0
 fi
@@ -70,6 +71,8 @@ ecoute() { # nom de la fonction, chemin écouté
 ecoute message 'pub/{c}/{genre}/{conv}/m/{mid}'
 echo "    Les groupes entre églises : fonction « message-reseau »"
 ecoute message-reseau 'rg/{id}/m/{mid}'
+echo "    Les demandes pour venir dans une cellule : fonction « message-cellule »"
+ecoute message-cellule 'pub/{c}/cel/{id}/p/{personne}'
 
 echo "5/5 Le passage toutes les 15 minutes"
 FAIRE=create

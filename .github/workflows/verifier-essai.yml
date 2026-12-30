@@ -80,3 +80,5 @@ jobs:
         run: node outils/essai-cours.js
       - name: Le direct audio (ouvrir, écouter, lever la main)
         run: node outils/essai-direct.js
+      - name: Les cellules et la page de l'église
+        run: node outils/essai-cellules.js

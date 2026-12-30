@@ -132,7 +132,7 @@ A.crCorr=()=>{ui.modal={type:'crC'};modal();const i=document.getElementById('cr_
 A.crCorrOk=()=>dpCall(async()=>{const c=crGet(ui.view),m=val('cr_m').trim();formClr();if(m.length<3){formErr('Dites ce qui est à revoir.','#cr_m');return}if(crReal())try{await fsReq('PATCH',crP('crp',c.id)+'?updateMask.fieldPaths=st&updateMask.fieldPaths=mot',gmF({st:'rev',mot:m.slice(0,1900)}))}catch(e){toast(dmDenied(e)?'Le serveur a refusé.':'Pas envoyé : vérifiez Internet.');return}else{c.st='rev';c.mot=m;save()}ui.modal=null;await crPull(true);A.crs();toast('Votre réponse est partie.')});
 {const f=modal0;modal0=function(){const M=ui.modal;if(!M||!/^cr[QC]$/.test(M.type))return f.apply(this,arguments);const F=(t,b)=>{document.getElementById('modal').innerHTML=`<div class="ov" data-a="ovClose"><div class="sheet n2sheet resh" role="dialog" aria-modal="true" aria-label="${esc(t)}"><span class="n2grip"></span><h2 class="n2t">${esc(t)}</h2>${b}</div></div>`};
  if(M.type==='crC')return F('Demander une correction',`<label class="n2in2" for="cr_m">Ce qui est à revoir</label><textarea id="cr_m" rows="4" maxlength="1900"></textarea><p class="tkn">Seule la personne qui a écrit ce cours lit ce mot.</p><button class="n2btn nv" data-a="crCorrOk">Envoyer</button>`);
- F(M.ti,`<p class="lead">${esc(M.t)}</p><button class="n2btn nv" data-a="${M.a}">${esc(M.b)}</button>`)}}
+ F(M.ti,`<p class="lead">${esc(M.t)}</p><button class="n2btn nv" data-a="${M.a}" ${M.at||''}>${esc(M.b)}</button>`)}}
 
 /* ---------- Les chemins ---------- */
 NAV.push('crs','crP','crL','crE','crNew','crEvg');

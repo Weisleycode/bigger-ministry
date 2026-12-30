@@ -52,7 +52,6 @@ function render0(){tabs();const main=document.getElementById('main');let h='';
  else if(['mod','mods'].includes(ui.view?.type)){ui.tab='jour';h=vJour()}
  else if(ui.view?.type==='appel'){h=vAppel()}
  else if(ui.view?.type==='eq'&&!isAsst()){ui.tab='equipe';h=vEqView()}
- else if(ui.view?.type==='group'&&(S.groups||[]).find(g=>g.id===ui.view.id)){h=vGroup()}
  else if(ui.view?.type==='note'&&S.notes.find(n=>n.id===ui.view.id))h=vNote(S.notes.find(n=>n.id===ui.view.id));
  else {ui.view=null;h=ui.tab==='jour'?vJour():ui.tab==='sermons'?vSermons():ui.tab==='bible'?vBible():ui.tab==='carnet'?vCarnet():vEquipe()}
  main.innerHTML=withFirst(h);modal();micSetup();hydrate()}
@@ -91,7 +90,7 @@ function logoPlayAnim(sound){
     if(t<4650)lgRaf=requestAnimationFrame(fr)};
   lgRaf=requestAnimationFrame(fr);
 }
-const NAV=['netGo','disc','planning','plOpen','prog','evOpen','memGo','eglise','eqGo','nomOpen','deptOpen','nomOk','appelGo','openGroup','openMod','modsAll','modPlan','cal','calGo','settings','search','cond','condGo2','openSermon','openPerson','openNote','goRef','goFolder','newSermon','newNote','savePerson','stab','openRdvPerson'];
+const NAV=['netGo','disc','planning','plOpen','prog','evOpen','memGo','eglise','eqGo','nomOpen','deptOpen','nomOk','appelGo','openMod','modsAll','modPlan','cal','calGo','settings','search','cond','condGo2','openSermon','openPerson','openNote','goRef','goFolder','newSermon','newNote','savePerson','stab','openRdvPerson'];
 function go(tab){ui.stack=[];ui.hdepth=0;ui.tab=tab;ui.view=null;try{history.replaceState(null,'','#'+tab)}catch(e){}render();scrollTo(0,0)}
 
 /* ---------- saisie ---------- */
@@ -170,7 +169,7 @@ const A={
  reqNew:()=>{ui.modal={type:'reqNew',t:'priere'};modal()},
  reqT:el=>{const v=val('rq_t');ui.modal.t=el.dataset.k;modal();const t=document.getElementById('rq_t');if(t)t.value=v},
  reqSend:()=>{const t=val('rq_t');if(!t){toast('Écrivez votre demande');return}const k=ui.modal.t||'priere';(S.myReqs=S.myReqs||[]).unshift({id:uid(),type:k,text:t,at:T(),pref:val('rq_p'),conf:val('rq_c'),status:'reçue'});if(k==='priere')S.myPrayers.unshift({text:t,at:T(),name:myName()});jlog('Demande',REQL(k)+(ppIn()?' gardée sur l’appareil':' envoyée'));ui.modal=null;save();render();toast(ppIn()?'Demande gardée sur cet appareil. Elle n’est pas encore envoyée à l’équipe.':'Demande envoyée. Vous verrez ici quand elle aura une réponse.')},
- eqGo:el=>{ui.view={type:'eq',k:el.dataset.k};ui.tab='equipe';render();scrollTo(0,0)},
+ eqGo:el=>{if(el.dataset.k==='groups')return A.cells();ui.view={type:'eq',k:el.dataset.k};ui.tab='equipe';render();scrollTo(0,0)},
  nomOpen:el=>{ui.modal=null;ui.view={type:'eq',k:'nom',id:el.dataset.id};ui.tab='equipe';render();scrollTo(0,0)},
  deptOpen:el=>{ui.view={type:'eq',k:'dept',d:el.dataset.k};ui.tab='equipe';render();scrollTo(0,0)},
  deptAdd:()=>{const l=val('dp_n');if(!l){toast('Écrivez le nom du département');return}if(placeOn()){A.dpEd({dataset:{}});[...document.querySelectorAll('#modal #dp_n')].forEach(x=>{x.value=l});return}S.depts.push({k:'d'+uid(),label:l,app:0});jlog('Organisation','Département ajouté : '+l);save();render();toast('Département ajouté')},
@@ -365,11 +364,6 @@ const A={
  planOk:el=>{const P=S.plans[el.dataset.k];P.status='validé';P.note=val('pn_'+el.dataset.k);jlog('Plans','Plan '+DEPTS[el.dataset.k]+' validé');save();render()},
  planNo:el=>{const P=S.plans[el.dataset.k];P.status='à revoir';P.note=val('pn_'+el.dataset.k)||'À revoir ensemble';jlog('Plans','Plan '+DEPTS[el.dataset.k]+' à revoir');save();render()},
  repSend:()=>{const t=val('rp_t');if(!t){toast('Écrivez le rapport');return}(S.reports||(S.reports=[])).unshift({id:uid(),dept:ui.role,month:T().slice(0,7),text:t,at:T(),by:myName()});jlog('Rapports','Rapport '+DEPTS[ui.role]+' envoyé');save();render();toast('Rapport envoyé au pasteur')},
- openGroup:el=>{ui.view={type:'group',id:el.dataset.id};ui.tab='equipe';render();scrollTo(0,0)},
- groupAdd:()=>{const n=val('gr_n');if(!n){toast('Nom du groupe');return}(S.groups||(S.groups=[])).push({id:uid(),name:n,resp:val('gr_r'),day:'',members:[],msgs:[]});save();render()},
- groupMsg:el=>{const t=val('gm_t');if(!t)return;const g=S.groups.find(x=>x.id===el.dataset.id);g.msgs.push({by:myName(),at:T()+' '+nowHM(),text:t});save();render()},
- groupJoin:el=>{const id=val('gp_p');if(!id)return;S.groups.find(x=>x.id===el.dataset.id).members.push(id);save();render()},
- groupRm:el=>{const g=S.groups.find(x=>x.id===el.dataset.id);g.members=g.members.filter(x=>x!==el.dataset.k);save();render()},
  give:el=>{ui.modal={type:'give',fund:el&&el.dataset?el.dataset.k:''};modal()},
  eglise:()=>{ui.view={type:'eglise'};render();scrollTo(0,0)},
  admAdd:el=>{const k=el.dataset.k,d=el.dataset.d;{const r=regOf();if(r&&!r.admOk&&!gP()&&!isFond()&&(k==='general'||k==='reseau')){toast('Administrateur provisoire : le ministre principal doit d’abord confirmer');return}}const n=val('ad_'+k+d);if(!n)return;const L=k==='pole'?polesSeed().find(x=>x.id===d).who:k==='dept'?(S.admins.dept[d]=S.admins.dept[d]||[]):(S.admins[k]=S.admins[k]||[]);if(L.some(x=>admKey(x&&x.name?x.name:x)===admKey(n))){toast('Cette personne est déjà nommée');return}L.push(n);S.adminLog.unshift({d:T(),t:n+' nommé(e) '+(k==='reseau'?'administrateur général du réseau':k==='general'?'administrateur de l’église':k==='conseil'?'au conseil général':k==='pole'?'responsable du pôle '+((polesSeed().find(x=>x.id===d)||{}).name||''):'responsable du département '+d)+' par '+meFull()});jlog('Droits',S.adminLog[0].t);save();render()},
@@ -413,7 +407,7 @@ const A={
  reallocNew:el=>{ui.modal={type:'realloc',id:el.dataset.id};modal()},
  reallocOk:()=>{const c=S.cotis.find(x=>x.id===ui.modal.id);const a=+val('ra_a');if(!(a>0)){toast('Montant');return}S.realloc.unshift({date:T(),from:c.name,to:val('ra_to'),amount:a,by:myName(),why:val('ra_w')});if(c.type==='libre')c.got=Math.max(0,c.got-a);jlog('Trésorerie','Réallocation de '+eur(a)+' : '+c.name+' → '+val('ra_to'));ui.modal=null;save();render();toast('Réallocation notée, visible de tous les ayants droit')},
  invSave:()=>{const m=ui.modal;const a=parseFloat(val('iv_a').replace(',','.'));const l=val('iv_l');if(!l||!(a>0)){toast('Libellé et montant');return}const d=val('iv_d');S.fin.entries.push({id:'f'+Date.now(),date:val('iv_dt')||T(),type:'depense',cat:'Matériel',amount:a,label:l,by:myName(),witness:'',status:isTres()&&a<=S.fin.seuil?'validé':'en attente',motif:'',dept:d,sub:val('iv_s'),img:m.img});jlog('Trésorerie','Facture signalée : '+l+' '+eur(a)+' par '+myName());ui.modal=null;save();render();toast(isTres()?'Ligne créée':'Envoyée à la trésorerie pour validation')},
- memGo:el=>{const k=el.dataset.k;if(k==='give')return A.mesDons();if(k==='prog'){ui.view={type:'prog'}}else if(k==='eglise'){ui.tab='eglise';ui.view=null}else ui.view={type:'mv',k};render();scrollTo(0,0)},
+ memGo:el=>{const k=el.dataset.k;if(k==='give')return A.mesDons();if(k==='prog'){ui.view={type:'prog'}}else if(k==='eglise')return A.cpOpen();else if(k==='cells')return A.maCellule();else ui.view={type:'mv',k};render();scrollTo(0,0)},
  cvNew:()=>{ui.modal={type:'cvNew'};modal()},
  cvPick:()=>{const v=val('cv_s');if(!v)return;const [ref,text]=JSON.parse(v);document.getElementById('cv_r').value=ref;document.getElementById('cv_t').value=text},
  cvSave:()=>{const ref=val('cv_r'),text=val('cv_t');if(!ref||!text){toast('Passage et texte');return}const du=val('cv_d');S.cverse={ref,text,mot:val('cv_m'),by:fullName()||headName(),from:T(),until:du==='jour'?T():du==='semaine'?addD(T(),6):val('cv_u')||addD(T(),6)};jlog('Verset','Verset donné à l’église : '+ref);ui.modal=null;save();render();toast('Vos fidèles le voient en ouvrant l’application')},
@@ -424,9 +418,9 @@ const A={
  newsNew:()=>{ui.modal={type:'newsNew'};modal()},
  newsEdit:el=>{ui.modal={type:'newsNew',id:el.dataset.id};modal()},
  newsSave:()=>{const m=ui.modal;const ty=val('nw_ty');const tx=val('nw_tx');if(!tx){toast('Écrivez l’annonce');return}const acc=document.getElementById('nw_ac')?.checked;if(famT(ty)&&!acc){toast('Il faut l’accord de la famille pour ce type de nouvelle');return}const fd=val('nw_fd');const ev=document.getElementById('nw_ev')?.checked;const aud=val('nw_au')||'eglise';
-  if(m.id){const x=S.news.find(y=>y.id===m.id);(x.hist=x.hist||[]).push({at:nowAt(),text:x.text});Object.assign(x,{type:ty,text:tx,accord:acc,fund:fd,ev,aud,edited:nowAt()});jlog('Mon église','Nouvelle corrigée : '+ty)}
-  else{(S.news=S.news||[]).unshift({id:'nw'+uid(),type:ty,at:nowAt(),by:headName(),aud,accord:acc,fund:fd,ev,text:tx,pray:0,pres:0,words:[],mine:{}});if(fd){const G=S.give||(S.give={prov:'Stripe',funds:['Dîme','Offrande']});if(!G.funds.includes(fd))G.funds.push(fd)}jlog('Mon église','Nouvelle publiée : '+ty)}
-  ui.modal=null;save();render();toast('Publié dans « Mon église »')},
+  if(m.id){const x=S.news.find(y=>y.id===m.id);(x.hist=x.hist||[]).push({at:nowAt(),text:x.text});Object.assign(x,{type:ty,text:tx,accord:acc,fund:fd,ev,aud,edited:nowAt()});jlog('Nouvelles','Nouvelle corrigée : '+ty)}
+  else{(S.news=S.news||[]).unshift({id:'nw'+uid(),type:ty,at:nowAt(),by:headName(),aud,accord:acc,fund:fd,ev,text:tx,pray:0,pres:0,words:[],mine:{}});if(fd){const G=S.give||(S.give={prov:'Stripe',funds:['Dîme','Offrande']});if(!G.funds.includes(fd))G.funds.push(fd)}jlog('Nouvelles','Nouvelle publiée : '+ty)}
+  ui.modal=null;save();render();toast('Publié dans les nouvelles de l’église')},
  newsPray:el=>{const x=S.news.find(y=>y.id===el.dataset.id);x.mine=x.mine||{};x.mine.pray=!x.mine.pray;x.pray=(x.pray||0)+(x.mine.pray?1:-1);save();render();if(x.mine.pray)toast('Merci de prier pour cela')},
  newsPres:el=>{const x=S.news.find(y=>y.id===el.dataset.id);x.mine=x.mine||{};x.mine.pres=!x.mine.pres;x.pres=(x.pres||0)+(x.mine.pres?1:-1);save();render()},
  newsWord:el=>{ui.modal={type:'newsWord',id:el.dataset.id};modal()},
