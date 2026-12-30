@@ -23,7 +23,7 @@ function bxCase(k,r,t,vide,plus=''){const L=bxL(k,r);return csC({c:'cubx',i:'pen
 /* Dans la note : de quelle boîte elle vient, et le chemin pour y revenir */
 {const f=vNote;vNote=function(n){let h=f.apply(this,arguments);const B=n.bx&&BX[n.bx.k];if(!B||!B.ok())return h;const s=B.s&&n.bx.r?B.s(n.bx.r):'',a=B.a(n.bx.r||''),o=n.x?'':`<button class="btn2" style="margin-top:10px" data-a="bxCop" data-id="${esc(n.id)}">Copier le texte</button>`;
  /* Un budget ou un service n'a pas de sermon à lier : cette case reste aux notes de prédication */
- if(['budget','svc'].includes(n.bx.k)&&!n.sermonId)h=h.replace(/<label class="f">Lier à un sermon<\/label><select[\s\S]*?<\/select>/,'');
+ if(['budget','svc'].includes(n.bx.k)&&!n.sermonId)h=h.replace(/<label class="f">Lier à une prédication<\/label><select[\s\S]*?<\/select>/,'');
  const c=`<section class="card bxo"><small>Cette note vit dans</small>${a?csLn(a,B.n,s):`<p class="soin">${esc(B.n)}</p>`}${o}</section>`,i=h.indexOf('<section class="card">',h.indexOf('</section>'));return i<0?h+c:h.slice(0,i)+c+h.slice(i)}}
 A.bxCop=async el=>{const n=S.notes.find(x=>x.id===el.dataset.id);if(!n)return;try{await navigator.clipboard.writeText([n.title,n.body].filter(Boolean).join('\n\n'));toast('Copié. Vous pouvez le coller dans un message.')}catch(e){toast('La copie n’a pas marché. Sélectionnez le texte à la main.')}};
 
