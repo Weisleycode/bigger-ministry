@@ -5,6 +5,8 @@ const chDir=()=>{const R=(ME&&ME.roles)||[ui.homeR?ui.homeR[0]:ui.role];return R
 const chFer=()=>ui.role==='pasteur'&&!gereE(),CHM=['aide','test','abo','reglages'];
 {const f=barBase;barBase=function(){const L=f();return chFer()?L.filter(x=>x[0]!=='equipe'):isAsst()?L.map(x=>x[0]==='equipe'?['equipe','Mes missions']:x):L}}
 {const f=barLock;barLock=function(){return chFer()?'jour':f()}}
+/* La recherche ne propose pas une page de la direction à qui serait ramené à l'Accueil */
+{const f=srchMods;srchMods=function(){const L=f.apply(this,arguments);return chFer()?L.filter(x=>x[2]!=='eqGo'||x[3]==='groups'||CHM.includes(x[3])):L}}
 {const f=render;render=function(){const v=ui.view;if(chFer()){if(v&&v.type==='eq'&&!CHM.includes(v.k))ui.view=null;if(!ui.view&&ui.tab==='equipe')ui.tab='jour'}if(v&&v.type==='treso'&&!canTreso()&&!finOk())ui.view=null;return f.apply(this,arguments)}}
 {const f=dsEspaces;dsEspaces=function(){const L=f(),r=chDir();if(!r||L.some(x=>x.id==='gere'))return L;const O=((S.profile.esp||{}).ord)||[],E=S.profile.esp||{},x={id:'gere',t:'Gérer l’église',e:'Direction',s:'décider, organiser, les comptes',g:(E.g||{}).gere||'dawn',i:(mz().img||{}).gere,a:'gere'};
  const p=O.indexOf('gere'),i=L.findIndex(y=>y.id==='r:'+r);L.splice(p>=0?Math.min(p,L.length):i+1,0,x);return L}}

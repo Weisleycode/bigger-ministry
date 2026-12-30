@@ -2501,7 +2501,7 @@ A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le mot
 
 // ===== Mise à jour automatique : la page compare sa version à celle du site (version.json), toutes les 20 s et à chaque retour. =====
 // Le numéro vient de essai/sw.js ; outils/assembler.js le recopie ici et dans essai/version.json. Ne pas le changer à la main.
-const APPV='v217';
+const APPV='v218';
 /* Jamais pendant un vocal, ni si quelque chose est commencé dans un champ : la barre propose alors la mise à jour */
 function updPris(){try{if(voR)return true}catch(e){}return [...document.querySelectorAll('main textarea,main input:not([type]),main input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)}
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto;font-size:16px';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}
@@ -6806,8 +6806,8 @@ function agTop(){const v=ui.view,top=document.getElementById('top');if(!top)retu
  let t=s.textContent.trim();if(t&&norm(t)!==norm(S.profile.eglise||'')&&(!v||t.length>26||/ · /.test(t))){if(![...top.querySelectorAll('.dsvz')].some(x=>!x.classList.contains('dshide')))h.insertAdjacentHTML('afterend',`<div class="dsvz">${esc(agUp(t))}</div>`);t=''}
  if(!t||norm(t)===norm(h.textContent))t=S.profile.eglise||'';s.textContent=t;top.classList.add('aghd');
  /* Le nom reste au centre et ne passe jamais sous un bouton : sans flèche, le premier bouton propre à la page prend la place de la flèche */
- s.style.left=s.style.right='';s.classList.remove('aglf');
- if(innerWidth<1000){const vis=()=>[...top.querySelectorAll('.row>.row2>button')].filter(x=>x.offsetParent&&!x.matches('.agl')),R=vis();if(!top.querySelector('.hb,.agl')&&R.length>1&&R[0].matches('.bell:not([data-lb])')){R[0].classList.add('agl');top.append(R[0])}const w=top.getBoundingClientRect(),B=vis();if(B.length){const r=Math.max(72,Math.round(w.right-Math.min(...B.map(x=>x.getBoundingClientRect().left))+8));if(r>72){s.style.right=r+'px';s.classList.add('aglf')}}}
+ s.style.left=s.style.right=s.style.marginRight='';s.classList.remove('aglf');
+ if(innerWidth<1000){const vis=()=>[...top.querySelectorAll('.row>.row2>button')].filter(x=>x.offsetParent&&!x.matches('.agl')),R=vis();if(!top.querySelector('.hb,.agl')&&R.length>1&&R[0].matches('.bell:not([data-lb])')){R[0].classList.add('agl');top.append(R[0])}const w=top.getBoundingClientRect(),B=vis();if(B.length){const r=Math.max(72,Math.round(w.right-Math.min(...B.map(x=>x.getBoundingClientRect().left))+8));if(r>72){s.style.right=r+'px';/* Sans flèche, le nom suit la page : c'est sa marge qui le retient avant les boutons */if(!top.querySelector(':scope>.hb'))s.style.marginRight=Math.max(0,r-Math.round(parseFloat(getComputedStyle(top).paddingRight)||0))+'px';s.classList.add('aglf')}}}
  /* Avec une barre d'onglets juste dessous, pas de phrase : les onglets restent à la même hauteur */
  if(innerWidth<1000&&document.querySelector('#main>.rivers:not(.n2off)')){top.querySelectorAll('.dsvz').forEach(x=>x.classList.add('dshide'));const q=v&&v.type==='prog'&&document.querySelector('#dsEvL>.dsital');if(q)q.remove()}
  agNet(v);
@@ -8843,6 +8843,8 @@ const chDir=()=>{const R=(ME&&ME.roles)||[ui.homeR?ui.homeR[0]:ui.role];return R
 const chFer=()=>ui.role==='pasteur'&&!gereE(),CHM=['aide','test','abo','reglages'];
 {const f=barBase;barBase=function(){const L=f();return chFer()?L.filter(x=>x[0]!=='equipe'):isAsst()?L.map(x=>x[0]==='equipe'?['equipe','Mes missions']:x):L}}
 {const f=barLock;barLock=function(){return chFer()?'jour':f()}}
+/* La recherche ne propose pas une page de la direction à qui serait ramené à l'Accueil */
+{const f=srchMods;srchMods=function(){const L=f.apply(this,arguments);return chFer()?L.filter(x=>x[2]!=='eqGo'||x[3]==='groups'||CHM.includes(x[3])):L}}
 {const f=render;render=function(){const v=ui.view;if(chFer()){if(v&&v.type==='eq'&&!CHM.includes(v.k))ui.view=null;if(!ui.view&&ui.tab==='equipe')ui.tab='jour'}if(v&&v.type==='treso'&&!canTreso()&&!finOk())ui.view=null;return f.apply(this,arguments)}}
 {const f=dsEspaces;dsEspaces=function(){const L=f(),r=chDir();if(!r||L.some(x=>x.id==='gere'))return L;const O=((S.profile.esp||{}).ord)||[],E=S.profile.esp||{},x={id:'gere',t:'Gérer l’église',e:'Direction',s:'décider, organiser, les comptes',g:(E.g||{}).gere||'dawn',i:(mz().img||{}).gere,a:'gere'};
  const p=O.indexOf('gere'),i=L.findIndex(y=>y.id==='r:'+r);L.splice(p>=0?Math.min(p,L.length):i+1,0,x);return L}}
@@ -13033,7 +13035,7 @@ const VRX={radio:['Les droits des chants ne sont pas réglés.',()=>A.rad(E0)],c
 const VRV={plans:'Ce que vous y écrivez est gardé pour de vrai, avec les plans du service.',deplacements:'Une date notée ici compte pour de vrai dans votre agenda.'};
 /* Regarder ne donne pas un rôle : ces pages lisent toute l'église, elles restent à qui la dirige */
 const voirMp=k=>['vue','conseils','abonnement'].includes(k)&&!iAmMp()||k==='plans'&&!TRI.plans.q();
-A.voirVa=el=>{const k=el.dataset.k,g=(VRX[k]||[])[1]||TRI[k].va;if(voirSeul(k)&&g&&!voirMp(k))g()};
+A.voirVa=el=>{const k=el.dataset.k,g=(VRX[k]||[])[1]||TRI[k].va;if(!voirSeul(k)||!g||voirMp(k))return;/* Venu de l'Administration, on regarde avec sa propre place */if(ui.homeR){[ui.role,ui.space]=ui.homeR;ui.homeR=null;ui.mode=null}g()};
 {const f=vTri;vTri=function(){const h=f.apply(this,arguments),on=voirOn(),K=TRIK.filter(voirSeul);
  const li=k=>{const x=TRI[k],o=VRX[k]||[],mp=voirMp(k),g=mp?0:k==='niveaux'?isTres():o[1]||x.va;return `<div class="trl"><div><b>${esc(x.n)}</b>${x.s?`<p>${esc(x.s)}</p>`:''}${x.e?'':'<small>Pas encore réel. '+esc(o[0]||'')+'</small>'}${VRV[k]?`<small>${esc(VRV[k])}</small>`:''}${mp?'<small>Se regarde depuis le compte d’un ministre principal.</small>':x.e&&o[0]&&!g?`<small>${esc(o[0])}</small>`:''}</div>${g?`<button class="trb" data-a="voirVa" data-k="${k}" aria-label="Voir : ${esc(x.n)}">Voir</button>`:''}</div>`};
  const c=csC({c:'trc trvc',i:'star',k:'b',t:'Tout voir, sans rien ouvrir',b:on?`<p class="prs">Tous les outils paraissent dans votre compte, et là seulement. Rien ne part vers l’église, sauf là où c’est écrit. Tout se referme seul après le ${esc(pd(S.ouvVoir.f).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}))}.</p><button class="n2btn nv" data-a="voirOff">Refermer</button>${K.map(li).join('')}`:'<p class="prs">Regardez tous les outils dans votre compte, avant de choisir. Personne d’autre ne voit rien de plus.</p><button class="n2btn nv" data-a="voirOn">Tout voir</button>'});
