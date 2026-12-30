@@ -107,8 +107,11 @@ A.rvLi=()=>{const w=ui.view,n=w.n&&rvLibres().find(x=>x.id===w.id),v=n?rvPrend(n
  const dans=t=>t&&t.view&&/^rv[vql]$/.test(t.view.type);while(ui.stack.length&&dans(ui.stack[ui.stack.length-1]))popNav();popNav();if(!w.s&&ui.tab==='bible'&&!ui.view)BB.saut=w.refs[0];render();
  rvAnn('Reliée à '+rvDit(w),()=>{if(n){S.revel=S.revel.filter(x=>x!==v&&x.id!==v.id);S.notes.push(n)}else{const x=S.revel.find(y=>y.id===v.id);if(x)rvPose(x,R,L)}})};
 /* Ce qui vient d'être fait se défait d'un geste, pendant quelques secondes */
-let rvDe=null,rvTo=0;
-function rvAnn(t,f){const o=document.getElementById('rvAn');if(o)o.remove();const e=document.createElement('div');e.id='rvAn';e.setAttribute('role','status');e.innerHTML=`<span>${esc(t)}</span><button data-a="rvAnn">Annuler</button>`;document.body.append(e);rvDe=f;clearTimeout(rvTo);rvTo=setTimeout(()=>{e.remove();rvDe=null},8000)}
+let rvDe=null,rvTo=0,rvOuA='';
+const rvSig=()=>[ui.tab,(ui.view||{}).type,(ui.view||{}).id,ui.q.bible].join('|');
+/* On passe à autre chose : la proposition d'annuler s'en va */
+{const f=postRender;postRender=function(){const e=document.getElementById('rvAn');if(e&&rvSig()!==rvOuA){e.remove();rvDe=null}return f.apply(this,arguments)}}
+function rvAnn(t,f){const o=document.getElementById('rvAn');if(o)o.remove();const e=document.createElement('div');e.id='rvAn';e.setAttribute('role','status');e.innerHTML=`<span>${esc(t)}</span><button data-a="rvAnn">Annuler</button>`;document.body.append(e);rvDe=f;rvOuA=rvSig();clearTimeout(rvTo);rvTo=setTimeout(()=>{e.remove();rvDe=null},8000)}
 A.rvAnn=()=>{const f=rvDe,e=document.getElementById('rvAn');rvDe=null;if(e)e.remove();if(!f)return;f();const y=scrollY;save();render();scrollTo(0,y)};
 A.rvRg=el=>{const n=rvLibres().find(x=>x.id===el.dataset.id);if(!n)return;rvPrend(n);save();A.back();const id=S.revel[S.revel.length-1].id;rvAnn('Rangée dans « '+RVN+' »',()=>{S.revel=S.revel.filter(x=>x.id!==id);S.notes.push(n)})};
 {const f=vNote;vNote=function(n){const h=f(n);if(!rvLibres().includes(n))return h;const i=h.indexOf('<section class="card"><label class="f" style="margin-top:0">Dossier');return i<0?h:h.slice(0,i)+`<section class="card" data-keep="1" data-noclip="1"><button class="btn2" style="width:100%" data-a="rvRg" data-id="${esc(n.id)}">Ranger dans « ${RVN} »</button><p class="prs">Pour une parole reçue. Vous pourrez la relier à des versets et à vos messages.</p></section>`+h.slice(i)}}
