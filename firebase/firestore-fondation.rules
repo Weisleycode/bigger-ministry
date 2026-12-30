@@ -112,6 +112,9 @@ service cloud.firestore {
         || (signed() && (id == 'join_' + request.auth.uid || isStaff(c) || (!id.matches('join_.*') && isMember(c))));
       allow list: if isStaff(c);
       allow write: if isStaff(c);
+      // La page de l'église : la personne responsable de la communication et le ministre principal l'écrivent aussi. Ces deux fiches seulement (30 déc. 2026).
+      allow create, update: if id in ['_adm_page', '_page'] && signed() && (isResp(c, 'comm') || mpC(c))
+        && request.resource.data.keys().hasOnly(['json', 'at']) && request.resource.data.json is string;
     }
 
     // Membres : on n'entre qu'après validation par l'équipe (sauf l'église d'exemple des testeurs).
@@ -1667,6 +1670,79 @@ service cloud.firestore {
       allow create, update: if isMember(c) && u != request.auth.uid && okAt() && (placeLead(c, 'ecodim') || mpC(c))
         && request.resource.data.keys().hasOnly(['json', 'at', 'uid']) && request.resource.data.uid == request.auth.uid && txt('json', 400);
       allow delete: if signed() && (request.auth.uid == u || (isMember(c) && placeLead(c, 'ecodim')));
+    }
+
+    // LES CELLULES (30 déc. 2026) : cel/{id} = la carte : le nom, la ville, le jour, le responsable. Rien de plus avant d'être accepté.
+    // st : prop (proposée), act, pause, egl (devenue une église), fin. ou = 1 : une personne qui n'est pas de l'église peut demander à venir.
+    // cel/{id}/i/lieu = l'heure, l'adresse, l'hôte : le responsable et ceux qu'il a accueillis, jamais l'administrateur ni le ministre principal.
+    // cel/{id}/i/bilan = la date, le thème et les chiffres de la dernière rencontre : aussi pour ceux qui veillent sur les cellules.
+    // cel/{id}/p/{u} = une demande (dem), puis ok ou non. Le responsable seul répond.
+    function celD(c, id) { return get(/databases/$(db)/documents/pub/$(c)/cel/$(id)).data; }
+    // Ceux qui valident : le ministre principal, le responsable des cellules (acl/cel), et le créateur tant qu'aucun ministre principal n'est inscrit.
+    function celV(c) {
+      return isMember(c) && (mpC(c) || request.auth.uid in get(/databases/$(db)/documents/pub/$(c)/acl/cel).data.u || celCrea(c));
+    }
+    function celCrea(c) { return church(c).owner == request.auth.uid && (!hasAcl(c) || aclDoc(c).get('mp', []).size() == 0); }
+    function celIn(c, id) { return request.auth != null && get(/databases/$(db)/documents/pub/$(c)/cel/$(id)/p/$(request.auth.uid)).data.st == 'ok'; }
+    function celChef(c, id) { return signed() && celD(c, id).ru == request.auth.uid && isMember(c); }
+    function celOk() {
+      return request.resource.data.keys().hasOnly(['n', 'v', 'd', 'r', 'ru', 'st', 'ou', 'o', 'pe', 'ne', 'egl', 'uid', 'at']) && okAt()
+        && txt('n', 61) && request.resource.data.n.size() > 0 && txt('v', 61) && txt('r', 120) && txt('ru', 129)
+        && request.resource.data.d is int && request.resource.data.d >= 0 && request.resource.data.d <= 6
+        && request.resource.data.st in ['prop', 'act', 'pause', 'egl', 'fin'] && request.resource.data.ou in [0, 1]
+        && request.resource.data.get('o', '') is string && request.resource.data.get('o', '').size() < 10
+        && request.resource.data.get('pe', '') is string && request.resource.data.get('pe', '').size() < 120
+        && request.resource.data.get('ne', '') is string && request.resource.data.get('ne', '').size() < 11
+        && request.resource.data.get('egl', '') is string && request.resource.data.get('egl', '').size() < 20;
+    }
+    match /pub/{c}/acl/cel {
+      allow read: if isMember(c);
+      allow write: if isMember(c) && (mpC(c) || celCrea(c)) && okAt() && request.resource.data.keys().hasOnly(['u', 'by', 'at'])
+        && request.resource.data.by == request.auth.uid && request.resource.data.u is list && request.resource.data.u.size() <= 30;
+    }
+    match /pub/{c}/cel/{id} {
+      allow read: if (resource.data.st == 'act' && resource.data.ou == 1) || isMember(c);
+      allow create: if isMember(c) && celOk() && id.size() < 60 && request.resource.data.uid == request.auth.uid
+        && exists(/databases/$(db)/documents/pub/$(c)/members/$(request.resource.data.ru))
+        && ((request.resource.data.st == 'prop' && request.resource.data.ru == request.auth.uid) || (request.resource.data.st == 'act' && celV(c)));
+      allow update: if celOk() && (
+          (isMember(c) && resource.data.ru == request.auth.uid && resource.data.st in ['prop', 'act', 'pause']
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n', 'v', 'd', 'ou', 'st', 'at'])
+            && (request.resource.data.st == resource.data.st || (resource.data.st in ['act', 'pause'] && request.resource.data.st in ['act', 'pause'])))
+          || (celV(c) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n', 'v', 'd', 'ou', 'st', 'at', 'r', 'ru', 'egl', 'pe', 'o'])
+            && (request.resource.data.ru == resource.data.ru || exists(/databases/$(db)/documents/pub/$(c)/members/$(request.resource.data.ru)))));
+      // Une proposition se retire tant qu'elle n'est pas validée.
+      allow delete: if isMember(c) && resource.data.st == 'prop' && (resource.data.ru == request.auth.uid || celV(c));
+    }
+    match /pub/{c}/cel/{id}/i/{k} {
+      allow get: if celChef(c, id) || (celIn(c, id) && celD(c, id).st in ['act', 'pause']) || (k == 'bilan' && celV(c));
+      allow create, update: if k in ['lieu', 'bilan'] && celChef(c, id) && okAt()
+        && request.resource.data.keys().hasOnly(['json', 'at', 'uid']) && request.resource.data.uid == request.auth.uid && txt('json', 4000);
+      // Celui qui crée la cellule pour un autre écrit le lieu une fois, puis ne le relit plus.
+      allow create: if k == 'lieu' && isMember(c) && celD(c, id).uid == request.auth.uid && okAt()
+        && request.resource.data.keys().hasOnly(['json', 'at', 'uid']) && request.resource.data.uid == request.auth.uid && txt('json', 4000);
+      allow delete: if celChef(c, id);
+    }
+    match /pub/{c}/cel/{id}/p/{u} {
+      allow read: if (request.auth != null && request.auth.uid == u) || celChef(c, id)
+        || (resource.data.st == 'ok' && isMember(c) && (celIn(c, id) || celV(c)));
+      // La personne demande elle-même. g = 1 : elle n'est pas de l'église, avec ou sans compte.
+      allow create: if request.auth != null && request.auth.uid == u && okAt()
+        && request.resource.data.keys().hasOnly(['n', 'g', 'st', 'at']) && request.resource.data.st == 'dem'
+        && txt('n', 80) && request.resource.data.n.size() > 1
+        && celD(c, id).st == 'act' && celD(c, id).ru != u
+        && ((request.resource.data.g == 1 && celD(c, id).ou == 1) || (request.resource.data.g == 0 && isMember(c)));
+      allow update: if celChef(c, id) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 'rat'])
+        && resource.data.st == 'dem' && request.resource.data.st in ['ok', 'non'] && request.resource.data.rat is int;
+      // Retirer sa demande, quitter la cellule ; ou le responsable efface.
+      allow delete: if (request.auth != null && request.auth.uid == u) || celChef(c, id);
+    }
+    // cel/{id}/q/{u} = le mot et le numéro de la personne : lus par elle et par le responsable, jamais par les autres membres de la cellule.
+    match /pub/{c}/cel/{id}/q/{u} {
+      allow read, delete: if (request.auth != null && request.auth.uid == u) || celChef(c, id);
+      allow create, update: if request.auth != null && request.auth.uid == u && okAt()
+        && request.resource.data.keys().hasOnly(['m', 't', 'at']) && txt('m', 500) && txt('t', 30)
+        && celD(c, id).st == 'act' && (celD(c, id).ou == 1 || isMember(c));
     }
 
     // Tout le reste est fermé.

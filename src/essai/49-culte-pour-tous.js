@@ -64,7 +64,7 @@ A.culte=A.cuCom;
 /* « Nouvelles », dans le menu de l'ordinateur, revient au fil de l'église */
 {const f=A.riverGo;A.riverGo=function(el){if(el.dataset.k==='eglise'&&ui.cpt==='cu'){ui.cpt='e';if(ui.view&&ui.view.type==='eglise'){render();scrollTo(0,0);return}}return f.apply(this,arguments)}}
 {const f=A.cpTab;A.cpTab=el=>{if(el.dataset.k==='cu')ui.cuCd=null;f(el)}}
-cpTabs=function(on){return `<div class="n2tabs n2cp" role="tablist" aria-label="Communauté">${[['e','Mon église'],['cu','Culte'],['r','Réseau'],['b','BIGGER']].map(([k,l])=>`<button role="tab" aria-selected="${k===on}" class="${k===on?'on':''}" data-a="cpTab" data-k="${k}">${l}</button>`).join('')}</div>`};
+cpTabs=function(on){return `<div class="n2tabs n2cp" role="tablist" aria-label="Communauté">${[['e','Nouvelles'],['cu','Culte'],['r','Réseau'],['b','BIGGER']].map(([k,l])=>`<button role="tab" aria-selected="${k===on}" class="${k===on?'on':''}" data-a="cpTab" data-k="${k}">${l}</button>`).join('')}</div>`};
 {const f=vEglise;vEglise=function(){if(ui.cpt!=='cu')return f();const h=f(),v=document.querySelector('#top .dsvz');if(v)v.textContent='Ce que nous vivrons ensemble.';return h.replace(/<div class="cpmain n2cpm">[\s\S]*$/,()=>'<div class="cpmain n2cpm">'+cuPage()+'</div></div>')}}
 function cuPage(){const d=ui.cuCd&&ui.cuCd>=T()?ui.cuCd:cuNext().d,c=cuOf(d),i=cuInfo(d)||cuI0(),L=cuLs(d).filter(x=>x.z==='all'),H=cuHs(d,i),ad=cuEgl().adresse,t=cuTr(),dp=H[0]&&cuDep(H[0]);
  const P=[...i.M.map(m=>({h:m.h,b:`<div class="cul"><time>${cuHM(m.h)}</time><div><p>${esc(m.t)}</p></div></div>`})),...L.filter(x=>x.ty!=='doc').map(x=>({h:x.h,b:cuRow(x,{lu:1})}))].sort((a,b)=>(a.h||'99').localeCompare(b.h||'99'));

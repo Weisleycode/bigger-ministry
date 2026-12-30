@@ -3,6 +3,7 @@
      à chaque demande confiée à une personne (dem),
      quand une information du culte change (cula : toute l'église),
      quand un direct commence (dir : toute l'église), et quand une réunion s'ouvre (reu : les personnes choisies) ;
+     même code pour pub/{c}/cel/{id}/p/{personne}, une demande pour venir dans une cellule (fonction « message-cellule ») ;
      même code pour rg/{id}/m/{mid}, les groupes entre églises (fonction « message-reseau ») ;
    - resume  : appelé toutes les 15 minutes, envoie ce qui attendait (heures calmes, culte, résumé du soir).
    Rien de privé dans l'avis : ni le texte, ni le nom de la personne, ni celui du groupe.
@@ -127,10 +128,10 @@ async function boite(u) {
   return { ap: S.filter(d => !d.id.startsWith('_')).slice(0, 10), reg: x('_reg'), vu: +x('_vu').at || 0 };
 }
 const attente = u => db.doc('notif/u_' + u);
-async function garder(u, due, at, muet, cu) {
+async function garder(u, due, at, muet, cu, ce) {
   await db.runTransaction(async t => {
     const r = attente(u), d = await t.get(r), x = d.exists ? d.data() : {};
-    t.set(r, { due: Math.min(due, x.due || Infinity), at: Math.max(at, x.at || 0), muet: !!muet && x.muet !== false, cu: !!cu || !!x.cu, msg: !cu || !!x.msg || (d.exists && !x.cu) });
+    t.set(r, { due: Math.min(due, x.due || Infinity), at: Math.max(at, x.at || 0), muet: !!muet && x.muet !== false, cu: !!cu || !!x.cu, ce: !!ce || !!x.ce, msg: !(cu || ce) || !!x.msg || (d.exists && !x.cu && !x.ce) });
   });
 }
 
@@ -179,10 +180,30 @@ async function reunion(c, id, m, maintenant) {
   return n;
 }
 
+/* Une personne demande à venir dans une cellule : le responsable de la cellule, et lui seul, est prévenu. Ni le nom, ni le mot, ni la cellule.
+   Un lien peut servir à tous : au plus un avis toutes les dix minutes par cellule, les suivants attendent ensemble. */
+async function cellule(c, id, u, chemin, maintenant) {
+  const [d, k] = await db.getAll(db.doc(chemin), db.doc(`pub/${c}/cel/${id}`)); if (!d.exists || !k.exists) return 0;
+  const x = k.data(), r = x.ru;
+  if (d.data().st !== 'dem' || x.st !== 'act' || typeof r !== 'string' || !r || r === u || Date.now() - d.createTime.toMillis() > JOUR || !(await membre(c, r))) return 0;
+  const b = await boite(r); if (!b.ap.length) return 0;
+  const R = reglages(b.reg), choix = R.c.cellule; if (choix === 'jamais') return 0;
+  if (choix === 'soir' || calme(R, maintenant)) { await garder(r, apres(R, maintenant, choix === 'soir'), d.createTime.toMillis(), choix === 'muet', 0, 1); return 0; }
+  const libre = await db.runTransaction(async t => {
+    const m = db.doc(`notif/cel_${c}_${id}`), y = (await t.get(m)).data() || {};
+    if (maintenant - (y.at || 0) < 600000) return false;
+    t.set(m, { at: maintenant }); return true;
+  });
+  if (!libre) { await garder(r, apres(R, maintenant + 600000), d.createTime.toMillis(), choix === 'muet', 0, 1); return 0; }
+  return envoyer(r, b.ap, { ...AVIS_CEL, c, s: choix === 'muet' ? 1 : 0 });
+}
+const AVIS_CEL = { b: 'Quelqu’un voudrait venir dans votre cellule.', g: 'cellules', k: 'cel' };
+
 /* rg/{id}/m/{mid} se lit comme les autres chemins, sans église : chaque personne a la sienne */
 const groupeReseau = chemin => { const m = /^rg\/([^/]+)\/m\/([^/]+)$/.exec(chemin); return m && [chemin, '', 'rg', m[1], m[2]]; };
 
 async function message(chemin, maintenant = Date.now()) {
+  const q = /^pub\/([^/]+)\/cel\/([^/]+)\/p\/([^/]+)$/.exec(chemin); if (q) { await cle(); return cellule(q[1], q[2], q[3], chemin, maintenant); }
   const m = /^pub\/([^/]+)\/(dm|gm|grp|dem|cula|dir|reu)\/([^/]+)\/m\/([^/]+)$/.exec(chemin) || groupeReseau(chemin); if (!m) return 0;
   await cle();
   const [, c, genre, conv] = m, d = await db.doc(chemin).get(); if (!d.exists) return 0;
@@ -216,11 +237,12 @@ async function resume(maintenant = Date.now()) {
   const q = await db.collection('notif').where('due', '<=', maintenant).orderBy('due').limit(300).get(); let n = 0;
   for (const d of q.docs) {
     const u = d.id.slice(2), x = d.data(), b = await boite(u), R = reglages(b.reg);
-    if (b.ap.length && (x.cu || b.vu < x.at) && calme(R, maintenant)) { await d.ref.update({ due: apres(R, maintenant) }); continue; }
+    if (b.ap.length && (x.cu || x.ce || b.vu < x.at) && calme(R, maintenant)) { await d.ref.update({ due: apres(R, maintenant) }); continue; }
     try { await d.ref.delete({ lastUpdateTime: d.updateTime }); } catch (e) { continue; }
     /* Déjà venu(e) voir ses messages entre-temps : rien à dire. */
     if (!b.ap.length) continue;
     if (x.cu) n += await envoyer(u, b.ap, { b: 'Une information du culte a changé.', g: 'culte', s: x.muet ? 1 : 0 });
+    if (x.ce) n += await envoyer(u, b.ap, { ...AVIS_CEL, s: x.muet ? 1 : 0 });
     if (b.vu >= x.at || x.msg === false) continue;
     n += await envoyer(u, b.ap, { b: 'Des messages vous attendent.', g: 'resume', s: x.muet ? 1 : 0 });
   }
