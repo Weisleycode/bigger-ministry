@@ -79,6 +79,16 @@ const ecrire = async (p, uid, o, quand = MIDI) => { L = []; const c = `pub/${C}/
   await vide(); t('une main levée ne prévient personne', [], await ouvre(MIDI, {}, 'b')); t('un direct déjà terminé non plus', [], await ouvre(MIDI, { fin: 5 })); t('la nuit, rien ne part et rien n’attend', [0, false], [(await ouvre(NUIT)).length, (await db.doc('notif/u_c').get()).exists]);
   await vide(); await reg('b', { c: { direct: 'jamais' } }); await reg('c', { c: { direct: 'muet' } }); t('on peut le couper, ou l’avoir sans son', ['c-t1', 1], [...await ouvre(), L[0].s]);
   await vide(); await reg('b', {}); await reg('c', { culte: [{ j: 1, a: '11:00', b: '13:00' }] }); await ouvre(); t('à l’heure du culte, sans bruit', [1, 0], [L.find(x => x.e === 'c-t1').s, L.find(x => x.e === 'b-t1').s]); await reg('c', {});
+  /* Une demande pour venir dans une cellule */
+  { const demande = async (u, quand = MIDI, st = 'dem') => { L = []; const c = `pub/${C}/cel/k1/p/${u}`; await db.doc(c).delete(); await db.doc(c).set({ n: 'NOMSECRET', g: 1, st, at: quand }); await F.message(c, quand); return L.map(x => x.e).sort(); };
+    const vide1 = async () => { await db.doc(`notif/cel_${C}_k1`).delete(); await db.doc('notif/u_c').delete(); await db.doc('notif/u_a').delete(); };
+    await db.doc(`pub/${C}/cel/k1`).set({ n: 'Nord', st: 'act', ru: 'c', r: 'Cé' }); await reg('c', {}); await db.doc('users/c/push/_vu').delete(); await vide1();
+    t('demande de cellule : le responsable seul', ['c-t1'], await demande('inv1')); t('ni nom ni cellule dans l’avis', false, /NOMSECRET|Nord|inv1/.test(JSON.stringify(L))); t('l’avis mène à la cellule', 'cellules', L[0].g);
+    t('une deuxième demande aussitôt ne sonne pas deux fois', [], await demande('inv2', MIDI + 60000)); L = []; await F.resume(MIDI + 1500000); t('elle arrive ensuite, comme une demande', [['c-t1', 'cellules']], L.map(x => [x.e, x.g]));
+    await vide1(); t('la nuit, rien ne sonne', [], await demande('inv3', NUIT)); L = []; const chez = () => L.filter(x => /^c-/.test(x.e)).map(x => x.g); await F.resume(Date.parse('2026-12-29T05:45:00Z')); t('toujours rien avant 7 h', [], chez()); await F.resume(Date.parse('2026-12-29T06:00:00Z')); t('à 7 h, la demande est là', ['cellules'], chez());
+    await vide1(); await reg('c', { c: { cellule: 'soir' } }); t('« le soir » : rien tout de suite', [], await demande('inv8')); L = []; await F.resume(Date.parse('2026-12-28T18:00:00Z')); t('puis à 19 h', ['cellules'], chez()); await reg('c', {});
+    await vide1(); t('une réponse déjà donnée ne sonne pas', [], await demande('inv4', MIDI, 'ok')); await db.doc(`pub/${C}/cel/k1`).update({ st: 'pause' }); t('cellule en pause : rien', [], await demande('inv5')); await db.doc(`pub/${C}/cel/k1`).update({ st: 'act', ru: 'x' }); t('un responsable suspendu ne reçoit rien', [], await demande('inv6'));
+    await db.doc(`pub/${C}/cel/k1`).update({ ru: 'c' }); await reg('c', { c: { cellule: 'jamais' } }); t('on peut couper cet avis', [], await demande('inv7')); await reg('c', {}); await vide1(); }
   /* La clé */
   const pub = JSON.parse((await db.doc('pub/_app/events/cle').get()).data().json).k; t('clé publique lisible', true, /^[\w-]{80,}$/.test(pub));
   const E = 'http://' + process.env.FIRESTORE_EMULATOR_HOST + '/v1/projects/bigger-ministry/databases/(default)/documents/';
