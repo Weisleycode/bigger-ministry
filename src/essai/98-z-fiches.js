@@ -18,6 +18,14 @@
  ['Plans','Sept jours, un livre, ou toute la Bible. On peut mettre en pause et reprendre. Aucun compte de jours, aucun retard.','La lecture n’est pas une course.'],
  ['Découvrir','Des sujets, comme la paix ou le pardon : des passages seulement, sans commentaire de l’application.','L’application range, elle n’enseigne pas à la place des ministres.'],
  ['La fenêtre','Sur les autres pages, le livre en haut ouvre une petite fenêtre : consulter sans perdre ce que l’on écrit, ou entrer dans la Bible.','On garde sa place des deux côtés.']]],
+['revelations','Ce que le Seigneur m’a montré','Une seule note, avec ou sans verset, que l’on retrouve partout où elle sert.',[
+ ['Écrire','Dans « Mes révélations » ou « Ma vie avec Dieu », ou à côté d’un verset. Le texte suffit.','Une parole reçue s’écrit quand elle vient.'],
+ ['Relier','Tapez « jean 10 3 » sur la note, tout de suite ou des mois plus tard. Il peut y avoir plusieurs passages.','La lumière vient parfois après.'],
+ ['Depuis un verset','Touchez le verset, puis « Ce que j’ai sur ce verset » : vos notes, vos prédications, votre surlignage.','On relit avec tout ce que l’on a déjà reçu.'],
+ ['Retrouver','Touchez un verset, puis « Retrouver une note ». Un seul mot suffit, puis on la relie.','On se souvient rarement de tout.'],
+ ['Ranger','Par date, par passage ou par prédication. Une note sans passage garde sa place.','Chacun se souvient à sa manière.'],
+ ['Préparer un message','Écrivez les passages : vos notes sur ces passages viennent d’elles-mêmes. Vous choisissez celles que vous prenez.','L’application rapproche des passages. Elle n’interprète rien.'],
+ ['Qui les voit','Vous seul. Elles peuvent aussi se fermer à clé.','Ce que l’on reçoit dans le secret reste à soi.']]],
 ['planservice','Le planning de mon service','Qui sert, à quel poste, et quel jour.',[
  ['Qui le prépare','Le responsable du service et son adjoint, depuis leur espace : L’équipe, puis Planning de l’équipe.','Celui qui connaît l’équipe est le mieux placé.'],
  ['Les postes','On écrit un poste, puis on choisit la personne. On peut en ajouter à tout moment.','Une équipe grandit.'],

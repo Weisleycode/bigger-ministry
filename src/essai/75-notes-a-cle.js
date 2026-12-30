@@ -40,17 +40,11 @@ A.nzMet=cfUn(async el=>{const id=el.dataset.id;if(nzCle()&&cfOuverte()){if(await
 A.nzOte=cfUn(async el=>{const [o,ty]=nzTrouve(el.dataset.id);if(!o||!o.x)return;const d=nzLit(o);if(!d)return;const a=nzAtt.get(o.id);if(a)clearTimeout(a.t);nzAtt.delete(o.id);nzVif.delete(o.id);if(ty==='note'){o.title=d.t||'';o.body=d.b||''}else o.text=d.b||'';o.x='';o.k='';save();render();toast('Elle s’ouvre de nouveau sans code')});
 {const f=postRender;postRender=function(){if(ui.nzw&&(ui.view||{}).id!==ui.nzw)ui.nzw='';return f.apply(this,arguments)}}
 
-/* ---------- Ce que le Seigneur m'a montré ---------- */
-{const f=revItem;revItem=function(v){if(!miMin())return f(v);if(!v.x)return f(v).replace(/<\/div><\/div>$/,`<button class="btn3 mini" data-a="nzRev" data-k="fermer" data-id="${esc(v.id)}">Fermer à clé</button></div></div>`);
- return `<div class="pn" style="margin-top:8px"><div><b>Fermé à clé</b></div><div class="small" style="margin-top:4px">${esc(v.ref)} · ${dayLbl(v.date)}</div><div class="row2"><button class="btn3 mini" style="padding-left:0" data-a="nzRev" data-id="${esc(v.id)}">Ouvrir</button></div></div>`}}
+/* ---------- Ce que le Seigneur m'a montré : la liste et la feuille sont dans 98-z-revelations.js ---------- */
 A.nzRev=el=>{const id=el.dataset.id;ui.modal=null;ui.cfm='';ui.view={type:'nzr',id};if(el.dataset.k==='fermer')return A.nzMet(el);render();scrollTo(0,0)};NAV.push('nzRev');
 A.nzDel=el=>{const id=el.dataset.id;pending=()=>{S.revel=S.revel.filter(x=>x.id!==id);popNav()};ui.modal={type:'confirm',title:'Supprimer cette révélation ?',text:'Ce que vous avez écrit sera effacé.',ok:'Supprimer'};modal()};
-function vNzr(v){dsTitle('Bible','Ce que le Seigneur m’a montré',v.ref+' · '+dayLbl(v.date));if((v.x||ui.nzw===v.id)&&nzPorte())return `<div class="cuw prw">${nzClos(v)}</div>`;const d=v.x?nzLit(v):{b:v.text};if(!d)return `<div class="cuw prw">${nzRien(v,d)}</div>`;
- return `<div class="cuw prw"><section class="card"><div class="scripture" style="font-size:15px">${esc(vtext(v.ref))}</div><label class="f" for="nz_b">Ce que j’ai noté</label><textarea id="nz_b" rows="8" ${v.x?`data-nz="${esc(v.id)}:b"`:'readonly'} style="font-family:'Source Serif 4',Georgia,serif;font-size:17px">${esc(d.b)}</textarea></section>${nzCase(v)}<div class="row2"><button class="danger" data-a="nzDel" data-id="${esc(v.id)}">Supprimer</button></div></div>`}
-{const f=render0;render0=function(){const w=ui.view;if(w&&w.type==='nzr'&&miMin()){const v=(S.revel||[]).find(x=>x.id===w.id);if(v){tabs();document.getElementById('main').innerHTML=vNzr(v);modal();postRender();return}ui.view=null}return f.apply(this,arguments)}}
 /* Une révélation fermée ne part jamais dans un partage */
 {const f=dpNotes;dpNotes=function(s){return f(s).filter(v=>!v.x)}}
-OU.unshift([/^ce que le seigneur m.a montre$/,'star','night','Une parole reçue, gardée pour vous']);
 
 /* ---------- Dans la fiche d'une personne : ce qu'elle me confie ----------
    Chaque berger a sa propre fiche (users/{moi}) : personne d'autre ne la lit. Ce que l'on écrit après une rencontre peut aussi
