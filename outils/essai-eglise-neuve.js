@@ -9,7 +9,7 @@ s.listen(0,async()=>{const b=await chromium.launch(),err=[];const ouvre=async(p,
  let p=await neuf(['membre']);
  t('la famille d’exemple ne suit pas un vrai compte',!await D(p,'!!mzM()'));
  t('l’Accueil ne parle d’aucune famille inventée',!/Grâce|Daniel|Prière en famille/.test(await T(p)));
- await D(p,"A.memGo({dataset:{k:'cells'}});1");t('Ma cellule explique et mène plus loin',/Aucune cellule n’est encore ouverte|quand votre église vous a accueilli/.test(await T(p))&&await B(p)>0);
+ /* cet outil commence fermé (98-z-tri.js) : on l'ouvre pour l'essayer */await D(p,"window.__toutOuvert=1;A.memGo({dataset:{k:'cells'}});1");t('Ma cellule explique et mène plus loin',/Aucune cellule n’est encore ouverte|quand votre église vous a accueilli/.test(await T(p))&&await B(p)>0);await D(p,'window.__toutOuvert=0;1');
  await D(p,"A.memGo({dataset:{k:'rdv'}});1");await p.click('text=Demander un rendez-vous');t('Rendez-vous : on peut demander',/Demander/.test(await p.innerText('#top')));
  await D(p,"ui.mzc='conj';mzGo('code');1");const m=await T(p);t('Maison : aucun code qui ne marche pas',/pas encore ouvert/.test(m)&&!/MZN|24 h/.test(m)&&await B(p)>0);
  await D(p,"A.mzNewGo({dataset:{k:'new'}});1");await p.fill('#mz_n','Léa');await p.fill('#mz_a','7');await p.click('[data-a=mzKid]');await D(p,"mzGo('msg');1");t('Entre nous : on dit que les mots restent ici',/restent sur ce téléphone/.test(await T(p)));
