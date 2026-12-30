@@ -24,7 +24,7 @@ const dirQ=o=>DIRQ.find(x=>x[0]===o.q)||DIRQ[3];
 function dirEx(){if(!dirD.ex)dirD.ex=ui.role==='pasteur'?[]:[{id:'exempledirect0001',uid:'x1',at:Date.now()-6e5,bt:Date.now()+9e9,fin:0,par:['x1'],t:'Prière du soir',by:'Pasteur Matthias',q:'pri'}];return dirD.ex}
 const dirL=()=>dirReal()?dirD.L:dirEx(),dirNow=()=>dirL().find(dirVif)||null;
 const dirGet=id=>dirL().find(o=>o.id===id)||null;
-const dirRe=()=>{const a=document.activeElement;if(ui.modal||a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.type!=='radio')return dirBar(),reuPeu();if(ui.view&&/^(dir|reu|pub)$/.test(ui.view.type)||!ui.view&&ui.tab==='jour')reRe();else dirBar()};
+const dirRe=()=>{const a=document.activeElement;if(ui.modal||a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.type!=='radio')return dirBar(),reuPeu();if(ui.view&&/^(dir|reu|pub|dm|dm0)$/.test(ui.view.type)||!ui.view&&ui.tab==='jour')reRe();else dirBar()};
 async function dirPull(force){if(!dirReal()||!dirUrl()||!dmOn()||dirD.busy||!force&&Date.now()-dirD.at<55e3)return;dirD.busy=1;dirD.at=Date.now();const was=JSON.stringify([dirD.on,dirL().map(o=>[o.id,o.fin,dirVif(o)])]);
  try{await dpEqVoir();const j=await fsReq('POST','pub/'+chCode()+':runQuery',{structuredQuery:{from:[{collectionId:'dir'}],orderBy:[{field:{fieldPath:'at'},direction:'DESCENDING'}],limit:5}});dirD.L=(j||[]).map(x=>x.document).filter(Boolean).map(dirFrom);dirD.on=1}catch(e){if(dmDenied(e))dirD.on=0}finally{dirD.busy=0}
  if(was!==JSON.stringify([dirD.on,dirL().map(o=>[o.id,o.fin,dirVif(o)])]))dirRe()}
@@ -133,7 +133,7 @@ const dirMaj=async o=>{const C=dirC;if(dirReal())await fsReq('PATCH',dirP(C.id)+
 A.dirDonne=el=>dpCall(async()=>{const C=dirC,u=el.dataset.u;if(!C||!C.h)return;if(C.o.par.length>=DIRMX){toast('Douze personnes ont déjà la parole. Reprenez-la d’abord à quelqu’un.');return}try{await dirPar([...C.o.par.filter(x=>x!==u),u]);C.M=C.M.filter(m=>m.u!==u);C.ref=1}catch(e){toast('La parole n’est pas donnée : vérifiez Internet.')}reRe();dirSuit()});
 A.dirPlus=el=>dpCall(async()=>{const C=dirC,u=el.dataset.u;if(!C)return;C.M=C.M.filter(m=>m.u!==u);C.ref=1;if(dirReal())await fsReq('DELETE',dirP(C.id,'m/'+u)).catch(()=>{});reRe()});
 A.dirRend=el=>dpCall(async()=>{const C=dirC,u=el.dataset.u;if(!C||!C.h)return;try{await dirPar(C.o.par.filter(x=>x!==u));C.V=C.V.filter(x=>x.u!==u);dirVoixFin(u);if(dirReal())await fsReq('DELETE',dirP(C.id,'v/'+u)).catch(()=>{})}catch(e){toast('La parole n’est pas reprise : vérifiez Internet.')}reRe()});
-A.dirSort=()=>{if(dirC&&dirC.k==='reu')return A.reuPart();dirQuit();dirBar();if(ui.view&&ui.view.type==='dir')reRe();toast('Vous avez quitté le direct. Vous pouvez y revenir.')};
+A.dirSort=()=>{if(dirC&&dirC.k==='reu')return A.reuPart();dirQuit();dirBar();if(ui.view&&/^(dir|dm|dm0)$/.test(ui.view.type))reRe();toast('Vous avez quitté le direct. Vous pouvez y revenir.')};
 A.dirFin=()=>crMsg('Terminer le direct ?','Le direct s’arrête pour toute l’église.','Terminer','dirFinOk');
 A.dirFinOk=()=>dpCall(async()=>{const o=dirC?dirC.o:dirNow();if(!o)return;if(dirReal())try{await fsReq('PATCH',dirP(o.id)+'?updateMask.fieldPaths=fin',gmF({fin:Date.now()}))}catch(e){toast('Le direct n’est pas terminé : vérifiez Internet, puis réessayez.');ui.modal=null;modal();return}
  o.fin=Date.now();ui.modal=null;dirQuit();if(dirReal()&&o.uid===dirMoi())for(const k of ['v','m','q','p','x'])fsReq('GET',dirP(o.id,k)+'?pageSize=300').then(j=>((j||{}).documents||[]).forEach(x=>fsReq('DELETE',x.name.split('/documents/')[1]).catch(()=>{}))).catch(()=>{});await dirPull(true);A.dir();toast('Le direct est terminé.')});
