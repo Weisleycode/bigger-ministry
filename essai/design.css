@@ -2040,3 +2040,4 @@ html[data-ds] .ecol:has(>em:not(.f)){flex-wrap:wrap}html[data-ds] .ecol:has(>em:
 html[data-ds] #main button b{hyphens:auto;-webkit-hyphens:auto}
 html[data-ds] .cpgr{color:var(--ds-gold-ink,#7A5C10)}
 @media (max-width:599px){html[data-ds][data-ds][data-tx=tg] #main .vip{flex-direction:column;align-items:flex-start;justify-content:center}html[data-ds][data-tx=tg] .vip>span{width:100%}}
+html[data-ds] .csweek .agl{border-top:0;margin:0;padding:0 4px 10px}
