@@ -1896,6 +1896,7 @@ html[data-ds] .celh{margin:8px 0 0!important}
 #main .trl .trd{flex:none;color:var(--mute,inherit);font-style:italic;font-size:.92rem}
 #main .trl .trb.f{opacity:.8;font-weight:500}
 @media(max-width:340px){.trl{flex-wrap:wrap}}
+#main .trvo{margin:0 0 14px;padding:10px 14px;border-radius:14px;border:1px dashed currentColor;font-size:.92rem;line-height:1.4}#main .trvc .n2btn{margin:4px 0 14px}
 /* ---------- La Bible, un espace à part (30 déc. 2026) ---------- */
 html[data-ds][data-ds] :where(.bb button:not(.n2btn,.dslk,.n2pic,.n2tabs button,.card button,.pn button),#bbSh button){all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
 html[data-ds][data-ds] :is(.bb,#bbSh) :is(button,summary,.bbv):focus-visible{outline:3px solid #C9A227;outline-offset:2px}
