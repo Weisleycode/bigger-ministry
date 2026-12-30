@@ -34,5 +34,21 @@ const pgEnv=()=>{if(!pgIn()||!pgEd())return;if(!S.chB)S.chB={};S.chW=1;save();pg
 /* ---------- « La page de l'église » se trouve tout en haut de Communauté (30 déc. 2026) ----------
    Un seul nom partout. « Mon église » reste le nom du fil, où chacun partage. */
 const pgLg=()=>{const c=pageCfg(),l=c.logo;return l&&/^(data:image|https:)/.test(l)?`<img src="${esc(l)}" alt="">`:`<i>${N2(ERI.home,22)}</i>`},pgLn=()=>`<button class="pgln" data-a="cpOpen">${pgLg()}<span><b>La page de l’église</b><small>${esc(pgIn()&&!realMember()?'cultes, adresse, équipe':S.profile.eglise||'cultes, adresse, équipe')}</small></span><u aria-hidden="true">→</u></button>`;
+/* ---------- Qui peut modifier la page (30 déc. 2026) ----------
+   Trois places, pas une de plus : le ministre principal, l'administrateur, la personne responsable de la communication.
+   La place se donne par « Proposer une place » : la personne accepte, le bouton « Modifier » lui apparaît. Retirer la place retire le droit. */
+function pgQui(){const L=[],met=(n,r)=>{n=String(n||'').trim();if(!n)return;const o=L.find(x=>nmN(x.n)===nmN(n));if(o){if(!o.r.includes(r))o.r.push(r)}else L.push({n,r:[r]})};
+ met(ppIn()?pgMp():gP()?fullName():(S.people.find(p=>/ministre principal/i.test(p.role||''))||{}).name||((pageCfg().council||[]).find(x=>x.fn==='Président du conseil')||{}).name,'Ministre principal');
+ try{(admVal('general')||[]).forEach(n=>met(n,'Administrateur'))}catch(e){}if(isAdm())met(fullName(),'Administrateur');
+ const R=teamOf('comm').filter(p=>p.l==='resp').map(p=>p.n);if(!ppIn()&&!R.length)R.push(...S.people.filter(p=>(p.casq||[]).some(c=>c.dept==='comm'&&c.niv==='resp'&&!c.until)).map(p=>p.name));R.forEach(n=>met(n,'Responsable de la communication'));return L}
+const pgCom=()=>pgQui().some(x=>x.r.includes('Responsable de la communication')),pgDon=()=>(ppIn()?iAmMp():gP())&&!isMem();
+A.pgQui=()=>{ui.modal={type:'pgQui'};modal()};
+A.pgDonne=()=>A.propNew({dataset:{k:'comm',l:'resp'}});
+{const f=modal0;modal0=function(){if(!ui.modal||ui.modal.type!=='pgQui')return f.apply(this,arguments);const c=pgCom();
+ fenN('Qui peut modifier la page',`<div class="pgqs">${pgQui().map(x=>`<div class="pgq">${erAv(x.n).outerHTML}<span><b>${esc(x.n)}</b><small>${esc(x.r.join(', '))}</small></span></div>`).join('')}${c?'':'<p class="prs">Personne n’est encore responsable de la communication.</p>'}</div>
+ <p class="prs">Ils changent les cultes, l’adresse, la présentation et les photos. Le nom de l’église reste au ministre principal et à l’administrateur. L’équipe de communication et les membres lisent la page.</p>
+ ${pgDon()?`<button class="n2btn nv" data-a="pgDonne">${c?'Proposer cette place à une autre personne':'Confier la page à une personne'}</button><p class="prs">Elle devient responsable de la communication dès qu’elle accepte. Pour lui retirer ce droit, retirez-lui sa place dans l’équipe.</p><button class="n2btn ol" data-a="mdGo" data-k="comm" data-t="equipe">Voir l’équipe de communication</button>`:'<p class="prs">C’est le ministre principal qui confie cette place.</p>'}`)}}
+{const f=A.mdGo;A.mdGo=function(){if(ui.modal&&ui.modal.type==='pgQui'){ui.modal=null;modal()}return f.apply(this,arguments)}}
+{const f=vCPage;vCPage=function(){const h=f.apply(this,arguments);if(!canEditPage()||ui.view.edit)return h;const n=pgQui().length;return h.replace(/(<a class="btn wa mini"[^>]*>Partager la page publique<\/a>)/,(m,a)=>a+`<button class="btn2 mini" data-a="pgQui">Qui peut modifier (${n})</button>`)}}
 {const f=cpChurch;cpChurch=function(){return pgLn()+f.apply(this,arguments)}}
 {const f=csCom;csCom=function(m){f.apply(this,arguments);const w=m.querySelector('.csg.cscom');if(w&&!w.parentElement.querySelector('.pgln'))w.insertAdjacentHTML('beforebegin',pgLn())}}

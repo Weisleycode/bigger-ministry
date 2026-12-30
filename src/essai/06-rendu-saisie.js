@@ -418,9 +418,9 @@ const A={
  newsNew:()=>{ui.modal={type:'newsNew'};modal()},
  newsEdit:el=>{ui.modal={type:'newsNew',id:el.dataset.id};modal()},
  newsSave:()=>{const m=ui.modal;const ty=val('nw_ty');const tx=val('nw_tx');if(!tx){toast('Écrivez l’annonce');return}const acc=document.getElementById('nw_ac')?.checked;if(famT(ty)&&!acc){toast('Il faut l’accord de la famille pour ce type de nouvelle');return}const fd=val('nw_fd');const ev=document.getElementById('nw_ev')?.checked;const aud=val('nw_au')||'eglise';
-  if(m.id){const x=S.news.find(y=>y.id===m.id);(x.hist=x.hist||[]).push({at:nowAt(),text:x.text});Object.assign(x,{type:ty,text:tx,accord:acc,fund:fd,ev,aud,edited:nowAt()});jlog('Mon église','Nouvelle corrigée : '+ty)}
-  else{(S.news=S.news||[]).unshift({id:'nw'+uid(),type:ty,at:nowAt(),by:headName(),aud,accord:acc,fund:fd,ev,text:tx,pray:0,pres:0,words:[],mine:{}});if(fd){const G=S.give||(S.give={prov:'Stripe',funds:['Dîme','Offrande']});if(!G.funds.includes(fd))G.funds.push(fd)}jlog('Mon église','Nouvelle publiée : '+ty)}
-  ui.modal=null;save();render();toast('Publié dans « Mon église »')},
+  if(m.id){const x=S.news.find(y=>y.id===m.id);(x.hist=x.hist||[]).push({at:nowAt(),text:x.text});Object.assign(x,{type:ty,text:tx,accord:acc,fund:fd,ev,aud,edited:nowAt()});jlog('Nouvelles','Nouvelle corrigée : '+ty)}
+  else{(S.news=S.news||[]).unshift({id:'nw'+uid(),type:ty,at:nowAt(),by:headName(),aud,accord:acc,fund:fd,ev,text:tx,pray:0,pres:0,words:[],mine:{}});if(fd){const G=S.give||(S.give={prov:'Stripe',funds:['Dîme','Offrande']});if(!G.funds.includes(fd))G.funds.push(fd)}jlog('Nouvelles','Nouvelle publiée : '+ty)}
+  ui.modal=null;save();render();toast('Publié dans les nouvelles de l’église')},
  newsPray:el=>{const x=S.news.find(y=>y.id===el.dataset.id);x.mine=x.mine||{};x.mine.pray=!x.mine.pray;x.pray=(x.pray||0)+(x.mine.pray?1:-1);save();render();if(x.mine.pray)toast('Merci de prier pour cela')},
  newsPres:el=>{const x=S.news.find(y=>y.id===el.dataset.id);x.mine=x.mine||{};x.mine.pres=!x.mine.pres;x.pres=(x.pres||0)+(x.mine.pres?1:-1);save();render()},
  newsWord:el=>{ui.modal={type:'newsWord',id:el.dataset.id};modal()},

@@ -1953,3 +1953,11 @@ html[data-ds] .bb .dslk{min-height:44px;display:inline-flex;align-items:center}
 html[data-ds] .bblv{grid-template-columns:repeat(2,minmax(0,1fr))}html[data-ds][data-ds] .bblv button{min-width:0;overflow-wrap:anywhere}
 @media (min-width:1000px){html[data-ds] .bblv{grid-template-columns:repeat(4,minmax(0,1fr))}}
 html[data-ds] .bbvr u{text-decoration:none}@media (max-width:359px){html[data-ds][data-ds] .bbac2 button{font-size:12.5px}html[data-ds] .bbco{gap:10px}}
+
+/* Les trois points, à côté de « Partager » ; qui peut modifier la page (30 déc. 2026) */
+html[data-ds] .cpbar{display:flex;gap:10px;align-items:stretch;margin:4px 0 14px}html[data-ds][data-ds] #main .cpbar .n2fab.n2haut{flex:1;width:auto;margin:0}html[data-ds][data-ds] #main .cpbar .btn2{flex:1}
+html[data-ds][data-ds][data-ds] #main .cpplus{flex:none;width:56px;padding:0;border-radius:999px;background:var(--card);color:var(--navy);border:1px solid var(--line);display:grid;place-items:center;box-shadow:none}
+html[data-ds][data-ds] .csadd.cspt{display:grid;place-items:center;padding:0}html[data-ds][data-ds] .csadd.cspt svg{width:20px;height:20px}
+html[data-ds] .cpgr{margin:16px 0 2px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ds-gold-t,#7A5C10)}
+html[data-ds] .pgq{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}html[data-ds] .pgq:first-child{border-top:0}html[data-ds] .pgq b{display:block;font-size:17px}html[data-ds] .pgq small{color:var(--muted);font-size:15px}
+html[data-ds][data-ds] .pgq>i,html[data-ds][data-ds] .pgq>.av,html[data-ds][data-ds] .pgq>:first-child{flex:none}

@@ -112,8 +112,8 @@ service cloud.firestore {
         || (signed() && (id == 'join_' + request.auth.uid || isStaff(c) || (!id.matches('join_.*') && isMember(c))));
       allow list: if isStaff(c);
       allow write: if isStaff(c);
-      // La page de l'église : la personne responsable de la communication l'écrit aussi. Ces deux fiches seulement (30 déc. 2026).
-      allow create, update: if id in ['_adm_page', '_page'] && signed() && isResp(c, 'comm')
+      // La page de l'église : la personne responsable de la communication et le ministre principal l'écrivent aussi. Ces deux fiches seulement (30 déc. 2026).
+      allow create, update: if id in ['_adm_page', '_page'] && signed() && (isResp(c, 'comm') || mpC(c))
         && request.resource.data.keys().hasOnly(['json', 'at']) && request.resource.data.json is string;
     }
 
