@@ -2501,7 +2501,7 @@ A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le mot
 
 // ===== Mise à jour automatique : la page compare sa version à celle du site (version.json), toutes les 20 s et à chaque retour. =====
 // Le numéro vient de essai/sw.js ; outils/assembler.js le recopie ici et dans essai/version.json. Ne pas le changer à la main.
-const APPV='v215';
+const APPV='v216';
 /* Jamais pendant un vocal, ni si quelque chose est commencé dans un champ : la barre propose alors la mise à jour */
 function updPris(){try{if(voR)return true}catch(e){}return [...document.querySelectorAll('main textarea,main input:not([type]),main input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)}
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto;font-size:16px';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}
@@ -11570,14 +11570,14 @@ const afV=v=>!!v&&v.type==='dsEsp'&&v.r==='admin'&&v.k!=='moi';
 {const f=dsEspaces;dsEspaces=function(){return f.apply(this,arguments).filter(x=>x.id!=='r:admin')}}
 {const f=hats;hats=function(){return f.apply(this,arguments).filter(h=>h.r!=='admin')}}
 function afAsk(){ui.modal={type:'af'};modal();const i=document.getElementById('af_p');if(i)i.focus()}
-function afOpen(){afN=Date.now();const s=afSuite;afSuite=null;ui.modal=null;if(s)s();else{pushNav();A.dsEsp({dataset:{esp:'r:admin',r:'admin'}})}}
+function afOpen(){afN=Date.now();const s=afSuite;afSuite=null;ui.modal=null;if(s)s();else{pushNav();A.dsEsp({dataset:{esp:'r:admin',r:'admin'}})}try{if(ME&&ME.real&&admCreator()&&admCanPush())admStaff()}catch(e){}}
 function afClose(t){if(!afN)return;afN=0;afSuite=null;if(afV(ui.view)||ui.homeR&&ui.homeR.length&&ui.role==='admin'){ui.modal=null;ui.view=null;ui.stack=[];ui.tab='jour';render();scrollTo(0,0)}else render();if(t)toast(t)}
 Object.assign(A,{af:()=>{afSuite=null;afOn()?afOpen():afAsk()},
  afBack:()=>afClose('Vous servez de nouveau'),
  afGo:async()=>{if(afBusy||!afA())return;if(!(ME&&ME.real)){afOpen();return}
   const a=authGet(),p=(document.getElementById('af_p')||{}).value||'';formClr();if(!a||!a.email||!signedIn()){formErr('Connectez-vous d’abord à votre compte.','af_p');return}if(!p){formErr('Écrivez votre mot de passe','af_p');return}
   afBusy=1;const b=document.querySelector('#modal [data-a=afGo]');if(b){b.disabled=true;b.textContent='Un instant…'}
-  try{const u=myUid(),j=await fbPost('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+FB.apiKey,{email:a.email,password:p,returnSecureToken:true});if(!u||j.localId!==u)throw new Error('INVALID_PASSWORD');afBusy=0;if(ui.modal&&ui.modal.type==='af')afOpen()}
+  try{const u=myUid(),j=await fbPost('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+FB.apiKey,{email:a.email,password:p,returnSecureToken:true});if(!u||j.localId!==u)throw new Error('INVALID_PASSWORD');clPose(j);afBusy=0;if(ui.modal&&ui.modal.type==='af')afOpen()}
   catch(e){afBusy=0;if(b){b.disabled=false;b.textContent='Entrer'}if(ui.modal&&ui.modal.type==='af')formErr(/INVALID_LOGIN|INVALID_PASSWORD/.test(e.message)?'Ce mot de passe ne correspond pas.':/TOO_MANY/.test(e.message)?'Trop d’essais. Attendez quelques minutes.':fbMsg(e.message),'af_p')}},
  afLost:async()=>{const a=authGet();if(!a||!a.email){toast('Connectez-vous d’abord');return}try{await pwReset(a.email);toast('E-mail envoyé à '+a.email+' pour choisir un nouveau mot de passe')}catch(e){toast(fbMsg(e.message))}}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='af_p'){e.preventDefault();A.afGo()}});
@@ -11612,6 +11612,7 @@ function afPeint(){const on=afOn()&&afV(ui.view),h=document.documentElement;if(o
  ['À l’endroit : je sers','Toutes vos casquettes : ministre, responsable, équipier, fidèle. L’administration n’y paraît pas.','On ne sert pas avec les clés à la main.'],
  ['À l’envers : j’administre','Touchez votre photo, puis « Passer côté Administration ». Votre mot de passe est demandé. Vous n’y trouvez que les accès, les réglages, les départements et le journal.','Ce qui touche à toute l’église se fait à part, avec attention.'],
  ['Elle se referme','Après dix minutes sans y toucher, quand vous quittez l’application, ou avec « Revenir servir ».','Un téléphone oublié sur une chaise ne donne pas les clés de la maison.'],
+ ['Donner une clé','Ajouter quelqu’un à l’équipe de l’église, ou confier l’espace : votre mot de passe doit avoir été écrit depuis moins d’une heure. Retirer une clé reste toujours possible.','La serrure est aussi sur le serveur, pas seulement sur l’écran.'],
  ['Pourquoi pas deux comptes ?','Certains gestes demandent deux administrateurs. Avec deux comptes, une même personne pourrait les confirmer seule.','Une personne, une parole.']]])}
 /* ============ L'ÉCOUTE REDEVIENT UNE TUILE SUR L'ACCUEIL (30 déc. 2026) ============
    Partout, une petite barre suit l'écoute. En haut de l'Accueil du téléphone, elle devient une tuile, avec les mêmes gestes.
@@ -13381,6 +13382,86 @@ function radPose(){const m=document.getElementById('main');let e=document.getEle
 /* ============ L'AUDIT DU 30 DÉCEMBRE 2026 ============ */
 /* Un ministre qui sert aussi dans un service : ses notes et ses prédications s'ouvrent, quelle que soit la casquette qu'il portait en les touchant */
 {const f=render0;render0=function(){const v=ui.view;if(v&&/^(note|sermon)$/.test(v.type)&&simpleRole()&&miMin())bxRole();return f.apply(this,arguments)}}
+/* ---------- Deuxième serrure : donner une clé demande un mot de passe tout frais (30 déc. 2026) ----------
+   Ajouter quelqu'un à l'équipe de l'église, ou confier l'espace : le serveur (churches/{c}, clefNeuve) veut une connexion de moins d'une heure.
+   Ici, on la demande au bon moment. Sans geste de la personne, rien ne s'ouvre : cela attend son prochain passage côté Administration. Retirer reste libre. */
+Object.assign(FBERR,{Rien:'Rien n’a changé : il manquait votre mot de passe.',Cela:'Cela attend votre mot de passe, côté Administration.'});
+const clAge=()=>{try{const a=authGet(),j=JSON.parse(atob(a.idToken.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));return Date.now()/1000-(+j.auth_time||0)}catch(e){return 1e9}};
+const clPose=j=>{if(j&&j.idToken&&j.refreshToken)authSet({uid:j.localId,email:j.email||authGet().email,idToken:j.idToken,refreshToken:j.refreshToken,exp:Date.now()+(+j.expiresIn||3600)*1000})};
+let clT=0,clP=null,clB=0;['pointerdown','keydown','click'].forEach(k=>document.addEventListener(k,()=>{clT=Date.now()},{passive:true,capture:true}));
+function clDemande(){if(clP)return clP.p;const o={};o.p=new Promise((a,b)=>{o.ok=a;o.no=b});clP=o;ui.modal={type:'clef'};modal();const i=document.getElementById('cle_p');if(i)i.focus();return o.p}
+{const f=churchSave;churchSave=async function(staff,create,uids,owner){if(!create&&ME&&ME.real&&clAge()>3300){const g=await churchGet();if(g&&!g.denied){const plus=(a,b)=>(a||[]).some(x=>!(b||[]).includes(x));
+ if(owner&&owner!==g.owner||plus(staff,g.staff)||uids&&plus(uids,g.staffUids)){if(Date.now()-clT>8000)throw new Error(FBERR.Cela);await clDemande()}}}return f.call(this,staff,create,uids,owner)}}
+A.clefOk=async()=>{if(clB||!clP)return;const a=authGet(),p=(document.getElementById('cle_p')||{}).value||'';formClr();if(!p){formErr('Écrivez votre mot de passe','cle_p');return}clB=1;
+ try{const u=myUid(),j=await fbPost('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+FB.apiKey,{email:a.email,password:p,returnSecureToken:true});if(!u||j.localId!==u)throw new Error('INVALID_PASSWORD');clPose(j);const o=clP;clP=null;ui.modal=null;modal();if(o)o.ok()}
+ catch(e){formErr(/INVALID_LOGIN|INVALID_PASSWORD/.test(e.message)?'Ce mot de passe ne correspond pas.':/TOO_MANY/.test(e.message)?'Trop d’essais. Attendez quelques minutes.':fbMsg(e.message),'cle_p')}finally{clB=0}};
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='cle_p'){e.preventDefault();A.clefOk()}});
+{const f=modal0;modal0=function(){const M=ui.modal;if(clP&&(!M||M.type!=='clef')){const o=clP;clP=null;o.no(new Error(FBERR.Rien))}if(!M||M.type!=='clef')return f.apply(this,arguments);
+ return fenN('Vous donnez une clé',`<p>Cette personne pourra gérer l’église avec vous. Écrivez votre mot de passe pour confirmer que c’est bien vous.</p><label class="f" for="cle_p">Votre mot de passe</label><input id="cle_p" type="password" autocomplete="current-password"><button class="n2btn nv" data-a="clefOk">Confirmer</button><button class="dslk" data-a="afLost">Mot de passe oublié ?</button>`)}}
+/* ---------- La Maison reliée : plusieurs téléphones, une seule famille (30 déc. 2026) ----------
+   Deux accords toujours : la personne demande avec un code, un adulte de la Maison accepte.
+   Sur le serveur : mz/{id} (membres, adultes), mz/{id}/d (demandes), mz/{id}/x (mots, moments, prénoms), mzc/{code} (un jour).
+   Hors de toute église : ni ministre, ni administrateur ne lit. Un enfant sans téléphone reste sur le téléphone de son parent.
+   TRI.maison, étape 0 : caché dans une vraie église tant que ses règles ne sont pas publiées. */
+TRI.maison={n:'La Maison reliée',e:0};
+const mlOn=()=>!!(ME&&ME.real&&estOuvert('maison')&&signedIn()&&myUid()),mlM=()=>{const m=mzM();return m&&m.sv?m:null},mlMe=()=>{try{return dmMe()||meFull()||'Moi'}catch(e){return 'Moi'}};
+const mlV=v=>Array.isArray(v)?{arrayValue:{values:v.map(mlV)}}:typeof v==='number'?{integerValue:String(v)}:{stringValue:String(v)},mlF=o=>({fields:Object.fromEntries(Object.entries(o).map(([k,v])=>[k,mlV(v)]))});
+const mlR=d=>{const o={id:String(d.name||'').split('/').pop()};Object.entries(d.fields||{}).forEach(([k,v])=>{o[k]=v.arrayValue?(v.arrayValue.values||[]).map(x=>x.stringValue):v.integerValue!==undefined?+v.integerValue:v.stringValue});return o};
+const mlGet=async p=>{const j=await fsReq('GET',p);return j&&j.fields?mlR(j):null},mlPut=(p,o)=>fsReq('PATCH',p,mlF(o)),mlUp=(p,o)=>fsReq('PATCH',p+'?'+Object.keys(o).map(k=>'updateMask.fieldPaths='+k).join('&'),mlF(o));
+const mlAlea=n=>{const A0='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint8Array(n));return [...b].map(x=>A0[x%32]).join('')},mlNet=t=>String(t||'').toUpperCase().replace(/^BM-MAISON-/,'').replace(/[^A-Z0-9]/g,'');
+const mlRate=e=>toast(e&&e.code===403?'Ce code n’est plus valable. Demandez-en un nouveau.':'Cela n’est pas parti. Vérifiez votre connexion, puis touchez de nouveau.');
+async function mlCree(){const P=mz();if(P.m&&P.m.sv)return P.m;const f=(ME&&ME.nom)||'',nom=(P.m&&P.m.nom)||(f?'Famille '+f:'Ma Maison'),id=mlAlea(24),u=myUid();await mlPut('mz/'+id,{n:nom.slice(0,60),m:[u],a:[u],by:u,at:Date.now()});
+ if(!P.m)P.m={nom,g:'night',who:[],msg:[],mom:[],sig:[],seen:1};Object.assign(P.m,{sv:id,ad:1});mzSave();await mlNom();return P.m}
+const mlNom=()=>mlX('moi',myUid(),{n:mlMe()}),mlX=(k,id,o)=>mlPut('mz/'+mlM().sv+'/x/'+id,{k,json:JSON.stringify(o),uid:myUid(),at:Date.now()});
+/* Ce qui a été écrit sans réseau repart tout seul */
+async function mlEnvoie(){const m=mlM();if(!m)return;for(const x of [...(m.msg||[]).filter(x=>x.nv),...(m.mom||[]).filter(x=>x.nv)]){const mom=!('me' in x)&&!x.mo,o=mom?{d:x.d,h:x.h,t:x.t,s:x.s||''}:x.mo?{mo:x.mo}:{t:x.t};await mlX(mom?'mom':'msg',x.id,o);delete x.nv;mzSave()}}
+const mlPr=n=>n?pfirst(n)||n:'';let mlAt=0,mlB=0;
+async function mlPull(force){if(!mlOn()||mlB||!force&&Date.now()-mlAt<20000)return;mlB=1;mlAt=Date.now();const P=mz(),u=myUid(),av=JSON.stringify([P.m,P.att]);try{
+ if(P.att){let d=null;try{d=await mlGet('mz/'+P.att.id)}catch(e){if(e.code!==403)throw e}if(d){const V0=P.m||{};P.m={nom:d.n,g:'night',who:[],msg:[],mom:[],sig:[],...V0,sv:P.att.id,seen:0};P.m.nom=d.n;const id=P.att.id;delete P.att;mzSave();await mlNom();fsReq('DELETE','mz/'+id+'/d/'+u).catch(()=>{});toast('Vous êtes dans la Maison')}
+  else try{if(!await mlGet('mz/'+P.att.id+'/d/'+u)){delete P.att;toast('Votre demande n’a pas été retenue')}}catch(e){if(e.code===403){delete P.att}else throw e}}
+ const m=mlM();if(m){let d;try{d=await mlGet('mz/'+m.sv)}catch(e){if(e.code!==403)throw e}
+  if(!d){delete m.sv;delete m.ad;m.who=(m.who||[]).filter(p=>!p.u);m.dem=[];toast('Votre téléphone n’est plus relié à la Maison')}
+  else{m.nom=d.n;m.ad=d.a.includes(u)?1:0;await mlEnvoie();const j=await fsReq('POST','mz/'+m.sv+':runQuery',{structuredQuery:{from:[{collectionId:'x'}],orderBy:[{field:{fieldPath:'at'},direction:'DESCENDING'}],limit:300}});const X=(Array.isArray(j)?j:[]).filter(x=>x.document).map(x=>mlR(x.document)).reverse().map(x=>{let o={};try{o=JSON.parse(x.json)||{}}catch(e){}return {...x,o}});
+   const N=Object.fromEntries(X.filter(x=>x.k==='moi').map(x=>[x.id,lsT(x.o.n,60)]));
+   m.who=[...d.m.filter(x=>x!==u).map((x,i)=>({id:x,u:x,n:mlPr(N[x]||(m.nn||{})[x])||(d.a.includes(x)?'Conjoint':'Enfant'),g:['green','sea','hall','dawn'][i%4],en:d.a.includes(x)?0:1})),...(m.who||[]).filter(p=>!p.u)];
+   const Q=x=>mlPr(N[x.uid])||'Famille',vu=new Set((m.msg||[]).map(x=>x.id)),neuf=X.filter(x=>x.k==='msg'&&!vu.has(x.id)&&x.uid!==u);
+   const MO=X.filter(x=>x.k==='mom').map(x=>({id:x.id,d:lsT(x.o.d,10),h:lsT(x.o.h,5),t:lsT(x.o.t,120),s:lsT(x.o.s,120)}));m.mom=[...(m.mom||[]).filter(x=>x.nv||!MO.some(y=>y.id===x.id)),...MO];
+   const ME0=X.filter(x=>x.k==='msg').map(x=>({id:x.id,at:x.at,h:hm(new Date(x.at).toTimeString().slice(0,5)),...(x.uid===u?{me:1}:{by:Q(x)}),...(x.o.mo?{mo:lsT(x.o.mo,60)}:{t:lsT(x.o.t,1000)})}));m.msg=[...(m.msg||[]).filter(x=>x.nv||!x.at&&!ME0.some(y=>y.id===x.id)),...ME0].sort((a,b)=>(a.at||(a.nv?9e15:0))-(b.at||(b.nv?9e15:0)));if(neuf.length)m.seen=0;
+   if(m.ad){const k=await fsReq('GET','mz/'+m.sv+'/d?pageSize=12');m.dem=((k&&k.documents)||[]).map(mlR).filter(x=>!d.m.includes(x.id)).map(x=>({id:x.id,n:lsT(x.n,80),r:x.r}))}else m.dem=[]}}
+ }catch(e){console.warn('maison',e.message)}finally{mlB=0;if(JSON.stringify([P.m,P.att])!==av){mzSave();const a=document.activeElement;if(!ui.modal&&!(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.value))render()}}}
+setTimeout(()=>mlPull(),5000);setInterval(()=>{try{if(document.visibilityState==='visible'&&(mlM()||mz().att))mlPull(ui.view&&ui.view.type==='dsMz')}catch(e){}},30000);
+/* Écrans */
+const mlCodeB=c=>c.slice(0,5)+' '+c.slice(5);
+{const f=mzCodeV;mzCodeV=function(){if(!mlOn())return f.apply(this,arguments);const cj=ui.mzc==='conj',c=ui.mlC&&ui.mlC.r===(cj?'conj':'enf')&&ui.mlC.exp>Date.now()?ui.mlC:null;dsTitle('Ma famille',cj?'Relier mon conjoint':'Relier mon enfant','Deux accords, et vous êtes reliés.');const st=(a,b)=>`<div class="n2st"><i></i><span><b>${a}</b><small>${b}</small></span></div>`;
+ return `<div class="n2full">${c?`<div class="n2box n2code">${qrSvg('BM-MAISON-'+c.c,4)}<div><small>Code à donner</small><b style="font-size:22px">${mlCodeB(c.c)}</b><small>Valable 24 h</small></div></div>`:`<button class="n2btn gd" data-a="mlCode">Préparer le code</button>`}<div class="n2sts">${st(cj?'Votre conjoint ouvre sa Maison':'Votre enfant ouvre sa Maison','Il ou elle touche sa photo, puis « Ma Maison », et « J’ai reçu un code ».')}${st('Le code est écrit','Votre famille le recopie, ou vous le lui envoyez vous-même.')}${st('Vous acceptez ici',cj?'La Maison s’ouvre pour vous deux.':'Sans votre accord, rien ne s’ouvre.')}</div><div class="n2note">${N2(N2I.lock,15)} Ne donnez ce code qu’à votre famille.</div>${cj?'':`<button class="n2btn ol" data-a="mzNewGo" data-k="new">Mon enfant n’a pas de téléphone</button>`}</div>`}}
+A.mlCode=async()=>{if(ui.mlP)return;ui.mlP=1;try{const m=await mlCree();if(!m.ad){toast('Un adulte de la Maison peut inviter');return}const r=ui.mzc==='conj'?'conj':'enf',c=mlAlea(10),exp=Date.now()+864e5;await mlPut('mzc/'+c,{mz:m.sv,r,n:mlMe().slice(0,79),by:myUid(),at:Date.now(),exp});ui.mlC={c,r,exp}}catch(e){mlRate({})}finally{ui.mlP=0;render()}};
+{const f=mzAddV;mzAddV=function(){const h=f.apply(this,arguments);if(!mlOn()||mlM())return h;const a=mz().att;return a?(dsTitle('Ma famille','Ma Maison','Encore un accord, et c’est ouvert.'),`<div class="n2full"><div class="n2box n2gold"><b>Votre demande est partie.</b><br>${esc(a.n)} doit l’accepter sur son téléphone. La Maison s’ouvrira ici toute seule.</div><button class="n2btn ol" data-a="mlAnnule">Retirer ma demande</button></div>`):h.replace(/<\/div>$/,'<button class="n2btn ol" data-a="mzNewGo" data-k="join">J’ai reçu un code</button></div>')}}
+function mlJoinV(){dsTitle('Ma famille','J’ai reçu un code','Il vient de votre conjoint ou de votre parent.');const c=ui.mlJ;return `<div class="n2full">${c?`<div class="n2box"><b>${esc(c.n)} vous invite dans sa Maison.</b><br>${c.r==='conj'?'Vous y entrerez comme conjoint(e) : vous pourrez aussi inviter et accepter.':'Vous y entrerez comme enfant de la Maison.'}</div><button class="n2btn nv" data-a="mlDem">Demander à entrer</button><button class="n2btn ol" data-a="mlNon">Ce n’est pas ma famille</button>`:`<label class="n2in2">Le code<input id="ml_c" autocomplete="off" autocapitalize="characters" placeholder="10 lettres et chiffres"></label><button class="n2btn nv" data-a="mlLit">Continuer</button>`}<div class="n2note">${N2(N2I.lock,15)} Seule la famille voit la Maison. Ni le pasteur, ni les responsables.</div></div>`}
+A.mlLit=async()=>{const c=mlNet(val('ml_c'));if(c.length!==10){toast('Le code a 10 lettres et chiffres');return}try{const d=await mlGet('mzc/'+c);if(!d)throw {code:403};if(d.by===myUid()){toast('Ce code est le vôtre : donnez-le à votre famille');return}ui.mlJ={c,...d,n:lsT(d.n,80)};render()}catch(e){mlRate(e)}};
+A.mlNon=()=>{ui.mlJ=null;render()};
+A.mlDem=async()=>{const j=ui.mlJ;if(!j)return;try{await mlPut('mz/'+j.mz+'/d/'+myUid(),{n:mlMe().slice(0,79),r:j.r,cd:j.c,at:Date.now()});mz().att={id:j.mz,n:j.n};mzSave();ui.mlJ=null;mzGo('add')}catch(e){mlRate(e)}};
+A.mlAnnule=()=>{const P=mz(),a=P.att;if(!a)return;delete P.att;mzSave();fsReq('DELETE','mz/'+a.id+'/d/'+myUid()).catch(()=>{});render();toast('Demande retirée')};
+const mlDemB=m=>(m.dem||[]).map(x=>`<div class="n2box n2gold"><b>${esc(x.n)} demande à entrer dans la Maison</b><br>${x.r==='conj'?'comme conjoint(e), avec les mêmes droits que vous':'comme enfant'}. Vous la connaissez, et vous lui avez donné le code ?<div class="n2two" style="margin-top:12px"><button class="n2btn nv" data-a="mlOui" data-id="${esc(x.id)}">Accepter</button><button class="n2btn ol" data-a="mlRef" data-id="${esc(x.id)}">Refuser</button></div></div>`).join('');
+A.mlOui=async el=>{const m=mlM(),x=m&&(m.dem||[]).find(y=>y.id===el.dataset.id);if(!x)return;try{const d=await mlGet('mz/'+m.sv);if(!d.m.includes(x.id))await mlUp('mz/'+m.sv,{m:[...d.m,x.id],a:x.r==='conj'?[...d.a,x.id]:d.a,at:Date.now()});m.dem=m.dem.filter(y=>y!==x);mzSave();ui.mlC=null;(m.nn=m.nn||{})[x.id]=x.n;toast(x.n+' est dans la Maison');await mlPull(true);render()}catch(e){mlRate({})}};
+A.mlRef=async el=>{const m=mlM(),i=el.dataset.id;try{await fsReq('DELETE','mz/'+m.sv+'/d/'+i);m.dem=(m.dem||[]).filter(y=>y.id!==i);mzSave();render();toast('Demande refusée')}catch(e){mlRate({})}};
+{const f=vMaison;vMaison=function(){const k=ui.view.k||'home';if(k==='join'&&mlOn())return mlJoinV();const h=f.apply(this,arguments),m=mlM();if(!m||k!=='home'||!mlOn())return h;return h.replace(/<div class="n2nm">[^<]*<\/div>/,x=>x+(m.dem&&m.dem.length?mlDemB(m):'')).replace(/<\/div>$/,'<button class="n2l mlq" data-a="mlQui"><span><b>Qui est relié</b><small>quitter la Maison, retirer un enfant</small></span><span class="ar">→</span></button></div>')}}
+{const f=mzMsgV;mzMsgV=function(){const h=f.apply(this,arguments);return mlM()&&mlOn()?h.replace(/^<div class="n2full"><div class="n2box"><b>Ces mots restent sur ce téléphone[^]*?<\/div><\/div>/,''):h}}
+A.mlQui=()=>{ui.modal={type:'mlQui'};modal()};
+{const f=modal0;modal0=function(){const M=ui.modal,m=mlM();if(!M||M.type!=='mlQui'||!m)return f.apply(this,arguments);return fenN('Qui est relié',`${m.who.filter(p=>p.u).map(p=>`<div class="n2l"><span><b>${esc(p.n)}</b><small>${p.en?'enfant':'conjoint(e)'}</small></span>${p.en&&m.ad?`<button class="btn3 danger mini" style="width:auto;flex:none;margin-left:auto" data-a="mlRet" data-id="${esc(p.u)}">Retirer</button>`:''}</div>`).join('')||'<p>Personne d’autre pour l’instant.</p>'}<p class="small">Si vous quittez la Maison, vos mots y restent et vous ne lisez plus la suite.</p><button class="n2btn ol" data-a="mlPart">Quitter la Maison</button>`)}}
+A.mlRet=async el=>{const m=mlM(),i=el.dataset.id;try{const d=await mlGet('mz/'+m.sv);await mlUp('mz/'+m.sv,{m:d.m.filter(x=>x!==i),a:d.a,at:Date.now()});ui.modal=null;modal();await mlPull(true);render();toast('Cette personne ne lit plus la Maison')}catch(e){mlRate({})}};
+A.mlPart=async()=>{const m=mlM(),u=myUid();try{const d=await mlGet('mz/'+m.sv);if(d.m.length===1)await fsReq('DELETE','mz/'+m.sv);else await mlUp('mz/'+m.sv,{m:d.m.filter(x=>x!==u),a:d.a.filter(x=>x!==u),at:Date.now()});delete m.sv;delete m.ad;m.who=m.who.filter(p=>!p.u);m.dem=[];m.msg=[];m.mom=[];mzSave();ui.modal=null;mzGo(m.who.length?'home':'add');if(!m.who.length){delete mz().m;mzSave();render()}toast('Vous avez quitté la Maison')}catch(e){mlRate({})}};
+/* Écrire, ajouter un moment : la même chose qu'avant, puis cela part */
+['mzSay','mzMomOk'].forEach(k=>{const f=A[k];A[k]=function(){const m=mlM(),a=new Set(m?[...(m.msg||[]),...(m.mom||[])].map(x=>x.id):[]);const r=f.apply(this,arguments);if(m&&mlOn()){[...m.msg,...m.mom].forEach(x=>{if(!a.has(x.id))x.nv=1});mzSave();mlEnvoie().catch(()=>toast('Gardé. Cela partira dès que la connexion revient.'))}return r}});
+{const f=A.mzEnter;A.mzEnter=function(){const r=f.apply(this,arguments),m=mlM();if(m&&m.ad&&mlOn())mlUp('mz/'+m.sv,{n:m.nom.slice(0,60),at:Date.now()}).catch(()=>{});return r}}
+{const f=A.mzOpen;A.mzOpen=function(){const r=f.apply(this,arguments);mlPull(true);return r}}
+TRI.maison.r=['maisonrel'];
+{const i=REGLES.findIndex(x=>x[0]==='deuxfaces');REGLES.splice(i<0?1:i,0,['maisonrel','La Maison, sur plusieurs téléphones','Un code, une demande, un accord. Et la famille se retrouve.',[
+ ['Inviter','Dans « Ma Maison », touchez +, choisissez votre conjoint ou un enfant qui a son téléphone, puis « Préparer le code ». Il dure un jour.','Un code qui traîne ne doit pas ouvrir la porte longtemps.'],
+ ['Entrer','La personne ouvre « Ma Maison », touche « J’ai reçu un code », l’écrit et demande à entrer.','C’est elle qui demande : personne n’est relié sans le vouloir.'],
+ ['Accepter','Un adulte de la Maison accepte ou refuse sur son téléphone.','Même avec le code, un inconnu reste dehors.'],
+ ['Qui lit ?','Seulement les personnes reliées. Ni le ministre principal, ni les responsables, ni l’administration.','La maison n’est pas un service de l’église.'],
+ ['Un enfant sans téléphone','Son prénom et son âge restent sur le téléphone du parent. Ils ne partent pas.','On ne met pas en ligne ce qui n’a pas besoin d’y être.'],
+ ['Partir','« Qui est relié », puis « Quitter la Maison ». Un adulte peut aussi retirer un enfant.','On entre librement, on sort librement.']]])}
 /* ============ UNE MISSION, DU DÉBUT À LA FIN ============ (30 déc. 2026)
    Confier à un membre de l'église, même s'il n'est pas dans mon carnet. Il répond : je m'en occupe, c'est fait, ou je ne peux pas (sans devoir dire pourquoi).
    Sa date paraît dans son agenda. Retirer ou finir une mission le dit aussi à qui l'a reçue. */
@@ -13422,6 +13503,29 @@ async function msFerme(x,geste){let ko=0;for(const z of msEnv(x)){for(const t of
 {const f=vEquipe;vEquipe=function(){let h=f.apply(this,arguments);if(typeof h!=='string')return h;(S.tasks||[]).filter(t=>t.status==='todo').forEach(t=>{const id=esc(t.id);if(isAsst()&&t.srv)h=h.replace(`<button data-a="taskDone" data-id="${id}">Marquer comme fait</button>`,m=>m+`<button class="btn2" data-a="envO" data-id="${esc(t.srv)}">Répondre autrement</button>`)});return h}}
 /* Chez qui confie : deux listes, deux noms ; une liste vide ne se montre pas */
 {const f=vEquipe;vEquipe=function(part){let h=f.apply(this,arguments);if(typeof h!=='string'||isAsst()||part!=='missions')return h;const d=document.createElement('div');d.innerHTML=h;d.querySelectorAll('section.card').forEach(s=>{const t=s.querySelector('h2');if(!t)return;const v=/^Missions en cours/.test(t.textContent),z=/^Missions terminées/.test(t.textContent);if(!v&&!z)return;if(!s.querySelector('.pn')){s.remove();return}t.firstChild.textContent=v?'Confiées à l’assistance ':'Faites par l’assistance ';const q=t.querySelector('.qm,button');if(q)q.remove()});return d.innerHTML}}
+/* « Moi » et « Réglages » ne font plus qu'une page, la même pour tous : trois ou quatre onglets, une chose à la fois.
+   Avant : les mêmes choix (photo, apparence, texte, compte) sous deux noms, dans une longue page à dérouler. */
+const MO=[['cpt','Compte'],['app','Style'],['hab','Habitudes'],['don','Données']];
+const moIci=()=>ui.view?ui.view.type==='eq'&&ui.view.k==='reglages':ui.tab==='moi'&&(simpleRole()||isAsst());
+function moRange(){const m=document.getElementById('main');if(!m||!moIci()||m.querySelector('.motb'))return;const R=m.querySelector('#reglages');if(!R)return;
+ /* La grande carte se partage : l'apparence d'abord, puis les habitudes et mes informations */
+ const H=document.createElement('section');H.className='card';H.id='moHab';H.dataset.keep='1';const A0=[...R.children],i=A0.findIndex(e=>/^Pour lire sans effort/.test(e.textContent.trim()));
+ const h=R.querySelector(':scope>h2');if(h)h.remove();if(i>=0)A0.slice(i+1).forEach(e=>{if(e!==h)H.append(e)});
+ H.querySelectorAll('[data-a=myData],[data-a=priv]').forEach(b=>b.classList.add('mo-dbl'));
+ const B={cpt:[],app:[R],hab:[],don:[]},sim=simpleRole()||isAsst();
+ [...m.querySelectorAll(':scope>section.card')].forEach(c=>{if(c===R)return;const t=((c.querySelector('h2')||{}).textContent||'').trim();B[/^(Mes données|À propos)/.test(t)?'don':/^Raccourcis/.test(t)?'don':'cpt'].push(c)});
+ if(H.children.length)B[sim?'cpt':'hab'].push(H);R.after(H);m.querySelectorAll('.clampBtn').forEach(b=>b.remove());[...B.cpt,...B.app,...B.hab,...B.don].forEach(c=>{c.classList.remove('cclip','cz');c.querySelectorAll('.foldb,.czb').forEach(b=>b.remove())});if(sim)m.querySelectorAll('[data-a=night],.trow[data-a=search]').forEach(b=>b.remove());
+ const L=MO.filter(([k])=>B[k].length);if(!L.some(([k])=>k===ui.mot))ui.mot='cpt';
+ MO.forEach(([k])=>B[k].forEach(c=>{c.hidden=k!==ui.mot;c.classList.toggle('mo-off',k!==ui.mot)}));
+ const n=document.createElement('div');n.className='n2tabs motb';n.setAttribute('role','tablist');n.innerHTML=L.map(([k,l])=>`<button role="tab" aria-selected="${k===ui.mot}" class="${k===ui.mot?'on':''}" data-a="moTab" data-k="${k}">${sim&&k==='don'?'Aide':l}</button>`).join('');m.prepend(n);
+ const T0=document.querySelector('#top h1');if(T0)T0.textContent='Moi'}
+A.moTab=el=>{ui.mot=el.dataset.k;render();scrollTo(0,0)};
+{const f=A.settings;A.settings=function(el){ui.mot=el&&el.dataset&&el.dataset.mo||'cpt';const r=f.apply(this,arguments);scrollTo(0,0);return r}}
+/* Dans Plus : une seule porte, et rien de ce qu'elle contient déjà */
+function moPlus(){const m=document.getElementById('main');if(!m)return;const S0=m.querySelector('[data-a=menuGo][data-k=settings]');if(!S0)return;
+ const w=document.createTreeWalker(S0,4);let x;while(x=w.nextNode())if(x.data.trim()==='Réglages')x.data='Compte et réglages';
+ m.querySelectorAll('[data-a=tab][data-k=moi],[data-a=txCycle]').forEach(b=>b.remove())}
+{const f=render;render=function(){const r=f.apply(this,arguments);try{moRange();moPlus()}catch(e){console.warn('moi',e)}return r}}
 /* Fin de l'application : premier affichage, puis fermeture du bloc ouvert dans 01-socle.js. Toujours en dernier. */
 setTimeout(()=>{try{render()}catch(e){}},0);
 }

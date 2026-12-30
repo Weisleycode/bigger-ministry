@@ -11,14 +11,14 @@ const afV=v=>!!v&&v.type==='dsEsp'&&v.r==='admin'&&v.k!=='moi';
 {const f=dsEspaces;dsEspaces=function(){return f.apply(this,arguments).filter(x=>x.id!=='r:admin')}}
 {const f=hats;hats=function(){return f.apply(this,arguments).filter(h=>h.r!=='admin')}}
 function afAsk(){ui.modal={type:'af'};modal();const i=document.getElementById('af_p');if(i)i.focus()}
-function afOpen(){afN=Date.now();const s=afSuite;afSuite=null;ui.modal=null;if(s)s();else{pushNav();A.dsEsp({dataset:{esp:'r:admin',r:'admin'}})}}
+function afOpen(){afN=Date.now();const s=afSuite;afSuite=null;ui.modal=null;if(s)s();else{pushNav();A.dsEsp({dataset:{esp:'r:admin',r:'admin'}})}try{if(ME&&ME.real&&admCreator()&&admCanPush())admStaff()}catch(e){}}
 function afClose(t){if(!afN)return;afN=0;afSuite=null;if(afV(ui.view)||ui.homeR&&ui.homeR.length&&ui.role==='admin'){ui.modal=null;ui.view=null;ui.stack=[];ui.tab='jour';render();scrollTo(0,0)}else render();if(t)toast(t)}
 Object.assign(A,{af:()=>{afSuite=null;afOn()?afOpen():afAsk()},
  afBack:()=>afClose('Vous servez de nouveau'),
  afGo:async()=>{if(afBusy||!afA())return;if(!(ME&&ME.real)){afOpen();return}
   const a=authGet(),p=(document.getElementById('af_p')||{}).value||'';formClr();if(!a||!a.email||!signedIn()){formErr('Connectez-vous d’abord à votre compte.','af_p');return}if(!p){formErr('Écrivez votre mot de passe','af_p');return}
   afBusy=1;const b=document.querySelector('#modal [data-a=afGo]');if(b){b.disabled=true;b.textContent='Un instant…'}
-  try{const u=myUid(),j=await fbPost('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+FB.apiKey,{email:a.email,password:p,returnSecureToken:true});if(!u||j.localId!==u)throw new Error('INVALID_PASSWORD');afBusy=0;if(ui.modal&&ui.modal.type==='af')afOpen()}
+  try{const u=myUid(),j=await fbPost('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+FB.apiKey,{email:a.email,password:p,returnSecureToken:true});if(!u||j.localId!==u)throw new Error('INVALID_PASSWORD');clPose(j);afBusy=0;if(ui.modal&&ui.modal.type==='af')afOpen()}
   catch(e){afBusy=0;if(b){b.disabled=false;b.textContent='Entrer'}if(ui.modal&&ui.modal.type==='af')formErr(/INVALID_LOGIN|INVALID_PASSWORD/.test(e.message)?'Ce mot de passe ne correspond pas.':/TOO_MANY/.test(e.message)?'Trop d’essais. Attendez quelques minutes.':fbMsg(e.message),'af_p')}},
  afLost:async()=>{const a=authGet();if(!a||!a.email){toast('Connectez-vous d’abord');return}try{await pwReset(a.email);toast('E-mail envoyé à '+a.email+' pour choisir un nouveau mot de passe')}catch(e){toast(fbMsg(e.message))}}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='af_p'){e.preventDefault();A.afGo()}});
@@ -53,4 +53,5 @@ function afPeint(){const on=afOn()&&afV(ui.view),h=document.documentElement;if(o
  ['À l’endroit : je sers','Toutes vos casquettes : ministre, responsable, équipier, fidèle. L’administration n’y paraît pas.','On ne sert pas avec les clés à la main.'],
  ['À l’envers : j’administre','Touchez votre photo, puis « Passer côté Administration ». Votre mot de passe est demandé. Vous n’y trouvez que les accès, les réglages, les départements et le journal.','Ce qui touche à toute l’église se fait à part, avec attention.'],
  ['Elle se referme','Après dix minutes sans y toucher, quand vous quittez l’application, ou avec « Revenir servir ».','Un téléphone oublié sur une chaise ne donne pas les clés de la maison.'],
+ ['Donner une clé','Ajouter quelqu’un à l’équipe de l’église, ou confier l’espace : votre mot de passe doit avoir été écrit depuis moins d’une heure. Retirer une clé reste toujours possible.','La serrure est aussi sur le serveur, pas seulement sur l’écran.'],
  ['Pourquoi pas deux comptes ?','Certains gestes demandent deux administrateurs. Avec deux comptes, une même personne pourrait les confirmer seule.','Une personne, une parole.']]])}

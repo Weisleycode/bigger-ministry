@@ -4,6 +4,7 @@ service cloud.firestore {
     // Une personne venue par un lien, sans compte, a une identité passagère (« anonymous ») : elle n'ouvre aucune des portes de
     // l'église. Seule la partie « LES PORTES OUVERTES », à la fin, l'accepte, avec venu().
     function signed() { return request.auth != null && request.auth.token.get('firebase', {}).get('sign_in_provider', '') != 'anonymous'; }
+    function clefNeuve() { return request.auth.token.get('auth_time', 0) > request.time.toMillis() / 1000 - 3600; }
     function church(c) { return get(/databases/$(db)/documents/churches/$(c)).data; }
     // Le serveur ouvre dix fiches au plus par demande, et compte exists() puis get() pour deux. Quand une fiche absente veut dire
     // « non », on la lit donc directement : si elle manque, la lecture échoue et le droit est refusé.
@@ -90,7 +91,12 @@ service cloud.firestore {
         // Le créateur garde l'espace, ou le confie à une personne déjà dans l'équipe (avant de supprimer son compte, par exemple).
         && (request.resource.data.owner == resource.data.owner || request.resource.data.owner in resource.data.get('staffUids', []))
         && request.resource.data.staff.size() <= 50
-        && request.resource.data.get('staffUids', []).size() <= 50;
+        && request.resource.data.get('staffUids', []).size() <= 50
+        // Deuxième serrure (30 déc. 2026) : donner une clé, ou confier l'espace, demande un mot de passe écrit depuis moins d'une heure.
+        // Un téléphone resté ouvert ne suffit pas. Retirer une clé reste toujours possible.
+        && (clefNeuve() || (request.resource.data.owner == resource.data.owner
+          && resource.data.staff.hasAll(request.resource.data.staff)
+          && resource.data.get('staffUids', []).hasAll(request.resource.data.get('staffUids', []))));
       allow delete: if false;
     }
 
@@ -1725,7 +1731,9 @@ service cloud.firestore {
       return isMember(c) && (mpC(c) || request.auth.uid in get(/databases/$(db)/documents/pub/$(c)/acl/cel).data.u || celCrea(c));
     }
     function celCrea(c) { return church(c).owner == request.auth.uid && (!hasAcl(c) || aclDoc(c).get('mp', []).size() == 0); }
-    function celIn(c, id) { return request.auth != null && get(/databases/$(db)/documents/pub/$(c)/cel/$(id)/p/$(request.auth.uid)).data.st == 'ok'; }
+    // Accueilli : la personne venue du dehors (g = 1), ou celle qui est toujours membre. Quitter l'église referme donc l'adresse.
+    function celP(c, id) { return get(/databases/$(db)/documents/pub/$(c)/cel/$(id)/p/$(request.auth.uid)).data; }
+    function celIn(c, id) { return request.auth != null && celP(c, id).st == 'ok' && (celP(c, id).g == 1 || isMember(c)); }
     function celChef(c, id) { return signed() && celD(c, id).ru == request.auth.uid && isMember(c); }
     function celOk() {
       return request.resource.data.keys().hasOnly(['n', 'v', 'd', 'r', 'ru', 'st', 'ou', 'o', 'pe', 'ne', 'egl', 'uid', 'at']) && okAt()
@@ -1785,6 +1793,58 @@ service cloud.firestore {
       allow create, update: if request.auth != null && request.auth.uid == u && okAt()
         && request.resource.data.keys().hasOnly(['m', 't', 'at']) && txt('m', 500) && txt('t', 30)
         && celD(c, id).st == 'act' && (celD(c, id).ou == 1 || isMember(c));
+    }
+
+    // LA MAISON : une famille reliée, hors de toute église. mz/{id} = { n le nom, m ses membres, a ses adultes, by, at }.
+    // Personne d'autre ne lit : ni un ministre, ni un administrateur. Deux accords toujours : la personne demande avec un code, un adulte de la Maison accepte.
+    function mzD(id) { return get(/databases/$(db)/documents/mz/$(id)).data; }
+    function mzNeuf(a, b) { return a.removeAll(b)[0]; }
+    match /mz/{id} {
+      allow read: if signed() && request.auth.uid in resource.data.m;
+      allow create: if signed() && id.size() >= 16 && id.size() < 60 && okAt() && request.resource.data.keys().hasOnly(['n', 'm', 'a', 'by', 'at'])
+        && txt('n', 61) && request.resource.data.by == request.auth.uid && request.resource.data.m == [request.auth.uid] && request.resource.data.a == [request.auth.uid];
+      allow update: if signed() && request.auth.uid in resource.data.m && okAt() && txt('n', 61)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n', 'm', 'a', 'at']) && (
+          // Changer le nom
+          (request.resource.data.m == resource.data.m && request.resource.data.a == resource.data.a)
+          // Un adulte accueille une personne qui l'a demandé elle-même ; seul un conjoint devient adulte de la Maison
+          || (request.auth.uid in resource.data.a && request.resource.data.m.size() == resource.data.m.size() + 1 && request.resource.data.m.size() <= 12
+            && request.resource.data.m.hasAll(resource.data.m)
+            && request.resource.data.a == (get(/databases/$(db)/documents/mz/$(id)/d/$(mzNeuf(request.resource.data.m, resource.data.m))).data.r == 'conj'
+              ? resource.data.a.concat([mzNeuf(request.resource.data.m, resource.data.m)]) : resource.data.a))
+          // Je quitte la Maison
+          || (request.resource.data.m == resource.data.m.removeAll([request.auth.uid]) && request.resource.data.a == resource.data.a.removeAll([request.auth.uid]))
+          // Un adulte retire un enfant, jamais un autre adulte
+          || (request.auth.uid in resource.data.a && request.resource.data.a == resource.data.a && request.resource.data.m.size() == resource.data.m.size() - 1
+            && resource.data.m.hasAll(request.resource.data.m) && request.resource.data.m.hasAll(resource.data.a)));
+      allow delete: if signed() && resource.data.m == [request.auth.uid];
+    }
+    // Le code à donner : valable un jour, jamais en liste.
+    match /mzc/{cd} {
+      allow get: if signed() && resource.data.exp > request.time.toMillis();
+      allow create: if signed() && cd.matches('[A-Z0-9]{10}') && okAt() && request.resource.data.keys().hasOnly(['mz', 'r', 'n', 'by', 'at', 'exp'])
+        && request.resource.data.r in ['conj', 'enf'] && txt('n', 80) && txt('mz', 60) && request.resource.data.by == request.auth.uid
+        && request.resource.data.exp is int && request.resource.data.exp < request.time.toMillis() + 90000000
+        && request.auth.uid in mzD(request.resource.data.mz).a;
+      allow delete: if signed() && resource.data.by == request.auth.uid;
+    }
+    // La demande de rejoindre : la personne elle-même, avec un code encore valable.
+    match /mz/{id}/d/{u} {
+      allow read, delete: if signed() && (request.auth.uid == u || request.auth.uid in mzD(id).a);
+      allow create: if signed() && request.auth.uid == u && okAt() && request.resource.data.keys().hasOnly(['n', 'r', 'cd', 'at']) && txt('n', 80) && txt('cd', 11)
+        && get(/databases/$(db)/documents/mzc/$(request.resource.data.cd)).data.mz == id
+        && get(/databases/$(db)/documents/mzc/$(request.resource.data.cd)).data.r == request.resource.data.r
+        && get(/databases/$(db)/documents/mzc/$(request.resource.data.cd)).data.exp > request.time.toMillis();
+    }
+    // Ce que la famille partage : un mot (msg), un moment (mom), un prénom (moi, une fiche par personne).
+    match /mz/{id}/x/{x} {
+      allow read: if signed() && request.auth.uid in mzD(id).m;
+      allow create: if signed() && request.auth.uid in mzD(id).m && okAt() && request.resource.data.keys().hasOnly(['k', 'json', 'uid', 'at'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.k in ['msg', 'mom', 'moi'] && txt('json', 2000)
+        && (request.resource.data.k != 'moi' || x == request.auth.uid);
+      allow update: if signed() && x == request.auth.uid && request.auth.uid in mzD(id).m && okAt() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['k', 'json', 'uid', 'at']) && request.resource.data.k == 'moi' && txt('json', 2000);
+      allow delete: if signed() && resource.data.uid == request.auth.uid;
     }
 
     // Tout le reste est fermé.

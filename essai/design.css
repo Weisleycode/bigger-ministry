@@ -2041,3 +2041,5 @@ html[data-ds] #main button b{hyphens:auto;-webkit-hyphens:auto}
 html[data-ds] .cpgr{color:var(--ds-gold-ink,#7A5C10)}
 @media (max-width:599px){html[data-ds][data-ds][data-tx=tg] #main .vip{flex-direction:column;align-items:flex-start;justify-content:center}html[data-ds][data-tx=tg] .vip>span{width:100%}}
 html[data-ds] .csweek .agl{border-top:0;margin:0;padding:0 4px 10px}
+html[data-ds][data-ds] #main .mo-off,html[data-ds] .mo-dbl{display:none!important}html[data-ds] .motb{margin:0 0 16px}
+@media (max-width:599px){html[data-ds][data-ds] .motb{gap:4px 14px;flex-wrap:wrap}html[data-ds][data-ds] .motb button{font-size:16px;padding-inline:0}}html[data-ds] #main:has(>.motb)>section.card h2::after{content:none!important}
