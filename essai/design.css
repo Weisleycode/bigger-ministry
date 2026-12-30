@@ -2001,3 +2001,5 @@ html[data-ds] .bidk:has(.lpdk){flex-wrap:wrap}html[data-ds] [data-q=glob]{margin
 /* Pendant une écoute, le « + » du Planning monte au-dessus de la petite barre : il en cachait la croix */
 @media (max-width:999px){html[data-ds]:is(.dion,.reon) .dsfab{bottom:calc(160px + env(safe-area-inset-bottom))}html[data-ds]:is(.dion,.reon) #main:has(.dsfab){padding-bottom:236px!important}}
 @media (max-width:360px){html[data-ds][data-ds] .dirms1 .n2yn button{padding:0 11px;white-space:nowrap}}
+/* La tuile de ce qu'on écoute, en haut de l'Accueil : tant qu'on la voit, la petite barre se retire */
+.ecvu #dirbar,.ecvu #rebar{display:none}html[data-ds] #ectu .n2yn{flex-wrap:wrap}html[data-ds][data-ds] #ectu .n2yn button{min-height:44px;white-space:nowrap}
