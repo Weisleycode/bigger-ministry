@@ -79,6 +79,13 @@ const ecrire = async (p, uid, o, quand = MIDI) => { L = []; const c = `pub/${C}/
   await vide(); t('une main levée ne prévient personne', [], await ouvre(MIDI, {}, 'b')); t('un direct déjà terminé non plus', [], await ouvre(MIDI, { fin: 5 })); t('la nuit, rien ne part et rien n’attend', [0, false], [(await ouvre(NUIT)).length, (await db.doc('notif/u_c').get()).exists]);
   await vide(); await reg('b', { c: { direct: 'jamais' } }); await reg('c', { c: { direct: 'muet' } }); t('on peut le couper, ou l’avoir sans son', ['c-t1', 1], [...await ouvre(), L[0].s]);
   await vide(); await reg('b', {}); await reg('c', { culte: [{ j: 1, a: '11:00', b: '13:00' }] }); await ouvre(); t('à l’heure du culte, sans bruit', [1, 0], [L.find(x => x.e === 'c-t1').s, L.find(x => x.e === 'b-t1').s]); await reg('c', {});
+  /* Un outil peut s'ouvrir : le jour dit, une fois, au ministre principal et à l'administrateur */
+  { const role = (u, f, state = 'active') => db.doc(`org/${C}/roles/${u}`).set({ f, state, by: 'a', at: 1 }), Z = async () => { for (const d of (await db.collection('notif').where('__name__', '>=', db.doc('notif/ouv_')).where('__name__', '<', db.doc('notif/ouv`')).get()).docs) await d.ref.delete(); }, J11 = Date.parse('2027-01-11T09:00:00Z'), va = async q => { L = []; await F.ouvrables(q); return L.filter(x => /^[abcx]-/.test(x.e)).map(x => x.e).sort(); };
+    await vide(); await Z(); await reg('a', {}); await reg('b', {}); await reg('c', {}); await tel('a', 't1'); await role('a', ['mp']); await role('b', ['ass']); await role('c', ['admin']); await role('x', ['admin'], 'ended');
+    await db.doc(`pub/${C}/feed/ouv_b`).set({ json: JSON.stringify({ L: { cellules: { on: 1, at: 5 } } }), uid: 'b', at: 1 });
+    t('la veille : rien', [], await va(J11 - 864e5)); t('le jour même, avant 9 h : rien', [], await va(Date.parse('2027-01-11T06:30:00Z')));
+    t('le 11 janvier : le ministre principal et l’administrateur', ['a-t1', 'c-t1'], await va(J11)); t('l’avis mène à la bonne page', 'ouvrir', L[0] && L[0].g); t('jamais deux fois', [], await va(J11 + 9e5)); await Z(); t('le lendemain : rien', [], await va(J11 + 864e5));
+    await db.doc(`pub/${C}/feed/ouv_a`).set({ json: JSON.stringify({ L: { cellules: { on: 1, at: 5 } } }), uid: 'a', at: 1 }); t('déjà ouvert : personne n’est dérangé', [], await va(J11)); await db.doc(`pub/${C}/feed/ouv_a`).delete(); await db.doc(`pub/${C}/feed/ouv_b`).delete(); }
   /* La clé */
   const pub = JSON.parse((await db.doc('pub/_app/events/cle').get()).data().json).k; t('clé publique lisible', true, /^[\w-]{80,}$/.test(pub));
   const E = 'http://' + process.env.FIRESTORE_EMULATOR_HOST + '/v1/projects/bigger-ministry/databases/(default)/documents/';
