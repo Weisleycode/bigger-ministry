@@ -1,4 +1,5 @@
-/* ===================================================================   BIGGER MINISTRY — Direction visuelle (essai, 23 décembre 2026)
+/* ==========================================================================
+   BIGGER MINISTRY — Direction visuelle (essai, 23 décembre 2026)
    Une seule grammaire pour toute l'application.
 
    COULEURS : crème (fond), blanc (cartes), marine #1A3A5C (titres, actions),
@@ -403,7 +404,8 @@ html[data-ds] .cpsheet .cpmed{margin-top:8px}
 html[data-ds] .cpcomp .grow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
 html[data-ds] .cpcomp .grow{display:flex;align-items:center;justify-content:flex-start}
 
-/* ===================================================================   Nouveau design, suite (24 déc. 2026) : 19-accueil-espaces-maison.js et 20-communaute.js
+/* ==========================================================================
+   Nouveau design, suite (24 déc. 2026) : 19-accueil-espaces-maison.js et 20-communaute.js
    ========================================================================== */
 @font-face{font-family:Fraunces;font-style:italic;font-weight:400;font-display:swap;src:url(fonts/fraunces-latin-400-italic.woff2) format('woff2')}
 html[data-ds] .dsimg.dawn{background:linear-gradient(180deg,#F3C98F 0%,#D98E62 45%,#5E4466 100%)}
