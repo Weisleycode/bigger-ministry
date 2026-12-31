@@ -5,7 +5,7 @@
 const pgK=['logo','cover','cultes','devise','pres','adresse','contact','council','photos','posts','vis'],pgVk=['logo','cover','cultes','devise','pres','adresse','contact','council'];
 let pgD=null,pgT=0,pgB=0,pgC='';
 /* Compte les envois : une lecture commencée avant un envoi rapporte l'ancienne page, on ne s'en sert pas */
-let pgN=0;
+let pgN=0,pgLoc=0;
 const pgP=()=>'pub/'+chCode()+'/events/_adm_page',pgEd=()=>canEditPage()||isAdm()||!!(ME&&ME.real)&&(afA()||cuMp()),pgIn=()=>ppIn()&&!cpageParam();
 const pgMp=()=>{if(iAmMp())return fullName();const u=Object.keys(S.qui||{}).find(u=>quR(u).includes('mp'));return u?String(S.qui[u].n||'').trim():''};
 const pgH=v=>{const s=JSON.stringify(v===undefined?'':v);let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))|0;return s.length+'.'+h};
@@ -27,7 +27,7 @@ async function pgPull(force){if(!pgIn()||!shareOn()||!realMember()||pgB||!force&
  else{if(!d){const p=fsRead(await fsReq('GET','pub/'+chCode()+'/events/_page',null,true));d=p&&p.json?{v:JSON.parse(p.json)}:{v:{}}}const o={logo:'',cultes:[]};pgK.forEach(k=>{if(d.v[k]!==undefined&&!(k==='council'&&!d.v[k].length))o[k]=pgListe(k,d.v[k])});ch=pgH(o)!==pgS;pgS=pgH(o);pgD=o;pgC=chCode()}
  if(ch)envRe()}catch(e){if(dmDenied(e)&&S.chW){S.chW=0;S.chB=null;save()}}finally{pgB=0}}
 let pgS='';
-async function pgPart(){pgN++;const d=await pgLit();if(d)pgMele(d);const j=JSON.stringify({v:pgStrip(pageCfg()),at:Date.now(),by:meFull()});if(j.length>900000)throw Error('lourd');await fsReq('PATCH',pgP(),fsJson(j));pgN++;S.chW=0;pgBase();save();pgD=null}
+async function pgPart(){pgN++;const d=await pgLit();if(d)pgMele(d);const j=JSON.stringify({v:pgStrip(pageCfg()),at:Date.now(),by:meFull()});if(j.length>900000)throw Error('lourd');await fsReq('PATCH',pgP(),fsJson(j));pgN++;pgLoc=Date.now();S.chW=0;pgBase();save();pgD=null}
 const pgEnv=()=>{if(!pgIn()||!pgEd())return;if(!S.chB)S.chB={};S.chW=1;save();pgPart().catch(e=>toast(e.message==='lourd'?'Les photos de la page sont trop lourdes : retirez-en une.':dmDenied(e)?'Gardé chez vous : le serveur demande un compte de l’équipe.':'Gardé chez vous. Ce sera envoyé dès le retour du réseau.'))};
 {const f=cpDone;cpDone=function(){const r=f.apply(this,arguments);pgEnv();return r}}
 ['chSave','chLogoRm','cnAdd','cnRm','cnInOk','cnOutOk'].forEach(k=>{const f=A[k];if(f)A[k]=function(){const a=pgIn()?pgH(pageCfg()):'',r=f.apply(this,arguments);if(pgIn()&&pgH(pageCfg())!==a)pgEnv();return r}});
