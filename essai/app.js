@@ -2498,7 +2498,7 @@ A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le mot
 
 // ===== Mise à jour automatique : la page compare sa version à celle du site (version.json), toutes les 20 s et à chaque retour. =====
 // Le numéro vient de essai/sw.js ; outils/assembler.js le recopie ici et dans essai/version.json. Ne pas le changer à la main.
-const APPV='v222';
+const APPV='v223';
 /* Jamais pendant un vocal, ni si quelque chose est commencé dans un champ : la barre propose alors la mise à jour */
 function updPris(){try{if(voR)return true}catch(e){}return [...document.querySelectorAll('main textarea,main input:not([type]),main input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)}
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto;font-size:16px';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}
@@ -3008,11 +3008,12 @@ function admCanPush(){if(!(ME&&ME.real)||!shareOn()||!chCode())return false;cons
 let admBusy=0,admPulledAt=0;
 async function admPull(){if(!(ME&&ME.real)||!CLOUD_OK||!chCode()||admBusy)return;admBusy=1;try{S._admSnap=S._admSnap||{};S.admins=S.admins||{general:[],conseil:[],dept:{},poles:[],reseau:[]};
  for(const k of ADMK){let d=null;try{const j=await fsReq('GET','pub/'+chCode()+'/events/_adm_'+k,null,true);d=j&&JSON.parse(fsRead(j).json)}catch(e){d=null}
+  /* Changé ici et pas encore envoyé : la lecture ne l'efface pas */if(![undefined,'__none__'].includes(S._admSnap[k])&&JSON.stringify(admVal(k))!==S._admSnap[k])continue;
   if(d&&Array.isArray(d.v)){if(k==='poles'){const P=polesSeed();P.length=0;d.v.forEach(p=>P.push(p))}else (S.admins=S.admins||{})[k]=d.v.slice();S._admSnap[k]=JSON.stringify(admVal(k))}
   else if(S._admSnap[k]===undefined)S._admSnap[k]='__none__'}
  admPulledAt=Date.now();const lvl=admVal('reseau').some(admIsMe)?'reseau':admVal('general').some(admIsMe)?'general':'';const poles=admVal('poles').filter(p=>(p.who||[]).some(admIsMe)).map(p=>p.name);
  if(S.account){const old=JSON.stringify(S.account.adm||{});S.account.adm={lvl,poles};if(JSON.stringify(S.account.adm)!==old){save();if(!ui.modal)render()}}
- admApplyMe(!!lvl);if(admCanPush())await avStPull()}finally{admBusy=0}try{if(admCreator()&&admCanPush())admStaff()}catch(e){}}
+ admApplyMe(!!lvl);if(admCanPush())await avStPull()}finally{admBusy=0}try{await admAuto()}catch(e){}try{if(admCreator()&&admCanPush())admStaff()}catch(e){}}
 function admApplyMe(on){try{const P=JSON.parse(localStorage.getItem('bm-real')||'null');if(!P)return;let R=(P.roles||[P.role]).slice();const has=R.includes('admin');if(on===has)return;if(!on&&admCreator())return;
  R=on?[...R,'admin']:R.filter(r=>r!=='admin');if(!R.length)R=['membre'];R=R.filter(r=>r!=='membre'||R.length===1);P.role=R[0];if(R.length>1)P.roles=R;else delete P.roles;localStorage.setItem('bm-real',JSON.stringify(P));
  if(sessionStorage.getItem('bm-admrl'))return;sessionStorage.setItem('bm-admrl','1');toast(on?'🔑 Vous avez été nommé(e) administrateur : la casquette Administration arrive…':'Votre casquette Administration a été retirée');setTimeout(()=>location.reload(),1800)}catch(e){}}
@@ -7045,9 +7046,11 @@ function quFiltre(L){if(!(ME&&ME.real))return L;const me=myUid(),okEv=new Set(),
 let quT0=0;
 async function quLire(){if(Date.now()-quT0<50000&&S.qui)return;try{const M={};let tok='';for(let i=0;i<3;i++){const j=await fsReq('GET','pub/'+chCode()+'/qui?pageSize=300'+(tok?'&pageToken='+encodeURIComponent(tok):''));((j&&j.documents)||[]).forEach(d=>{const o={};Object.entries(d.fields||{}).forEach(([k,v])=>o[k]=fsV(v));M[d.name.split('/').pop()]={n:o.n||'',r:(o.r||[]).filter(r=>QU.includes(r))}});tok=j&&j.nextPageToken;if(!tok)break}S.qui=M;quT0=Date.now()}catch(e){S.qui=S.qui||{}}}
 /* Je m'inscris moi-même, avec la charge que l'église m'a donnée ; le serveur refuse si ce n'est pas le cas */
-let quRef='';
+let quRef='',quVide=0;
 async function quMoi(){if(!(ME&&ME.real)||!shareOn()||!realMember()||!chCode())return;const R=[ui.role,ME.role,...(ME.roles||[]),...accRoles()],r=[iAmMp()||dvMpDit()&&!dvMpL().length?'mp':'',R.includes('pasteur')||R.includes('ministre')?'ps':'',R.includes('assistant')?'as':'',isAdm()||R.includes('admin')?'ad':''].filter(Boolean),u=myUid(),n=String((ME.prenom?dmMe():actorName()||meFull())||'').slice(0,110),v=(S.qui||{})[u];
  const js=JSON.stringify([n,r]);if(js===JSON.stringify([(v||{}).n||'',(v||{}).r||[]])||(!r.length&&!v)||quRef===js)return;
+ /* Un appareil qui s'ouvre ne connaît pas encore les charges de la personne : elle n'est retirée que si cela dure une minute */
+ if(r.length)quVide=0;else{if(!quVide)quVide=Date.now();if(Date.now()-quVide<60000)return}
  try{await feedJoin();if(r.length)await fsReq('PATCH','pub/'+chCode()+'/qui/'+u,fsDoc({n,r,by:u,at:Date.now()}));else await fsReq('DELETE','pub/'+chCode()+'/qui/'+u);S.qui=S.qui||{};if(r.length)S.qui[u]={n,r};else delete S.qui[u]}catch(e){if(e.code===403)quRef=js}}
 {const f=feedList;feedList=async function(){const L=await f();if(!(ME&&ME.real))return L;await quLire();await quMoi();try{await memberSync()}catch(e){}return quFiltre(L)}}
 /* Le déroulé du culte : seulement une charge connue du serveur, ou une vraie place dans la conduite ou la louange */
@@ -13680,6 +13683,25 @@ const caEvA=()=>{const L=[],P=(S.progs||[]).filter(e=>(e.date||'')>=T()),a=e=>`d
 {const f=postRender;postRender=function(){const r=f.apply(this,arguments);try{const v=ui.view;if(v&&v.type==='ev'){const e=(S.progs||[]).find(x=>x.id===v.id),m=document.getElementById('main');if(e&&e.st==='prop'&&(gP()||!e._sh)&&!m.querySelector('[data-a=evApprove],.caAc')&&!/En attente de l’accord/.test(m.textContent)){const h=m.querySelector('.dsevh')||m.querySelector('.dstabs,.n2tabs');const d=document.createElement('div');d.className='caAc n2full';d.innerHTML=evBanner(e);if(h&&h.nextElementSibling)h.nextElementSibling.prepend(d);else m.prepend(d)}}}catch(x){}return r}}
 /* Les boutons qui se taisaient quand leur case est vide : ils la montrent */
 for(const [a,i,n] of [['savePerson','pn','Le nom'],['modAdd','modNew','Un nom'],['annEditOk','ae_t','Le texte de l’annonce'],['plChkAdd','pc_new','Le point à vérifier'],['accAdd','acc_n','Le nom'],['addAct','na','Ce qu’il y a à faire'],['addPrayer','np','Le sujet de prière'],['cpWordSave','cpw_x','Votre mot'],['cpAnsSave','cpa_x','Votre réponse'],['pnPick','pn_q','Le prénom'],['plPo','pl_po','Le nom du poste']]){const f=A[a];if(f)A[a]=function(){const e=document.getElementById(i);if(e&&!String(e.value||'').trim()){caMontre([e],'Il manque : '+n);return}return f.apply(this,arguments)}}
+/* ---------- Une lecture commencée avant un enregistrement ne ramène plus l'ancienne valeur (31 déc. 2026) ----------
+   Sur une connexion lente, une page demandée au serveur juste avant « Enregistrer » arrivait après, avec l'ancien contenu, et l'écran revenait en arrière.
+   Ici, au plus près du réseau et pour toute l'application : si un enregistrement qui la concerne est passé pendant une lecture, elle est refaite. */
+const ecEC=[];let ecN=0;
+{const F0=window.fetch,EC=ecEC;const BA=/\/databases\/\(default\)\/documents\/?([^?:]*)(?::(\w+))?/;
+ const quoi=(u,o)=>{const m=BA.exec(decodeURIComponent(u));if(!m)return null;const me=(o&&o.method||'GET').toUpperCase(),p=m[1].replace(/\/$/,''),v=m[2]||'';
+  if(me==='GET')return {l:1,p:[p]};
+  if(me==='POST'&&v==='runQuery'){let c='';try{c=JSON.parse(o.body).structuredQuery.from[0].collectionId||''}catch(e){}return {l:1,p:[p?p+(c?'/'+c:''):'']}}
+  if(me==='POST'&&/^(runAggregationQuery|batchGet)$/.test(v))return null;
+  if(v==='commit'){let P=[];try{P=JSON.parse(o.body).writes.map(w=>((w.update||{}).name||w.delete||(w.transform||{}).document||'').split('/documents/')[1]||'')}catch(e){P=['']}return {e:1,p:P}}
+  return {e:1,p:[p]}};
+ const touche=(L,E)=>L.p.some(a=>E.p.some(b=>!a||!b||b===a||b.startsWith(a+'/')||a.startsWith(b+'/')));
+ window.fetch=async function(u,o){let q=null;try{q=typeof u==='string'?quoi(u,o):null}catch(e){}if(!q)return F0.apply(this,arguments);
+  if(q.e){const x={p:q.p,d:++ecN,f:0};x.fin=new Promise(r=>x.ok=r);EC.push(x);if(EC.length>300){const i=EC.findIndex(y=>y.f);if(i>=0)EC.splice(i,1)}try{return await F0.apply(this,arguments)}finally{x.f=++ecN;x.ok()}}
+  for(let i=0;;i++){const d=++ecN,r=await F0.apply(this,arguments),G=EC.filter(x=>(!x.f||x.f>d)&&touche(q,x));if(!r.ok&&r.status!==404||!G.length||i>1)return r;await Promise.race([Promise.all(G.map(x=>x.fin)),new Promise(k=>setTimeout(k,8000))])}}}
+/* Une page se lit souvent en plusieurs fois : si un enregistrement est passé entre deux morceaux, on relit le tout, une fois */
+const ecPasse=(d,re)=>ecEC.some(x=>(!x.f||x.f>d)&&x.p.some(p=>re.test(p)));
+{const R=(f,re)=>async function(){const d=ecN,r=await f.apply(this,arguments);if(ecPasse(d,re)){await new Promise(k=>setTimeout(k,60));await f.call(this,true)}return r};
+ placesPull=R(placesPull,/^org\/[^/]+\/place\//);propPull=R(propPull,/^org\/[^/]+\/prop\//);apPull=R(apPull,/^org\/[^/]+\/(call|consec)\//);sdPull=R(sdPull,/\/sdem\//);prPull=R(prPull,/\/(dem|pri)\//)}
 /* Fin de l'application : premier affichage, puis fermeture du bloc ouvert dans 01-socle.js. Toujours en dernier. */
 setTimeout(()=>{try{render()}catch(e){}},0);
 }
