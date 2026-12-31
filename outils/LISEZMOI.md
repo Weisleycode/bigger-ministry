@@ -54,3 +54,4 @@ Avec l'émulateur : `firebase/tests-culte-prive.js` (règles) et `firebase/tests
 - `essai-radio.js` : la radio de l’église ; jamais lancée seule, titre suivant, minuteur, pause pendant un direct, proposer, valider, retirer, et fermée dans une vraie église. Avec l’émulateur : `firebase/tests-radio.js`.
 - Les missions de bout en bout : `firebase/tests-missions.js` (six comptes : confier, refuser, confier à une autre personne, finir, retirer, sans réseau, et qui ne doit rien lire). La page de l’église : `firebase/tests-page-eglise.js` (huit comptes : ce que l’application permet et ce que le serveur accepte doivent dire la même chose).
 - `neuf-audits.js` a une sixième situation : une vraie église où tous les outils gardés en réserve sont ouverts.
+- L’heure du culte : `firebase/tests-heure-culte.js` (quatre appareils : un seul « Enregistrer », ce qui manque se voit, la fenêtre se referme, les autres le lisent aussitôt, le programme de bout en bout).

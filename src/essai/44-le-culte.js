@@ -35,7 +35,8 @@ const cuPeut=()=>canCond()||cuMin()||cuSv().length>0||cuInvOk();
 
 /* ---------- Quel culte ---------- */
 function cuList(){const t=T();let L=[];try{L=calItems(t,addD(t,42)).filter(x=>x.kind==='culte').map(x=>({d:x.d,h:x.time||'',t:x.title||'',id:x.id}))}catch(e){}
- L=L.filter((x,i,a)=>a.findIndex(y=>y.d===x.d)===i);const s=nextSunday();if(!L.some(x=>x.d<=s))L.unshift({d:s,h:'',t:''});return L.sort((a,b)=>a.d.localeCompare(b.d))}
+ /* Une fête le dimanche passe avant le culte habituel du même jour */
+ L=L.filter((x,i,a)=>(a.find(y=>y.d===x.d&&cuSpec(y))||a.find(y=>y.d===x.d))===x);const s=nextSunday();if(!L.some(x=>x.d<=s))L.unshift({d:s,h:'',t:''});return L.sort((a,b)=>a.d.localeCompare(b.d))}
 const cuOf=d=>cuList().find(x=>x.d===d)||{d,h:'',t:''};
 const cuNext=()=>cuList()[0];
 const cuDN=d=>d===T()?'Aujourd’hui':d===addD(T(),1)?'Demain':agUp(fmtL(d));
