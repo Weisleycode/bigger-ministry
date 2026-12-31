@@ -71,7 +71,7 @@ function daEcran(n){if(!n)return;try{applyTheme()}catch(e){}if(!ui.modal&&!daOcc
 cloudPush=function(){return daTour(async()=>{if(!signedIn())return;try{const n=await daEnvoyer();cloud.state='ok';cloud.last=Date.now();cloud.err='';daEcran(n);pubEventsCloud()}catch(e){cloud.state='err';cloud.err=e.message}})};
 cloudPull=async function(){if(!CLOUD_OK||!signedIn())return;
  await daTour(async()=>{cloud.pulling=1;try{const d=await daLire(),b=daBase(),premier=!localStorage.getItem('bm-synced-'+K)||(daB&&!b);
-  if(d&&premier){daDans(S,JSON.parse(d.json));S._at=d.at;daPose(JSON.stringify(S),d.ut);cloud.pulling=0;daEcran(1);toast('Vos données sont à jour sur cet appareil')}
+  if(d&&premier){/* La page de l'église enregistrée à l'instant sur cet appareil est plus récente que l'espace gardé en ligne */const pg=S.chW||Date.now()-pgLoc<6e4?JSON.stringify([S.church,S.chB,S.chW,S.chPub]):'';daDans(S,JSON.parse(d.json));if(pg)[S.church,S.chB,S.chW,S.chPub]=JSON.parse(pg);S._at=d.at;daPose(JSON.stringify(S),d.ut);cloud.pulling=0;daEcran(1);toast('Vos données sont à jour sur cet appareil')}
   else{cloud.pulling=0;if(b&&d&&d.ut===b.ut&&daS({...S,_at:0})===daS({...JSON.parse(b.j),_at:0})){/* rien de nouveau */}else{if(daB)daB.ut='';daEcran(await daEnvoyer())}}
   cloud.state='ok';cloud.last=Date.now();cloud.err=''}catch(e){cloud.state='err';cloud.err=e.message}finally{cloud.pulling=0}});
  try{await cloudPullPub()}catch(e){}};

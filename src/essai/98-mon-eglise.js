@@ -4,6 +4,8 @@
    Ce qui est réservé à l'équipe n'y va pas : les membres pourraient le lire. */
 const pgK=['logo','cover','cultes','devise','pres','adresse','contact','council','photos','posts','vis'],pgVk=['logo','cover','cultes','devise','pres','adresse','contact','council'];
 let pgD=null,pgT=0,pgB=0,pgC='';
+/* Compte les envois : une lecture commencée avant un envoi rapporte l'ancienne page, on ne s'en sert pas */
+let pgN=0,pgLoc=0;
 const pgP=()=>'pub/'+chCode()+'/events/_adm_page',pgEd=()=>canEditPage()||isAdm()||!!(ME&&ME.real)&&(afA()||cuMp()),pgIn=()=>ppIn()&&!cpageParam();
 const pgMp=()=>{if(iAmMp())return fullName();const u=Object.keys(S.qui||{}).find(u=>quR(u).includes('mp'));return u?String(S.qui[u].n||'').trim():''};
 const pgH=v=>{const s=JSON.stringify(v===undefined?'':v);let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))|0;return s.length+'.'+h};
@@ -20,12 +22,12 @@ const pgListe=(k,v)=>['cultes','council','photos','posts'].includes(k)?Array.isA
 /* Ce que je n'ai pas touché prend la version de l'église ; ce que je viens de changer reste */
 function pgMele(d){const c=pageCfg(),b=S.chB||{},eq=L=>(L||[]).filter(p=>p.vis==='equipe');let ch=0;pgK.forEach(k=>{if(d.v[k]===undefined)return;const moi=c[k],change=b[k]!==undefined&&pgH(moi)!==b[k];if(change)return;let v=pgListe(k,d.v[k]);if(k==='photos'||k==='posts')v=[...v,...eq(moi)];if(pgH(v)!==pgH(moi)){c[k]=v;ch=1}});return ch}
 const pgBase=()=>{const c=pageCfg();S.chB={};pgK.forEach(k=>{S.chB[k]=pgH(c[k])})};
-async function pgPull(force){if(!pgIn()||!shareOn()||!realMember()||pgB||!force&&Date.now()-pgT<(ui.view&&ui.view.type==='cpage'?30000:18e5))return;pgB=1;pgT=Date.now();try{let d=await pgLit(),ch=0;
+async function pgPull(force){if(!pgIn()||!shareOn()||!realMember()||pgB||!force&&Date.now()-pgT<(ui.view&&ui.view.type==='cpage'?30000:18e5))return;pgB=1;pgT=Date.now();const n0=pgN;try{let d=await pgLit(),ch=0;if(pgN!==n0){pgT=0;return}
  if(pgEd()){if(S.chW)await pgPart();else if(d&&!(ui.view||{}).edit){/* Rien n'attend d'être envoyé : la version de l'église l'emporte partout */S.chB={};ch=pgMele(d);pgBase();if(ch)save()}}
  else{if(!d){const p=fsRead(await fsReq('GET','pub/'+chCode()+'/events/_page',null,true));d=p&&p.json?{v:JSON.parse(p.json)}:{v:{}}}const o={logo:'',cultes:[]};pgK.forEach(k=>{if(d.v[k]!==undefined&&!(k==='council'&&!d.v[k].length))o[k]=pgListe(k,d.v[k])});ch=pgH(o)!==pgS;pgS=pgH(o);pgD=o;pgC=chCode()}
  if(ch)envRe()}catch(e){if(dmDenied(e)&&S.chW){S.chW=0;S.chB=null;save()}}finally{pgB=0}}
 let pgS='';
-async function pgPart(){const d=await pgLit();if(d)pgMele(d);const j=JSON.stringify({v:pgStrip(pageCfg()),at:Date.now(),by:meFull()});if(j.length>900000)throw Error('lourd');await fsReq('PATCH',pgP(),fsJson(j));S.chW=0;pgBase();save();pgD=null}
+async function pgPart(){pgN++;const d=await pgLit();if(d)pgMele(d);const j=JSON.stringify({v:pgStrip(pageCfg()),at:Date.now(),by:meFull()});if(j.length>900000)throw Error('lourd');await fsReq('PATCH',pgP(),fsJson(j));pgN++;pgLoc=Date.now();S.chW=0;pgBase();save();pgD=null}
 const pgEnv=()=>{if(!pgIn()||!pgEd())return;if(!S.chB)S.chB={};S.chW=1;save();pgPart().catch(e=>toast(e.message==='lourd'?'Les photos de la page sont trop lourdes : retirez-en une.':dmDenied(e)?'Gardé chez vous : le serveur demande un compte de l’équipe.':'Gardé chez vous. Ce sera envoyé dès le retour du réseau.'))};
 {const f=cpDone;cpDone=function(){const r=f.apply(this,arguments);pgEnv();return r}}
 ['chSave','chLogoRm','cnAdd','cnRm','cnInOk','cnOutOk'].forEach(k=>{const f=A[k];if(f)A[k]=function(){const a=pgIn()?pgH(pageCfg()):'',r=f.apply(this,arguments);if(pgIn()&&pgH(pageCfg())!==a)pgEnv();return r}});

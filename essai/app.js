@@ -2321,7 +2321,7 @@ function churchCfg(){if(!S.church)S.church={logo:'',cultes:[{j:'Dimanche',h:'10:
 function applyDepts(){const X=S&&S.deptX;if(!X)return;Object.keys(X).forEach(k=>{if(X[k]&&X[k].n)DEPTS[k]=X[k].n})}
 function churchLogo(sz){const c=S&&S.church;return c&&c.logo?`<img src="${c.logo}" alt="Logo de l’église" style="width:${sz}px;height:${sz}px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px;border:1px solid var(--line,#ddd)">`:''}
 function cultesTxt(){const c=churchCfg();return c.cultes.map(x=>esc(x.j)+' '+esc(hh(x.h))+' · '+esc(x.n)).join('<br>')}
-function hh(h){h=String(h||'');return h.replace(/:00$/,' h').replace(':',' h ')}
+function hh(h){h=String(h||'').replace(/^0(?=\d)/,'');return h.replace(/:00$/,' h').replace(':',' h ')}
 const JOURS=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
 function dupPairs(){const L=S.people||[];const R=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];const ph=x=>String(x.phone||'').replace(/\D/g,'').slice(-9);if(norm(a.name)===norm(b.name)||(ph(a).length>=8&&ph(a)===ph(b)))R.push([a,b])}return R}
 const ACCWHY=['Téléphone perdu','Téléphone volé','Trop d’essais (accès bloqué)','Mot de passe oublié','Nouveau téléphone'];
@@ -2498,7 +2498,7 @@ A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le mot
 
 // ===== Mise à jour automatique : la page compare sa version à celle du site (version.json), toutes les 20 s et à chaque retour. =====
 // Le numéro vient de essai/sw.js ; outils/assembler.js le recopie ici et dans essai/version.json. Ne pas le changer à la main.
-const APPV='v221';
+const APPV='v222';
 /* Jamais pendant un vocal, ni si quelque chose est commencé dans un champ : la barre propose alors la mise à jour */
 function updPris(){try{if(voR)return true}catch(e){}return [...document.querySelectorAll('main textarea,main input:not([type]),main input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)}
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto;font-size:16px';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}
@@ -6976,7 +6976,7 @@ function daEcran(n){if(!n)return;try{applyTheme()}catch(e){}if(!ui.modal&&!daOcc
 cloudPush=function(){return daTour(async()=>{if(!signedIn())return;try{const n=await daEnvoyer();cloud.state='ok';cloud.last=Date.now();cloud.err='';daEcran(n);pubEventsCloud()}catch(e){cloud.state='err';cloud.err=e.message}})};
 cloudPull=async function(){if(!CLOUD_OK||!signedIn())return;
  await daTour(async()=>{cloud.pulling=1;try{const d=await daLire(),b=daBase(),premier=!localStorage.getItem('bm-synced-'+K)||(daB&&!b);
-  if(d&&premier){daDans(S,JSON.parse(d.json));S._at=d.at;daPose(JSON.stringify(S),d.ut);cloud.pulling=0;daEcran(1);toast('Vos données sont à jour sur cet appareil')}
+  if(d&&premier){/* La page de l'église enregistrée à l'instant sur cet appareil est plus récente que l'espace gardé en ligne */const pg=S.chW||Date.now()-pgLoc<6e4?JSON.stringify([S.church,S.chB,S.chW,S.chPub]):'';daDans(S,JSON.parse(d.json));if(pg)[S.church,S.chB,S.chW,S.chPub]=JSON.parse(pg);S._at=d.at;daPose(JSON.stringify(S),d.ut);cloud.pulling=0;daEcran(1);toast('Vos données sont à jour sur cet appareil')}
   else{cloud.pulling=0;if(b&&d&&d.ut===b.ut&&daS({...S,_at:0})===daS({...JSON.parse(b.j),_at:0})){/* rien de nouveau */}else{if(daB)daB.ut='';daEcran(await daEnvoyer())}}
   cloud.state='ok';cloud.last=Date.now();cloud.err=''}catch(e){cloud.state='err';cloud.err=e.message}finally{cloud.pulling=0}});
  try{await cloudPullPub()}catch(e){}};
@@ -7400,11 +7400,13 @@ function vCuPub(){const m=String(new URLSearchParams(location.search).get('culte
 {const f=render0;render0=function(){const m=document.getElementById('main');if(cuAsk()){/* l'invité(e) vient lire : ni entrée, ni menu */document.documentElement.classList.add('dplien');ui.view=ui.view||{type:'pub'};if(ui.modal&&ui.modal.type==='login')ui.modal=null;m.innerHTML=vCuPub();modal();return}const v=ui.view&&ui.view.type;if(v==='culn'){tabs();m.innerHTML=vCulN();modal();return}return f.apply(this,arguments)}}
 {const f=srchMods;srchMods=function(){const L=f();if(cuPeut())L.push(['Le déroulé du culte','conducteur programme dimanche culte ordre fichiers communique surprise','cond','',1]);if(cuInvOk())L.push(['Inviter un intervenant','invite predicateur orateur page lien culte','cuIv','',1]);return L}}
 A.cuIv=()=>{A.cond();ui.view.t='inv';render()};NAV.push('cuIv');
-/* Sur l'Accueil : seulement une fête ou un culte particulier dans la semaine */
-function cuAcc(){const c=cuList().find(cuSpec);if(!c||diff(T(),c.d)>7||cuFen(c.d,cuInfo(c.d)))return '';return `<button class="pracc cuacc" data-a="cuCom" data-d="${c.d}"><i>${N2(ERI.star,24)}</i><span><b>${esc(c.t)}, ${esc(cuDN(c.d).toLowerCase())}${c.h?', '+hm(c.h):''}</b><small>voir le programme</small></span><u>→</u></button>`}
+/* Sur l'Accueil de chacun, toute la semaine : le prochain culte, son heure, l'église et l'adresse. La grande case prend le relais dès la veille à 18 h */
+const cuEgN=()=>{const e=String(S.profile.eglise||'').trim();return /^mon église$/i.test(e)?'':e};
+function cuAcc(){if(cuSl())return '';const L=cuList().filter(x=>x.d>T()||cuFen(x.d,cuInfo(x.d))),c=L.find(x=>cuSpec(x)&&diff(T(),x.d)<=7)||L.find(x=>diff(T(),x.d)<=7&&cuHs(x.d,cuInfo(x.d)).length);if(!c)return '';const i=cuInfo(c.d)||{},H=cuHs(c.d,i),e=cuEgN(),a=cuEgl().adresse,n=diff(T(),c.d),j=n>1&&n<7?JOURS[pd(c.d).getDay()].toLowerCase():cuDN(c.d).toLowerCase();
+ return `<button class="pracc cuacc" data-a="cuCom" data-d="${c.d}"><i>${N2(cuSpec(c)||i.spe?ERI.star:ERI.cal,24)}</i><span><b>${esc((i.spe||(cuSpec(c)?c.t:'Culte'))+(i.spe||cuSpec(c)?', ':' ')+j)}${H.length?'\u00a0à\u00a0'+H.map(hm).join(' et '):''}</b>${e?`<small>${esc(e)}</small>`:''}${a?`<small>${esc(a)}</small>`:''}</span><u>→</u></button>`}
 /* Ce qui attend le responsable du culte se lit dans « Ce qui vous attend » */
 {const f=dsAtt;dsAtt=function(R){const L=[];try{if(cuPeut()){const d=cuNext().d,X=cuLs(d);if(cuWait(X).length)L.push({t:'Une ligne du culte attend votre accord',a:`data-a="cond" data-k="${d}"`,l:'Lire'});if(X.some(x=>x.ty==='mod'&&x.z==='u_'+cuMe()))L.push({t:'On vous demande une modification pour le culte',a:`data-a="cond" data-k="${d}"`,l:'Voir'})}}catch(e){}return [...L,...f(R)]}}
-{const f=postRender;postRender=function(){f.apply(this,arguments);try{const m=document.getElementById('main');if(!m||ui.view||ui.tab!=='jour'||ui.inEsp||cpageParam()||FICHE||INSCR||m.querySelector('.cuacc'))return;const h=cuAcc();if(!h)return;const c=m.querySelector("[data-cs=semaine]")||m.querySelector("[data-cs=service]");if(c)c.insertAdjacentHTML('beforeend',h);else{const t=m.querySelector('#dsJr .pracc');if(t)t.insertAdjacentHTML('beforebegin',h)}}catch(e){console.warn('culte',e)}}}
+{const f=postRender;postRender=function(){f.apply(this,arguments);try{const m=document.getElementById('main');if(!m||ui.view||ui.tab!=='jour'||ui.inEsp||cpageParam()||FICHE||INSCR||m.querySelector('.cuacc'))return;const h=cuAcc();if(!h)return;const c=m.querySelector("[data-cs=semaine]")||m.querySelector("[data-cs=service]");if(c)c.insertAdjacentHTML('beforeend',h);else{const t=m.querySelector('#dsToday')||m.querySelector('#dsJr .pracc');if(t)t.insertAdjacentHTML('beforebegin',h)}}catch(e){console.warn('culte',e)}}}
 /* Au téléphone, l'onglet ouvert se glisse sous les yeux */
 {const f=postRender;postRender=function(){f.apply(this,arguments);if(!ui.view||ui.view.type!=='cond')return;const b=document.querySelector('#main .cuts button.on'),p=b&&b.parentElement;if(p&&p.scrollWidth>p.clientWidth)p.scrollLeft=b.offsetLeft-p.offsetLeft-(p.clientWidth-b.offsetWidth)/2}}
 /* ---------- « Mon équipe seulement » : tenu par le serveur (27 déc. 2026) ----------
@@ -7696,17 +7698,18 @@ A.pnPick=()=>{const t=document.getElementById('pn_p'),n=val('pn_q');if(!t||!n)re
    et en entier dans Communauté › Culte. Une information qui change alors prévient toute l'église.
    ========================================================================== */
 /* ---------- L'heure et l'adresse : celles de « Mon église » ---------- */
-let egBusy=0;
+let egBusy=0,egN=0;
 /* Seule l'équipe a les horaires sur son appareil ; les autres lisent la page de l'église, gardée quelques heures */
 const egMem=()=>{try{return JSON.parse(localStorage.getItem('bm-egl-'+chCode())||'null')||{}}catch(e){return {}}};
 function cuEgl(){const c=churchCfg(),m=cuReal()?egMem():{};return {cultes:(c.cultes||[]).length?c.cultes:Array.isArray(m.cultes)?m.cultes:[],adresse:String(c.adresse||m.adresse||'').slice(0,200)}}
-async function egPull(force){if(!cuReal()||!dmOn()||egBusy||!force&&Date.now()-(egMem().at||0)<(ui.view&&ui.view.type==='eglise'?6e4:18e5))return;egBusy=1;try{let o={};try{o=JSON.parse((fsRead(await fsReq('GET','pub/'+chCode()+'/events/_page',null,true))||{}).json||'{}')||{}}catch(e){if(!/404|NOT_FOUND/i.test(String(e&&(e.message||e.code||e))))throw e}
+async function egPull(force){if(!cuReal()||!dmOn()||egBusy||!force&&Date.now()-(egMem().at||0)<(ui.view&&ui.view.type==='eglise'?6e4:18e5))return;egBusy=1;const n0=egN;try{let o={};try{o=JSON.parse((fsRead(await fsReq('GET','pub/'+chCode()+'/events/_page',null,true))||{}).json||'{}')||{}}catch(e){if(!/404|NOT_FOUND/i.test(String(e&&(e.message||e.code||e))))throw e}
+  if(egN!==n0)return;/* un envoi est parti entre-temps : cette lecture est déjà vieille */
   const n={at:Date.now(),cultes:(Array.isArray(o.cultes)?o.cultes:[]).filter(x=>x&&JOURS.includes(x.j)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x.h)).slice(0,10).map(x=>({j:x.j,h:x.h,n:cuZS(x.n,80)})),adresse:cuZS(o.adresse,200)},was=egMem();n.ut=was.ut||'';
   localStorage.setItem('bm-egl-'+chCode(),JSON.stringify(n));if(JSON.stringify([was.cultes,was.adresse])!==JSON.stringify([n.cultes,n.adresse])&&!ui.modal&&(!ui.view||ui.view.type==='eglise')&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))cuRe()}catch(e){}finally{egBusy=0}}
 {const f=postRender;postRender=function(){f.apply(this,arguments);try{if(!cpageParam())egPull()}catch(e){}}}
 /* Un horaire ajouté ou retiré dans l'Administration paraît aussitôt sur la page de l'église */
-async function egPub(){if(!cuReal()||!dmOn())return true;const c=churchCfg();try{/* Hors réseau, la lecture échoue et rien n'est réécrit ; la page entière ne part que si elle n'existe pas */
-  const p=fsRead(await fsReq('GET','pub/'+chCode()+'/events/_page',null,true));if(!p||!p.json)return pagePublish();const o=JSON.parse(p.json),pu=k=>((c.vis||{})[k]||'public')==='public';if(pu('cultes')||pu('adresse')){if(pu('cultes'))o.cultes=c.cultes;if(pu('adresse'))o.adresse=c.adresse||'';o.at=Date.now();await fsReq('PATCH','pub/'+chCode()+'/events/_page',fsJson(JSON.stringify(o)))}return true}catch(e){return false}}
+async function egPub(){if(!cuReal()||!dmOn())return true;const c=churchCfg();egN++;try{/* Hors réseau, la lecture échoue et rien n'est réécrit ; la page entière ne part que si elle n'existe pas */
+  const p=fsRead(await fsReq('GET','pub/'+chCode()+'/events/_page',null,true));if(!p||!p.json)return pagePublish();const o=JSON.parse(p.json),pu=k=>((c.vis||{})[k]||'public')==='public';if(pu('cultes')||pu('adresse')){if(pu('cultes'))o.cultes=c.cultes;if(pu('adresse'))o.adresse=c.adresse||'';o.at=Date.now();await fsReq('PATCH','pub/'+chCode()+'/events/_page',fsJson(JSON.stringify(o)))}return true}catch(e){return false}finally{egN++}}
 /* Les horaires réguliers d'un jour : le dimanche, ou tout horaire nommé « culte » */
 const egHs=d=>cuEgl().cultes.filter(x=>JOURS.indexOf(x.j)===pd(d).getDay()&&(x.j==='Dimanche'||/culte|messe|c[ée]l[ée]bration/i.test(x.n||''))).map(x=>x.h).sort();
 {const f=cuList;cuList=function(){const L=f(),t=T();for(let i=0;i<14;i++){const d=addD(t,i),h=egHs(d)[0];if(!h)continue;const x=L.find(y=>y.d===d);if(x)x.h=x.h||h;else L.push({d,h,t:''})}return L.sort((a,b)=>a.d.localeCompare(b.d))}}
@@ -7741,7 +7744,7 @@ function cuCaseH(d,i,at){i=i||cuI0();const H=cuHs(d,i),dm=d>T(),m=at==null?cuNow
  const t=on?n:n+(H.length>1&&(dm||m<cuMn(H[0]))?' à '+H.map(hm).join(' et '):h?' à '+hm(h):'');
  const s=on?'Commencé à '+hm(h)+'.':dp!=null&&(dm||m<=dp)?agUp(cuTrN(cuTr()))+' de trajet : partez vers '+hm(cuHh(dp))+'.':dm?'Prévoyez la route dès ce soir.':dp!=null?'Bonne route, et bon culte.':'Prenez vos précautions pour la route.';
  const q=i.q.replace(/\s+/g,' ').trim(),x=[cuIInv(i),q.length>84?q.slice(0,82).replace(/\s+\S*$/,'')+'…':q].filter(Boolean).map(y=>/[.!?…]$/.test(y)?y:y+'.').join(' ');
- return dsPic(dm?'night':'dawn','',`<span class="dsin"><span class="dspill n2in"><span class="dot"></span>${dm?'Demain':'Aujourd’hui'}${i.chg&&i.chg.k&&!on?' · '+esc(i.chg.k):''}</span><span class="dstt">${esc(t)}</span><span class="dsst mtt">${esc(s)}${x?`<small class="cuix">${esc(x)}</small>`:''}</span></span>`,'n2une n2jour cusl',`data-a="cuCom" data-d="${d}"`)}
+ return dsPic(dm?'night':'dawn','',`<span class="dsin"><span class="dspill n2in"><span class="dot"></span>${dm?'Demain':'Aujourd’hui'}${i.chg&&i.chg.k&&!on?' · '+esc(i.chg.k):''}</span><span class="dstt">${esc(t)}</span><span class="dsst mtt">${esc(s)}${!on&&cuEgl().adresse?`<small class="cuix">${esc(cuEgl().adresse)}</small>`:''}${x?`<small class="cuix">${esc(x)}</small>`:''}</span></span>`,'n2une n2jour cusl',`data-a="cuCom" data-d="${d}"`)}
 function cuSl(){try{for(const d of [T(),addD(T(),1)]){const i=cuInfo(d);if((egHs(d).length||cuList().some(x=>x.d===d)||cuIPlein(i))&&cuFen(d,i)){const h=cuCaseH(d,i);if(h)return {d,h}}}if(cuSansH())return {d:'',h:dsPic('dawn','','<span class="dsin"><span class="dspill n2in"><span class="dot"></span>Le culte</span><span class="dstt">À quelle heure est votre culte ?</span><span class="dsst mtt">Indiquez-le une fois : toute l’église le lira ici.</span></span>','n2une n2jour cuslh','data-a="cuHeu"')}}catch(e){console.warn('culte',e)}return null}
 /* Tant que l'heure manque, seuls le ministre principal et l'administrateur le lisent, une fois la page de l'église relue */
 const cuSansH=()=>cuReal()&&(isAdm()||cuMp())&&!cuEgl().cultes.length&&!cuNext().h&&!!egMem().at;
@@ -7757,7 +7760,7 @@ cpTabs=function(on){return `<div class="n2tabs n2cp" role="tablist" aria-label="
 function cuPage(){const d=ui.cuCd&&ui.cuCd>=T()?ui.cuCd:cuNext().d,c=cuOf(d),i=cuInfo(d)||cuI0(),L=cuLs(d).filter(x=>x.z==='all'),H=cuHs(d,i),ad=cuEgl().adresse,t=cuTr(),dp=H[0]&&cuDep(H[0]);
  const P=[...i.M.map(m=>({h:m.h,b:`<div class="cul"><time>${cuHM(m.h)}</time><div><p>${esc(m.t)}</p></div></div>`})),...L.filter(x=>x.ty!=='doc').map(x=>({h:x.h,b:cuRow(x,{lu:1})}))].sort((a,b)=>(a.h||'99').localeCompare(b.h||'99'));
  const sa=[cuIInv(i),i.q].filter(Boolean),ti=i.spe||(cuSpec(c)?c.t:'Le culte');
- return `<div class="cuw prw">${erHero(dsGr('culte','dawn'),agUp(fmtL(d)),ti,H.length?'À '+H.map(hm).join(' et ')+(cuHPeut()?'. Touchez pour changer l’heure.':'. Venez comme vous êtes.'):cuHPeut()?'Touchez pour indiquer l’heure.':'Venez comme vous êtes.',cuHPeut()?'data-a="cuHeu"':P.length?'data-a="cuPrg"':'')}${cuHDeux(d,H)}
+ return `<div class="cuw prw">${erHero(dsGr('culte','dawn'),agUp(fmtL(d)),ti,H.length?'À '+H.map(hm).join(' et ')+(ad?', '+ad.replace(/[.\s]+$/,''):'')+(cuHPeut()?'. Touchez pour changer.':ad?'. Touchez pour l’itinéraire.':'. Venez comme vous êtes.'):cuHPeut()?'Touchez pour indiquer l’heure.':`L’heure n’est pas encore indiquée${cuEgN()?' pour '+cuEgN():''}.`,cuHPeut()?'data-a="cuHeu"':ad?'data-a="cuIti"':P.length?'data-a="cuPrg"':'')}${cuHDeux(d,H)}
  <div class="cug">${sa.length?cuBox('À savoir','star','y',sa.map(x=>`<p class="cusa">${esc(x)}</p>`).join('')):''}
  ${cuBox('Venir au culte','home','g',`${ad?`<p class="cusa">${esc(ad)}</p>`:''}<p class="cusa">${t?`${agUp(cuTrN(t))} de trajet${dp!=null?`, partez vers <b>${hm(cuHh(dp))}</b>`:''}.`:'Combien de temps mettez-vous pour venir ?'}</p><div class="gmrx cutr" role="group" aria-label="Mon trajet">${CUTR.slice(1).map(n=>`<button data-a="cuTraj" data-k="${n}" class="${t===n?'on':''}" aria-pressed="${t===n}">${n<60?n+' min':n===60?'1 h':'1 h 30'}</button>`).join('')}</div>`,ad?`<span class="cuit">${[['&travelmode=transit','Métro, bus, train',' nv'],['','Autre trajet','']].map(([k,l,c])=>`<a class="n2pl${c}" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(ad)}${k}" target="_blank" rel="noopener noreferrer">${l}</a>`).join('')}</span>`:cuReal()&&(isAdm()||cuMp())?'<button class="n2pl nv" data-a="cuHeu">Indiquer l’adresse</button>':'')}</div>
  ${P.length?`<section class="cs cubx cupr"><div class="csh"><i class="n">${N2(ERI.cal,20)}</i><b>Le programme</b></div>${P.map(x=>x.b).join('')}</section>`:cuPrV(d)}
@@ -7765,6 +7768,8 @@ function cuPage(){const d=ui.cuCd&&ui.cuCd>=T()?ui.cuCd:cuNext().d,c=cuOf(d),i=c
 /* Pas encore de programme : à qui le prépare, on dit le geste suivant ; aux autres, qui s'en occupe */
 function cuPrV(d){if(!cuDroit())return cuVide('Le programme','Il est en préparation','L’équipe du culte l’écrit, puis l’ouvre à tous. Vous le lirez ici.');const n=cuMoms(d).length;
  return erHero(dsGr('programme','hall'),'Le programme',n?'Ouvrir le programme à tous':'Préparer le programme',n?`${n} moment${n>1?'s sont prêts':' est prêt'}. Vous choisissez ce que l’église lira ici.`:'Ajoutez les moments du culte au déroulé : toute l’église les lira ici.',n?`data-a="cuIn" data-d="${d}" data-m="1"`:`data-a="cond" data-k="${d}"`).replace('class="','class="cuvd ')}
+/* L'itinéraire s'ouvre dans la carte du téléphone */
+A.cuIti=()=>{const a=cuEgl().adresse;if(a)window.open('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(a),'_blank','noopener')};
 A.cuPrg=()=>{const e=document.querySelector('#main .cupr');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})};
 A.cuTraj=el=>{const n=+el.dataset.k;S.profile.traj=cuTr()===n?0:n;save();cuRe()};
 
@@ -12103,7 +12108,7 @@ OU.unshift(...Object.values(LSW).map(w=>[new RegExp('^'+w.t.normalize('NFD').rep
    Avant : « Ajouter » gardait l'heure, « Enregistrer l'adresse » ne gardait que l'adresse et effaçait l'heure écrite.
    Une fenêtre, un « Enregistrer ». Il dit ce qui manque, attend la réponse du serveur, et ne dit « C'est enregistré » qu'après. */
 const cuHPeut=()=>{try{return afA()||cuMp()||canEditPage()}catch(e){return false}},cuHTx=x=>x.j+' à '+hm(x.h),cuHK=x=>JSON.stringify([x.j,x.h,x.n]);
-A.cuHeu=()=>{if(!cuHPeut()){toast('L’heure du culte se donne avec le ministre principal ou un administrateur');return}const n=!churchCfg().cultes.length;ui.modal={type:'cuH',f:n?{j:'Dimanche',h:'',n:'',k:''}:null,a:churchCfg().adresse||''};modal();if(cuReal()&&dmOn())cuHFrais(ui.modal)};
+A.cuHeu=el=>{if(!cuHPeut()){toast('L’heure du culte se donne avec le ministre principal ou un administrateur');return}const n=!churchCfg().cultes.length;ui.modal={type:'cuH',f:n?{j:'Dimanche',h:'',n:'',k:''}:null,a:churchCfg().adresse||''};modal();if(el&&el.dataset&&el.dataset.f){const e=document.getElementById('ch_ad');if(e)e.focus()}if(cuReal()&&dmOn())cuHFrais(ui.modal)};
 /* Un autre appareil a pu écrire entre-temps : la fenêtre se met à jour, sans toucher à ce que l'on écrit */
 async function cuHFrais(M){const c=churchCfg(),h=pgH(c.cultes),a=c.adresse||'';await cuHLire();if(ui.modal!==M||M.busy)return;const d=churchCfg();if(pgH(d.cultes)===h&&(d.adresse||'')===a)return;cuHLu();if(M.f&&!M.f.k&&!M.f.h&&!M.f.n&&d.cultes.length)M.f=null;if(M.a===a)M.a=d.adresse||'';const i=(document.activeElement||{}).id;modal();const e=i&&document.getElementById(i);if(e)e.focus()}
 /* Ce qui est écrit reste écrit quand la fenêtre se redessine */
@@ -12120,7 +12125,7 @@ async function cuHEnv(){if(!cuReal())return '';if(!dmOn())return 'Connectez-vous
 /* La page de l'église, ouverte en modification derrière la fenêtre, garde ce que l'on y écrit */
 const cuHRe=()=>{const v=ui.view||{};if(v.type==='cpage'&&v.edit){const a=document.getElementById('cp_a'),t=document.getElementById('cpCu');if(a)a.value=churchCfg().adresse||'';if(t)t.innerHTML=cultesTxt()||'Aucun'}else cuRe()};
 /* Le serveur a répondu : la fenêtre se referme seule, et l'heure se lit aussitôt sur l'Accueil */
-async function cuHFin(M,ferme,mot){M.busy=1;modal();const er=await cuHEnv();M.busy=0;M.er=er;const la=ui.modal===M;if(!er&&churchCfg().cultes.length)ui.cuHv=1;if(la&&!er&&ferme)ui.modal=null;if(la)modal();cuHRe();if(er){if(!la)toast('Gardé ici, mais l’église ne le lit pas encore. '+er)}else toast(mot||'Enregistré : '+(churchCfg().cultes.map(cuHTx).join(', ')||'adresse')+'. Toute l’église le lit.')}
+async function cuHFin(M,ferme,mot){M.busy=1;modal();const er=await cuHEnv();M.busy=0;M.er=er;const la=ui.modal===M;if(la&&!er&&ferme)ui.modal=null;if(la)modal();cuHRe();if(er){if(!la)toast('Gardé ici, mais l’église ne le lit pas encore. '+er)}else toast(mot||'Enregistré : '+(churchCfg().cultes.map(cuHTx).join(', ')||'adresse')+'. Toute l’église le lit.')}
 A.cuHOk=()=>dpCall(async()=>{const M=cuHLu();if(!M||M.busy)return;formClr();const c0=churchCfg(),F=M.f,a=cuZS(String(M.a||'').trim(),200);
  if(F&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(F.h||'')){formErr('Il manque l’heure. Rien n’est encore enregistré.','ch_h');return}
  if(F&&c0.cultes.some(x=>x.j===F.j&&x.h===F.h&&cuHK(x)!==F.k)){formErr('Cet horaire est déjà dans la liste.','ch_h');return}
@@ -12144,14 +12149,14 @@ const cuHFen=()=>{const M=ui.modal,c=churchCfg(),F=M.f,d=M.busy?' disabled':'';
 A.cuH1=()=>{ui.modal=null;modal();A.cuIn({dataset:{}})};
 {const f=A.cuCom;A.cuCom=function(){const m=ui.modal&&ui.modal.type==='cuH',r=f.apply(this,arguments);if(m)modal();egVoir();return r}}
 {const f=modal0;modal0=function(){f.apply(this,arguments);if(ui.modal&&ui.modal.type==='cuH')document.getElementById('modal').innerHTML=cuHFen()}}
-/* Qui vient de la régler la voit en première case, jusqu'à ce que la case du culte prenne sa place */
-{const f=cuSl;cuSl=function(){const r=f.apply(this,arguments);if(r||!ui.cuHv||!cuHPeut())return r;const L=cuEgl().cultes;return L.length?{d:'',h:dsPic('dawn','',`<span class="dsin"><span class="dspill n2in"><span class="dot"></span>Le culte</span><span class="dstt">${esc(L.slice(0,2).map(cuHTx).join(', '))}</span><span class="dsst mtt">Toute l’église le lit dans Communauté, onglet « Culte ».</span></span>`,'n2une n2jour cuslv','data-a="cuCom"')}:r}}
 /* Les deux réglages côte à côte, en haut de Communauté › Culte */
-const cuHDeux=(d,H)=>{const a=cuHPeut(),b=cuDroit();if(!a&&!b)return '';const E=cuEgl().cultes;return csC({c:'cubx',t:'Régler l’heure',i:'cal',k:'b',b:(a?csLn('data-a="cuHeu"','Chaque semaine',E.length?E.slice(0,3).map(cuHTx).join(', '):'à indiquer'):'')+(b?csLn(`data-a="cuIn" data-d="${d}"`,'Seulement '+fmtL(d),H.length?'à '+H.map(hm).join(' et ')+', à changer si besoin':'à indiquer'):'')})};
+const cuHDeux=(d,H)=>{const a=cuHPeut(),b=cuDroit();if(!a&&!b)return '';const E=cuEgl().cultes;return csC({c:'cubx',t:'Régler l’heure et l’adresse',i:'cal',k:'b',b:(a?csLn('data-a="cuHeu"','Chaque semaine',E.length?E.slice(0,3).map(cuHTx).join(', '):'à indiquer')+csLn('data-a="cuHeu" data-f="ad"','L’adresse',cuEgl().adresse||'à indiquer'):'')+(b?csLn(`data-a="cuIn" data-d="${d}"`,'Seulement '+fmtL(d),H.length?'à '+H.map(hm).join(' et ')+', à changer si besoin':'à indiquer'):'')})};
 {const f=srchMods;srchMods=function(){const L=f.apply(this,arguments);if(cuHPeut())L.push(['L’heure du culte','heure horaire horaires culte cultes adresse dimanche regler changer','cuHeu','',1]);return L}}
 /* Ce qu'un autre appareil vient d'écrire arrive seul : on ne relit la page que si sa date a changé */
 let egVB=0;async function egVoir(){if(egVB||!cuReal()||!dmOn()||cpageParam()||document.visibilityState!=='visible')return;egVB=1;try{if(S.chPub&&pgEd()&&!ui.modal)await cuHEnv();
- const d=await fsReq('GET','pub/'+chCode()+'/events/_page?mask.fieldPaths=at',null,true),u=(d&&d.updateTime)||'';if(u&&u!==egMem().ut&&!egBusy){await egPull(1);await pgPull(true);const m=egMem();m.ut=u;localStorage.setItem('bm-egl-'+chCode(),JSON.stringify(m))}}catch(e){}finally{egVB=0}}
+ const d=await fsReq('GET','pub/'+chCode()+'/events/_page?mask.fieldPaths=at',null,true),u=(d&&d.updateTime)||'';if(u&&u!==egMem().ut&&!egBusy){const t0=Date.now();await egPull(1);await pgPull(true);const m=egMem();/* lecture manquée : on recommencera */if((m.at||0)>=t0){m.ut=u;localStorage.setItem('bm-egl-'+chCode(),JSON.stringify(m))}}}catch(e){}finally{egVB=0}}
+/* À l'ouverture de l'application, dès que le compte est prêt : ce qui a changé depuis hier se lit tout de suite */
+{let k=0;const o=setInterval(()=>{if(++k>30)clearInterval(o);else if(cuReal()&&dmOn()){clearInterval(o);egVoir()}},1000)}
 setInterval(()=>{if(!ui.view||/^(eglise|cpage)$/.test(ui.view.type))egVoir()},30000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(egVoir,600)});addEventListener('online',()=>setTimeout(egVoir,2000));
 /* La page de l'église en cours de modification se redessine quand une nouveauté arrive : ce que l'on y écrit reste */
 {const f=render;render=function(){const v=ui.view||{},o=v.type==='cpage'&&v.edit&&document.getElementById('cp_d')?[...document.querySelectorAll('#main :is(input,textarea,select)')].filter(e=>/^c[pv]_/.test(e.id)&&e.type!=='file').map(e=>[e.id,e.value]):[],r=f.apply(this,arguments),w=ui.view||{};if(o.length&&w.type==='cpage'&&w.edit)o.forEach(([i,x])=>{const e=document.getElementById(i);if(e&&e.value!==x)e.value=x});return r}}
@@ -12161,6 +12166,8 @@ setInterval(()=>{if(!ui.view||/^(eglise|cpage)$/.test(ui.view.type))egVoir()},30
    Ce qui est réservé à l'équipe n'y va pas : les membres pourraient le lire. */
 const pgK=['logo','cover','cultes','devise','pres','adresse','contact','council','photos','posts','vis'],pgVk=['logo','cover','cultes','devise','pres','adresse','contact','council'];
 let pgD=null,pgT=0,pgB=0,pgC='';
+/* Compte les envois : une lecture commencée avant un envoi rapporte l'ancienne page, on ne s'en sert pas */
+let pgN=0,pgLoc=0;
 const pgP=()=>'pub/'+chCode()+'/events/_adm_page',pgEd=()=>canEditPage()||isAdm()||!!(ME&&ME.real)&&(afA()||cuMp()),pgIn=()=>ppIn()&&!cpageParam();
 const pgMp=()=>{if(iAmMp())return fullName();const u=Object.keys(S.qui||{}).find(u=>quR(u).includes('mp'));return u?String(S.qui[u].n||'').trim():''};
 const pgH=v=>{const s=JSON.stringify(v===undefined?'':v);let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))|0;return s.length+'.'+h};
@@ -12177,12 +12184,12 @@ const pgListe=(k,v)=>['cultes','council','photos','posts'].includes(k)?Array.isA
 /* Ce que je n'ai pas touché prend la version de l'église ; ce que je viens de changer reste */
 function pgMele(d){const c=pageCfg(),b=S.chB||{},eq=L=>(L||[]).filter(p=>p.vis==='equipe');let ch=0;pgK.forEach(k=>{if(d.v[k]===undefined)return;const moi=c[k],change=b[k]!==undefined&&pgH(moi)!==b[k];if(change)return;let v=pgListe(k,d.v[k]);if(k==='photos'||k==='posts')v=[...v,...eq(moi)];if(pgH(v)!==pgH(moi)){c[k]=v;ch=1}});return ch}
 const pgBase=()=>{const c=pageCfg();S.chB={};pgK.forEach(k=>{S.chB[k]=pgH(c[k])})};
-async function pgPull(force){if(!pgIn()||!shareOn()||!realMember()||pgB||!force&&Date.now()-pgT<(ui.view&&ui.view.type==='cpage'?30000:18e5))return;pgB=1;pgT=Date.now();try{let d=await pgLit(),ch=0;
+async function pgPull(force){if(!pgIn()||!shareOn()||!realMember()||pgB||!force&&Date.now()-pgT<(ui.view&&ui.view.type==='cpage'?30000:18e5))return;pgB=1;pgT=Date.now();const n0=pgN;try{let d=await pgLit(),ch=0;if(pgN!==n0){pgT=0;return}
  if(pgEd()){if(S.chW)await pgPart();else if(d&&!(ui.view||{}).edit){/* Rien n'attend d'être envoyé : la version de l'église l'emporte partout */S.chB={};ch=pgMele(d);pgBase();if(ch)save()}}
  else{if(!d){const p=fsRead(await fsReq('GET','pub/'+chCode()+'/events/_page',null,true));d=p&&p.json?{v:JSON.parse(p.json)}:{v:{}}}const o={logo:'',cultes:[]};pgK.forEach(k=>{if(d.v[k]!==undefined&&!(k==='council'&&!d.v[k].length))o[k]=pgListe(k,d.v[k])});ch=pgH(o)!==pgS;pgS=pgH(o);pgD=o;pgC=chCode()}
  if(ch)envRe()}catch(e){if(dmDenied(e)&&S.chW){S.chW=0;S.chB=null;save()}}finally{pgB=0}}
 let pgS='';
-async function pgPart(){const d=await pgLit();if(d)pgMele(d);const j=JSON.stringify({v:pgStrip(pageCfg()),at:Date.now(),by:meFull()});if(j.length>900000)throw Error('lourd');await fsReq('PATCH',pgP(),fsJson(j));S.chW=0;pgBase();save();pgD=null}
+async function pgPart(){pgN++;const d=await pgLit();if(d)pgMele(d);const j=JSON.stringify({v:pgStrip(pageCfg()),at:Date.now(),by:meFull()});if(j.length>900000)throw Error('lourd');await fsReq('PATCH',pgP(),fsJson(j));pgN++;pgLoc=Date.now();S.chW=0;pgBase();save();pgD=null}
 const pgEnv=()=>{if(!pgIn()||!pgEd())return;if(!S.chB)S.chB={};S.chW=1;save();pgPart().catch(e=>toast(e.message==='lourd'?'Les photos de la page sont trop lourdes : retirez-en une.':dmDenied(e)?'Gardé chez vous : le serveur demande un compte de l’équipe.':'Gardé chez vous. Ce sera envoyé dès le retour du réseau.'))};
 {const f=cpDone;cpDone=function(){const r=f.apply(this,arguments);pgEnv();return r}}
 ['chSave','chLogoRm','cnAdd','cnRm','cnInOk','cnOutOk'].forEach(k=>{const f=A[k];if(f)A[k]=function(){const a=pgIn()?pgH(pageCfg()):'',r=f.apply(this,arguments);if(pgIn()&&pgH(pageCfg())!==a)pgEnv();return r}});
