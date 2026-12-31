@@ -89,7 +89,7 @@ function churchCfg(){if(!S.church)S.church={logo:'',cultes:[{j:'Dimanche',h:'10:
 function applyDepts(){const X=S&&S.deptX;if(!X)return;Object.keys(X).forEach(k=>{if(X[k]&&X[k].n)DEPTS[k]=X[k].n})}
 function churchLogo(sz){const c=S&&S.church;return c&&c.logo?`<img src="${c.logo}" alt="Logo de l’église" style="width:${sz}px;height:${sz}px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px;border:1px solid var(--line,#ddd)">`:''}
 function cultesTxt(){const c=churchCfg();return c.cultes.map(x=>esc(x.j)+' '+esc(hh(x.h))+' · '+esc(x.n)).join('<br>')}
-function hh(h){h=String(h||'');return h.replace(/:00$/,' h').replace(':',' h ')}
+function hh(h){h=String(h||'').replace(/^0(?=\d)/,'');return h.replace(/:00$/,' h').replace(':',' h ')}
 const JOURS=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
 function dupPairs(){const L=S.people||[];const R=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];const ph=x=>String(x.phone||'').replace(/\D/g,'').slice(-9);if(norm(a.name)===norm(b.name)||(ph(a).length>=8&&ph(a)===ph(b)))R.push([a,b])}return R}
 const ACCWHY=['Téléphone perdu','Téléphone volé','Trop d’essais (accès bloqué)','Mot de passe oublié','Nouveau téléphone'];
