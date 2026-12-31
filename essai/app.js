@@ -2498,7 +2498,7 @@ A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le mot
 
 // ===== Mise à jour automatique : la page compare sa version à celle du site (version.json), toutes les 20 s et à chaque retour. =====
 // Le numéro vient de essai/sw.js ; outils/assembler.js le recopie ici et dans essai/version.json. Ne pas le changer à la main.
-const APPV='v220';
+const APPV='v221';
 /* Jamais pendant un vocal, ni si quelque chose est commencé dans un champ : la barre propose alors la mise à jour */
 function updPris(){try{if(voR)return true}catch(e){}return [...document.querySelectorAll('main textarea,main input:not([type]),main input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)}
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto;font-size:16px';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}
@@ -13671,6 +13671,8 @@ const caEvA=()=>{const L=[],P=(S.progs||[]).filter(e=>(e.date||'')>=T()),a=e=>`d
 {const f=A.evOpen;A.evOpen=function(el){try{const e=(S.progs||[]).find(x=>x.id===(el&&el.dataset&&el.dataset.id));if(e&&!e._sh&&(e.okBy||e.okNote)&&e.okVu!==(e.okNote||e.st)){e.okVu=e.okNote||e.st;save()}}catch(x){}return f.apply(this,arguments)}}
 /* L'accord se donne en haut de la page de l'événement, quel que soit l'onglet ouvert */
 {const f=postRender;postRender=function(){const r=f.apply(this,arguments);try{const v=ui.view;if(v&&v.type==='ev'){const e=(S.progs||[]).find(x=>x.id===v.id),m=document.getElementById('main');if(e&&e.st==='prop'&&(gP()||!e._sh)&&!m.querySelector('[data-a=evApprove],.caAc')&&!/En attente de l’accord/.test(m.textContent)){const h=m.querySelector('.dsevh')||m.querySelector('.dstabs,.n2tabs');const d=document.createElement('div');d.className='caAc n2full';d.innerHTML=evBanner(e);if(h&&h.nextElementSibling)h.nextElementSibling.prepend(d);else m.prepend(d)}}}catch(x){}return r}}
+/* Les boutons qui se taisaient quand leur case est vide : ils la montrent */
+for(const [a,i,n] of [['savePerson','pn','Le nom'],['modAdd','modNew','Un nom'],['annEditOk','ae_t','Le texte de l’annonce'],['plChkAdd','pc_new','Le point à vérifier'],['accAdd','acc_n','Le nom'],['addAct','na','Ce qu’il y a à faire'],['addPrayer','np','Le sujet de prière'],['cpWordSave','cpw_x','Votre mot'],['cpAnsSave','cpa_x','Votre réponse'],['pnPick','pn_q','Le prénom'],['plPo','pl_po','Le nom du poste']]){const f=A[a];if(f)A[a]=function(){const e=document.getElementById(i);if(e&&!String(e.value||'').trim()){caMontre([e],'Il manque : '+n);return}return f.apply(this,arguments)}}
 /* Fin de l'application : premier affichage, puis fermeture du bloc ouvert dans 01-socle.js. Toujours en dernier. */
 setTimeout(()=>{try{render()}catch(e){}},0);
 }
