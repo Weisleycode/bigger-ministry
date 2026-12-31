@@ -89,7 +89,7 @@ function churchCfg(){if(!S.church)S.church={logo:'',cultes:[{j:'Dimanche',h:'10:
 function applyDepts(){const X=S&&S.deptX;if(!X)return;Object.keys(X).forEach(k=>{if(X[k]&&X[k].n)DEPTS[k]=X[k].n})}
 function churchLogo(sz){const c=S&&S.church;return c&&c.logo?`<img src="${c.logo}" alt="Logo de l’église" style="width:${sz}px;height:${sz}px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px;border:1px solid var(--line,#ddd)">`:''}
 function cultesTxt(){const c=churchCfg();return c.cultes.map(x=>esc(x.j)+' '+esc(hh(x.h))+' · '+esc(x.n)).join('<br>')}
-function hh(h){h=String(h||'');return h.replace(/:00$/,' h').replace(':',' h ')}
+function hh(h){h=String(h||'').replace(/^0(?=\d)/,'');return h.replace(/:00$/,' h').replace(':',' h ')}
 const JOURS=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
 function dupPairs(){const L=S.people||[];const R=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];const ph=x=>String(x.phone||'').replace(/\D/g,'').slice(-9);if(norm(a.name)===norm(b.name)||(ph(a).length>=8&&ph(a)===ph(b)))R.push([a,b])}return R}
 const ACCWHY=['Téléphone perdu','Téléphone volé','Trop d’essais (accès bloqué)','Mot de passe oublié','Nouveau téléphone'];
@@ -266,7 +266,7 @@ A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le mot
 
 // ===== Mise à jour automatique : la page compare sa version à celle du site (version.json), toutes les 20 s et à chaque retour. =====
 // Le numéro vient de essai/sw.js ; outils/assembler.js le recopie ici et dans essai/version.json. Ne pas le changer à la main.
-const APPV='v221';
+const APPV='v222';
 /* Jamais pendant un vocal, ni si quelque chose est commencé dans un champ : la barre propose alors la mise à jour */
 function updPris(){try{if(voR)return true}catch(e){}return [...document.querySelectorAll('main textarea,main input:not([type]),main input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)}
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto;font-size:16px';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}
