@@ -184,11 +184,12 @@ function admCanPush(){if(!(ME&&ME.real)||!shareOn()||!chCode())return false;cons
 let admBusy=0,admPulledAt=0;
 async function admPull(){if(!(ME&&ME.real)||!CLOUD_OK||!chCode()||admBusy)return;admBusy=1;try{S._admSnap=S._admSnap||{};S.admins=S.admins||{general:[],conseil:[],dept:{},poles:[],reseau:[]};
  for(const k of ADMK){let d=null;try{const j=await fsReq('GET','pub/'+chCode()+'/events/_adm_'+k,null,true);d=j&&JSON.parse(fsRead(j).json)}catch(e){d=null}
+  /* Changé ici et pas encore envoyé : la lecture ne l'efface pas */if(![undefined,'__none__'].includes(S._admSnap[k])&&JSON.stringify(admVal(k))!==S._admSnap[k])continue;
   if(d&&Array.isArray(d.v)){if(k==='poles'){const P=polesSeed();P.length=0;d.v.forEach(p=>P.push(p))}else (S.admins=S.admins||{})[k]=d.v.slice();S._admSnap[k]=JSON.stringify(admVal(k))}
   else if(S._admSnap[k]===undefined)S._admSnap[k]='__none__'}
  admPulledAt=Date.now();const lvl=admVal('reseau').some(admIsMe)?'reseau':admVal('general').some(admIsMe)?'general':'';const poles=admVal('poles').filter(p=>(p.who||[]).some(admIsMe)).map(p=>p.name);
  if(S.account){const old=JSON.stringify(S.account.adm||{});S.account.adm={lvl,poles};if(JSON.stringify(S.account.adm)!==old){save();if(!ui.modal)render()}}
- admApplyMe(!!lvl);if(admCanPush())await avStPull()}finally{admBusy=0}try{if(admCreator()&&admCanPush())admStaff()}catch(e){}}
+ admApplyMe(!!lvl);if(admCanPush())await avStPull()}finally{admBusy=0}try{await admAuto()}catch(e){}try{if(admCreator()&&admCanPush())admStaff()}catch(e){}}
 function admApplyMe(on){try{const P=JSON.parse(localStorage.getItem('bm-real')||'null');if(!P)return;let R=(P.roles||[P.role]).slice();const has=R.includes('admin');if(on===has)return;if(!on&&admCreator())return;
  R=on?[...R,'admin']:R.filter(r=>r!=='admin');if(!R.length)R=['membre'];R=R.filter(r=>r!=='membre'||R.length===1);P.role=R[0];if(R.length>1)P.roles=R;else delete P.roles;localStorage.setItem('bm-real',JSON.stringify(P));
  if(sessionStorage.getItem('bm-admrl'))return;sessionStorage.setItem('bm-admrl','1');toast(on?'🔑 Vous avez été nommé(e) administrateur : la casquette Administration arrive…':'Votre casquette Administration a été retirée');setTimeout(()=>location.reload(),1800)}catch(e){}}
