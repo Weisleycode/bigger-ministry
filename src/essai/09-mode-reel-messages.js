@@ -184,7 +184,7 @@ function admCanPush(){if(!(ME&&ME.real)||!shareOn()||!chCode())return false;cons
 let admBusy=0,admPulledAt=0;
 async function admPull(){if(!(ME&&ME.real)||!CLOUD_OK||!chCode()||admBusy)return;admBusy=1;try{S._admSnap=S._admSnap||{};S.admins=S.admins||{general:[],conseil:[],dept:{},poles:[],reseau:[]};
  for(const k of ADMK){let d=null;try{const j=await fsReq('GET','pub/'+chCode()+'/events/_adm_'+k,null,true);d=j&&JSON.parse(fsRead(j).json)}catch(e){d=null}
-  if(d&&Array.isArray(d.v)){if(k==='poles'){const P=polesSeed();P.length=0;d.v.forEach(p=>P.push(p))}else S.admins[k]=d.v.slice();S._admSnap[k]=JSON.stringify(admVal(k))}
+  if(d&&Array.isArray(d.v)){if(k==='poles'){const P=polesSeed();P.length=0;d.v.forEach(p=>P.push(p))}else (S.admins=S.admins||{})[k]=d.v.slice();S._admSnap[k]=JSON.stringify(admVal(k))}
   else if(S._admSnap[k]===undefined)S._admSnap[k]='__none__'}
  admPulledAt=Date.now();const lvl=admVal('reseau').some(admIsMe)?'reseau':admVal('general').some(admIsMe)?'general':'';const poles=admVal('poles').filter(p=>(p.who||[]).some(admIsMe)).map(p=>p.name);
  if(S.account){const old=JSON.stringify(S.account.adm||{});S.account.adm={lvl,poles};if(JSON.stringify(S.account.adm)!==old){save();if(!ui.modal)render()}}
