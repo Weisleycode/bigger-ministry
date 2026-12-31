@@ -33,9 +33,11 @@ function quFiltre(L){if(!(ME&&ME.real))return L;const me=myUid(),okEv=new Set(),
 let quT0=0;
 async function quLire(){if(Date.now()-quT0<50000&&S.qui)return;try{const M={};let tok='';for(let i=0;i<3;i++){const j=await fsReq('GET','pub/'+chCode()+'/qui?pageSize=300'+(tok?'&pageToken='+encodeURIComponent(tok):''));((j&&j.documents)||[]).forEach(d=>{const o={};Object.entries(d.fields||{}).forEach(([k,v])=>o[k]=fsV(v));M[d.name.split('/').pop()]={n:o.n||'',r:(o.r||[]).filter(r=>QU.includes(r))}});tok=j&&j.nextPageToken;if(!tok)break}S.qui=M;quT0=Date.now()}catch(e){S.qui=S.qui||{}}}
 /* Je m'inscris moi-même, avec la charge que l'église m'a donnée ; le serveur refuse si ce n'est pas le cas */
-let quRef='';
+let quRef='',quVide=0;
 async function quMoi(){if(!(ME&&ME.real)||!shareOn()||!realMember()||!chCode())return;const R=[ui.role,ME.role,...(ME.roles||[]),...accRoles()],r=[iAmMp()||dvMpDit()&&!dvMpL().length?'mp':'',R.includes('pasteur')||R.includes('ministre')?'ps':'',R.includes('assistant')?'as':'',isAdm()||R.includes('admin')?'ad':''].filter(Boolean),u=myUid(),n=String((ME.prenom?dmMe():actorName()||meFull())||'').slice(0,110),v=(S.qui||{})[u];
  const js=JSON.stringify([n,r]);if(js===JSON.stringify([(v||{}).n||'',(v||{}).r||[]])||(!r.length&&!v)||quRef===js)return;
+ /* Un appareil qui s'ouvre ne connaît pas encore les charges de la personne : elle n'est retirée que si cela dure une minute */
+ if(r.length)quVide=0;else{if(!quVide)quVide=Date.now();if(Date.now()-quVide<60000)return}
  try{await feedJoin();if(r.length)await fsReq('PATCH','pub/'+chCode()+'/qui/'+u,fsDoc({n,r,by:u,at:Date.now()}));else await fsReq('DELETE','pub/'+chCode()+'/qui/'+u);S.qui=S.qui||{};if(r.length)S.qui[u]={n,r};else delete S.qui[u]}catch(e){if(e.code===403)quRef=js}}
 {const f=feedList;feedList=async function(){const L=await f();if(!(ME&&ME.real))return L;await quLire();await quMoi();try{await memberSync()}catch(e){}return quFiltre(L)}}
 /* Le déroulé du culte : seulement une charge connue du serveur, ou une vraie place dans la conduite ou la louange */
