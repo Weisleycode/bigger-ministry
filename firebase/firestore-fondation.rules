@@ -1859,16 +1859,23 @@ service cloud.firestore {
       allow update: if crvTient(c, resource.data) && okAt() && txt('json', 30000)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['json', 'at']);
       allow delete: if signed() && (resource.data.uid == request.auth.uid || (isMember(c) && crsPub(c)));
-      // « Je suis ce cours » : la personne seule le lit, personne ne voit qui suit.
+      // « Je m'inscris » : la personne seule le lit, personne ne voit la liste des inscrits.
       match /p/{u} {
         allow read, delete: if signed() && u == request.auth.uid;
         allow create, update: if u == request.auth.uid && isMember(c) && okAt() && request.resource.data.keys().hasOnly(['at'])
           && exists(/databases/$(db)/documents/pub/$(c)/crv/$(id));
       }
+      // Une info écrite aux inscrits : eux seuls la lisent, avec qui tient le cours.
+      match /i/{k} {
+        allow read: if isMember(c) && (exists(/databases/$(db)/documents/pub/$(c)/crv/$(id)/p/$(request.auth.uid)) || crvTient(c, crvDoc(c, id)));
+        allow create: if adr(k) && crvTient(c, crvDoc(c, id)) && okAt() && txt('json', 4000)
+          && request.resource.data.keys().hasOnly(['json', 'at', 'uid']) && request.resource.data.uid == request.auth.uid;
+        allow delete: if crvTient(c, crvDoc(c, id));
+      }
       // L'avis : il ne dit rien du cours, le serveur le porte à ceux qui suivent. Personne ne le lit.
       match /m/{k} {
         allow create: if adr(k) && crvTient(c, crvDoc(c, id)) && okAt() && request.resource.data.keys().hasOnly(['json', 'at', 'uid'])
-          && request.resource.data.uid == request.auth.uid && request.resource.data.json == '{"t":"cours"}';
+          && request.resource.data.uid == request.auth.uid && request.resource.data.json in ['{"t":"cours"}', '{"t":"info"}'];
       }
     }
 

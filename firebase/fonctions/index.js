@@ -2,7 +2,7 @@
    - message : à chaque message créé dans pub/{c}/{genre}/{conv}/m/{mid} (dm, gm, grp),
      à chaque demande confiée à une personne (dem),
      quand une information du culte change (cula : toute l'église),
-     quand un cours à heure fixe change (crv : les personnes qui le suivent et celle qui le donne),
+     quand un cours à heure fixe change ou qu'une info est écrite aux inscrits (crv : les inscrits et la personne qui le donne),
      quand un direct commence (dir : toute l'église), et quand une réunion s'ouvre (reu : les personnes choisies) ;
      même code pour pub/{c}/cel/{id}/p/{personne}, une demande pour venir dans une cellule (fonction « message-cellule ») ;
      même code pour rg/{id}/m/{mid}, les groupes entre églises (fonction « message-reseau ») ;
@@ -53,7 +53,7 @@ async function personnes(c, genre, conv) {
   if (genre === 'dem') return [{ u: conv, d: 'toujours' }];
   /* Le culte, un direct : toute l'église, sauf qui l'a coupé dans ses réglages. */
   if (genre === 'cula' || genre === 'dir') { const q = await db.collection(`pub/${c}/members`).select().limit(3000).get(); return q.docs.map(d => ({ u: d.id, d: 'toujours' })); }
-  /* Un cours : ceux qui ont touché « Je suis ce cours », et la personne qui le donne. Leur liste ne quitte jamais le serveur. */
+  /* Un cours : les inscrits, et la personne qui le donne. Leur liste ne quitte jamais le serveur. */
   if (genre === 'crv') {
     const [d, q] = await Promise.all([db.doc(`pub/${c}/crv/${conv}`).get(), db.collection(`pub/${c}/crv/${conv}/p`).select().limit(3000).get()]); if (!d.exists) return [];
     return [...new Set([d.data().uid, ...q.docs.map(x => x.id)])].filter(Boolean).map(u => ({ u, d: 'toujours' }));
@@ -234,7 +234,7 @@ async function message(chemin, maintenant = Date.now()) {
     /* On me nomme, ou la personne responsable épingle une consigne : je suis prévenu(e) tout de suite. */
     if (cite.includes(p.u) || (chef && (cite.includes('*') || o.pin))) v = 'toujours';
     if (v === 'soir' || calme(R, maintenant)) { await garder(p.u, apres(R, maintenant, v === 'soir'), d.createTime.toMillis(), v === 'muet', cu, 0, co); return; }
-    n += await envoyer(p.u, b.ap, { b: cu ? 'Une information du culte a changé.' : co ? AVIS_COURS : genre === 'dem' ? 'Quelqu’un vous confie une demande.' : genre === 'dm' ? 'Un nouveau message vous attend.' : 'Du nouveau dans une de vos conversations.', g: genre === 'dem' ? 'demandes' : nom, k: genre, c: p.c || c, s: v === 'muet' ? 1 : 0 });
+    n += await envoyer(p.u, b.ap, { b: cu ? 'Une information du culte a changé.' : co ? (o.t === 'info' ? 'Une info pour un de vos cours.' : AVIS_COURS) : genre === 'dem' ? 'Quelqu’un vous confie une demande.' : genre === 'dm' ? 'Un nouveau message vous attend.' : 'Du nouveau dans une de vos conversations.', g: genre === 'dem' ? 'demandes' : nom, k: genre, c: p.c || c, s: v === 'muet' ? 1 : 0 });
   }));
   return n;
 }
@@ -250,7 +250,7 @@ async function resume(maintenant = Date.now()) {
     if (!b.ap.length) continue;
     if (x.cu) n += await envoyer(u, b.ap, { b: 'Une information du culte a changé.', g: 'culte', s: x.muet ? 1 : 0 });
     if (x.ce) n += await envoyer(u, b.ap, { ...AVIS_CEL, s: x.muet ? 1 : 0 });
-    if (x.co) n += await envoyer(u, b.ap, { b: AVIS_COURS, g: 'cours', s: x.muet ? 1 : 0 });
+    if (x.co) n += await envoyer(u, b.ap, { b: 'Du nouveau dans un de vos cours.', g: 'cours', s: x.muet ? 1 : 0 });
     if (b.vu >= x.at || x.msg === false) continue;
     n += await envoyer(u, b.ap, { b: 'Des messages vous attendent.', g: 'resume', s: x.muet ? 1 : 0 });
   }
