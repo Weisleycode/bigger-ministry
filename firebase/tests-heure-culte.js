@@ -18,7 +18,7 @@ const C='HEU-'+Math.floor(Math.random()*9000+1000),NM={heMp:['Pasteur Elie','Vas
  let o=await pub(),a=await adm();t('l’heure et l’adresse sont sur le serveur quand il le dit',o.cultes.length===1&&o.cultes[0].h==='09:30'&&/Tilleuls/.test(o.adresse)&&a.cultes[0].h==='09:30',[o.cultes,a.cultes]);
  const dit=async(p,r)=>r.test(pl(await D(p,"(()=>{const v=ui.view,c=ui.cpt;ui.cpt='cu';const h=cuPage();ui.cpt=c;ui.view=v;return h})()"))),retour=p=>p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
  for(const [p,k] of [[mp2,'l’ordinateur du pasteur'],[ad,'l’administrateur'],[fi,'le fidèle']]){await retour(p);t('dès le retour dans l’application : '+k,await W(()=>dit(p,/À 9 h 30/),6000));t('l’heure et l’adresse sont sur son Accueil : '+k,await W(async()=>/Culte à 9 h 30[\s\S]*Tilleuls/.test(pl(await p.locator('.cusl').first().textContent().catch(()=>''))),6000))}
- t('sa case du culte mène à l’itinéraire',await dit(fi,/data-a="cuIti"[\s\S]*Tilleuls, Lille\. Touchez pour l’itinéraire/));
+ t('sa case du culte ouvre « Vous voulez y aller ? »',await dit(fi,/data-a="cuIti"[\s\S]*Tilleuls, Lille\. Touchez pour y aller/));
  await mp.evaluate(()=>document.querySelector('.cusl').click());await at(500);t('la case mène au culte',/Régler le culte/.test(pl(await mp.innerText('#main')))&&!(await M(mp)).trim());await shot(mp,'4-communaute-culte');
  const mm=await mp.innerText('#main');t('les deux réglages sont côte à côte',/Chaque semaine/.test(mm)&&/Changer un jour/.test(mm),mm);t('le fidèle ne voit aucun réglage',!/Régler le culte/.test(await D(fi,"(()=>{ui.cpt='cu';const h=cuPage();ui.cpt=null;return h})()")));
  t('le programme vide dit au pasteur quoi faire',/Préparer le programme/.test(mm),mm);
