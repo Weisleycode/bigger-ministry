@@ -2083,4 +2083,4 @@ html[data-ds][data-ds] .aqet span{white-space:nowrap;overflow:hidden;text-overfl
 html[data-ds] .aqit{padding:14px 0 4px;border-top:1px solid var(--line)}html[data-ds] .aqit b{display:block;font-size:17px}html[data-ds] .aqit small{display:block;font-size:14px;color:var(--mute);margin:2px 0 8px}
 html[data-ds] .aqrl{min-height:44px;display:inline-flex;align-items:center}
 html[data-ds][data-theme=dark] .n2jr.av em{color:#E2C66B}@media (prefers-color-scheme:dark){html[data-ds]:not([data-theme=light]):not([data-look=o]) .n2jr.av em{color:#E2C66B}}
-html[data-ds][data-ds] .csb .n2jr{gap:8px;font-size:15px}html[data-ds] .csb .n2jr em{min-width:52px;font-size:14px}html[data-ds][data-ds][data-ds] .csb div.n2jr{gap:0}
+html[data-ds][data-ds] .csb .n2jr{gap:8px;font-size:15px;hyphens:auto}html[data-ds] .csb .n2jr em{width:50px;min-width:50px;font-size:14px}html[data-ds][data-ds][data-ds] .csb div.n2jr{gap:0}
