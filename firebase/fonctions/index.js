@@ -7,7 +7,8 @@
      même code pour pub/{c}/cel/{id}/p/{personne}, une demande pour venir dans une cellule (fonction « message-cellule ») ;
      même code pour rg/{id}/m/{mid}, les groupes entre églises (fonction « message-reseau ») ;
    - resume  : appelé toutes les 15 minutes, envoie ce qui attendait (heures calmes, culte, résumé du soir),
-     le rappel à qui doit conduire un culte, et l'avis quand sa réponse est acceptée automatiquement.
+     le rappel à qui doit conduire un culte, et l'avis quand sa réponse est acceptée automatiquement,
+     et prévient de l'heure de partir au culte (departs).
    Rien de privé dans l'avis : ni le texte, ni le nom de la personne, ni celui du groupe.
    Aucun secret à copier : la clé d'envoi est créée ici au premier appel, dans notif/_cle, fermé à tous par les règles. */
 const { Firestore } = require('@google-cloud/firestore');
@@ -264,6 +265,70 @@ async function resume(maintenant = Date.now()) {
   return n;
 }
 
+/* ---------- L'heure de partir au culte ----------
+   Qui a donné son temps de trajet reçoit un seul avis par culte, 10 à 25 minutes avant son départ, pour arriver un quart d'heure avant.
+   L'heure est relue à chaque passage, comme dans l'application (49-culte-pour-tous.js) : un culte spécial remplace l'habitude, « pas de culte » n'envoie rien.
+   Le temps de trajet vient des réglages de la personne (push/_reg, champ tr), qu'elle seule peut lire. Aucune position. */
+const JRS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'], AVANCE = 15, TOT = 25, TRMAX = 120;
+const jourDe = (t, tz) => { try { return new Date(t).toLocaleDateString('sv-SE', { timeZone: tz }); } catch (e) { return jourDe(t, 'Europe/Paris'); } };
+const plusJ = (d, n) => new Date(Date.parse(d + 'T12:00:00Z') + n * JOUR).toISOString().slice(0, 10);
+const hTx = m => `${Math.floor(m / 60)} h${m % 60 ? ' ' + String(m % 60).padStart(2, '0') : ''}`;
+function heuresDuCulte(page, i, d) {
+  if (i && i.non) return []; if (i && RE_H.test(i.h)) return [i.h];
+  const j = JRS[new Date(d + 'T12:00:00Z').getUTCDay()];
+  return [...new Set((Array.isArray(page.cultes) ? page.cultes : []).filter(x => x && x.j === j && RE_H.test(x.h) && (j === 'Dimanche' || /culte|messe|c[ée]l[ée]bration/i.test(x.n || ''))).map(x => x.h))].sort();
+}
+/* Les cultes vus depuis un fuseau : le jour, l'heure, et dans combien de minutes. Après 21 h, on regarde aussi le lendemain */
+function aVenir(maintenant, tz, culte) {
+  const { m } = heure(maintenant, tz), d = jourDe(maintenant, tz);
+  return [[d, 0], ...(m > 1260 ? [[plusJ(d, 1), 1440]] : [])].map(([x, p]) => culte(x).then(c => ({ d: x, ad: c.ad, H: c.H.map(h => ({ h, dans: min(h) + p - m })) })));
+}
+async function departsEglise(c, maintenant) {
+  const P = await db.doc(`pub/${c}/events/_page`).get(); if (!P.exists) return 0;
+  const page = lire(P.data().json), vus = {}, marque = db.doc('notif/dep_' + c), M = (await marque.get()).data() || {};
+  const culte = d => vus[d] = vus[d] || db.collection(`pub/${c}/cul`).where('d', '==', d).get().then(q => {
+    const L = q.docs.map(x => x.data()).filter(x => x.z === 'all').map(x => ({ at: +x.at || 0, o: lire(x.json) })).filter(x => x.o.ty === 'info').sort((a, b) => b.at - a.at), i = (L[0] && L[0].o.i) || null;
+    return { H: heuresDuCulte(page, i, d), ad: !!(i && i.ad && i.ad !== page.adresse) };
+  });
+  const proche = async tz => (await Promise.all(aVenir(maintenant, tz, culte))).some(x => x.H.some(h => h.dans > 0 && h.dans <= TRMAX + AVANCE + TOT));
+  /* On ne relit les personnes que si un culte approche quelque part, ou tous les trois jours pour connaître leurs fuseaux */
+  const Z = [...new Set(['Europe/Paris', ...(Array.isArray(M.z) ? M.z : [])])]; let va = maintenant - (M.at || 0) > 3 * JOUR;
+  for (const z of Z) va = va || await proche(z);
+  if (!va) return 0;
+  const U = (await db.collection(`pub/${c}/members`).select().limit(3000).get()).docs.map(d => d.id), L = [];
+  for (let i = 0; i < U.length; i += 200) (await db.getAll(...U.slice(i, i + 200).map(u => db.doc(`users/${u}/push/_reg`)))).forEach((d, k) => {
+    const o = lire(d.exists && d.data().json), t = o.tr; if (t && t.c === c && Number.isInteger(t.m) && t.m > 0 && t.m <= TRMAX) L.push({ u: U[i + k], t, R: reglages(o) });
+  });
+  const z2 = [...new Set(L.map(x => x.R.tz))].slice(0, 40);
+  if (maintenant - (M.at || 0) > JOUR || z2.some(z => !Z.includes(z))) await marque.set({ z: z2, at: maintenant });
+  let n = 0;
+  for (let i = 0; i < L.length; i += 40) await Promise.all(L.slice(i, i + 40).map(async ({ u, t, R }) => {
+    const choix = R.c.depart; if (choix === 'jamais') return;
+    for (const x of await Promise.all(aVenir(maintenant, R.tz, culte))) {
+      const H = x.H.find(y => y.h === t.h) || x.H[0]; if (!H || H.dans <= 0) continue;
+      /* L'heure de départ tombe sur un nombre rond, comme dans l'application */
+      const part = Math.floor((min(H.h) - t.m - AVANCE) / 5) * 5, reste = part - min(H.h) + H.dans;
+      if (reste > TOT || reste < -AVANCE) continue;
+      const repos = calme(R, maintenant), nuit = calme({ ...R, culte: [] }, maintenant);
+      /* La nuit : on attend le dernier passage utile, et il arrive sans bruit */
+      if (nuit && reste >= 15) continue;
+      const b = await boite(u); if (!b.ap.length || !(await membre(c, u))) continue;
+      const k = [c, x.d, H.h].join(' '), neuf = await db.runTransaction(async q => { const r = db.doc('notif/dp_' + u), y = (await q.get(r)).data() || {}; if (y.k === k) return false; q.set(r, { k, at: maintenant }); return true; });
+      if (!neuf) continue;
+      const debut = `Le culte est à ${hTx(min(H.h))}${x.ad ? ', à une autre adresse que d’habitude' : ''}.`;
+      const suite = reste > 0 ? `Partez à ${hTx((part + 1440) % 1440)} : vous arriverez 15 minutes avant${x.ad ? '' : t.v ? ', le temps de vous garer' : ', le temps de vous installer'}.` : 'C’est le moment de partir.';
+      n += await envoyer(u, b.ap, { b: debut + ' ' + (x.ad ? 'Vérifiez le trajet ici. ' : '') + suite, g: 'depart', k: 'dep', c, s: choix === 'muet' || repos ? 1 : 0 }, H.dans * 60);
+    }
+  }));
+  return n;
+}
+async function departs(maintenant = Date.now()) {
+  const E = (await db.collection('churches').select().limit(2000).get()).docs.map(d => d.id).filter(x => x !== '_app'); let n = 0;
+  /* Une église en panne n'empêche pas les autres */
+  for (let i = 0; i < E.length; i += 20) (await Promise.all(E.slice(i, i + 20).map(c => departsEglise(c, maintenant).catch(e => { console.warn('départ', e.code || e.message); return 0; })))).forEach(x => { n += x; });
+  return n;
+}
+
 /* ---------- Un outil peut s'ouvrir (98-z-tri.js) ----------
    Le jour prévu, à partir de 9 h à Paris, le ministre principal et l'administrateur de chaque église l'apprennent, une seule fois.
    Rien ne s'ouvre ici : eux seuls ouvrent, dans l'application. Une église qui a déjà ouvert ou refermé l'outil n'est pas dérangée. */
@@ -324,6 +389,6 @@ async function moderations(maintenant = Date.now()) {
 }
 
 ff.cloudEvent('message', e => message(String(e.document || e.subject || '').replace(/^documents\//, '')));
-ff.http('resume', async (q, r) => { await resume(); await ouvrables().catch(e => console.warn('ouvrables', e.code || e.message)); await moderations().catch(e => console.warn('moderations', e.code || e.message)); r.status(204).end(); });
+ff.http('resume', async (q, r) => { await resume(); await departs().catch(e => console.warn('départs', e.code || e.message)); await ouvrables().catch(e => console.warn('ouvrables', e.code || e.message)); await moderations().catch(e => console.warn('moderations', e.code || e.message)); r.status(204).end(); });
 
-module.exports = { message, resume, ouvrables, moderations, cle, adresseOk, reglages, calme, apres, db, _poster: f => { poster = f; } };
+module.exports = { message, resume, departs, ouvrables, moderations, cle, adresseOk, reglages, calme, apres, db, _poster: f => { poster = f; } };
