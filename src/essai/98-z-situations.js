@@ -10,9 +10,9 @@ addEventListener('online',()=>setTimeout(()=>siFicheGo().catch(()=>{}),1500));
 
 /* 2. Qui conduit le culte : une personne désignée pour un jour, sinon le tour de rôle. Le choix est le même sur tous les téléphones, et la personne peut dire non. */
 let siTT=0;const siTour=()=>{S.moder.at=Date.now();S.moder.by=actorName();clearTimeout(siTT);siTT=setTimeout(()=>{if(ppIn()&&canMod())mdTourPut()},900)};
-const siNon=d=>{const x=(S.condNon||{})[d],c=(S.condDay||{})[d];return x&&(!c||!c.n||x.at>(+c.at||0))?x:null};
+const siNon=d=>{const x=(S.condNon||{})[d],c=(S.condDay||{})[d];/* répondu de vive voix, noté par qui choisit */if(c&&c.n&&c.rp==='non'&&!(x&&x.at>c.rpa))return {u:c.uid||'',n:c.n,at:c.rpa};return x&&(!c||!c.n||x.at>(+c.at||0))?x:null};
 const siNonT=d=>{const x=siNon(d);return x?`<p class="ekw"><b>${esc(x.n)} ne peut pas conduire ce culte.</b>${canDesig()||isAdm()?' Choisissez une autre personne ci-dessous.':''}</p>`:''};
-const siMoi=d=>siNon(d)?'<p class="prs cuno">Vous avez dit que vous ne pouvez pas conduire ce culte.</p>':`<p class="prs cuno">Vous conduisez ce culte. <button class="dslk" data-a="siNonO" data-k="${d}">Je ne peux pas ce jour-là</button></p>`;
+const siMoi=d=>siNon(d)?'<p class="prs cuno">Vous avez dit que vous ne pouvez pas conduire ce culte.</p>':`<p class="prs cuno">Vous conduisez ce culte. <button class="dslk" data-a="siNonO" data-k="${d}">${['auto','oui'].includes(moSt(d,myUid()))?'Je ne peux plus':'Je ne peux pas ce jour-là'}</button></p>`;
 const siQui=d=>{const c=condDay(d)||mdProuve(d);return c&&!siNon(d)&&(d<=cuNext().d||moVoit())?`<p class="prs cuno">${esc(c.n)} ${(c.L||[]).length>1?'conduisent':'conduit'} ce culte.</p>`:''};
 A.siNonO=el=>{ui.modal={type:'siNon',d:el.dataset.k};modal()};
 A.siNonOk=()=>{const d=(ui.modal||{}).d;ui.modal=null;modal();if(!d||!condDayMe(d))return;(S.condNon=S.condNon||{})[d]={u:myUid(),n:lsMoi(),at:Date.now()};save();render();mdNon(d).then(ok=>toast(ok?'C’est noté. La personne qui choisit le verra.':'Pas envoyé : vérifiez Internet, puis recommencez.'))};

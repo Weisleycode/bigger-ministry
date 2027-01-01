@@ -20,7 +20,7 @@ function condShare(){if(!(ME&&ME.real)||!shareOn()||!realMember()||!canCond())re
  Object.entries(by).forEach(([d,V])=>{
   // la validation la plus récente du ministre principal (ou sa réouverture)
   const locks=V.filter(v=>condTrust(v.w,true)||condDayU(d,v.w)).sort((a,b)=>(+b.u||0)-(+a.u||0));const lockV=locks[0];
-  if(lockV&&(+lockV.u||0)>(+S.condU[d]||0)){S.condOk[d]=lockV.ok||null}
+  /* >= : le même déroulé, d'abord reçu comme celui d'un équipier, peut se révéler validé par la personne qui conduit ce jour-là */if(lockV&&(+lockV.u||0)>=(+S.condU[d]||0)){S.condOk[d]=lockV.ok||null}
   const ok=S.condOk[d];
   const cand=V.filter(v=>ok?(condTrust(v.w,true)||condDayU(d,v.w)):condTrust(v.w,false)||condDayU(d,v.w)).sort((a,b)=>(+b.u||0)-(+a.u||0))[0];
   if(cand&&(+cand.u||0)>(+S.condU[d]||0)&&cand.w!==myUid()){const had=!!(S.conducteurs[d]);S.conducteurs[d]=cand.L;S.condSL[d]=cand.sl||[];S.condU[d]=+cand.u;

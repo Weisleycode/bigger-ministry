@@ -1146,11 +1146,12 @@ service cloud.firestore {
         && modQui(c);
       allow delete: if isMember(c) && modQui(c);
     }
-    // « Je ne peux pas ce jour-là » : écrit par la personne choisie, lu par elle et par ceux qui choisissent.
+    // La réponse pour un jour (vu, oui, non) : écrite par la personne choisie, lu par elle et par ceux qui choisissent.
     match /pub/{c}/moder/{m}/r/{id} {
       allow read: if isMember(c) && (resource.data.uid == request.auth.uid || modQui(c));
       allow create, update: if isMember(c) && okAt() && id == request.resource.data.d + '_' + request.auth.uid
-        && request.resource.data.keys().hasOnly(['d', 'uid', 'at']) && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['d', 'uid', 'at', 'v']) && request.resource.data.uid == request.auth.uid
+        && request.resource.data.v in ['vu', 'oui', 'non']
         && request.resource.data.d.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
         && (request.auth.uid in modDoc(c, m).us || request.auth.uid in modDoc(c, 'tour').us);
       allow delete: if signed() && resource.data.uid == request.auth.uid;
