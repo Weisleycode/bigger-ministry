@@ -82,6 +82,8 @@ jobs:
         run: node outils/essai-marque.js
       - name: Les cours (suivre, écrire, relire)
         run: node outils/essai-cours.js
+      - name: Un cours à heure fixe (changer, annuler, prévenir)
+        run: node outils/essai-cours-dates.js
       - name: Le direct audio (ouvrir, écouter, lever la main)
         run: node outils/essai-direct.js
       - name: Écouter (une porte, un replay par jour, un replay devient un cours)

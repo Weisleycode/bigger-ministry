@@ -162,3 +162,5 @@ A.czRez=()=>{ui.crT='rez';A.crs()};NAV.push('czV','czLire','czRez');
  ['Où le trouver','Plus, puis « Les cours », onglet « Le réseau ».','On apprend d’une autre église sans quitter la sienne.'],
  ['Un cours corrigé','La nouvelle version repart au Père. En attendant, le réseau garde celle qu’il a autorisée.','Personne ne lit un texte qui n’a pas été béni.'],
  ['Qui suit quoi','Personne ne le voit, ni votre église, ni celle qui enseigne.','Apprendre reste entre vous et Dieu.']]])}
+/* « Tout voir » ne laisse pas partir un accord (après 98-zz-cours-dates.js, qui complète la même liste) */
+VRE.cours[0]=VRE.cours[0].replace('(crs|crp','(crs|crp|crz');

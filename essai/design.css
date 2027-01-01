@@ -2062,3 +2062,11 @@ html[data-ds] .cuplus{display:inline-block;margin:0 0 6px}
 /* Un cours pour tout le réseau */
 html[data-ds][data-ds] .czl{cursor:default}html[data-ds] .czl>i.no{background:var(--soft);color:var(--mute)}html[data-ds] .czm{margin:10px 0 2px;font-style:italic}html[data-ds] .erh+.czn{margin-top:16px}html[data-ds] .ecop+.erh{margin-top:16px}
 html[data-ds] .czw{margin:10px 0 16px}html[data-ds] .czw .crl{min-height:58px;padding:8px 14px}html[data-ds] .czw .crl>i{width:12px;height:12px}
+/* Un cours à heure fixe : changer, annuler, prévenir */
+html[data-ds][data-ds][data-ds] .crvl{cursor:default}html[data-ds] .crl>i.no{background:rgba(161,69,47,.14);color:var(--ink)}html[data-ds] .crl b.crvx{text-decoration:line-through;text-decoration-thickness:1.5px;color:var(--mute)}html[data-ds] .crl small em{font-style:normal;font-weight:650;color:var(--ink)}
+html[data-ds] .crvg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 0}html[data-ds][data-ds] .crvg .n2btn{margin:0}
+html[data-ds] .crvpv{white-space:pre-wrap;overflow-wrap:anywhere;padding:14px 16px;border-radius:18px 18px 18px 6px;background:var(--soft);color:var(--ink);font-size:16px;line-height:1.5;margin:4px 0 16px;-webkit-user-select:text;user-select:text}
+html[data-ds] .crvc{margin-bottom:16px}html[data-ds][data-ds] .crvs{margin-top:18px}
+html[data-ds][data-ds] .crvg .crvgl{grid-column:1/-1}html[data-ds] .crvin{padding:12px 0;border-top:1px solid var(--line)}html[data-ds] .crvin small{color:var(--mute)}html[data-ds] .crvin p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+html[data-ds] .crvdu{margin:0 18px 18px;padding:14px 0 0;border-top:1px solid var(--line)}html[data-ds] .crvdu>b{display:block;margin:0 0 4px}
+html[data-ds] .crvq{margin:12px 0 16px;padding:14px;border:1.5px solid #C9A227;border-radius:var(--r-ctl);background:rgba(201,162,39,.1)}html[data-ds] .crvq>b{display:block;font-size:17px;line-height:1.35}html[data-ds] .crvq .prs{margin:4px 0 0}html[data-ds] .crvq .crvg{margin-top:12px}html[data-ds][data-ds] .crvq>.n2btn{margin:12px 0 0}
