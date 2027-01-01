@@ -1631,6 +1631,83 @@ service cloud.firestore {
     }
 
     // ================================================================
+    // LA TRÉSORERIE (1er janv. 2027)
+    // Un seul livre pour la trésorerie et le ministre principal. Ni l'administrateur, ni un responsable, ni un membre ne le lit.
+    // Rien ne s'efface et rien ne se corrige : une erreur s'annule, avec un motif, dans une fiche à part.
+    // op = opération, tr = transfert entre deux comptes, ann = annulation, dec = accord du ministre principal, clo = mois clôturé,
+    // rel = relevé de banque, an = bilan arrêté, apr = bilan approuvé, cfg = soldes de départ et seuil.
+    // ================================================================
+    function trN() { return request.resource.data; }
+    function trDoc(c, id) { return get(/databases/$(db)/documents/pub/$(c)/tre/$(id)).data; }
+    function trForme(id) {
+      return trN().keys().hasOnly(['k', 'json', 'at', 'uid', 'ty', 'c', 'st', 'w', 'op', 'v', 'cl', 'y'])
+        && trN().uid == request.auth.uid && okAt() && id.size() < 160
+        && trN().k in ['op', 'tr', 'ann', 'dec', 'clo', 'rel', 'an', 'apr', 'cfg']
+        && txt('json', trN().k == 'rel' ? 400000 : 60000);
+    }
+    // Une deuxième personne a regardé : son nom est écrit
+    function trVu() { return trN().get('w', '') is string && trN().get('w', '').size() > 1 && trN().w.size() < 130; }
+    function trSomme() { return trN().c is int && trN().c > 0 && trN().c < 100000000000; }
+    function trNeuf(c, id) {
+      let k = trN().k;
+      return k == 'op' ? (id[0:3] == 'op_' && id.size() > 4 && trN().ty in ['recette', 'depense'] && trSomme()
+            && trN().st in ['ok', 'att'] && trN().w is string && trN().w.size() < 130
+            // Une grosse dépense attend l'accord, ou porte le nom de la personne qui l'a vue
+            && (trN().st == 'att' || trN().ty == 'recette' || trVu() || trN().c <= trDoc(c, 'cfg').c))
+        : k == 'tr' ? (id[0:3] == 'tr_' && id.size() > 4 && trSomme())
+        : k == 'ann' ? (id == 'ann_' + trN().op && txt('v', 400) && trN().v.size() > 0)
+        : k == 'clo' ? id.matches('clo_[0-9]{4}-[0-9]{2}')
+        : k == 'rel' ? (id[0:4] == 'rel_' && trN().cl in [0, 1])
+        : k == 'an' ? (id[0:3] == 'an_' && txt('y', 5))
+        // Une autre personne que celle qui a arrêté le bilan, ou un témoin nommé
+        : k == 'apr' ? (id == 'apr_' + trN().op && (trVu() || trDoc(c, 'an_' + trN().op).uid != request.auth.uid))
+        : k == 'cfg' ? (id == 'cfg' && trN().c is int && trN().c >= 0 && (trN().c <= 50000 || crsPub(c)))
+        : false;
+    }
+    match /pub/{c}/tre/{id} {
+      allow read: if isMember(c) && dbTop(c);
+      // L'accord : le ministre principal, jamais seul sur ce qu'il a écrit lui-même
+      allow create: if isMember(c) && trForme(id) && (trN().k == 'dec'
+        ? (id == 'dec_' + trN().op && trN().v in ['ok', 'non'] && crsPub(c) && (trVu() || trDoc(c, 'op_' + trN().op).uid != request.auth.uid))
+        : (trNeuf(c, id) && dbTop(c)));
+      allow update: if isMember(c) && trForme(id) && trN().k == resource.data.k && dbTop(c)
+        && ((id == 'cfg' && trN().c is int && trN().c >= 0 && (trN().c == resource.data.c || crsPub(c)))
+          || (resource.data.k == 'rel' && resource.data.cl == 0 && trN().cl in [0, 1]));
+      allow delete: if false;
+    }
+    // Le nom des donateurs et leurs reçus : la trésorerie. Le ministre principal seulement s'il tient lui-même les comptes (modèle A).
+    function dnTop(c) {
+      return placeAct(c, 'finances') || placeAct(c, 'tresorier') || (org(c).get('model', '') == 'A' && crsPub(c));
+    }
+    match /pub/{c}/tred/{id} {
+      allow read: if isMember(c) && dnTop(c);
+      allow create, update: if isMember(c) && okAt() && trN().keys().hasOnly(['json', 'at', 'uid', 'du'])
+        && trN().uid == request.auth.uid && txt('json', 20000) && txt('du', 130) && dnTop(c);
+      allow delete: if false;
+    }
+    // Un reçu fiscal : un numéro par année, à la suite, jamais repris. Une fois écrit, il s'annule, il ne se corrige pas.
+    // La personne qui a donné lit les siens, même après avoir quitté l'église.
+    match /pub/{c}/trer/{id} {
+      allow read: if (signed() && resource.data.du == request.auth.uid) || (isMember(c) && dnTop(c));
+      allow create: if isMember(c) && okAt() && trN().keys().hasOnly(['json', 'at', 'uid', 'y', 'n', 'st', 'du', 'mo', 'env'])
+        && trN().uid == request.auth.uid && txt('json', 120000) && txt('du', 130)
+        && trN().y is string && trN().y.matches('[0-9]{4}') && trN().n is int && trN().n > 0
+        && id == trN().y + '-' + string(trN().n) && trN().st == 'ok' && trN().mo == '' && trN().env == ''
+        && (trN().n == 1 || exists(/databases/$(db)/documents/pub/$(c)/trer/$(trN().y + '-' + string(trN().n - 1)))) && dnTop(c);
+      allow update: if isMember(c) && okAt() && trN().diff(resource.data).affectedKeys().hasOnly(['st', 'mo', 'env', 'at'])
+        && txt('env', 30) && txt('mo', 400)
+        && (trN().st == resource.data.st && trN().mo == resource.data.mo || resource.data.st == 'ok' && trN().st == 'ann' && trN().mo.size() > 0) && dnTop(c);
+      allow delete: if false;
+    }
+    // Un don en ligne ou un billet : la personne l'annonce, seul le service de paiement (jamais un téléphone) peut le dire payé.
+    match /pub/{c}/tpay/{id} {
+      allow read: if isMember(c) && (resource.data.du == request.auth.uid || dnTop(c));
+      allow create: if isMember(c) && okAt() && trN().keys().hasOnly(['json', 'at', 'uid', 'du', 'k', 'c', 'st'])
+        && trN().uid == request.auth.uid && trN().du == request.auth.uid && id.matches('[a-z0-9]{16,40}')
+        && trN().k in ['don', 'billet'] && trN().st == 'att' && trN().c is int && trN().c >= 100 && trN().c <= 100000000 && txt('json', 2000);
+      allow update, delete: if false;
+    }
+    // ================================================================
     // LES ENFANTS, ÉCOLE DU DIMANCHE (29 déc. 2026)
     // ================================================================
     // ekid = la fiche (g = le groupe, par = les comptes des parents, pu = qui peut venir le chercher, st = dem, ok, inv).
