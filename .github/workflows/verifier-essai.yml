@@ -26,6 +26,8 @@ jobs:
         run: node outils/essai-touchable.js 390,1440 apotre-gabriel,pasteur-matthias,membre
       - name: Le code des notes confidentielles
         run: node outils/essai-notes.js
+      - name: L'agenda garde tout, l'Accueil montre ce qui compte maintenant
+        run: node outils/essai-agenda-accueil.js
       - name: Chacun ne voit que ce qui lui est confié
         run: node outils/essai-roles.js
       - name: Mon ministère, chaque chose à sa place
