@@ -86,6 +86,8 @@ jobs:
         run: node outils/essai-direct.js
       - name: Écouter (une porte, un replay par jour, un replay devient un cours)
         run: node outils/essai-ecouter.js
+      - name: Un cours pour tout le réseau (demander, les accords, le Père de la vision)
+        run: node outils/essai-cours-reseau.js
       - name: La radio de l'église (écouter, proposer, valider, fermée en vrai)
         run: node outils/essai-radio.js
       - name: Les cellules et la page de l'église

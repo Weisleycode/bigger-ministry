@@ -51,6 +51,7 @@ Avec l'émulateur : `firebase/tests-culte-prive.js` (règles) et `firebase/tests
 - `essai-revelations.js` : une note avec ou sans verset ; du verset vers mes notes, d’un souvenir vers le verset, avec une Bible en papier, et en préparant un message. Vérifie qu’une note n’est jamais copiée et que tout ce qui était écrit avant reste.
 
 - `essai-ecouter.js` : Plus › « Écouter », un seul replay par jour au moment choisi, un replay qui devient un cours (pour soi, ou pour l’église avec accord). Avec l’émulateur : `firebase/tests-ecouter.js`.
+- `essai-cours-reseau.js` : un cours pour tout le réseau, dans l’église d’exemple, trois tailles d’écran : demander, les accords, la réponse du Père de la vision, l’onglet « Le réseau ». Avec l’émulateur : `firebase/tests-cours-reseau.js` (trois églises, sept comptes : règles et application).
 - `essai-radio.js` : la radio de l’église ; jamais lancée seule, titre suivant, minuteur, pause pendant un direct, proposer, valider, retirer, et fermée dans une vraie église. Avec l’émulateur : `firebase/tests-radio.js`.
 - Les missions de bout en bout : `firebase/tests-missions.js` (six comptes : confier, refuser, confier à une autre personne, finir, retirer, sans réseau, et qui ne doit rien lire). La page de l’église : `firebase/tests-page-eglise.js` (huit comptes : ce que l’application permet et ce que le serveur accepte doivent dire la même chose).
 - `neuf-audits.js` a une sixième situation : une vraie église où tous les outils gardés en réserve sont ouverts.

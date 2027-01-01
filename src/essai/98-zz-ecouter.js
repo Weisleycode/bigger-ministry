@@ -62,7 +62,7 @@ A.crRjOk=()=>dpCall(async()=>{const M=ui.modal,o=M.o,egl=M.q==='egl',R=dpReal();
  if(b&&b.L.length+L.length>30){toast('Ce cours aurait plus de trente leçons.');return}
  if(b&&b.L.length===1&&!b.L[0].t&&!b.L[0].x&&!b.L[0].so)b.L=[];
  if(neuf){b={id:prId(),t:o.t,d:'',by:o.by||'',at:Date.now(),L:[],...(egl?{}:{uid:R?myUid():'moi'})};B.push(b)}
- if(egl)b.rp={by:o.by||'',q:rjEst(o)&&(!b.rp||b.rp.q==='moi')?'moi':'dit'};
+ if(egl){/* u = le compte de la personne qui a prêché : elle répondra elle-même si le cours s'ouvre au réseau */const v=b.rp&&b.rp.q==='dit'?b.rp:null,n=rjEst(o)?null:{by:o.by||'',u:R&&o.uid||''};b.rp=!v&&!n?{by:o.by||'',q:'moi'}:v&&n&&(v.u||'')!==n.u?{by:[...new Set([v.by,n.by])].filter(Boolean).join(' et '),q:'dit'}:{...(v||n),q:'dit'}}
  b.L.push(...L);b.at=Date.now();ui.modal=null;
  if(!egl){save();pushNav();A.crP({dataset:{id:b.id}});toast(neuf?'Votre cours est prêt. Vous seul le voyez.':'Ajouté à votre cours.');return}
  /* Pour l'église, le son est copié dans le cours : retirer la prédication ne coupe pas le cours, et chacun peut l'entendre */
@@ -93,8 +93,8 @@ A.crMoiOk=el=>{const id=el.dataset.id;S.crsM=(S.crsM||[]).filter(c=>c.id!==id);i
 A.crOng=el=>{ui.crT=el.dataset.k;reRe()};
 {const f=vCours;vCours=function(){const h=f.apply(this,arguments),moi=ui.crT==='moi',tb=`<div class="ecot" role="group" aria-label="Quels cours">${[['egl','Ceux de l’église'],['moi','Mes cours']].map(([k,t])=>`<button data-a="crOng" data-k="${k}" class="${moi===(k==='moi')?'on':''}" aria-pressed="${moi===(k==='moi')}">${t}</button>`).join('')}</div>`;
  if(!moi)return h.replace(/^(\s*<div class="n2full[^>]*>)/,(m,a)=>a+tb);
- const P=crMoi().sort((a,b)=>(b.at||0)-(a.at||0)),Su=crPub().filter(crVu),L=[...P,...Su];
- return `<div class="n2full prw" data-keep="1">${tb}${L.length?`<div class="cs prf ecop"><div class="prol ecls">${ecTour(L,'crm',c=>`<button class="prx ecol" data-a="crP" data-id="${esc(c.id)}"><i class="g">${N2(ERI.book,22)}</i><span><b>${esc(c.t||'Sans titre')}</b><small>${esc(crEt(c)+(c.moi?' · visible de vous seul':' · cours de l’église'))}</small></span><em class="f" aria-hidden="true">→</em></button>`)}</div></div>`:prPic('green','Mes cours','Rien ici pour le moment','Un cours commencé vient ici tout seul. Vous pouvez aussi en faire un à partir d’un replay.')}${rjTous().length?'<button class="n2btn ol" data-a="ecoR">Choisir un replay</button>':''}</div>`}}
+ const P=crMoi().sort((a,b)=>(b.at||0)-(a.at||0)),Su=[...crPub(),...Object.values(suiD.C).filter(c=>c.ch)].filter(crVu),L=[...P,...Su];
+ return `<div class="n2full prw" data-keep="1">${tb}${L.length?`<div class="cs prf ecop"><div class="prol ecls">${ecTour(L,'crm',c=>`<button class="prx ecol" data-a="crP" data-id="${esc(c.id)}"><i class="g">${N2(ERI.book,22)}</i><span><b>${esc(c.t||'Sans titre')}</b><small>${esc(crEt(c)+(c.moi?' · visible de vous seul':' · '+(c.ch?c.en:'cours de l’église')))}</small></span><em class="f" aria-hidden="true">→</em></button>`)}</div></div>`:prPic('green','Mes cours','Rien ici pour le moment','Un cours commencé vient ici tout seul. Vous pouvez aussi en faire un à partir d’un replay.')}${rjTous().length?'<button class="n2btn ol" data-a="ecoR">Choisir un replay</button>':''}</div>`}}
 
 /* ---------- Comment et pourquoi ---------- */
 {const i=REGLES.findIndex(x=>x[0]==='ecrire');REGLES.splice(i<0?1:i+1,0,['ecouter','Écouter','Une seule porte pour tout ce qui s’écoute.',[

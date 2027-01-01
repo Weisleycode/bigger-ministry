@@ -5,7 +5,7 @@
    Où j'en suis et ma note restent à moi (S.crsV) : personne ne voit ce que j'ai écouté. */
 var crD={on:null,pub:[],prop:[],at:0,busy:0};
 const crReal=()=>dpReal(),crZ=(v,n)=>String(v==null?'':v).slice(0,n);
-const crSafe=o=>{o=o&&typeof o==='object'?o:{};const K={};return {...(o.rp?{rp:{by:crZ(o.rp.by,120),q:o.rp.q==='moi'?'moi':'dit'}}:{}),t:crZ(o.t,160),d:crZ(o.d,1200),by:crZ(o.by,120),L:(Array.isArray(o.L)?o.L:[]).slice(0,30).map((l,i)=>{l=l&&typeof l==='object'?l:{};let k=/^[a-z0-9]{4,20}$/.test(l.i)&&!K[l.i]?l.i:'l'+i+'zz';K[k]=1;return {i:k,t:crZ(l.t,160),x:crZ(l.x,6000),rf:crZ(l.rf,300),so:reSafe(l.so)}})}};
+const crSafe=o=>{o=o&&typeof o==='object'?o:{};const K={};return {...(o.rp?{rp:{q:o.rp.q==='moi'?'moi':'dit',...(o.rp.u&&o.rp.q!=='moi'?{u:crZ(o.rp.u,128)}:{}),by:crZ(o.rp.by,120)}}:{}),t:crZ(o.t,160),d:crZ(o.d,1200),by:crZ(o.by,120),L:(Array.isArray(o.L)?o.L:[]).slice(0,30).map((l,i)=>{l=l&&typeof l==='object'?l:{};let k=/^[a-z0-9]{4,20}$/.test(l.i)&&!K[l.i]?l.i:'l'+i+'zz';K[k]=1;return {i:k,t:crZ(l.t,160),x:crZ(l.x,6000),rf:crZ(l.rf,300),so:reSafe(l.so)}})}};
 const crFrom=d=>{const o=gmU(d);let j={};try{j=JSON.parse(o.json)}catch(e){}return {id:decodeURIComponent(d.name.split('/').pop()),uid:o.uid,at:o.at,st:o.st||'',mot:o.mot||'',js:o.json,...crSafe(j)}};
 const crP=(k,x)=>'pub/'+chCode()+'/'+k+(x?'/'+x:'');
 /* Ce qui part : jamais une leçon vide */
@@ -117,7 +117,7 @@ Object.assign(A,{
  crOter:el=>crMsg('Retirer ce cours ?','Il disparaît pour toute l’église, avec ses enregistrements. La personne qui l’a écrit garde son texte.','Retirer','crOterOk',el.dataset.id),
  crOterOk:()=>dpCall(async()=>{const c=crPub().find(x=>x.id===ui.modal.at);if(!c)return;if(!await crEfface(c.id,[])){toast('Pas retiré : vérifiez Internet.');return}ui.modal=null;A.crs();toast('Le cours est retiré.')})});
 /* Publier, puis retirer les sons que la nouvelle version n'utilise plus */
-async function crPublie(p){const av=crPub().find(c=>c.id===p.id);await fsReq('PATCH',crP('crs',p.id),gmF({json:p.js,at:Date.now(),uid:p.uid,by:myUid()}));const N=crSafe(JSON.parse(p.js)).L.map(l=>(l.so||{}).id);for(const l of av?av.L:[])if(crASoi(l.so)&&!N.includes(l.so.id))await reOte({so:l.so})}
+async function crPublie(p){const av=crPub().find(c=>c.id===p.id);await fsReq('PATCH',crP('crs',p.id),gmF({json:p.js,at:Date.now(),uid:p.uid,by:myUid()}));const N=crSafe(JSON.parse(p.js)).L.map(l=>(l.so||{}).id);for(const l of av?av.L:[])if(crASoi(l.so)&&!N.includes(l.so.id)&&!czGarde(l.so.id))await reOte({so:l.so})}
 async function crEfface(id,L){const c=crPub().find(x=>x.id===id),p=crProp().find(x=>x.id===id);if(!crReal()){const X=crDemo();X.pub=X.pub.filter(x=>x.id!==id);X.prop=X.prop.filter(x=>x.id!==id);return true}
  const F={};[...L,...(c?c.L:[]),...(p?p.L:[])].forEach(l=>{if(crASoi(l.so))F[l.so.id]=l.so});try{if(c)await fsReq('DELETE',crP('crs',id));if(p)await fsReq('DELETE',crP('crp',id))}catch(e){return false}for(const k in F)await reOte({so:F[k]});await crPull(true);return true}
 /* Le son choisi va à la leçon, pas au sermon */
@@ -126,7 +126,7 @@ async function crEfface(id,L){const c=crPub().find(x=>x.id===id),p=crProp().find
 {const f=A.reLienOk;A.reLienOk=function(){if(!ui.modal||!ui.modal.cr)return f.apply(this,arguments);const L=reLienLu(),l=crLec();if(!L||!l)return;l.so=L;ui.modal=null;save();reRe();toast(L.di?'Le direct est annoncé dans la leçon.':'Le lien est ajouté.')}}
 
 /* ---------- Relire ---------- */
-const crRelire=c=>c.st!=='att'?`<section class="cs prf"><h3>${c.st==='ok'?'Publié':'Correction demandée'}</h3>${c.mot?`<p class="prt">${esc(c.mot)}</p>`:''}</section>`:`<section class="cs prf"><h3>Votre réponse à ${esc(c.by)}</h3><p class="prs">Écoutez et lisez chaque leçon. Vous ne changez pas le texte : vous le publiez, ou vous demandez une correction.</p><button class="n2btn nv" data-a="crOui">Publier pour l’église</button><button class="n2pl crco" data-a="crCorr">Demander une correction</button></section>`;
+let crRelire=c=>c.st!=='att'?`<section class="cs prf"><h3>${c.st==='ok'?'Publié':'Correction demandée'}</h3>${c.mot?`<p class="prt">${esc(c.mot)}</p>`:''}</section>`:`<section class="cs prf"><h3>Votre réponse à ${esc(c.by)}</h3><p class="prs">Écoutez et lisez chaque leçon. Vous ne changez pas le texte : vous le publiez, ou vous demandez une correction.</p><button class="n2btn nv" data-a="crOui">Publier pour l’église</button><button class="n2pl crco" data-a="crCorr">Demander une correction</button></section>`;
 A.crOui=()=>crMsg('Publier ce cours ?','Chaque membre de l’église pourra le suivre, avec le nom de la personne qui enseigne.','Publier','crOuiOk');
 A.crOuiOk=()=>dpCall(async()=>{const c=crGet(ui.view);if(!c)return;if(crReal())try{await crPublie(c);await fsReq('PATCH',crP('crp',c.id)+'?updateMask.fieldPaths=st&updateMask.fieldPaths=mot',gmF({st:'ok',mot:''}))}catch(e){toast(dmDenied(e)?'Le texte a changé entre-temps, ou le serveur a refusé. Relisez-le.':'Pas publié : vérifiez Internet.');ui.modal=null;await crPull(true);render();return}
  else{const X=crDemo();X.prop=X.prop.filter(x=>x!==c);X.pub.unshift({...c,at:Date.now()});save()}ui.modal=null;await crPull(true);A.crP({dataset:{id:c.id}});toast('Le cours est publié pour l’église.')});
