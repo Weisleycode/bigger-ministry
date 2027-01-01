@@ -31,7 +31,7 @@ Avec l'émulateur : `firebase/tests-culte-prive.js` (règles) et `firebase/tests
 
 `node outils/essai-cours.js` : les cours, de la liste à la publication. Avec l’émulateur : `firebase/tests-cours.js`.
 
-`node outils/essai-cours-dates.js` : un cours à heure fixe, le fixer, changer une date, l’annuler, préparer le texte pour WhatsApp. Avec l’émulateur : `firebase/tests-cours-dates.js`.
+`node outils/essai-cours-dates.js` : un cours à heure fixe, le fixer, changer une date, l’annuler, préparer le texte pour WhatsApp. Avec l’émulateur : `firebase/tests-cours-dates.js`. Le direct sans titre, la question « C’est votre cours ? » et l’enregistrement rangé dans le cours : `firebase/tests-direct-libre.js`.
 `node outils/essai-direct.js` : le direct audio dans les exemples, sans aucun son. Avec l’émulateur : `firebase/tests-direct.js` (règles, passeur, puis de vraies voix entre trois écrans). Le passeur est dans `cloudflare/direct/worker.js`, son adresse dans `src/essai/60-direct.js` (`DIRW`, vide tant que le service n’est pas relié). Ses deux réglages, `SON_ID` et `SON_CLE`, restent chez Cloudflare et n’entrent jamais dans ce dépôt.
 
 
