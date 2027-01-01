@@ -12,7 +12,6 @@ function render0(){tabs();const main=document.getElementById('main');let h='';
  if(eglOther()&&ui.view?.type!=='cal'){document.getElementById('tabs').innerHTML='';main.innerHTML=vEglView();modal();hydrate();return}
  if(ui.view?.type==='cal'){main.innerHTML=vCal();modal();return}
  if(ui.view?.type==='cond'){main.innerHTML=vCond(ui.view.d);modal();return}
- if(ui.view?.type==='modplan'){main.innerHTML=vModPlan();modal();return}
  if(ui.view?.type==='search'){main.innerHTML=vSearch();modal();return}
  if(ui.view?.type==='dm'){main.innerHTML=vDm();modal();return}
   if(ui.view?.type==='cells'){main.innerHTML=vCells();modal();return}
@@ -246,7 +245,6 @@ const A={
  cDel:el=>{condFor(el.dataset.k).splice(+el.dataset.i,1);save();render()},
  cAdd:el=>{condFor(el.dataset.k).push({id:'c'+uid(),title:'Nouveau moment',dur:5,who:''});save();render()},
  cRecalc:()=>{save();render()},
- modPlan:()=>{ui.view={type:'modplan'};render();scrollTo(0,0)},
  modMode:el=>{S.moder.mode=el.dataset.k;siTour();save();render()},
  modPer:el=>{S.moder.per=+el.dataset.k;siTour();save();render()},
  modAdd:()=>{const n=val('modNew');if(!n)return;S.moder.list.push(n);siTour();save();render()},

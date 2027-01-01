@@ -13,7 +13,8 @@ function moSt(d,u){const c=(S.condDay||{})[d];if(!c||!c.pv)return '';const r=moR
 /* La personne n'a pas encore répondu, et sa réponse compte encore */
 const moAttend=d=>{const c=(S.condDay||{})[d];return !c||!condDayMe(d)||['','att','appel'].includes(moSt(d,myUid()))};
 const moQd=t=>{const d=ds(new Date(t)),n=diff(T(),d);return (n===0?'aujourd’hui':n===1?'demain':fmtL(d))+' à '+hm(pad(new Date(t).getHours())+':'+pad(new Date(t).getMinutes()))};
-const moStT=(d,u,s)=>{const c=(S.condDay||{})[d],v=moR(d,u)?'':', n’a pas encore ouvert';return s==='auto'?'accepté automatiquement'+v:s==='att'?'réponse attendue avant '+moQd(c.fi)+v:s==='appel'?'pas encore de réponse, appelez'+v:'prévenu(e)'};
+const moQc=t=>{const n=diff(T(),ds(new Date(t)));return n<2?moQd(t):moQd(t).replace(/^.* à /,pd(ds(new Date(t))).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'})+' à ')};
+const moStT=(d,u,s)=>{const c=(S.condDay||{})[d],v=moR(d,u)?'':', pas encore ouvert';return s==='auto'?'accepté automatiquement'+v:s==='att'?'réponse avant '+moQc(c.fi)+v:s==='appel'?'pas encore de réponse, appelez'+v:'prévenu(e)'};
 const moAv=d=>{const c=(S.condDay||{})[d]||{},s=moSt(d,myUid());return s==='att'?'réponse avant '+moQd(c.fi):s==='appel'?'répondez dès maintenant':s==='auto'?'accepté automatiquement':''};
 const moSans=O=>O.some(l=>moSt(l.d,myUid())==='att')?'<p class="prs">Sans réponse de votre part, c’est accepté automatiquement. Vous pourrez encore dire « Je ne peux plus ».</p>':'';
 /* Ouvrir la demande : qui a choisi sait qu'elle est lue */
@@ -29,8 +30,8 @@ function moSlide(){const d=moMiens().find(d=>d!==T()||cuFen(d,cuInfK(d)));if(!d)
 A.moMoi=el=>{const d=el.dataset.k,x=envL().find(x=>x.k==='mod'&&!x.v&&moLg(x.w).some(l=>!l.moins&&l.d===d));if(x&&moAttend(d))A.envO({dataset:{id:x.id,k:''}});else A.condGo2({dataset:{k:d}})};
 {const f=dsAct;dsAct=function(x){return x&&x.src==='mod'?`data-a="moMoi" data-k="${esc(x.id)}"`:f.apply(this,arguments)}}
 {const f=calRow;calRow=function(x){const h=f.apply(this,arguments);return x&&x.src==='mod'?h.replace(/data-a="calEv" data-id="[^"]*" data-k="[^"]*"/,`data-a="moMoi" data-k="${esc(x.id)}"`):h}}
-/* L'avis « accepté automatiquement » ouvre l'Accueil, où tout est écrit */
-{const f=ntGo;ntGo=function(g){if(String(g)!=='moderation')return f.apply(this,arguments);ui.modal=null;ui.view=null;ui.tab='jour';render();scrollTo(0,0);if(ppIn()&&dmOn())mdPull(1)}}
+/* L'avis « accepté automatiquement » ouvre son culte, dans le Conducteur */
+{const f=ntGo;ntGo=function(g){if(String(g)!=='moderation')return f.apply(this,arguments);const va=()=>{const d=moMiens()[0];if(d){ui.modal=null;A.condGo2({dataset:{k:d}})}return !!d};if(va())return;ui.modal=null;ui.view=null;ui.tab='jour';render();scrollTo(0,0);if(ppIn()&&dmOn())mdPull(1).then(()=>{if(!ui.view&&!ui.modal)va()})}}
 /* Chez qui choisit : à moins de 24 h, sans réponse, on appelle */
 {const f=dsAtt;dsAtt=function(){const L=f.apply(this,arguments);try{if(canMod())Object.keys(S.condDay||{}).filter(d=>d>=T()&&diff(T(),d)<=1&&!moPas(d)&&!siNon(d)).forEach(d=>{const c=S.condDay[d],U=moUs(c);if(c.n&&!U.includes(myUid())&&(U.length===1?moSt(d,U[0])==='appel':!U.length&&c.pv&&!c.rp))L.unshift({t:c.n+' n’a pas encore répondu pour le culte '+(d===T()?'d’aujourd’hui':'de demain')+' : appelez',a:`data-a="modPlan" data-k="${d.slice(0,7)}"`,l:'Voir'})})}catch(e){}return L}}
 
