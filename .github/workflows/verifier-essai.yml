@@ -48,6 +48,8 @@ jobs:
         run: node outils/essai-chemins.js
       - name: La louange prépare dimanche
         run: node outils/essai-louange.js
+      - name: Les outils du chant
+        run: node outils/essai-chant.js
       - name: Les enfants de l'École du dimanche
         run: node outils/essai-enfants.js
       - name: La liste du service
