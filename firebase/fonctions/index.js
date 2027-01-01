@@ -217,9 +217,9 @@ async function message(chemin, maintenant = Date.now()) {
   if (Date.now() - d.createTime.toMillis() > JOUR) return 0;
   const cu = genre === 'cula', nom = cu ? 'culte' : genre === 'rg' ? 'r_' + conv : conv;
   const P = await personnes(c, genre, conv), chef = P.some(p => p.u === x.uid && p.resp), cite = genre !== 'dem' && !cu && typeof o.w === 'string' ? o.w.split(',') : [];
-  if (genre === 'dem' && o.en === 'mod') await moderNote(c, conv, m[4], o.w, maintenant);
   let n = 0;
   /* Par groupes, pour qu'une grande église ne surcharge pas l'envoi. */
+  if (genre === 'dem' && o.en === 'mod') await moderNote(c, conv, m[4], o.w, maintenant);
   const L = P.filter(p => p.u !== x.uid);
   for (let i = 0; i < L.length; i += 40) await Promise.all(L.slice(i, i + 40).map(async p => {
     const b = await boite(p.u); if (!b.ap.length) return;
