@@ -2066,4 +2066,4 @@ html[data-ds] .yas .yaad{margin:4px 0 10px;font-size:20px;font-weight:600;line-h
 html[data-ds] .yal{display:grid;gap:10px;margin:14px 0 0}html[data-ds][data-ds][data-ds] .yal .n2btn{margin:0;min-height:54px;font-size:17px;text-decoration:none}html[data-ds] .yal .n2btn small{margin-left:10px;font-size:14px;font-weight:400;opacity:.85}
 html[data-ds] .yad{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}html[data-ds][data-ds][data-ds] .yad .n2btn{margin:0}html[data-ds] .yad .n2btn:only-child{grid-column:1/-1}
 @media(min-width:700px){html[data-ds] .yal{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
-html[data-ds][data-ds][data-ds] .yamo{display:flex;flex-wrap:nowrap;gap:8px}html[data-ds][data-ds][data-ds] .yamo button{flex:1 1 auto;padding-left:8px;padding-right:8px;white-space:nowrap}
+html[data-ds][data-ds][data-ds] .yamo{display:flex;flex-wrap:nowrap;gap:8px}html[data-ds][data-ds][data-ds] .yamo button{flex:1 1 auto;padding-left:8px;padding-right:8px;white-space:nowrap;text-align:center;justify-content:center}
