@@ -2,7 +2,7 @@
    Avant : la page restait sur l'appareil qui l'avait écrite, et chaque membre s'y lisait lui-même « Ministre principal ».
    La page entière va dans pub/{c}/events/_adm_page : l'équipe l'écrit, les membres la lisent. La page publique (_page) ne change pas.
    Ce qui est réservé à l'équipe n'y va pas : les membres pourraient le lire. */
-const pgK=['logo','cover','cultes','devise','pres','adresse','contact','council','photos','posts','vis'],pgVk=['logo','cover','cultes','devise','pres','adresse','contact','council'];
+const pgK=['logo','cover','cultes','devise','pres','adresse','contact','council','photos','posts','vis','cuinf'],pgVk=['logo','cover','cultes','devise','pres','adresse','contact','council'];
 let pgD=null,pgT=0,pgB=0,pgC='';
 /* Compte les envois : une lecture commencée avant un envoi rapporte l'ancienne page, on ne s'en sert pas */
 let pgN=0,pgLoc=0;

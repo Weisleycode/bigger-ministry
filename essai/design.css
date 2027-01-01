@@ -1477,11 +1477,9 @@ html[data-ds] .cumo{padding:6px 0 12px}html[data-ds] .cumo .n2pl{margin-top:10px
 html[data-ds] .cufi{display:flex;align-items:center;gap:12px}html[data-ds] .cufi>div{flex:1;min-width:0}html[data-ds] .cufi b{display:block;font-size:16.5px}html[data-ds] .cufi small{font-size:14px;color:var(--mute)}html[data-ds] .cufi .cued{margin:0}
 html[data-ds] .cunv .agb[disabled]{opacity:.3}html[data-ds] .cusw{margin-top:14px}html[data-ds] .cueq{padding:2px 0 6px}html[data-ds] .cudl{display:block;margin:14px auto 0}
 html[data-ds] .culk{overflow-wrap:anywhere;font-size:15px;padding:12px 14px;border-radius:14px;background:var(--soft)}html[data-ds] .cuiw{font-family:Fraunces,Georgia,serif;font-size:19px;line-height:1.45;margin:18px 4px}html[data-ds] .cuil{padding:10px 0}html[data-ds] .cuil small{font-size:14px;color:var(--mute)}html[data-ds] .cuil p{margin:2px 0 0;font-size:17px}
-html[data-ds][data-ds] .pracc.cuacc{background:linear-gradient(100deg,#12294A 0%,#24507A 62%,#6E7F86 100%)}
 @media (min-width:1000px){html[data-ds] .cug{grid-template-columns:repeat(auto-fit,minmax(360px,1fr))}html[data-ds] .cuw .cuwr{justify-self:start;min-width:260px;width:auto}html[data-ds] .cul>time,html[data-ds] .cul>time:empty{width:78px}html[data-ds] .cshome :is([data-cs=semaine],[data-cs=service]) .pracc{margin-top:auto;min-height:60px;padding:10px 16px}html[data-ds] .cuw .cuhe .n2pic,html[data-ds] .cuw .cuhe>*{min-height:190px;height:190px}}
 html[data-ds][data-ds] .cula{display:block;margin:14px 2px 6px;padding:0;border:0;background:none;font-size:16px;font-weight:650;color:var(--ink)}
 html[data-ds][data-ds] .cubt .n2pl{flex:none;width:auto;min-width:120px;margin:0}html[data-ds][data-ds] :is(.cubt,.cumo,.cufi) .n2pl.nv{background:var(--navy);color:var(--card);border-color:transparent}
-html[data-ds] #dsJr .cuacc{margin-top:16px}html[data-ds] .cshome .cuacc{margin-top:16px!important}html[data-ds] .cutx{margin:4px 0 2px;font-size:16px;line-height:1.5;color:var(--ink)}
 /* ---------- Le privé et les assistants ---------- */
 html[data-ds][data-ds] .ocsh h3{margin:18px 0 8px;font-size:17px;font-weight:650}html[data-ds] .ocsh .ntsw{margin-top:10px}html[data-ds] .ocsh .n2btn{margin-top:18px}html[data-ds] .ocpv{display:flex;gap:10px;align-items:flex-start;padding:14px 16px;border-radius:16px;background:var(--soft);font-size:16px;line-height:1.4;margin:0}html[data-ds] .ocpv svg{flex:none}html[data-ds] .ocqu{margin:10px 0}html[data-ds] .ocag{margin-top:16px}html[data-ds] .csside .ocag{margin-top:0}
 html[data-ds] .cufi .erav{flex:none}html[data-ds] .cufi small{display:block}html[data-ds] .cufi .cusu{color:var(--ink);font-weight:600}
@@ -2057,4 +2055,7 @@ html[data-ds][data-ds][data-ds] #main .caP.erban>i{display:none}
 html[data-ds][data-ds][data-ds] #main .caP.erban>b{font-size:18px;text-shadow:none;color:var(--navy)}
 html[data-ds] .caU{cursor:pointer}
 @media (forced-colors:active){html[data-ds] .ferr{outline:3px solid Mark!important}}
-html[data-ds][data-ds] .pracc.cuacc small{display:block}html[data-ds][data-ds] .pracc.cuacc+#dsToday{margin-top:22px}
+html[data-ds] .cutx{margin:4px 0 2px;font-size:16px;line-height:1.5;color:var(--ink)}
+html[data-ds][data-ds][data-ds] .n2une.cusl .dsst{display:block;overflow:visible}
+html[data-ds][data-ds][data-ds] #cuPrev .cusl{height:auto;min-height:190px;display:flex;align-items:flex-end}html[data-ds][data-ds][data-ds] #cuPrev .cusl .dsin{position:relative;left:auto;right:auto;bottom:auto;width:100%;box-sizing:border-box;padding:18px}
+html[data-ds] .cuplus{display:inline-block;margin:0 0 6px}
