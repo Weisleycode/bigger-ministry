@@ -13,7 +13,7 @@ let siTT=0;const siTour=()=>{S.moder.at=Date.now();S.moder.by=actorName();clearT
 const siNon=d=>{const x=(S.condNon||{})[d],c=(S.condDay||{})[d];return x&&(!c||!c.n||x.at>(+c.at||0))?x:null};
 const siNonT=d=>{const x=siNon(d);return x?`<p class="ekw"><b>${esc(x.n)} ne peut pas conduire ce culte.</b>${canDesig()||isAdm()?' Choisissez une autre personne ci-dessous.':''}</p>`:''};
 const siMoi=d=>siNon(d)?'<p class="prs cuno">Vous avez dit que vous ne pouvez pas conduire ce culte.</p>':`<p class="prs cuno">Vous conduisez ce culte. <button class="dslk" data-a="siNonO" data-k="${d}">Je ne peux pas ce jour-là</button></p>`;
-const siQui=d=>{const c=condDay(d);return c&&!siNon(d)?`<p class="prs cuno">${esc(c.n)} ${(c.L||[]).length>1?'conduisent':'conduit'} ce culte.</p>`:''};
+const siQui=d=>{const c=condDay(d);return c&&!siNon(d)&&(d<=cuNext().d||moVoit())?`<p class="prs cuno">${esc(c.n)} ${(c.L||[]).length>1?'conduisent':'conduit'} ce culte.</p>`:''};
 A.siNonO=el=>{ui.modal={type:'siNon',d:el.dataset.k};modal()};
 A.siNonOk=()=>{const d=(ui.modal||{}).d;ui.modal=null;modal();if(!d||!condDayMe(d))return;(S.condNon=S.condNon||{})[d]={u:myUid(),n:lsMoi(),at:Date.now()};save();if(ppIn()&&shareOn())feedPut('condd','condn_'+d+'_'+myUid(),{d,non:1,n:lsMoi(),at:Date.now()});render();toast('C’est noté. La personne qui choisit le verra.')};
 {const f=modal0;modal0=function(){const M=ui.modal;if(!M||M.type!=='siNon')return f.apply(this,arguments);return fenN('Je ne peux pas ce jour-là',`<p>Le ministre principal verra que vous ne pouvez pas conduire le culte du ${esc(fmtP(M.d))} Vous n’avez pas à dire pourquoi.</p><button class="n2btn nv" data-a="siNonOk">Prévenir</button><button class="n2btn ol" data-a="close">Finalement, je peux</button>`)}}

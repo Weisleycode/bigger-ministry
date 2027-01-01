@@ -1,0 +1,118 @@
+/* ---------- La modération du mois (1er janvier 2027) ----------
+   « Modération » : conduire le culte. Un nom par dimanche, sur une seule page, puis un seul envoi.
+   Rien de nouveau à côté du conducteur : chaque nom devient la désignation du jour (S.condDay, 15-culte-annonces.js).
+   La personne reçoit sa date par le chemin privé des demandes (61-envois-vrais.js) et peut dire qu'elle n'est pas libre.
+   La liste ne se lit que par ceux qui conduisent, ceux qui choisissent et le ministre principal.
+   cd.pv = 1 : la personne a été prévenue. S.moBr : les noms choisis, pas encore envoyés. */
+const MOISF=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const moM=m=>MOISF[+m.slice(5)-1],moDe=m=>(/^[ao]/.test(moM(m))?'d’':'de ')+moM(m),moAdd=(m,n)=>{const d=pd(m+'-01');d.setMonth(d.getMonth()+n);return ds(d).slice(0,7)};
+const moOk=m=>/^\d{4}-(0[1-9]|1[0-2])$/.test(m||''),moBr=()=>S.moBr||(S.moBr={});
+/* Les cultes d'un mois : les dimanches (ou le jour habituel, si ce n'est pas le dimanche), les cultes spéciaux, et les jours où quelqu'un est déjà choisi */
+function moDates(m){const E=cuEgl().cultes,dim=!E.length||E.some(x=>x.j==='Dimanche'),sp=new Set(cuList().filter(x=>cuSpec(x)).map(x=>x.d)),L=[];
+ for(let d=m+'-01';d.slice(0,7)===m;d=addD(d,1)){const i=cuInfK(d),c=(S.condDay||{})[d];if((dim?pd(d).getDay()===0:egHs(d).length)||sp.has(d)||i&&i.spe||c&&c.n)L.push(d)}return L}
+const moPas=d=>!!(cuInfK(d)||{}).non;
+const moSpe=d=>(cuInfK(d)||{}).spe||(x=>x?x.t:'')(cuList().find(x=>x.d===d&&cuSpec(x)))||'';
+/* Le nom affiché : celui que l'on vient de choisir, sinon celui qui est déjà désigné */
+const moCh=d=>{const b=moBr()[d];return b?b.n?{n:b.n,uid:b.u,br:1}:null:condDay(d)};
+const moUs=c=>!c?[]:c.uid?[c.uid]:(c.U||[]);
+const moMois=()=>{const m=T().slice(0,7);return moDates(m).some(d=>d>=T())?m:moAdd(m,1)};
+/* Qui lit la liste */
+function moVoit(){if(canMod()||cuMp()||cuSv().some(x=>x.k==='conduite'))return true;if(((S.moder||{}).list||[]).some(cestMoi)&&S.moder.mode==='tour')return true;const a=addD(T(),-31);return Object.keys(S.condDay||{}).some(d=>d>=a&&condDayMe(d))}
+/* Les personnes qui conduisent déjà, d'abord ; puis l'équipe de conduite et les ministres */
+function moGens(){const M=new Map(),add=(n,u)=>{n=String(n||'').trim();if(!n)return;const k=u||svNu(n);if(!M.has(k)&&![...M.values()].some(x=>u&&x.u===u||svNu(x.n)===svNu(n)))M.set(k,{n,u:u||''})};
+ [...Object.entries(S.condDay||{}),...Object.entries(moBr()).map(([d,b])=>[d,{n:b.n,uid:b.u}])].sort((a,b)=>b[0].localeCompare(a[0])).forEach(([,c])=>c&&c.n&&!c.L&&add(c.n,c.uid));
+ ((S.moder||{}).list||[]).forEach(n=>add(n,moUid(n)));
+ if(ppIn()){Object.values(S.places||{}).filter(p=>p.k==='conduite'&&p.st==='active').forEach(p=>add(envNm(p.u),p.u));Object.keys(S.qui||{}).filter(u=>quA(u,'mp','ps')).forEach(u=>add(envNm(u),u))}return [...M.values()].slice(0,14)}
+function moUid(n){const p=(S.svcDir||[]).find(x=>norm(x.n)===norm(n));return (p&&p.uid)||(ppIn()?cestMoi(n)?myUid():svUid(n):'')}
+/* Ce qui reste à envoyer : un nom changé, retiré, ou jamais annoncé à la personne */
+const moEnvD=m=>moDates(m).filter(d=>d>=T()&&!moPas(d)).filter(d=>{const b=moBr()[d],c=condDay(d);return b?true:!!(c&&c.n&&!c.pv)});
+const moQuiN=(m,D)=>{const s=new Set();D.forEach(d=>{const c=moCh(d),a=moUs((S.condDay||{})[d]);moUs(c).forEach(u=>s.add(u));if(((S.condDay||{})[d]||{}).pv)a.forEach(u=>{if(!moUs(c).includes(u))s.add(u)})});s.delete(myUid());return s.size};
+/* Ce que la demande porte : une date par ligne ; un tiret devant une date que la personne n'a plus */
+const moLg=w=>String(w||'').split('\n').map(l=>/^(-?)(\d{4}-\d\d-\d\d)$/.exec(l.trim())).filter(Boolean).map(x=>({d:x[2],moins:!!x[1]}));
+ENK.mod=['Conduire le culte','star','y','C’est noté'];
+const moRec=(d,u)=>{const x=envOut().find(x=>x.k==='mod'&&x.to.some(t=>t.u===u)&&moLg(x.w).some(l=>l.d===d&&!l.moins));return x&&x.to.find(t=>t.u===u)};
+function moEtat(d){const c=moCh(d);if(moPas(d))return '';if(!c)return d<T()?'':'Choisir un nom';if(c.br)return 'pas encore envoyé';const no=siNon(d);if(no)return 'ne peut pas ce jour-là';if(d<T())return '';
+ const U=moUs(c);if(!c.pv)return (c.tour?S.moder.mode==='fixe'?'comme d’habitude':'à son tour':'désigné(e)')+', pas encore prévenu(e)';if(U.includes(myUid()))return 'c’est vous';if(ppIn()&&!U.length)return 'sans compte ici : à prévenir par WhatsApp';
+ const t=U.length===1&&moRec(d,U[0]);return t&&t.rep?'a répondu : c’est noté':t&&t.ok===-1?'le serveur a refusé l’envoi : prévenez de vive voix':t&&!t.ok?'l’envoi partira dès que le réseau revient':'prévenu(e)'}
+const moN=(d)=>{const c=moCh(d);return c?c.n:''};
+
+/* ---------- La page ---------- */
+{const f=A.modPlan;A.modPlan=function(el){const k=el&&el.dataset&&el.dataset.k;f.apply(this,arguments);ui.view.m=moOk(k)&&k>=T().slice(0,7)?k:moMois();render();if(ppIn()&&dmOn())cuFPull(1)}}
+A.moGo=el=>{ui.view={...ui.view,m:moAdd(ui.view.m,+el.dataset.k)};render()};
+function vModPlan(){const v=ui.view,m=v.m=moOk(v.m)?v.m:moMois();dsTitle(S.profile.eglise,'La modération','');
+ if(!moVoit())return `<div class="n2full prw">${csNo('Cette page est pour ceux qui conduisent le culte.')}</div>`;
+ const ed=canMod(),L=moDates(m),now=T().slice(0,7),D=ed?moEnvD(m):[],vide=L.filter(d=>d>=T()&&!moPas(d)&&!moCh(d)).length,nb=moQuiN(m,D),adm=ppIn()&&!canDesig()&&isAdm(),b=ui.moB?' disabled':'';
+ const nv=`<div class="agn cunv"><button class="agb" data-a="moGo" data-k="-1" aria-label="Mois d’avant" ${m<=moAdd(now,-2)?'disabled':''}>${N2('<path d="M15 5l-7 7 7 7"/>',20)}</button><b aria-live="polite">${esc(agUp(moM(m))+' '+m.slice(0,4))}</b><button class="agb" data-a="moGo" data-k="1" aria-label="Mois d’après" ${m>=moAdd(now,6)?'disabled':''}>${N2('<path d="M9 5l7 7-7 7"/>',20)}</button></div>`;
+ const li=L.map(d=>{const n=moPas(d)?'Pas de culte':moN(d),s=[moPas(d)?'':moSpe(d),ed?moEtat(d):moUs(moCh(d)).includes(myUid())?'c’est vous':siNon(d)?'à remplacer':''].filter(Boolean).join(', '),h=pd(d).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'});
+  return ed&&d>=T()&&!moPas(d)?`<button class="csln molg${siNon(d)&&!moBr()[d]?' att':''}" data-a="moQ" data-k="${d}"${b}><em>${esc(agUp(h))}</em><span>${esc(n||'Choisir un nom')}${s&&(n||s!=='Choisir un nom')?`<small>${esc(n?s:s.replace(/,? ?Choisir un nom$/,''))}</small>`:''}</span><u>→</u></button>`:`<div class="csln molg"><em>${esc(agUp(h))}</em><span>${esc(n||'À désigner')}${s?`<small>${esc(s)}</small>`:''}</span></div>`}).join('');
+ const env=!ed?'':D.length?`${adm?'<label class="f" for="mo_i">Sur instruction de (le Père ou le ministre principal)</label><input id="mo_i" maxlength="80" autocomplete="off">':''}<button class="n2btn nv cuwr" data-a="moEnv"${b}>${ui.moB?'Un instant…':nb?`Enregistrer et prévenir ${nb===1?'une personne':nb+' personnes'}`:'Enregistrer'}</button><p class="prs">Chaque personne reçoit sa date, en privé, et peut répondre qu’elle n’est pas libre.</p>`:L.some(d=>d>=T()&&moCh(d))?'<p class="prs cuno">Tout est enregistré. Pour changer un nom, touchez la date.</p>':'';
+ return `<div class="n2full prw cuw" data-keep="1">${nv}${csC({c:'cubx',t:vide&&ed?`${vide} ${vide>1?'dates attendent':'date attend'} un nom`:'Qui conduit le culte',i:'star',k:'y',b:li||csNo('Aucun culte ce mois-ci.')})}${env}${ed&&L.length?`<button class="n2btn ol cuwr" data-a="moWa">Le message pour WhatsApp</button>`:''}${ed?'':'<p class="prs">Cette liste se lit seulement entre ceux qui conduisent le culte et le ministre principal.</p>'}${ed?`<div class="moreg">${fold('moreg','Un tour de rôle',({fixe:'Toujours la même personne',tour:'À tour de rôle',manuel:'Au cas par cas'})[S.moder.mode]||'Au cas par cas',moRegl())}</div>`:''}</div>`}
+OU.unshift([/^la moderation$/,'star','dawn','Un nom par culte, et chacun connaît sa date']);
+
+/* ---------- Choisir un nom ---------- */
+A.moQ=el=>{const d=el.dataset.k;if(!canMod()||ui.moB||!(d>=T()))return;ui.modal={type:'moQ',d};modal()};
+function moPose(d,n,u){const c=(S.condDay||{})[d],e=condDay(d);if(n&&e&&!e.tour&&!siNon(d)&&norm(e.n)===norm(n)&&(e.uid||'')===(u||''))delete moBr()[d];else if(!n&&!e)delete moBr()[d];else moBr()[d]={n,u:u||''};Object.keys(moBr()).forEach(x=>{if(x<T())delete moBr()[x]});save();ui.modal=null;const y=scrollY;render();scrollTo(0,y)}
+A.moP=el=>{const M=ui.modal,g=M&&M.type==='moQ'&&moGens()[+el.dataset.k];if(g)moPose(M.d,g.n,g.u||moUid(g.n))};
+A.moPx=()=>{const M=ui.modal;if(!M||M.type!=='moQ')return;const n=val('mo_n').trim().slice(0,80);formClr();if(!n){formErr('Écrivez le nom de la personne.','#mo_n');return}moPose(M.d,n,moUid(n))};
+A.moRm=()=>{const M=ui.modal;if(M&&M.type==='moQ')moPose(M.d,'','')};
+function moQH(M){const d=M.d,c=moCh(d),G=moGens(),m=d.slice(0,7),no=!moBr()[d]&&siNon(d);
+ return `<p class="dsital">${esc(agUp(fmtL(d)))}${moSpe(d)?', '+esc(moSpe(d)):''}</p>${no?`<p class="prs"><b>${esc(no.n)} ne peut pas ce jour-là.</b></p>`:''}
+ <div class="mogl">${G.map((g,i)=>{const on=c&&norm(c.n)===norm(g.n),X=moDates(m).filter(x=>x!==d&&norm(moN(x))===norm(g.n)).map(x=>+x.slice(8));return `<button class="csln" data-a="moP" data-k="${i}" aria-pressed="${!!on}"><span>${esc(g.n)}${X.length?`<small>déjà le ${X.join(' et le ')}</small>`:''}</span>${on?`<i class="mook">${N2('<path d="M5 12.5l4.5 4.5L19 7"/>',18)}</i>`:''}</button>`}).join('')}</div>
+ <h3><label for="mo_n">${G.length?'Une autre personne':'Le nom de la personne'}</label></h3><input id="mo_n" list="mo_l" maxlength="80" autocomplete="off" placeholder="Prénom et nom"><datalist id="mo_l">${condNames().map(n=>`<option value="${esc(n)}">`).join('')}</datalist><button class="n2btn nv" data-a="moPx">Choisir ce nom</button>${c?'<button class="dslk n2all" data-a="moRm">Retirer le nom</button>':''}`}
+
+/* ---------- Un seul envoi ---------- */
+A.moEnv=()=>dpCall(async()=>{const m=ui.view&&ui.view.m;if(ui.moB||!canMod()||!moOk(m))return;const D=moEnvD(m);if(!D.length)return;
+ const adm=ppIn()&&!canDesig()&&isAdm(),instr=adm?val('mo_i').trim():'';if(adm&&!instr){formClr();formErr('Indiquez sur instruction de qui vous le faites.','#mo_i');return}
+ if(ppIn()&&(!shareOn()||!realMember())){toast('Connectez-vous à votre compte pour enregistrer et prévenir.');return}
+ ui.moB=1;render();let rate=0;const P={},ajoute=(u,l)=>{if(u&&u!==myUid())(P[u]=P[u]||[]).push(l)},sans=[];
+ try{for(const d of D){const av=(S.condDay||{})[d],c=moCh(d),U=moUs(c),cd=c?{n:c.n,uid:c.uid||'',...(c.L?{L:c.L,U:c.U||[]}:{}),by:actorName(),instr,at:Date.now(),pv:1}:{n:'',uid:'',by:actorName(),at:Date.now(),off:1};
+  /* Un nom n'est « enregistré » que si le serveur l'a pris */
+  if(ppIn()){cloud.shareErr='';await feedPut('condd','condd_'+d+'_'+myUid(),{d,cd});if(cloud.shareErr){rate++;continue}}
+  (S.condDay=S.condDay||{})[d]=cd;delete moBr()[d];U.forEach(u=>ajoute(u,d));if(c&&!U.length)sans.push(c.n);if(av&&av.pv)moUs(av).forEach(u=>{if(!U.includes(u))ajoute(u,'-'+d)});
+  if(instr)condHist('Conducteur du '+fmtS(d)+' : '+(c?c.n:'personne')+' (appliqué par l’administrateur).',instr)}
+ if(rate<D.length){S.moEnvM=m;jlog('Culte','Modération '+moDe(m)+' enregistrée')}save();
+ let att=0,ref=[],ok=0;if(ppIn())for(const u of Object.keys(P)){const W=P[u].sort((a,b)=>a.replace('-','').localeCompare(b.replace('-',''))),G=W.filter(x=>x[0]!=='-'),r=await envEnv('mod',[u],{ti:G.length?moTi(G):'Un changement de date',w:W.join('\n'),d:(G[0]||W[0]).replace(/^-/,''),ref:'mo:'+m});if(r===1)ok++;else if(r===0)att++;else ref.push(envNm(u))}
+ toast(rate?`${rate===D.length?'Rien n’est encore enregistré':rate+(rate>1?' dates ne sont pas enregistrées':' date n’est pas enregistrée')} : vérifiez Internet, puis recommencez.`:!ppIn()?'C’est enregistré. Dans une vraie église, chaque personne reçoit sa date.':'C’est enregistré.'+(ok?ok>1?` ${ok} personnes sont prévenues.`:' Une personne est prévenue.':'')+(att?' Le reste partira dès que le réseau revient.':'')+(ref.length?' À prévenir de vive voix : '+ref.join(', ')+'.':'')+(sans.length?` Sans compte ici : ${[...new Set(sans)].join(', ')}.`:''))}
+ finally{ui.moB=0;if(ui.view&&ui.view.type==='modplan'){const y=scrollY;render();scrollTo(0,y)}}});
+const moTi=G=>agUp(G.length===1?fmtL(G[0]):'les '+G.slice(0,-1).map(d=>+d.slice(8)).join(', ')+' et '+fmtL(G[G.length-1]).replace(/^\S+ /,''));
+/* Une réponse « c'est noté » se lit sur la page du mois : elle n'encombre pas l'Accueil */
+const moRang=()=>{envOut().forEach(x=>{if(x.k==='mod')x.nv=0});if(prD.en)prD.en=prD.en.filter(x=>x.k!=='mod'||x.v||moVif(x).length)};
+/* Une demande ne garde que les dates encore vraies : à venir, et toujours confiées à cette personne */
+const moVif=x=>moLg(x.w).filter(l=>{if(l.d<T())return false;const c=(S.condDay||{})[l.d];return l.moins?!condDayMe(l.d):!(c&&+c.at>x.at&&!condDayMe(l.d))});
+{const f=dsAtt;dsAtt=function(){try{moRang()}catch(e){}const L=f.apply(this,arguments);try{/* Chaque mois revient : si l'église prépare ainsi, le mois suivant se rappelle dans la dernière semaine */
+ const n=moAdd(T().slice(0,7),1);if(S.moEnvM&&S.moEnvM<n&&canDesig()&&addD(T(),7).slice(0,7)===n&&!moDates(n).some(d=>moCh(d)))L.push({t:'La modération '+moDe(n)+' n’a pas encore de noms',a:`data-a="modPlan" data-k="${n}"`,l:'Choisir'})}catch(e){}return L}}
+
+/* ---------- Celui ou celle qui conduit ---------- */
+A.moJ=el=>{const M=ui.modal;if(!M||M.type!=='en'||M.busy)return;M.mm=val('en_m');M.non=M.non||[];const d=el.dataset.k,i=M.non.indexOf(d);if(i>=0)M.non.splice(i,1);else M.non.push(d);modal();const e=document.getElementById('en_m');if(e)e.value=M.mm};
+/* Une date refusée prend le même chemin que « Je ne peux pas ce jour-là » : celui qui choisit le lit aussitôt */
+A.moRep=()=>dpCall(async()=>{const M=ui.modal;if(!M||M.type!=='en'||M.busy)return;const x=M.x,N=(M.non||[]).slice(),m=val('en_m').trim();M.busy=1;const b=document.querySelector('#modal [data-a=moRep]');if(b){b.disabled=true;b.textContent='Un instant…'}let ok=true;
+ for(const d of N){const o={d,non:1,n:lsMoi(),at:Date.now()};if(ppIn()){cloud.shareErr='';if(shareOn())await feedPut('condd','condn_'+d+'_'+myUid(),o);if(!shareOn()||cloud.shareErr){ok=false;break}}(S.condNon=S.condNon||{})[d]={u:myUid(),n:o.n,at:o.at}}save();
+ const tous=moVif(x).filter(l=>!l.moins);if(ok)ok=await envRep(x.id,N.length&&N.length===tous.length?'non':'ok',m);else toast('Pas envoyé : vérifiez Internet.');M.busy=0;if(!ok){if(ui.modal===M)modal();return}if(ui.modal===M)ui.modal=null;render();toast(N.length?'C’est noté. '+x.n+' choisira une autre personne.':'C’est noté. '+x.n+' le sait.')});
+{const f=envSh;envSh=function(M){const x=M.x;if(x.k!=='mod')return f.apply(this,arguments);const J=(L,a)=>L.map(l=>`<div class="csln"><em>${+l.d.slice(8)}</em><span>${esc(agUp(fmtL(l.d)))}${a?`<small>${a}</small>`:''}</span></div>`).join('');
+ if(M.s){const W=moLg(x.w);return J(W.filter(l=>!l.moins))+J(W.filter(l=>l.moins),'date retirée')+x.to.map(t=>`<p class="prs">${t.rep?`<b>${esc(t.n)}</b> a répondu${t.m?' : « '+esc(t.m)+' »':'.'}`:t.ok===1?'Envoyé à '+esc(t.n)+'.':t.ok===-1?'Le serveur a refusé l’envoi à '+esc(t.n)+'.':'Pas encore parti chez '+esc(t.n)+' : cela partira dès que le réseau revient.'}</p>`).join('')}
+ const V=moVif(x),O=V.filter(l=>!l.moins),R=V.filter(l=>l.moins),non=M.non||[];if(x.v)return `<div class="dsital">De la part de ${esc(x.n)}</div>${O.map(l=>`<div class="csln"><em>${+l.d.slice(8)}</em><span>${esc(agUp(fmtL(l.d)))}${siNon(l.d)?'<small>vous n’êtes pas libre</small>':''}</span></div>`).join('')}<p class="prs">Vous avez répondu${x.m?' : « '+esc(x.m)+' »':'.'}</p>`;
+ return `<div class="dsital">De la part de ${esc(x.n)}</div>${O.length?`<p class="prt">Vous conduisez le culte :</p>${O.map(l=>{const n=non.includes(l.d);return `<div class="csln mojr${n?' mono':''}"><span>${esc(agUp(fmtL(l.d)))}${n?'<small>vous n’êtes pas libre</small>':moSpe(l.d)?`<small>${esc(moSpe(l.d))}</small>`:''}</span><button class="dslk" data-a="moJ" data-k="${l.d}" aria-pressed="${n}">${n?'Finalement, je peux':'Je ne peux pas'}</button></div>`}).join('')}`:''}${R.length?`<p class="prs">Vous n’êtes plus attendu(e) pour conduire ${R.map(l=>'le '+esc(fmtL(l.d))).join(', ni ')}.</p>`:''}
+ <h3><label for="en_m">Un mot pour ${esc(x.n)}, si vous le souhaitez</label></h3><textarea id="en_m" rows="2" maxlength="900"></textarea><button class="n2btn nv" data-a="moRep">${non.length?'Envoyer ma réponse':'C’est noté'}</button>`}}
+/* Sur l'Accueil : toutes ses dates, dès qu'elles sont envoyées, même à plus d'un mois ; rien pour un jour sans culte */
+condDayHome=function(){const t=T(),W=new Set((ppIn()?envL():[]).filter(x=>x.k==='mod'&&!x.v).flatMap(x=>moLg(x.w).filter(l=>!l.moins).map(l=>l.d))),D=[...new Set([...Object.keys(S.condDay||{}),...[0,7,14,21].map(n=>addD(nextSunday(),n))])].filter(d=>d>=t&&d<=addD(t,(S.condDay||{})[d]?62:28)&&!moPas(d)&&condDayMe(d)&&!siNon(d)).sort();if(!D.length||W.has(D[0]))return '';const d=D[0],c=condDay(d),R=D.slice(1,4);
+ return `<section class="card" id="condDayHome" style="border-left:4px solid var(--blue)"><h2>Vous conduisez le culte</h2><div class="small">${esc(fmtL(d))} · ${c.tour?'c’est votre tour':'désigné(e) par '+esc(c.by||'')}. Pour ce culte seulement : vous préparez et validez le déroulé au nom du ministre principal.${R.length?' Ensuite : '+R.map(x=>'le '+esc(fmtL(x))).join(', ')+'.':''}</div><button class="mini" data-a="condGo2" data-k="${d}" style="margin-top:8px">Ouvrir le conducteur</button> <button class="btn3 mini" data-a="modPlan" data-k="${d.slice(0,7)}" style="margin-top:8px">Voir le mois</button> <button class="btn3 mini" data-a="siNonO" data-k="${d}" style="margin-top:8px">Je ne peux pas ce jour-là</button></section>`};
+
+/* ---------- Le message pour le groupe WhatsApp ----------
+   WhatsApp s'ouvre avec le texte ; c'est la personne qui choisit le groupe et envoie. */
+const moTx=()=>{const c=churchCfg(),t=S.moTx||(S.moTx={});return {de:t.de==null?c.devise||'':t.de,vi:t.vi==null?((((S.org||{}).eglises||[]).find(e=>e.code===chCode()||e.id===(S.org||{}).me)||{}).ville||(c.reg||{}).ville||''):t.vi,mot:t.mm===ui.view.m?t.mot||'':'',ve:t.ve||''}};
+const moD2=d=>d.slice(8)+'/'+d.slice(5,7)+'/'+d.slice(2,4);
+function moTexte(m,t){const j=pd(T());return [String(S.profile.eglise||'').toUpperCase()+'.',t.de.trim(),'',('Planning de la modération pour le mois '+moDe(m)+' '+m.slice(0,4)).toUpperCase()+'.','','DATES MODÉRATION',
+ ...moDates(m).map(d=>moD2(d)+' '+(moPas(d)?'Pas de culte':(siNon(d)&&!moBr()[d]?'':moN(d))||'à désigner')+(!moPas(d)&&moSpe(d)?' ('+moSpe(d)+')':'')),'',
+ `Fait ${t.vi.trim()?'à '+t.vi.trim()+', ':''}le ${pad(j.getDate())} ${agUp(MOISF[j.getMonth()])} ${j.getFullYear()}`,t.mot.trim(),...(t.ve.trim()?['',t.ve.trim()]:[])].filter((l,i,a)=>l||i===2||i>3&&a[i-1]).join('\n').replace(/\n{3,}/g,'\n\n').trim()}
+const moWaU=()=>'https://wa.me/?text='+encodeURIComponent(moTexte(ui.view.m,moTx()));
+A.moWa=()=>{if(!canMod())return;ui.modal={type:'moW'};modal()};
+A.moCop=async()=>{try{await navigator.clipboard.writeText(moTexte(ui.view.m,moTx()));toast('Message copié')}catch(e){toast('Appuyez longtemps sur le message pour le copier')}};
+const moWH=()=>{const t=moTx(),m=ui.view.m,n=Object.keys(moBr()).some(d=>d.slice(0,7)===m),F=(k,l,p,x)=>`<label class="f" for="mw_${k}">${l}</label><input id="mw_${k}" maxlength="${x||120}" value="${esc(t[k])}" placeholder="${p}" autocomplete="off">`;
+ return `${n?'<p class="prs"><b>Des noms ne sont pas encore enregistrés.</b> Enregistrez-les d’abord, pour que chacun lise la même chose.</p>':''}<div class="motx" id="mo_tx">${esc(moTexte(m,t))}</div><div class="dpwa"><a class="n2pl nv dpgo" id="mo_go" target="_blank" rel="noopener" href="${esc(moWaU())}">Ouvrir WhatsApp</a><button class="n2pl" data-a="moCop">Copier le message</button></div><p class="prs">WhatsApp s’ouvre avec ce message. Vous choisissez le groupe, puis vous envoyez.</p>
+ ${F('mot','Un mot pour finir, si vous voulez','Bon mois à tous')}${F('ve','Un verset, si vous voulez','Jean 10:16')}${F('de','La phrase sous le nom de l’église','La devise de l’église')}${F('vi','Fait à','La ville')}`};
+document.addEventListener('input',e=>{const k=(/^mw_(mot|ve|de|vi)$/.exec(e.target&&e.target.id||'')||[])[1];if(!k||!ui.modal||ui.modal.type!=='moW')return;const t=S.moTx||(S.moTx={});t[k]=e.target.value;if(k==='mot')t.mm=ui.view.m;save();const a=document.getElementById('mo_tx'),b=document.getElementById('mo_go');if(a)a.textContent=moTexte(ui.view.m,moTx());if(b)b.href=moWaU()});
+{const f=modal0;modal0=function(){const M=ui.modal;if(M&&M.type==='moQ')return fenN('Qui conduit ce culte ?',moQH(M)+'<button class="dslk n2all" data-a="close">Fermer</button>');if(M&&M.type==='moW')return fenN('Le message pour WhatsApp',moWH()+'<button class="dslk n2all" data-a="close">Fermer</button>');return f.apply(this,arguments)}}
+
+/* ---------- Les portes ---------- */
+{const f=cuDerT;cuDerT=function(d){const h=f.apply(this,arguments);if(!moVoit())return h;const m=d.slice(0,7),L=moDates(m).filter(x=>x>=T()&&!moPas(x)),n=L.filter(x=>!moCh(x)).length;return h+csC({c:'cubx moprt',t:'La modération',i:'star',k:'y',b:csLn(`data-a="modPlan" data-k="${m}"`,agUp(moM(m)),canMod()&&n?`${n} ${n>1?'dates attendent':'date attend'} un nom`:'qui conduit chaque culte')})}}
+{const f=srchMods;srchMods=function(){const L=f.apply(this,arguments);if(moVoit())L.push(['La modération du mois','moderation moderateur conduire conduite culte dimanche planning mois tour de role designer whatsapp','modPlan','',1]);return L}}
