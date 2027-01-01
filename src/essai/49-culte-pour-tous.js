@@ -44,7 +44,8 @@ function cuFen(d,i){const m=cuNow();if(d===addD(T(),1))return m>=1080;if(d!==T()
 
 /* ---------- La grande case de l'Accueil ---------- */
 const CUTR=[0,10,15,20,25,30,45,60,90];
-const cuTr=()=>CUTR.includes(+(S.profile||{}).traj)?+S.profile.traj:0;
+/* Un temps pour chaque façon de venir : en voiture (traj), en transports (trajtr), à pied (trajpi) */
+const cuTrK=()=>'traj'+yaMo(),cuTr=()=>{const n=+(S.profile||{})[cuTrK()];return CUTR.includes(n)?n:0};
 const cuTrN=n=>n<60?n+' minutes':n===60?'une heure':'une heure et demie';
 /* On arrive un quart d'heure avant ; l'heure de départ tombe toujours sur un nombre rond */
 const cuDep=h=>{const t=cuTr();return t?Math.floor((cuMn(h)-t-15)/5)*5:null};
@@ -84,14 +85,14 @@ function cuPage(){const d=ui.cuCd&&ui.cuCd>=T()?ui.cuCd:cuNext().d,c=cuOf(d),i=c
  const sa=[cuIInv(i),i.q,i.non?cuReprise(d):cuEgl().inf].filter(Boolean),ti=i.non?'Pas de culte':i.spe||(cuSpec(c)?c.t:'Le culte');
  return `<div class="cuw prw">${erHero(dsGr('culte','dawn'),agUp(fmtL(d)),ti,i.non?'Exceptionnellement, pas de rendez-vous ce jour-là.'+(cuDroit()?' Touchez pour changer.':''):H.length?'À '+H.map(hm).join(' et ')+(ad?', '+ad.replace(/[.\s]+$/,''):'')+(cuHPeut()?'. Touchez pour changer.':ad?'. Touchez pour y aller.':'. Venez comme vous êtes.'):cuHPeut()?'Touchez pour indiquer l’heure.':`L’heure n’est pas encore indiquée${cuEgN()?' pour '+cuEgN():''}.`,i.non?cuDroit()?`data-a="cuIn" data-d="${d}"`:'':cuHPeut()?'data-a="cuHeu"':ad?'data-a="cuIti"':P.length?'data-a="cuPrg"':'')}${cuHDeux(d,H)}
  <div class="cug">${sa.length?cuBox('À savoir','star','y',sa.map(x=>`<p class="cusa">${esc(x)}</p>`).join('')):''}
- ${i.non?'':cuBox('Venir au culte','home','g',`${ad?`<button class="yaln yapg" ${yaCu(d)} aria-label="Y aller : ${esc(ad)}">${esc(ad)}</button>`:''}<p class="cusa">${t?`${agUp(cuTrN(t))} de trajet${dp!=null?`, partez vers <b>${hm(cuHh(dp))}</b>`:''}.`:'Combien de temps mettez-vous pour venir ?'}</p><div class="gmrx cutr" role="group" aria-label="Mon trajet">${CUTR.slice(1).map(n=>`<button data-a="cuTraj" data-k="${n}" class="${t===n?'on':''}" aria-pressed="${t===n}">${n<60?n+' min':n===60?'1 h':'1 h 30'}</button>`).join('')}</div>${H.length>1&&t?`<p class="cusa yaqu">Vous venez à quel culte ?</p><div class="gmrx cutr" role="group" aria-label="Mon culte">${H.map(x=>`<button data-a="cuQuel" data-k="${x}" class="${cuMaH(H)===x?'on':''}" aria-pressed="${cuMaH(H)===x}">${hm(x)}</button>`).join('')}</div>`:''}${yaAvis()}`,ad?`<button class="n2pl nv" ${yaCu(d)}>Y aller</button>`:cuReal()&&(isAdm()||cuMp())?'<button class="n2pl nv" data-a="cuHeu">Indiquer l’adresse</button>':'')}</div>
+ ${i.non?'':cuBox('Venir au culte','home','g',`${ad?`<button class="yaln yapg" ${yaCu(d)} aria-label="Y aller : ${esc(ad)}">${esc(ad)}</button>`:''}<p class="cusa">${t?`${agUp(cuTrN(t))} ${yaPar()}${dp!=null?`, partez vers <b>${hm(cuHh(dp))}</b>`:''}.`:`Combien de temps mettez-vous ${yaPar()} ?`}</p>${yaModes()}${yaTemps()}${H.length>1&&t?`<p class="cusa yaqu">Vous venez à quel culte ?</p><div class="gmrx cutr" role="group" aria-label="Mon culte">${H.map(x=>`<button data-a="cuQuel" data-k="${x}" class="${cuMaH(H)===x?'on':''}" aria-pressed="${cuMaH(H)===x}">${hm(x)}</button>`).join('')}</div>`:''}${yaAvis()}`,ad?`<button class="n2pl nv" ${yaCu(d)}>Y aller</button>`:cuReal()&&(isAdm()||cuMp())?'<button class="n2pl nv" data-a="cuHeu">Indiquer l’adresse</button>':'')}</div>
  ${P.length?`<section class="cs cubx cupr"><div class="csh"><i class="n">${N2(ERI.cal,20)}</i><b>Le programme</b></div>${P.map(x=>x.b).join('')}</section>`:i.non?'':cuPrV(d)}${cuAutres(d)}
  ${cuFicL(L)?`<div class="cug">${cuFicL(L)}</div>`:''}${cuDroit()?`<button class="n2btn ol cuwr" data-a="cuIn" data-d="${d}">${cuIPlein(i)?'Modifier':'Changer'} ce jour-là</button>`:''}</div>`}
 /* Pas encore de programme : à qui le prépare, on dit le geste suivant ; aux autres, qui s'en occupe */
 function cuPrV(d){if(!cuDroit())return cuVide('Le programme','Il est en préparation','L’équipe du culte l’écrit, puis l’ouvre à tous. Vous le lirez ici.');const n=cuMoms(d).length;
  return erHero(dsGr('programme','hall'),'Le programme',n?'Ouvrir le programme à tous':'Préparer le programme',n?`${n} moment${n>1?'s sont prêts':' est prêt'}. Vous choisissez ce que l’église lira ici.`:'Ajoutez les moments du culte au déroulé : toute l’église les lira ici.',n?`data-a="cuIn" data-d="${d}" data-m="1"`:`data-a="cond" data-k="${d}"`).replace('class="','class="cuvd ')}
 A.cuPrg=()=>{const e=document.querySelector('#main .cupr');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})};
-A.cuTraj=el=>{const n=+el.dataset.k;S.profile.traj=cuTr()===n?0:n;save();cuRe()};
+A.cuTraj=el=>{const n=+el.dataset.k;S.profile[cuTrK()]=cuTr()===n?0:n;save();cuRe()};
 
 /* ---------- Conducteur › Pour toute l'église : tout est facultatif ---------- */
 const cuMoms=d=>{const c=(S.conducteurs||{})[d];if(cuReal()&&!(c&&c.length))return [];return condText(d).map(([h,m])=>({i:cuZS(m.id,20),h,t:cuZS(m.title,80)})).filter(m=>m.t)};

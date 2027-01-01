@@ -10,6 +10,9 @@ const yaCu=d=>`data-a="yal" data-d="${esc(d)}"`;
 const yaAd=s=>{s=String(s||'');return /\d/.test(s)&&/[a-zà-ÿ]{3}/i.test(s)&&s.trim().length>9};
 const YAM=[['','En voiture'],['tr','Transports'],['pi','À pied']];
 const yaMo=()=>['tr','pi'].includes((S.profile||{}).ymo)?S.profile.ymo:'';
+const yaPar=()=>({tr:'en transports',pi:'à pied'})[yaMo()]||'en voiture';
+const yaModes=()=>`<div class="gmrx yamo" role="group" aria-label="Comment y allez-vous ?">${YAM.map(([k,l])=>`<button data-a="yaMo" data-k="${k}" class="${yaMo()===k?'on':''}" aria-pressed="${yaMo()===k}">${l}</button>`).join('')}</div>`;
+const yaTemps=()=>`<div class="gmrx cutr" role="group" aria-label="Mon temps de trajet ${yaPar()}">${CUTR.slice(1).map(n=>`<button data-a="cuTraj" data-k="${n}" class="${cuTr()===n?'on':''}" aria-pressed="${cuTr()===n}">${n<60?n+' min':n===60?'1 h':'1 h 30'}</button>`).join('')}</div>`;
 const yaAnd=()=>/Android/.test(navigator.userAgent),yaPom=()=>ntIos()||/Mac/.test(navigator.platform||'');
 /* Le premier de la liste est celui que l'on a choisi la dernière fois */
 function yaCartes(ad,mo){const q=encodeURIComponent(ad),L=[];
@@ -23,20 +26,23 @@ const cuMaH=H=>H.includes((S.profile||{}).trajh)?S.profile.trajh:H[0];
 function yaLit(M){if(!M.d)return {ad:M.ad,t:M.t,w:M.w,pv:M.pv};const i=cuInfo(M.d)||cuI0(),H=cuHs(M.d,i),c=cuOf(M.d),t=i.spe||(cuSpec(c)?c.t:'Culte'),h=cuMaH(H);
  return {ad:i.non?'':cuAdr(i),t:i.non?'Pas de culte':t,w:fmtL(M.d)+(!i.non&&H.length?' à '+H.map(hm).join(' et '):''),non:i.non,q:i.q,h,dp:h&&!i.non?cuDep(h):null,autre:!!i.ad&&i.ad!==cuEgl().adresse}}
 const yaMot=x=>[x.t&&x.w?agUp(x.t)+', '+x.w:agUp(x.t||x.w||''),x.h&&!x.non?cuEgN():'',x.ad,'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.ad)].filter(Boolean).join('\n');
-const yaDepTx=x=>`Partez vers <b>${hm(cuHh(x.dp))}</b>. Vous arriverez 15 minutes avant${yaMo()?', sans courir':', le temps de vous garer'}.`;
+const yaDepTx=x=>`Partez vers <b>${hm(cuHh(x.dp))}</b>. Vous arriverez 15 minutes avant${yaMo()?', le temps de vous installer':', le temps de vous garer'}.`;
 function yaFen(M){const x=yaLit(M),mo=yaMo(),env=M.e==='env';
  const cad=(t,b)=>`<div class="ov" data-a="ovClose"><div class="sheet n2sheet yas" role="dialog" aria-modal="true" aria-label="${esc(t)}"><span class="n2grip"></span><h2 class="n2t">${esc(t)}</h2>${b}</div></div>`,qd=[x.t,x.w].filter(Boolean).join(', ');
  if(!x.ad)return cad(x.non?'Pas de culte ce jour-là':'L’adresse manque encore',`<p class="dsital">${esc(agUp(x.non?x.w:qd))}</p><p class="cusa">${x.non?esc([x.q&&(/[.!?…]$/.test(x.q)?x.q:x.q+'.'),cuReprise(M.d)].filter(Boolean).join(' ')):'L’église ne l’a pas encore indiquée. Elle paraîtra ici.'}</p>${cpageParam()?'':`<button class="n2btn nv" data-a="cuCom" data-d="${esc(M.d||'')}">Voir la page du culte</button>`}`);
  const tete=`${qd?`<p class="dsital">${esc(agUp(qd))}</p>`:''}<p class="yaad">${esc(x.ad)}</p>`;
  if(env){const q=encodeURIComponent(yaMot(x));return cad('Envoyer l’adresse',`${tete}<div class="yal"><a class="n2btn nv" data-a="yaFin" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=${q}">WhatsApp</a><a class="n2btn ol" data-a="yaFin" href="sms:?&body=${q}">SMS</a>${navigator.share?'<button class="n2btn ol" data-a="yaPart">Une autre application</button>':''}</div><p class="prs">Vous choisissez la personne, puis vous envoyez. Le message contient ${x.w?'le jour, ':''}l’adresse et un lien vers la carte.</p><button class="dslk" data-a="yaRet">Retour</button>`)}
  const L=yaCartes(x.ad,mo);
- return cad('Vous voulez y aller ?',`${tete}${x.autre?'<p class="yaau">Cette fois, ce n’est pas l’adresse habituelle.</p>':''}${x.dp!=null&&(M.d>T()||cuNow()<=x.dp)?`<p class="yadp">${x.autre?`Avec votre temps de trajet habituel, partez vers <b>${hm(cuHh(x.dp))}</b>. Vérifiez sur la carte.`:yaDepTx(x)}</p>`:''}
- <div class="gmrx yamo" role="group" aria-label="Comment y allez-vous ?">${YAM.map(([k,l])=>`<button data-a="yaMo" data-k="${k}" class="${mo===k?'on':''}" aria-pressed="${mo===k}">${l}</button>`).join('')}</div>
+ return cad('Vous voulez y aller ?',`${tete}${x.autre?'<p class="yaau">Cette fois, ce n’est pas l’adresse habituelle.</p>':''}${yaModes()}
+ ${!x.h||cpageParam()||M.d===T()&&x.dp!=null&&cuNow()>x.dp?'':!x.dp&&x.dp!==0||M.tr?`<div class="yadp"><p>Combien de temps mettez-vous ${yaPar()} ? Vous saurez quand partir.</p>${yaTemps()}</div>`:`<div class="yadp"><p>${x.autre?`Avec vos ${cuTrN(cuTr())} habituelles ${yaPar()}, partez vers <b>${hm(cuHh(x.dp))}</b>. Vérifiez sur la carte.`:`${agUp(cuTrN(cuTr()))} ${yaPar()}. ${yaDepTx(x)}`}</p><button class="dslk" data-a="yaTr">Changer la durée</button></div>`}
  <div class="yal">${L.map(([k,l,u,on])=>`<a class="n2btn ${on?'nv':'ol'}" data-a="yaGo" data-k="${k}" ${k==='autre'?'':'target="_blank" '}rel="noopener noreferrer" href="${esc(u)}">${l}${on?'<small>votre choix</small>':''}</a>`).join('')}</div>
- <div class="n2two yad"><button class="n2btn ol" data-a="yaCop">Copier l’adresse</button>${x.pv?'':'<button class="n2btn ol" data-a="yaEnv">Envoyer à quelqu’un</button>'}</div>${x.pv?'<p class="prs">Cette adresse vous est confiée : elle ne s’envoie pas d’ici.</p>':''}${M.d&&!cuTr()&&x.h&&!cpageParam()?`<button class="dslk" data-a="cuCom" data-d="${esc(M.d)}">Me dire à quelle heure partir</button>`:''}`)}
+ <div class="n2two yad"><button class="n2btn ol" data-a="yaCop">Copier l’adresse</button>${x.pv?'':'<button class="n2btn ol" data-a="yaEnv">Envoyer à quelqu’un</button>'}</div>${x.pv?'<p class="prs">Cette adresse vous est confiée : elle ne s’envoie pas d’ici.</p>':''}`)}
 {const f=modal0;modal0=function(){const M=ui.modal;if(!M||M.type!=='yal')return f.apply(this,arguments);document.getElementById('modal').innerHTML=yaFen(M)}}
 A.yal=(el,e)=>{const d=el.dataset;ui.modal=d.d?{type:'yal',d:d.d}:{type:'yal',ad:d.ad||'',t:d.t||'',w:d.w||'',pv:!!d.pv};modal()};
-A.yaMo=el=>{S.profile.ymo=el.dataset.k;ntSave(1);modal();const b=document.querySelector(`#modal [data-a=yaMo][data-k="${el.dataset.k}"]`);if(b)b.focus()};
+A.yaMo=el=>{S.profile.ymo=el.dataset.k;ntSave(1);const m=ui.modal&&ui.modal.type==='yal';if(m){ui.modal.tr=0;yaDer();modal()}else cuRe();const b=document.querySelector(`#${m?'modal':'main'} [data-a=yaMo][data-k="${el.dataset.k}"]`);if(b)b.focus()};
+/* La page derrière la fenêtre dit la même heure */
+const yaDer=()=>{const M=ui.modal;ui.modal=null;cuRe();ui.modal=M};
+A.yaTr=()=>{ui.modal.tr=1;modal()};
 /* Le lien s'ouvre de lui-même ; on retient seulement la carte. « .href » n'est pas touché : un iPhone bloque une fenêtre ouverte après coup */
 A.yaGo=el=>{try{localStorage.setItem('bm-carte',el.dataset.k)}catch(e){}setTimeout(()=>{if(ui.modal&&ui.modal.type==='yal'){ui.modal=null;modal()}},400)};
 A.yaFin=()=>{setTimeout(()=>{if(ui.modal&&ui.modal.type==='yal'){ui.modal=null;modal()}},400)};
@@ -60,6 +66,6 @@ document.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.
 /* Sous le temps de trajet : ce que cet appareil fera, et rien de plus */
 function yaAvis(){if(!cuTr()||!ntReal())return '';if((ntS().c||{}).depart==='jamais')return '<button class="dslk" data-a="n2quiet">Me prévenir quand il faut partir</button>';return ntDev()&&S.nt.on?'<p class="prs">Vous serez prévenu(e) un peu avant votre heure de départ.</p>':'<button class="dslk" data-a="n2quiet">Me prévenir quand il faut partir</button>'}
 A.cuQuel=el=>{S.profile.trajh=el.dataset.k;ntSave(1);cuRe()};
-{const f=A.cuTraj;A.cuTraj=function(){const r=f.apply(this,arguments);ntSave(1);return r}}
+{const f=A.cuTraj;A.cuTraj=function(el){const M=ui.modal;if(M&&M.type==='yal'){S.profile[cuTrK()]=+el.dataset.k;M.tr=0;yaDer();modal()}else f.apply(this,arguments);ntSave(1)}}
 /* L'avis touché, application ouverte ou fermée : la page du culte, et la même fenêtre par-dessus */
 {const f=ntGo;ntGo=function(g){if(String(g)!=='depart'||!dmOn())return f(g);A.cuCom();A.cuIti();cuFPull(1);egPull(1)}}
