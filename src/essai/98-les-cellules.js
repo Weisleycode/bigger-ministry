@@ -71,7 +71,7 @@ const celGrp=c=>{try{if(!ppIn())return cellIsIn(c)?(n2Convs().find(x=>/^cellule/
 function vCell(){const c=celGet(ui.view.id);if(!c){ui.view={type:'cells'};return vCells()}const lead=cellIsLead(c),dans=cellIsIn(c),adm=cellAdmin(),viv=celVive(c),su=S.cellSum[c.id],pr=c.pr;dsTitle('Les cellules',c.name,c.quartier||'');
  const hd=erHero(dsGrad(c.id),c.status==='proposee'?'Attend l’accord de l’église':c.status==='pause'?'En pause':c.status==='eglise'?'Devenue une église':c.status==='fermee'?'Fermée':dans?'Prochaine rencontre':'Une cellule de l’église',c.status==='active'&&dans?celQd(c):agUp('le '+celJour(c)),dans?c.hote?'chez '+c.hote:c.quartier:[c.quartier,c.resp].filter(Boolean).join(' · '));
  const kv=dans&&viv?`<div class="n2box n2kvs">${lead?'':n2Kv('Responsable',c.resp)}${c.adresse?n2Kv('Adresse',c.adresse):n2Kv('Ville ou quartier',c.quartier)}</div>`:'';
- const iti=dans&&c.adresse?`<a class="n2btn ol" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(c.adresse)}">Itinéraire</a>`:'';
+ const iti=dans&&c.adresse?`<button class="n2btn ol" ${yaB(c.adresse,{t:c.name,pv:1})}>Y aller</button>`:'';
  let h='',dem='';
  if(!viv)h=`${csC({c:'cubx',i:'star',k:'y',t:'Son histoire',b:`<p class="cusa">${esc(cellOrLine(c))}${c.ne?', le '+fmtL(c.ne):''}.${c.egl?' Elle est devenue l’église '+esc(c.egl)+'.':''}</p>`})}`;
  else if(!dans){
