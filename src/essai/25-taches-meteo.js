@@ -2,38 +2,50 @@
 /* ==========================================================================
    Une tâche se reporte sans quitter l'Accueil ; la météo du jour (26 déc. 2026)
    Tâche : S.actions { id, title, prio, done, doneAt, d (jour), h (heure), rem (minutes avant), who (prénoms), vu }.
+   Une tâche qui revient : rp ('day', 'week', 'month'), fin (dernier jour, facultatif), ok { jour prévu : jour où c'est fait }.
    ========================================================================== */
 const TKIMP=['Urgent','Important','Normal'];
-function tkOn(d){const t=T();return (S.actions||[]).filter(a=>a.done?a.doneAt===d:d===t?!a.d||a.d<=t:d>t&&a.d===d).sort((a,b)=>!!a.done-!!b.done||(a.h||'99').localeCompare(b.h||'99')||TKIMP.indexOf(a.prio)-TKIMP.indexOf(b.prio))}
+const TKRP=[['','Une fois'],['day','Chaque jour'],['week','Chaque semaine'],['month','Chaque mois']],tkDit=a=>a.rp?(TKRP.find(x=>x[0]===a.rp)||['',''])[1].toLowerCase()+(a.fin?', jusqu’au '+fmtS(a.fin):''):'';
+/* Les jours d'une tâche qui revient, entre deux dates */
+function tkOcc(a,x,b){const s=a.d||T(),e=a.fin&&a.fin<b?a.fin:b;if(s>x)x=s;if(x>e)return [];if(a.rp==='day'){const L=[];for(let d=x,n=0;d<=e&&n<400;d=addD(d,1),n++)L.push(d);return L}if(a.rp==='month'){/* le 31 devient le dernier jour des mois plus courts */const L=[];for(let y=+x.slice(0,4),m=+x.slice(5,7),n=0;n<60;n++,m++){if(m>12){m=1;y++}const d=y+'-'+pad(m)+'-'+pad(Math.min(+s.slice(8),new Date(y,m,0).getDate()));if(d>e)break;if(d>=x)L.push(d)}return L}return expandEv({date:s,rec:a.rp},x,e)}
+/* Le jour qui compte ce jour-là : aujourd'hui pour une tâche de chaque jour ; sinon la dernière fois prévue, tant qu'elle n'est pas faite */
+function tkCur(a,d){return a.fin&&a.fin<d?'':tkOcc(a,a.rp==='day'?d:addD(d,a.rp==='week'?-6:-30),d).pop()||''}
+function tkLe(a,o){return {...a,d:o,done:!!(a.ok||{})[o],doneAt:(a.ok||{})[o]||''}}
+/* La même tâche, telle qu'elle est aujourd'hui */
+function tkVu(a){if(!a.rp)return a;const t=T(),o=tkCur(a,t);return o?tkLe(a,o):a.fin&&a.fin<t?{...a,done:true,doneAt:a.fin}:a};
+function tkOn(d){const t=T(),R=(S.actions||[]).filter(a=>a.rp).map(a=>{if(d<t){const o=Object.keys(a.ok||{}).find(k=>a.ok[k]===d);return o&&tkLe(a,o)}const o=d===t?tkCur(a,d):tkOcc(a,d,d)[0],x=o&&tkLe(a,o);return x&&(!x.done||o===d||x.doneAt===d)?x:null}).filter(Boolean);return (S.actions||[]).filter(a=>!a.rp&&(a.done?a.doneAt===d:d===t?!a.d||a.d<=t:d>t&&a.d===d)).concat(R).sort((a,b)=>!!a.done-!!b.done||(a.h||'99').localeCompare(b.h||'99')||TKIMP.indexOf(a.prio)-TKIMP.indexOf(b.prio))}
 const tkCk='<path d="M5 12.5l4.5 4.5L19 7"/>';
-function tkRow(a){const t=T();const s=[a.prio==='Urgent'&&!a.done?'Urgent':'',a.h?hm(a.h):'',!a.done&&a.d&&a.d<t?'prévue '+fmtS(a.d):'',(a.who||[]).length?'avec '+a.who.join(', '):''].filter(Boolean).join(' · ');
- return `<div class="n2jr ck ${a.done?'ok':''}"><button class="tkc" aria-pressed="${!!a.done}" aria-label="Fait : ${esc(a.title)}" data-a="togAct" data-id="${esc(a.id)}"><i>${a.done?N2(tkCk,15):''}</i></button><button class="tkt" data-a="tkOpen" data-id="${esc(a.id)}"><span>${esc(a.title)}${s?`<small>${esc(s)}</small>`:''}</span><u>→</u></button></div>`}
+function tkRow(a){const t=T();const s=[a.prio==='Urgent'&&!a.done?'Urgent':'',a.h?hm(a.h):'',!a.done&&a.d&&a.d<t?'prévue '+fmtS(a.d)+(a.rp?'':', à reporter ?'):'',tkDit(a),(a.who||[]).length?'avec '+a.who.join(', '):''].filter(Boolean).join(' · ');
+ return `<div class="n2jr ck ${a.done?'ok':''}"><button class="tkc" aria-pressed="${!!a.done}" aria-label="Fait : ${esc(a.title)}" data-a="togAct" data-id="${esc(a.id)}"${a.rp?` data-d="${esc(a.d)}"`:''}><i>${a.done?N2(tkCk,15):''}</i></button><button class="tkt" data-a="tkOpen" data-id="${esc(a.id)}"><span>${esc(a.title)}${s?`<small>${esc(s)}</small>`:''}</span><u>→</u></button></div>`}
 /* Une tâche datée entre dans l'agenda */
-{const f=dsAgenda;dsAgenda=function(a,b){const L=f(a,b);const t=T();(S.actions||[]).forEach(x=>{if(!x.done&&x.d&&x.d>=t&&x.d>=a&&x.d<=b)L.push({d:x.d,time:x.h||'',title:x.title,kind:'perso',id:x.id,src:'tk'})});return L.sort((x,y)=>(x.d+(x.time||'')).localeCompare(y.d+(y.time||'')))}}
+{const f=dsAgenda;dsAgenda=function(a,b){const L=f(a,b);const t=T();(S.actions||[]).forEach(x=>{if(x.rp){const O=tkOcc(x,a>t?a:t,b).filter(d=>!(x.ok||{})[d]);(diff(a,b)>62?O.slice(0,1):O).forEach(d=>L.push({d,time:x.h||'',title:x.title,kind:'perso',id:x.id,src:'tk',rp:x.rp}));return}if(!x.done&&x.d&&x.d>=t&&x.d>=a&&x.d<=b)L.push({d:x.d,time:x.h||'',title:x.title,kind:'perso',id:x.id,src:'tk'})});return L.sort((x,y)=>(x.d+(x.time||'')).localeCompare(y.d+(y.time||'')))}}
 {const f=dsAct;dsAct=function(x){return x.src==='tk'?`data-a="tkOpen" data-id="${esc(x.id)}"`:f(x)}}
 /* ---------- Rappels : l'application étant ouverte ; les notifications viendront avec le serveur ---------- */
 const tkAt=(a,m)=>{const d=pd(a.d);const [h,n]=(a.h||'09:00').split(':');d.setHours(+h,+n,0,0);return d.getTime()-m*60000};
-function tkDue(){const now=Date.now();return (S.actions||[]).filter(a=>!a.done&&a.d&&(a.rem||[]).length&&now<tkAt(a,0)+(a.h?2:14)*3600000&&a.rem.some(m=>{const x=tkAt(a,m);return now>=x&&x>(a.vu||0)}))}
+{const f=A.togAct;A.togAct=function(el){const a=(S.actions||[]).find(x=>x.id===el.dataset.id);if(!a||!a.rp)return f.apply(this,arguments);const o=el.dataset.d||tkCur(a,T());if(!o)return;const K=a.ok||(a.ok={});if(K[o])delete K[o];else K[o]=T();Object.keys(K).sort().slice(0,-120).forEach(k=>delete K[k]);jlog('Action',(K[o]?'Faite : ':'Rouverte : ')+a.title);save();render()}}
+function tkDue(){const now=Date.now(),t=T();return (S.actions||[]).flatMap(a=>a.rp?tkOcc(a,t,addD(t,1)).map(o=>tkLe(a,o)):[a]).filter(a=>!a.done&&a.d&&(a.rem||[]).length&&now<tkAt(a,0)+(a.h?2:14)*3600000&&a.rem.some(m=>{const x=tkAt(a,m);return now>=x&&x>(a.vu||0)}))}
 let tkSeen={};
 setInterval(()=>{try{if(document.visibilityState!=='visible')return;const L=tkDue().filter(a=>!tkSeen[a.id+a.d+a.h+a.rem.filter(m=>Date.now()>=tkAt(a,m)).length]);if(!L.length)return;L.forEach(a=>{tkSeen[a.id+a.d+a.h+a.rem.filter(m=>Date.now()>=tkAt(a,m)).length]=1});toast('Rappel : '+L[0].title+(L[0].h?', '+hm(L[0].h):''));const e=document.activeElement;if(ui.tab==='jour'&&!ui.view&&!ui.modal&&!(e&&/INPUT|TEXTAREA/.test(e.tagName)))render()}catch(e){}},20000);
 /* ---------- L'écran qui coulisse ---------- */
 function tkM(x,o){ui.modal={type:'tk',mo:(o.d||T()).slice(0,8)+'01',...o};modal()}
-A.tkOpen=el=>{const a=(S.actions||[]).find(x=>x.id===el.dataset.id);if(!a)return;if((a.rem||[]).length){a.vu=Date.now();save()}tkM(a,{id:a.id,t:a.title,d:a.d&&a.d>=T()?a.d:T(),d0:a.d||T(),h:a.h||'',rem:[...(a.rem||[])],who:[...(a.who||[])],prio:a.prio||'Normal',done:a.done})};
+A.tkOpen=el=>{const a=(S.actions||[]).find(x=>x.id===el.dataset.id);if(!a)return;if((a.rem||[]).length){a.vu=Date.now();save()}const n0=a.rp&&(tkOcc(a,T(),addD(T(),40))[0]||T());tkM(a,{id:a.id,t:a.title,rp:a.rp||'',fin:a.fin||'',d:n0||(a.d&&a.d>=T()?a.d:T()),d0:n0||a.d||T(),h:a.h||'',rem:[...(a.rem||[])],who:[...(a.who||[])],prio:a.prio||'Normal',done:a.done})};
 A.tkNew=el=>tkM(0,{id:'',t:'',d:el.dataset.k||T(),d0:'',h:'',rem:[],who:[],prio:'Normal'});
 /* Redessiner sans perdre ce qui est écrit ni l'endroit où l'on est */
-function tkKeep(f){const M=ui.modal;if(!M||M.type!=='tk')return;const g=i=>document.getElementById(i);if(g('tk_t'))M.t=g('tk_t').value;if(g('tk_h')&&M.h!==g('tk_h').value){M.h=g('tk_h').value}f(M);const s=document.querySelector('#modal .sheet'),y=s?s.scrollTop:0;M.still=1;modal();const z=document.querySelector('#modal .sheet');if(z)z.scrollTop=y}
+function tkKeep(f){const M=ui.modal;if(!M||M.type!=='tk')return;const g=i=>document.getElementById(i);if(g('tk_t'))M.t=g('tk_t').value;if(g('tk_h')&&M.h!==g('tk_h').value){M.h=g('tk_h').value}if(g('tk_f'))M.fin=g('tk_f').value;f(M);const s=document.querySelector('#modal .sheet'),y=s?s.scrollTop:0;M.still=1;modal();const z=document.querySelector('#modal .sheet');if(z)z.scrollTop=y}
 A.tkD=el=>tkKeep(M=>{M.d=el.dataset.k;M.mo=M.d.slice(0,8)+'01'});
 A.tkMo=el=>tkKeep(M=>{const d=pd(M.mo);d.setMonth(d.getMonth()+ +el.dataset.k);M.mo=ds(d)});
 A.tkH0=()=>tkKeep(M=>{M.h=''});
 A.tkR=el=>tkKeep(M=>{const k=+el.dataset.k;M.rem=M.rem.includes(k)?M.rem.filter(x=>x!==k):[...M.rem,k]});
+A.tkRp=el=>tkKeep(M=>{M.rp=el.dataset.k;if(!M.rp)M.fin=''});
 A.tkP=el=>tkKeep(M=>{M.prio=el.dataset.k});
 A.tkW=()=>{const v=val('tk_w').trim().slice(0,60);if(!v){const i=document.getElementById('tk_w');if(i)i.focus();toast('Écrivez un prénom, puis Ajouter');return}tkKeep(M=>{if(!M.who.includes(v))M.who.push(v)});const i=document.getElementById('tk_w');if(i)i.focus()};
 A.tkWx=el=>tkKeep(M=>{M.who=M.who.filter(x=>x!==el.dataset.n)});
 document.addEventListener('change',e=>{if(e.target.id==='tk_h')tkKeep(()=>{})});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tk_w'){e.preventDefault();A.tkW()}});
-const TKR=h=>h?[[0,'À l’heure'],[15,'15 min avant'],[60,'1 h avant'],[1440,'La veille']]:[[0,'Le matin même'],[1440,'La veille']];
-A.tkOk=()=>{const M=ui.modal,t=val('tk_t').trim();if(!t){toast('Écrivez ce qu’il y a à faire');return}const w=val('tk_w').trim();if(w&&!M.who.includes(w))M.who.push(w.slice(0,60));const h=val('tk_h');const ok=TKR(h).map(x=>x[0]);
- const o={title:t.slice(0,200),d:M.d,h,rem:M.rem.filter(x=>ok.includes(x)),who:M.who,prio:M.prio,vu:Date.now()};let a=(S.actions||[]).find(x=>x.id===M.id);const mv=a&&M.d!==M.d0;if(a)Object.assign(a,o);else{a={id:uid(),done:false,...o};(S.actions=S.actions||[]).push(a)}
+/* Plus tôt : seulement quand il reste assez de jours, et jamais pour ce qui revient */
+const TKR=(h,d,rp)=>[...(h?[[0,'À l’heure'],[15,'15 min avant'],[60,'1 h avant'],[1440,'La veille']]:[[0,'Le matin même'],[1440,'La veille']]),...(rp||!d?[]:[[3,'3 jours avant'],[7,'1 semaine avant'],[14,'2 semaines avant'],[30,'1 mois avant']].filter(x=>diff(T(),d)>=x[0]).map(([n,l])=>[n*1440,l]))];
+A.tkOk=()=>{const M=ui.modal,t=val('tk_t').trim();if(!t){toast('Écrivez ce qu’il y a à faire');return}const w=val('tk_w').trim();if(w&&!M.who.includes(w))M.who.push(w.slice(0,60));const h=val('tk_h');const ok=TKR(h,M.d,M.rp).map(x=>x[0]);const fin=M.rp?val('tk_f'):'';if(fin&&fin<M.d){toast('Choisissez un dernier jour après le premier');return}
+ const o={title:t.slice(0,200),d:M.id&&M.rp&&M.d===M.d0?((S.actions||[]).find(x=>x.id===M.id)||{}).d||M.d:M.d,rp:M.rp||'',fin,h,rem:M.rem.filter(x=>ok.includes(x)),who:M.who,prio:M.prio,vu:Date.now()};let a=(S.actions||[]).find(x=>x.id===M.id);const mv=a&&M.d!==M.d0;if(a)Object.assign(a,o);else{a={id:uid(),done:false,...o};(S.actions=S.actions||[]).push(a)}
  jlog('Action',(mv?'Reportée : ':M.id?'Modifiée : ':'Ajoutée : ')+a.title);ui.modal=null;save();const y=scrollY;render();scrollTo(0,y);toast((mv?'Reportée : ':'Noté : ')+(M.d===T()?'aujourd’hui':fmtL(M.d))+(h?', '+hm(h):''))};
 let tkDl='';
 A.tkDel=()=>{const id=ui.modal.id;if(tkDl!==id){tkDl=id;toast('Touchez encore une fois pour supprimer la tâche');setTimeout(()=>{tkDl=''},5000);return}tkDl='';ui.modal=null;const y=scrollY;A.delAct({dataset:{id}});scrollTo(0,y)};
@@ -46,10 +58,11 @@ function tkSheet(M){const t=T(),s6=(6-pd(t).getDay()+7)%7||7,l1=(1-pd(t).getDay(
  <div class="tkg">${['L','M','M','J','V','S','D'].map(x=>`<span aria-hidden="true">${x}</span>`).join('')}${[...Array(wk*7)].map((_,i)=>{const d=addD(st,i);if(d.slice(0,7)!==M.mo.slice(0,7))return '<span></span>';return `<button data-a="tkD" data-k="${d}" class="${d===M.d?'on':''} ${d===t?'td':''}" aria-pressed="${d===M.d}" aria-label="${esc(fmtL(d))}" ${d<t?'disabled':''}>${+d.slice(8)}<i class="${d>=t&&AG.some(x=>x.d===d)?'':'no'}"></i></button>`}).join('')}</div>
  <p class="tkd"><b>${esc(fmtL(M.d).replace(/^./,c=>c.toUpperCase()))}</b> ${day.length?'Déjà prévu : '+esc(day.slice(0,3).map(x=>(x.time?hm(x.time)+' ':'')+x.title).join(', '))+(day.length>3?'…':''):'Rien d’autre de prévu.'}</p></div>
  <div class="tkl"><label for="tk_h">Heure</label><span>${M.h?'<button class="dslk" data-a="tkH0">Sans heure</button>':''}<input id="tk_h" type="time" value="${esc(M.h)}"></span></div>
- <div class="gmt">Me le rappeler</div><div class="gmrx">${TKR(M.h).map(([k,l])=>`<button class="${M.rem.includes(k)?'on':''}" aria-pressed="${M.rem.includes(k)}" data-a="tkR" data-k="${k}">${l}</button>`).join('')}</div>${M.rem.length?'<p class="tkn">Pour l’instant, le rappel s’affiche dans l’application ouverte. Le téléphone ne sonne pas encore.</p>':''}
+ <div class="gmt">Revient</div><div class="gmrx">${TKRP.map(([k,l])=>`<button class="${(M.rp||'')===k?'on':''}" aria-pressed="${(M.rp||'')===k}" data-a="tkRp" data-k="${k}">${l}</button>`).join('')}</div>${M.rp?`<div class="tkl"><label for="tk_f">Jusqu’au, si vous voulez</label><span><input id="tk_f" type="date" min="${esc(M.d)}" value="${esc(M.fin||'')}"></span></div>`:''}
+ <div class="gmt">Me le rappeler</div><div class="gmrx">${TKR(M.h,M.d,M.rp).map(([k,l])=>`<button class="${M.rem.includes(k)?'on':''}" aria-pressed="${M.rem.includes(k)}" data-a="tkR" data-k="${k}">${l}</button>`).join('')}</div>${M.rem.length?'<p class="tkn">Pour l’instant, le rappel s’affiche dans l’application ouverte. Le téléphone ne sonne pas encore.</p>':''}
  <div class="gmt">Qui est concerné</div>${M.who.length?`<div class="gmrx tkw">${M.who.map(x=>`<button class="on" data-a="tkWx" data-n="${esc(x)}" aria-label="Retirer ${esc(x)}">${esc(x)} ×</button>`).join('')}</div>`:''}<div class="tkl"><input id="tk_w" list="tk_l" maxlength="60" placeholder="Un prénom…" aria-label="Ajouter une personne concernée" autocomplete="off"><button class="dslk" data-a="tkW">Ajouter</button><datalist id="tk_l">${ppl.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>${M.who.length?'<p class="tkn">C’est noté pour vous. Ces personnes ne sont pas prévenues.</p>':''}
  <div class="gmt">Importance</div><div class="gmrx">${[...TKIMP].reverse().map(k=>`<button class="${M.prio===k?'on':''}" aria-pressed="${M.prio===k}" data-a="tkP" data-k="${k}">${k==='Normal'?'Normale':k==='Important'?'Importante':'Urgente'}</button>`).join('')}</div>
- <div class="tkb"><button class="n2btn nv" data-a="tkOk">${mv?'Reporter à '+esc(M.d===addD(t,1)?'demain':M.d===t?'aujourd’hui':fmtL(M.d)):'Enregistrer'}</button>${M.id?'<button class="dslk" data-a="tkDel">Supprimer</button>':''}</div>`}
+ <div class="tkb"><button class="n2btn nv" data-a="tkOk">${mv&&!M.rp?'Reporter à '+esc(M.d===addD(t,1)?'demain':M.d===t?'aujourd’hui':fmtL(M.d)):'Enregistrer'}</button>${M.id?'<button class="dslk" data-a="tkDel">Supprimer</button>':''}</div>`}
 const fmtJ=d=>pd(d).toLocaleDateString('fr-FR',{weekday:'long'}).replace(/^./,c=>c.toUpperCase());
 
 /* ==========================================================================

@@ -521,7 +521,7 @@ const layoutDef=()=>{const L=S.profile[LK()];if(!Array.isArray(L))return true;co
 function layout(){const M=modsFor();let L=S.profile[LK()];if(!Array.isArray(L))L=M.map(([k])=>({k,on:!DEFOFF.includes(k)}));M.forEach(([k])=>{if(!L.some(x=>x.k===k)){const i=M.findIndex(m=>m[0]===k);L.splice(Math.min(i,L.length),0,{k,on:!DEFOFF.includes(k)})}});return L.filter(x=>M.some(m=>m[0]===x.k))}
 function vSemaine(){const t=T(),D=day(),[vr,vt]=verseOfDay();
  const act=S.rdv.filter(r=>r.status==='prévu');const toC=act.filter(isPast).sort(cmpR);const up=act.filter(r=>!isPast(r)).sort(cmpR);
- const PR=['Urgent','Important','Normal'];const miA=S.actions.filter(miDans);const openA=miA.filter(a=>!a.done).sort((a,b)=>PR.indexOf(a.prio)-PR.indexOf(b.prio));const doneA=miA.filter(a=>a.done);
+ const PR=['Urgent','Important','Normal'];const miA=S.actions.filter(miDans).map(tkVu);const openA=miA.filter(a=>!a.done).sort((a,b)=>PR.indexOf(a.prio)-PR.indexOf(b.prio));const doneA=miA.filter(a=>a.done);
  const acts=ui.open.acts?[...openA,...doneA]:openA.slice(0,3);const hidden=openA.length+doneA.length-acts.length;
  const next=S.sermons.filter(s=>!s.preached).sort((a,b)=>a.date.localeCompare(b.date))[0];
  const aRow=a=>`<li><input type="checkbox" class="chk" data-a="togAct" data-id="${esc(a.id)}" ${a.done?'checked':''} aria-label="Fait"><span class="grow ${a.done?'done':''}">${esc(a.title)}</span><span class="tag ${a.prio==='Urgent'?'t-urg':a.prio==='Important'?'t-imp':''}">${esc(a.prio)}</span>${ui.open.acts?`<button class="btn3 danger" data-a="delAct" data-id="${esc(a.id)}" aria-label="Supprimer">✕</button>`:''}</li>`;
@@ -2494,7 +2494,7 @@ A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le mot
 
 // ===== Mise à jour automatique : la page compare sa version à celle du site (version.json), toutes les 20 s et à chaque retour. =====
 // Le numéro vient de essai/sw.js ; outils/assembler.js le recopie ici et dans essai/version.json. Ne pas le changer à la main.
-const APPV='v232';
+const APPV='v233';
 /* Jamais pendant un vocal, ni si quelque chose est commencé dans un champ : la barre propose alors la mise à jour */
 function updPris(){try{if(voR)return true}catch(e){}return [...document.querySelectorAll('main textarea,main input:not([type]),main input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)}
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto;font-size:16px';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}
@@ -4883,7 +4883,7 @@ function dsPourTel(L){const ug=L.find(y=>y.u&&!y.ti);const W=dsAtt(L.filter(y=>!
 function dsAtt(R){const G=mzSig().map(x=>({mz:1,w:x.who,t:(mzSig().length>1&&mzSig().filter(y=>y.who===x.who).length>1?x.who+' : '+x.t:'À signer pour '+x.who),a:`data-a="mzOpen" data-id="${esc(x.id)}"`,l:'Voir'}));
  let C=[];try{C=n2Convs().filter(c=>c.men&&(!n2Demo()||c.un)||c.pin&&(c.pna||n2Demo()&&c.un))}catch(e){}
  let n=0;try{n=dmUnread()}catch(e){}if(C.length&&dmOn()&&n<=C.length)R=R.filter(y=>y.a!=='data-a="dm"');
- const pl=y=>/place vous/.test(y.t);return [...tkDue().map(a=>({t:'Rappel : '+a.title+(a.h?', '+hm(a.h):''),a:`data-a="tkOpen" data-id="${esc(a.id)}"`,l:'Voir'})),...G,...R.filter(pl),...C.map(c=>({t:c.ti.replace(/^Équipe (.)/,(m,x)=>x.toUpperCase())+' : '+(c.pna||!c.men?c.pin:c.men+' vous appelle'),a:`data-a="n2dm" data-k="${esc(c.id)}"`,l:'Lire'})),...R.filter(y=>!pl(y))]}
+ const pl=y=>/place vous/.test(y.t);/* Une tâche du jour est déjà dans « Ma journée » */return [...tkDue().filter(a=>a.d>T()||!aqLa('jour')).map(a=>({t:'Rappel : '+a.title+(a.h?', '+hm(a.h):''),a:`data-a="tkOpen" data-id="${esc(a.id)}"`,l:'Voir'})),...G,...R.filter(pl),...C.map(c=>({t:c.ti.replace(/^Équipe (.)/,(m,x)=>x.toUpperCase())+' : '+(c.pna||!c.men?c.pin:c.men+' vous appelle'),a:`data-a="n2dm" data-k="${esc(c.id)}"`,l:'Lire'})),...R.filter(y=>!pl(y))]}
 A.dsAll=()=>{ui.dsAll=!ui.dsAll;const y=scrollY;render();scrollTo(0,y)};
 let slAt=Date.now(),slTo=0;
 function dsSlGo(n){const S0=[...document.querySelectorAll('.n2sl>div')];if(!S0.length)return;n=(n+S0.length)%S0.length;ui.slI=n;slAt=Date.now();S0.forEach((d,i)=>{d.classList.toggle('on',i===n);d.toggleAttribute('inert',i!==n)});document.querySelectorAll('.n2dt button').forEach((b,i)=>{b.classList.toggle('on',i===n);b.setAttribute('aria-pressed',i===n)})}
@@ -4894,16 +4894,17 @@ setInterval(()=>{const b=document.querySelector('.n2sl');if(!b||slTo||b.children
 document.addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(t.clientY-y0)*1.4){slTo=1;dsSlGo((ui.slI||0)+(dx<0?1:-1))}x0=null},{passive:true})}
 /* « Ma journée » : la semaine en haut pour choisir le jour, et juste dessous ce qu'il y a à faire ce jour-là */
 A.dsDay=el=>{ui.dsD={t:T(),d:el.dataset.k};const y=scrollY;render();scrollTo(0,y)};
-function dsJour(){const t=T(),d=ui.dsD&&ui.dsD.t===t?ui.dsD.d:t;const now=new Date().toTimeString().slice(0,5);const ws=wkStart(t);const all=dsAgenda(ws,addD(ws,6));
+function dsJour(){const t=T(),d=ui.dsD&&ui.dsD.t===t?ui.dsD.d:t,aq=d===t?aqJour():null;const now=new Date().toTimeString().slice(0,5);const ws=wkStart(t);const all=dsAgenda(ws,addD(ws,6));
  const G=dsAgenda(d,d).filter(x=>x.src!=='tk').filter((x,i,a)=>a.findIndex(y=>y.title===x.title&&y.time===x.time)===i);const T0=tkOn(d);
  const nx=G.find(x=>x.time&&x.time>=now);const past=x=>d<t||d===t&&x.time&&x.time<now;const V=G.length>5?[...G.filter(x=>!past(x)),...G.filter(past)].slice(0,5).sort((a,b)=>(a.time||'').localeCompare(b.time||'')):G;
  const wd=[...Array(7)].map((_,i)=>addD(ws,i));
  return `<div class="dssec"><b>${d===t?'Ma journée':esc(fmtL(d).replace(/^./,c=>c.toUpperCase()))}</b><button class="dslk" data-a="menuGo" data-k="cal">Planning →</button></div>
  <div class="dsweek">${wd.map(x=>`<button data-a="dsDay" data-k="${x}" class="${x===d?'on':x===t?'td':''}" aria-pressed="${x===d}" aria-label="${esc(fmtL(x))}">${pd(x).toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','').replace(/^./,c=>c.toUpperCase())}<b>${+x.slice(8)}</b><i class="${all.some(y=>y.d===x)?'':'no'}"></i></button>`).join('')}</div>
- <div class="n2jl">${V.map(x=>`<button class="n2jr ${past(x)?'ps':d===t&&x===nx?'nx':''}" ${dsAct(x)}><em>${x.time?hm(x.time):'journée'}</em><span>${esc(x.title)}</span><u>→</u></button>`).join('')}${T0.slice(0,3).map(tkRow).join('')}${V.length||T0.length?'':`<div class="dsital">${d===t?'Rien de prévu. Un temps libre est aussi un don.':'Rien de prévu ce jour-là.'}</div>`}
- <div class="n2jf">${d>=t?`<button class="dslk" data-a="calAdd" data-k="${d}">+ Rendez-vous</button><button class="dslk" data-a="tkNew" data-k="${d}">+ Tâche</button>`:''}${G.length>V.length||T0.length>3?'<button class="dslk" data-a="menuGo" data-k="cal">Tout voir →</button>':''}</div></div>`}
-function dsUne2(){const L=(S.progs||[]).filter(e=>e.date&&evOuv(e)&&(e.end_date||e.date)>=T()&&dsDays(T(),e.date)<=21).sort((a,b)=>a.date.localeCompare(b.date));const e=L[0];if(!e)return '';
- return dsPic(dsGrad(e.id),'',`${e.img?`<img data-img="${esc(e.img)}" alt="">`:''}<span class="dsin"><span class="dspill n2in"><span class="dot"></span>${esc(dsWhen(e.date))}</span><span class="dstt">${esc(e.name)}</span><span class="dsst">${esc(fmtL(e.date))}${e.time?' · '+hm(e.time):''}${e.lieu?' · '+esc(e.lieu):''}</span></span>`,'n2une',`data-a="evOpen" data-id="${esc(e.id)}"`)}
+ <div class="n2jl">${aq?aq.h:V.map(x=>`<button class="n2jr ${past(x)?'ps':d===t&&x===nx?'nx':''}" ${dsAct(x)}><em>${x.time?hm(x.time):'journée'}</em><span>${esc(x.title)}</span><u>→</u></button>`).join('')}${aq?'':T0.slice(0,3).map(tkRow).join('')}${aq||V.length||T0.length?'':`<div class="dsital">${d===t?'Rien de prévu. Un temps libre est aussi un don.':'Rien de prévu ce jour-là.'}</div>`}
+ <div class="n2jf">${d>=t?`<button class="dslk" data-a="calAdd" data-k="${d}">+ Rendez-vous</button><button class="dslk" data-a="tkNew" data-k="${d}">+ Tâche</button>`:''}${aq?aq.f:G.length>V.length||T0.length>3?'<button class="dslk" data-a="menuGo" data-k="cal">Tout voir →</button>':''}</div></div>`}
+/* Un événement de l'église où je ne suis pas inscrit : la grande case l'annonce un mois avant, puis toute la dernière semaine. Inscrit, il est dans « Ma journée » */
+function dsUne2(){const L=(S.progs||[]).filter(e=>e.date&&evOuv(e)&&(e.end_date||e.date)>=T()&&!aqMien(e)&&(dsDays(T(),e.date)<=7||aqPh(aqEv(e)))).sort((a,b)=>a.date.localeCompare(b.date));const e=L[0];if(!e)return '';
+ return dsPic(dsGrad(e.id),'',`${e.img?`<img data-img="${esc(e.img)}" alt="">`:''}<span class="dsin"><span class="dspill n2in"><span class="dot"></span>${esc(dsWhen(e.date))}</span><span class="dstt">${esc(e.name)}</span><span class="dsst">${esc(fmtL(e.date))}${e.time?' · '+hm(e.time):''}${e.lieu?' · '+esc(e.lieu):''}</span></span>`,'n2une',`data-a="evOpen" data-id="${esc(e.id)}" ${aqVuAt(aqEv(e))}`)}
 function dsBas(){const E=S.profile.esp||{};if(E.hide)return '';const t=ui.dsBas||'esp';const L=dsEspOn();const P=pinList().slice(0,6);
  return `<div class="n2bas"><div class="n2tabs" role="tablist"><button role="tab" aria-selected="${t==='esp'}" class="${t==='esp'?'on':''}" data-a="dsBasT" data-k="esp">Mes espaces</button><button role="tab" aria-selected="${t==='rac'}" class="${t==='rac'?'on':''}" data-a="dsBasT" data-k="rac">Mes raccourcis</button><button class="dslk" data-a="dsRang" data-k="${t}">Ranger →</button></div>
  ${t==='esp'?`<div class="n2car">${L.map(x=>dsTile(x)).join('')||'<button class="dsempty" data-a="dsRang" data-k="esp">Choisir mes espaces</button>'}${!mzM()&&!((S.profile.esp||{}).off||[]).includes('maison')?'<button class="dsempty n2add3" data-a="mzAdd"><b>Ma Maison</b>relier ma famille</button>':''}</div><div class="n2chips">${L.map(x=>`<button ${dsEspAt(x)}>${esc(x.t)}${x.n?'<i></i>':''}</button>`).join('')}</div>`
@@ -4977,7 +4978,7 @@ A.dsAvm=()=>{ui.modal={type:'dsAvm'};modal()};
  if(M&&M.type==='calAdd'){const ks=canAddKinds();const mis=ui.role==='pasteur'||ui.role==='assistant';let pl=false;try{pl=canPlan()}catch(e){}const sel=(id,L)=>`<select id="${id}">${L.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select>`;
   box('Ajouter à mon planning',`<h2 class="n2t">Ajouter à mon planning</h2><div class="dschips n2pq"><button class="on" aria-pressed="true">Pour moi</button>${pl?'<button data-a="n2team">Mon équipe</button>':''}${mis?`<button data-a="misNew" data-k="${esc(M.d)}">Une personne</button>`:''}${mzM()?`<button data-a="mzMomNew">Ma famille</button>`:''}</div>
   <label class="n2in2">Quoi<input id="ca_t" placeholder="Visite, répétition, rendez-vous…"></label><div class="grid2"><label class="n2in2">Jour<input id="ca_d" type="date" value="${esc(M.d)}"></label><label class="n2in2">Heure<input id="ca_h" type="time"></label></div>
-  <div class="grid2"><label class="n2in2">Type${sel('ca_k',ks.map(k=>[k,KINDS[k][0]]))}</label><label class="n2in2">Revient${sel('ca_r',Object.entries(RECL))}</label></div>${ks.length>1?'<div class="small" style="margin:2px 4px 0">Un rappel personnel reste visible par vous seul(e).</div>':''}<button class="n2btn nv" data-a="calSave">Ajouter</button>`);return}
+  <div class="grid2"><label class="n2in2">Type${sel('ca_k',ks.map(k=>[k,KINDS[k][0]]))}</label><label class="n2in2">Revient${sel('ca_r',Object.entries(RECL))}</label></div><label class="n2in2">Me le rappeler${sel('ca_rp',AQR.map(([k,l])=>[k||'',l]))}</label>${ks.length>1?'<div class="small" style="margin:2px 4px 0">Un rappel personnel reste visible par vous seul(e).</div>':''}<button class="n2btn nv" data-a="calSave">Ajouter</button>`);return}
  f()}}
 A.n2team=()=>{ui.modal=null;pushNav();A.planning({dataset:{}})};
 ['dsMoi','misNew'].forEach(k=>{});
@@ -5025,7 +5026,7 @@ dsSlotRow=function(x){const col=x.src==='mz'||x.kind==='perso'&&/repos|famille|p
 dsMaSemaine=function(){const c=ui.cal;const t=T();const d=c.d;const ws=wkStart(d),we=addD(ws,6);const L=dsAgenda(ws,we);const N=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];const I=L.filter(x=>x.d===d);
  const nx=dsAgenda(addD(d,1),addD(d,21)).filter((x,i,a)=>a.findIndex(y=>y.title===x.title)===i).slice(0,Math.max(2,5-I.length));
  return `<div class="dsweek dsweek2">${N.map((n,i)=>{const dd=addD(ws,i);return `<button data-a="calSel" data-k="${dd}" class="${dd===d?'on':''}${dd===t?' td':''}" aria-label="${esc(fmtL(dd))}">${n}<b>${+dd.slice(8)}</b>${L.some(x=>x.d===dd)?'<i></i>':'<i class="no"></i>'}</button>`}).join('')}</div>
- <div class="dsdayh">${d===t?'Aujourd’hui':esc(agUp(fmtL(d)))}</div><div class="dsslots">${I.map(dsSlotRow).join('')||'<div class="dsital n2pad">Rien de prévu. Un temps libre est aussi un don.</div>'}</div>
+ <div class="dsdayh">${d===t?'Aujourd’hui':esc(agUp(fmtL(d)))}</div><div class="dsslots">${I.map(dsSlotRow).join('')||'<div class="dsital n2pad">Rien de prévu. Un temps libre est aussi un don.</div>'}</div>${aqLien(d)}
  ${nx.length?`<div class="n2full">${dsH('Ensuite')}${nx.map(x=>dsRow(x.d,x.title,(x.time?hm(x.time)+' · ':'')+(x.src==='mz'?'en famille':(KINDS[x.kind]||KINDS.perso)[0].toLowerCase()),dsAct(x))).join('')}</div>`:''}
  <button class="dsfab" data-a="calAdd" data-k="${d}" aria-label="Ajouter à mon planning le ${esc(fmtS(d))}">+</button>`};
 /* ==========================================================================
@@ -5291,13 +5292,13 @@ const csHead=h=>{const r=document.querySelector('#top .row');if(!r)return;r.quer
 function csTasks(){const L=[];mySvc().filter(x=>DEPTS[x.k]).forEach(x=>{const D=dptS(x.k);dLive(D.prods).filter(p=>(p.d||'')>=T()).forEach(p=>dLive(p.tasks).forEach(t=>{const z=D.ticks[t.id];L.push({k:x.k,t,on:z?!!z.done:!!t.done})}))});return L}
 function csHome(jr){const t=T(),now=mzT();const ag=dsAgenda(t,t).filter(x=>x.src!=='tk');const P=[...jr.querySelectorAll('#dsToday .dsl')].filter(b=>!ag.some(x=>b.textContent.includes(x.title)));
  const nx=dsAgenda(t,addD(t,14)).find(x=>x.d>t||x.time&&x.time>=now);const m=mzM(),sg=mzSig()[0],mo=mzMom()[0];const sv=mySvc().filter(x=>DEPTS[x.k]);const cell=(()=>{try{return cellsS().find(c=>c.status!=='fermee'&&cellIsIn(c))}catch(e){return null}})();
- const acts=tkOn(t).slice(0,Math.max(2,6-P.length-ag.length));const ws=wkStart(t);const W=dsAgenda(t,addD(ws,8)).filter(x=>x.d>t).filter((x,i,a)=>a.findIndex(y=>y.title===x.title)===i).slice(0,3);
+ const ws=wkStart(t);const W=dsAgenda(t,addD(ws,8)).filter(x=>x.d>t).filter((x,i,a)=>a.findIndex(y=>y.title===x.title)===i).slice(0,3);
  const te=csPosts().find(x=>x.t==='dieu');const pn=mz().pn||[];const tk=csTasks().slice(0,3);
  let un=dsUne2();if(!un){const v=verseOfDay();un=dsPic('dawn','',`<span class="dsin"><span class="n2k">Verset du jour</span><span class="dstt">« ${esc(dsShort(v[1]))} »</span><span class="dsst">${esc(v[0])}</span></span>`,'n2une','data-a="tab" data-k="bible"')}
  const C=[
  {id:'une',l:'À la une',h:un.replace('n2une','n2une cs csw')},
  {id:'heure',l:'L’heure et la suite',h:csC({id:'heure',c:'cstime',b:`<div class="csky ${csCiel(now)}"><i></i>${DSHILLS}<strong id="csClock">${hm(now)}</strong><small>${esc(csMoment(now))}</small></div>${nx?`<button class="csnx" ${dsAct(nx)}><b>${esc(nx.title)}</b><span>${esc(nx.d===t?'aujourd’hui':fmtL(nx.d))}${nx.time?' · '+hm(nx.time):''}</span></button>`:'<p class="csnx"><b>Rien de prévu</b><span>Un temps libre est aussi un don.</span></p>'}${mtLine()}`,f:`<div class="cstl">${m?`<button class="csmz" data-a="mzOpen">${N2(N2I.home,20)}<span><b>Maison</b> ${esc(sg?'· à signer':mo?'· '+mo.t+(mo.d===t?', '+hm(mo.h):''):'')}</span></button>`:((S.profile.esp||{}).off||[]).includes('maison')?'':`<button class="csmz" data-a="mzAdd">${N2(N2I.home,20)}<span><b>Ma Maison</b> · relier ma famille</span></button>`}<button class="csmz cscx" data-a="biOpen">${N2(N2TOOL['tab|bible'],20)}<span><b>Ouvrir la Bible</b></span></button></div>`})},
- {id:'jour',l:'Ma journée',h:csC({id:'jour',c:'csr',i:'cal',t:'Ma journée',r:csPlus(`data-a="calAdd" data-k="${t}"`,'Ajouter à ma journée'),b:(P.map(b=>csLn(`data-a="${esc(b.dataset.a)}" data-k="${esc(b.dataset.k||'')}"`,b.querySelector('.t').textContent)).join('')+ag.map(x=>csLn(dsAct(x),x.title,'',x.time?hm(x.time):'journée')).join('')+acts.map(tkRow).join(''))||csNo('Rien de prévu. Un temps libre est aussi un don.')})},
+ {id:'jour',l:'Ma journée',h:csC({id:'jour',c:'csr',i:'cal',t:'Ma journée',r:csPlus(`data-a="calAdd" data-k="${t}"`,'Ajouter à ma journée'),b:(P.map(b=>csLn(`data-a="${esc(b.dataset.a)}" data-k="${esc(b.dataset.k||'')}"`,b.querySelector('.t').textContent)).join('')+aqJour(W.map(x=>x.title)).h),f:aqJour().f})},
  {id:'semaine',l:'Ma semaine',h:csC({id:'semaine',c:'csw',i:'cal',t:'Ma semaine',r:csL('Mon agenda','data-a="p5plan"'),b:dsWeek().replace(/<div class="dssec">[\s\S]*?<\/div>/,'')+`<div class="cs3">${W.map(x=>`<button class="${csCol(x)}" ${dsAct(x)}><b>${esc(pd(x.d).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'}).replace(/^./,c=>c.toUpperCase()))} · ${esc(x.title)}</b><span>${x.time?hm(x.time)+' · ':''}${esc(csKd(x))}</span></button>`).join('')||csNo('Rien d’autre cette semaine.')}</div>`})},
  {id:'prier',l:'Prions pour',h:csC({id:'prier',i:'pray',k:'y',t:'Prions pour',b:csPray(3)||csNo('Aucun sujet partagé pour le moment.'),f:csL('Les prières de l’église','data-a="csFil" data-k="prie"')})},
  {id:'dieu',l:'Ce que Dieu a fait',h:te?`<button class="cs cspc" data-cs="dieu" data-a="cpRead" data-k="p" data-id="${esc(te.id)}"><span class="dsimg dawn">${te.ph?`<img data-img="${esc(te.ph)}" alt="">`:DSHILLS}</span><span class="m"><small class="eb">Ce que Dieu a fait</small><b>${esc(cpTi(te))}</b><span>${esc(te.by)} · Communauté</span></span></button>`:''},
@@ -5328,7 +5329,7 @@ function csPlan(m){const c=ui.cal,t=T(),d=c.d,ws=wkStart(d),we=addD(ws,6);const 
  m.innerHTML=agNav()+`<div class="csg csplan">${csC({c:'csweek',
  b:`${agLeg()}<div class="cswk"><div class="hd"><span></span>${D.map((x,i)=>`<span class="${x===t?'on':''}">${N[i]} ${+x.slice(8)}</span>`).join('')}</div>${un.length?`<div class="un"><span>jour</span>${D.map(x=>{const J=un.filter(y=>y.d===x),n=J.length>4?3:4;/* quatre au plus : une semaine chargée bloquait le navigateur */return `<div>${J.slice(0,n).map(y=>`<button class="csun ${csCol(y)}" ${dsAct(y)}>${esc(y.title)}</button>`).join('')}${J.length>n?`<button class="csun pl" data-a="csJourV" data-k="${x}">et ${J.length-n} autres</button>`:''}</div>`}).join('')}</div>`:''}<div class="gr" style="height:${(h1-h0)*px}px"><div class="hr">${Array.from({length:h1-h0},(_,i)=>`<span style="top:${i*px}px">${h0+i} h</span>`).join('')}</div>${D.map(x=>`<div class="dy ${x===t?'on':''}" style="background-size:100% ${px}px">${x===t&&nw>h0*60&&nw<h1*60?`<i class="nw" style="top:${(nw-h0*60)/60*px}px"></i>`:''}${col(x)}</div>`).join('')}</div></div>`})}
  <div class="csside">${csC({i:'home',k:'n',t:'Prochain rendez-vous',b:p?`<strong>${p.time?hm(p.time):esc(fmtS(p.d))}</strong><p><b>${esc(p.title)}</b><br>${esc(p.d===t?'Aujourd’hui':fmtL(p.d).replace(/^./,c=>c.toUpperCase()))}</p>`:csNo('Rien de prévu. Un temps libre est aussi un don.'),f:p?csL('Ouvrir',dsAct(p)):''})}
- ${csC({i:'star',k:'y',t:'Ensuite',b:nx.filter(x=>x!==p).slice(0,mo.length?3:5).map(x=>csLn(dsAct(x),x.title,(x.time?hm(x.time)+' · ':'')+csKd(x),fmtS(x.d))).join('')||csNo('Rien d’autre pour le moment.')})}
+ ${csC({i:'star',k:'y',t:'Ensuite',b:nx.filter(x=>x!==p).slice(0,mo.length?3:5).map(x=>csLn(dsAct(x),x.title,(x.time?hm(x.time)+' · ':'')+csKd(x),fmtS(x.d))).join('')||csNo('Rien d’autre pour le moment.'),f:aqLien('')})}
  ${mzM()?csC({i:'home',k:'v',t:'En famille',r:csPlus('data-a="mzMomNew"','Ajouter un moment en famille'),b:(mo.map(x=>csLn('data-a="mzOpen"',x.t,[hm(x.h),x.s].filter(Boolean).join(' · '),x.d===t?'ce jour':fmtS(x.d))).join('')||csNo('Aucun moment prévu.'))+mtKids(mtNow()).map(k=>csLn('data-a="mtOpen"',k.n,k.t,'')).join('')}):''}</div></div>`;
  }
 
@@ -5606,38 +5607,50 @@ A.gmAtOk=el=>{const i=document.getElementById('n2_t');if(!i)return;i.value=i.val
 /* ==========================================================================
    Une tâche se reporte sans quitter l'Accueil ; la météo du jour (26 déc. 2026)
    Tâche : S.actions { id, title, prio, done, doneAt, d (jour), h (heure), rem (minutes avant), who (prénoms), vu }.
+   Une tâche qui revient : rp ('day', 'week', 'month'), fin (dernier jour, facultatif), ok { jour prévu : jour où c'est fait }.
    ========================================================================== */
 const TKIMP=['Urgent','Important','Normal'];
-function tkOn(d){const t=T();return (S.actions||[]).filter(a=>a.done?a.doneAt===d:d===t?!a.d||a.d<=t:d>t&&a.d===d).sort((a,b)=>!!a.done-!!b.done||(a.h||'99').localeCompare(b.h||'99')||TKIMP.indexOf(a.prio)-TKIMP.indexOf(b.prio))}
+const TKRP=[['','Une fois'],['day','Chaque jour'],['week','Chaque semaine'],['month','Chaque mois']],tkDit=a=>a.rp?(TKRP.find(x=>x[0]===a.rp)||['',''])[1].toLowerCase()+(a.fin?', jusqu’au '+fmtS(a.fin):''):'';
+/* Les jours d'une tâche qui revient, entre deux dates */
+function tkOcc(a,x,b){const s=a.d||T(),e=a.fin&&a.fin<b?a.fin:b;if(s>x)x=s;if(x>e)return [];if(a.rp==='day'){const L=[];for(let d=x,n=0;d<=e&&n<400;d=addD(d,1),n++)L.push(d);return L}if(a.rp==='month'){/* le 31 devient le dernier jour des mois plus courts */const L=[];for(let y=+x.slice(0,4),m=+x.slice(5,7),n=0;n<60;n++,m++){if(m>12){m=1;y++}const d=y+'-'+pad(m)+'-'+pad(Math.min(+s.slice(8),new Date(y,m,0).getDate()));if(d>e)break;if(d>=x)L.push(d)}return L}return expandEv({date:s,rec:a.rp},x,e)}
+/* Le jour qui compte ce jour-là : aujourd'hui pour une tâche de chaque jour ; sinon la dernière fois prévue, tant qu'elle n'est pas faite */
+function tkCur(a,d){return a.fin&&a.fin<d?'':tkOcc(a,a.rp==='day'?d:addD(d,a.rp==='week'?-6:-30),d).pop()||''}
+function tkLe(a,o){return {...a,d:o,done:!!(a.ok||{})[o],doneAt:(a.ok||{})[o]||''}}
+/* La même tâche, telle qu'elle est aujourd'hui */
+function tkVu(a){if(!a.rp)return a;const t=T(),o=tkCur(a,t);return o?tkLe(a,o):a.fin&&a.fin<t?{...a,done:true,doneAt:a.fin}:a};
+function tkOn(d){const t=T(),R=(S.actions||[]).filter(a=>a.rp).map(a=>{if(d<t){const o=Object.keys(a.ok||{}).find(k=>a.ok[k]===d);return o&&tkLe(a,o)}const o=d===t?tkCur(a,d):tkOcc(a,d,d)[0],x=o&&tkLe(a,o);return x&&(!x.done||o===d||x.doneAt===d)?x:null}).filter(Boolean);return (S.actions||[]).filter(a=>!a.rp&&(a.done?a.doneAt===d:d===t?!a.d||a.d<=t:d>t&&a.d===d)).concat(R).sort((a,b)=>!!a.done-!!b.done||(a.h||'99').localeCompare(b.h||'99')||TKIMP.indexOf(a.prio)-TKIMP.indexOf(b.prio))}
 const tkCk='<path d="M5 12.5l4.5 4.5L19 7"/>';
-function tkRow(a){const t=T();const s=[a.prio==='Urgent'&&!a.done?'Urgent':'',a.h?hm(a.h):'',!a.done&&a.d&&a.d<t?'prévue '+fmtS(a.d):'',(a.who||[]).length?'avec '+a.who.join(', '):''].filter(Boolean).join(' · ');
- return `<div class="n2jr ck ${a.done?'ok':''}"><button class="tkc" aria-pressed="${!!a.done}" aria-label="Fait : ${esc(a.title)}" data-a="togAct" data-id="${esc(a.id)}"><i>${a.done?N2(tkCk,15):''}</i></button><button class="tkt" data-a="tkOpen" data-id="${esc(a.id)}"><span>${esc(a.title)}${s?`<small>${esc(s)}</small>`:''}</span><u>→</u></button></div>`}
+function tkRow(a){const t=T();const s=[a.prio==='Urgent'&&!a.done?'Urgent':'',a.h?hm(a.h):'',!a.done&&a.d&&a.d<t?'prévue '+fmtS(a.d)+(a.rp?'':', à reporter ?'):'',tkDit(a),(a.who||[]).length?'avec '+a.who.join(', '):''].filter(Boolean).join(' · ');
+ return `<div class="n2jr ck ${a.done?'ok':''}"><button class="tkc" aria-pressed="${!!a.done}" aria-label="Fait : ${esc(a.title)}" data-a="togAct" data-id="${esc(a.id)}"${a.rp?` data-d="${esc(a.d)}"`:''}><i>${a.done?N2(tkCk,15):''}</i></button><button class="tkt" data-a="tkOpen" data-id="${esc(a.id)}"><span>${esc(a.title)}${s?`<small>${esc(s)}</small>`:''}</span><u>→</u></button></div>`}
 /* Une tâche datée entre dans l'agenda */
-{const f=dsAgenda;dsAgenda=function(a,b){const L=f(a,b);const t=T();(S.actions||[]).forEach(x=>{if(!x.done&&x.d&&x.d>=t&&x.d>=a&&x.d<=b)L.push({d:x.d,time:x.h||'',title:x.title,kind:'perso',id:x.id,src:'tk'})});return L.sort((x,y)=>(x.d+(x.time||'')).localeCompare(y.d+(y.time||'')))}}
+{const f=dsAgenda;dsAgenda=function(a,b){const L=f(a,b);const t=T();(S.actions||[]).forEach(x=>{if(x.rp){const O=tkOcc(x,a>t?a:t,b).filter(d=>!(x.ok||{})[d]);(diff(a,b)>62?O.slice(0,1):O).forEach(d=>L.push({d,time:x.h||'',title:x.title,kind:'perso',id:x.id,src:'tk',rp:x.rp}));return}if(!x.done&&x.d&&x.d>=t&&x.d>=a&&x.d<=b)L.push({d:x.d,time:x.h||'',title:x.title,kind:'perso',id:x.id,src:'tk'})});return L.sort((x,y)=>(x.d+(x.time||'')).localeCompare(y.d+(y.time||'')))}}
 {const f=dsAct;dsAct=function(x){return x.src==='tk'?`data-a="tkOpen" data-id="${esc(x.id)}"`:f(x)}}
 /* ---------- Rappels : l'application étant ouverte ; les notifications viendront avec le serveur ---------- */
 const tkAt=(a,m)=>{const d=pd(a.d);const [h,n]=(a.h||'09:00').split(':');d.setHours(+h,+n,0,0);return d.getTime()-m*60000};
-function tkDue(){const now=Date.now();return (S.actions||[]).filter(a=>!a.done&&a.d&&(a.rem||[]).length&&now<tkAt(a,0)+(a.h?2:14)*3600000&&a.rem.some(m=>{const x=tkAt(a,m);return now>=x&&x>(a.vu||0)}))}
+{const f=A.togAct;A.togAct=function(el){const a=(S.actions||[]).find(x=>x.id===el.dataset.id);if(!a||!a.rp)return f.apply(this,arguments);const o=el.dataset.d||tkCur(a,T());if(!o)return;const K=a.ok||(a.ok={});if(K[o])delete K[o];else K[o]=T();Object.keys(K).sort().slice(0,-120).forEach(k=>delete K[k]);jlog('Action',(K[o]?'Faite : ':'Rouverte : ')+a.title);save();render()}}
+function tkDue(){const now=Date.now(),t=T();return (S.actions||[]).flatMap(a=>a.rp?tkOcc(a,t,addD(t,1)).map(o=>tkLe(a,o)):[a]).filter(a=>!a.done&&a.d&&(a.rem||[]).length&&now<tkAt(a,0)+(a.h?2:14)*3600000&&a.rem.some(m=>{const x=tkAt(a,m);return now>=x&&x>(a.vu||0)}))}
 let tkSeen={};
 setInterval(()=>{try{if(document.visibilityState!=='visible')return;const L=tkDue().filter(a=>!tkSeen[a.id+a.d+a.h+a.rem.filter(m=>Date.now()>=tkAt(a,m)).length]);if(!L.length)return;L.forEach(a=>{tkSeen[a.id+a.d+a.h+a.rem.filter(m=>Date.now()>=tkAt(a,m)).length]=1});toast('Rappel : '+L[0].title+(L[0].h?', '+hm(L[0].h):''));const e=document.activeElement;if(ui.tab==='jour'&&!ui.view&&!ui.modal&&!(e&&/INPUT|TEXTAREA/.test(e.tagName)))render()}catch(e){}},20000);
 /* ---------- L'écran qui coulisse ---------- */
 function tkM(x,o){ui.modal={type:'tk',mo:(o.d||T()).slice(0,8)+'01',...o};modal()}
-A.tkOpen=el=>{const a=(S.actions||[]).find(x=>x.id===el.dataset.id);if(!a)return;if((a.rem||[]).length){a.vu=Date.now();save()}tkM(a,{id:a.id,t:a.title,d:a.d&&a.d>=T()?a.d:T(),d0:a.d||T(),h:a.h||'',rem:[...(a.rem||[])],who:[...(a.who||[])],prio:a.prio||'Normal',done:a.done})};
+A.tkOpen=el=>{const a=(S.actions||[]).find(x=>x.id===el.dataset.id);if(!a)return;if((a.rem||[]).length){a.vu=Date.now();save()}const n0=a.rp&&(tkOcc(a,T(),addD(T(),40))[0]||T());tkM(a,{id:a.id,t:a.title,rp:a.rp||'',fin:a.fin||'',d:n0||(a.d&&a.d>=T()?a.d:T()),d0:n0||a.d||T(),h:a.h||'',rem:[...(a.rem||[])],who:[...(a.who||[])],prio:a.prio||'Normal',done:a.done})};
 A.tkNew=el=>tkM(0,{id:'',t:'',d:el.dataset.k||T(),d0:'',h:'',rem:[],who:[],prio:'Normal'});
 /* Redessiner sans perdre ce qui est écrit ni l'endroit où l'on est */
-function tkKeep(f){const M=ui.modal;if(!M||M.type!=='tk')return;const g=i=>document.getElementById(i);if(g('tk_t'))M.t=g('tk_t').value;if(g('tk_h')&&M.h!==g('tk_h').value){M.h=g('tk_h').value}f(M);const s=document.querySelector('#modal .sheet'),y=s?s.scrollTop:0;M.still=1;modal();const z=document.querySelector('#modal .sheet');if(z)z.scrollTop=y}
+function tkKeep(f){const M=ui.modal;if(!M||M.type!=='tk')return;const g=i=>document.getElementById(i);if(g('tk_t'))M.t=g('tk_t').value;if(g('tk_h')&&M.h!==g('tk_h').value){M.h=g('tk_h').value}if(g('tk_f'))M.fin=g('tk_f').value;f(M);const s=document.querySelector('#modal .sheet'),y=s?s.scrollTop:0;M.still=1;modal();const z=document.querySelector('#modal .sheet');if(z)z.scrollTop=y}
 A.tkD=el=>tkKeep(M=>{M.d=el.dataset.k;M.mo=M.d.slice(0,8)+'01'});
 A.tkMo=el=>tkKeep(M=>{const d=pd(M.mo);d.setMonth(d.getMonth()+ +el.dataset.k);M.mo=ds(d)});
 A.tkH0=()=>tkKeep(M=>{M.h=''});
 A.tkR=el=>tkKeep(M=>{const k=+el.dataset.k;M.rem=M.rem.includes(k)?M.rem.filter(x=>x!==k):[...M.rem,k]});
+A.tkRp=el=>tkKeep(M=>{M.rp=el.dataset.k;if(!M.rp)M.fin=''});
 A.tkP=el=>tkKeep(M=>{M.prio=el.dataset.k});
 A.tkW=()=>{const v=val('tk_w').trim().slice(0,60);if(!v){const i=document.getElementById('tk_w');if(i)i.focus();toast('Écrivez un prénom, puis Ajouter');return}tkKeep(M=>{if(!M.who.includes(v))M.who.push(v)});const i=document.getElementById('tk_w');if(i)i.focus()};
 A.tkWx=el=>tkKeep(M=>{M.who=M.who.filter(x=>x!==el.dataset.n)});
 document.addEventListener('change',e=>{if(e.target.id==='tk_h')tkKeep(()=>{})});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tk_w'){e.preventDefault();A.tkW()}});
-const TKR=h=>h?[[0,'À l’heure'],[15,'15 min avant'],[60,'1 h avant'],[1440,'La veille']]:[[0,'Le matin même'],[1440,'La veille']];
-A.tkOk=()=>{const M=ui.modal,t=val('tk_t').trim();if(!t){toast('Écrivez ce qu’il y a à faire');return}const w=val('tk_w').trim();if(w&&!M.who.includes(w))M.who.push(w.slice(0,60));const h=val('tk_h');const ok=TKR(h).map(x=>x[0]);
- const o={title:t.slice(0,200),d:M.d,h,rem:M.rem.filter(x=>ok.includes(x)),who:M.who,prio:M.prio,vu:Date.now()};let a=(S.actions||[]).find(x=>x.id===M.id);const mv=a&&M.d!==M.d0;if(a)Object.assign(a,o);else{a={id:uid(),done:false,...o};(S.actions=S.actions||[]).push(a)}
+/* Plus tôt : seulement quand il reste assez de jours, et jamais pour ce qui revient */
+const TKR=(h,d,rp)=>[...(h?[[0,'À l’heure'],[15,'15 min avant'],[60,'1 h avant'],[1440,'La veille']]:[[0,'Le matin même'],[1440,'La veille']]),...(rp||!d?[]:[[3,'3 jours avant'],[7,'1 semaine avant'],[14,'2 semaines avant'],[30,'1 mois avant']].filter(x=>diff(T(),d)>=x[0]).map(([n,l])=>[n*1440,l]))];
+A.tkOk=()=>{const M=ui.modal,t=val('tk_t').trim();if(!t){toast('Écrivez ce qu’il y a à faire');return}const w=val('tk_w').trim();if(w&&!M.who.includes(w))M.who.push(w.slice(0,60));const h=val('tk_h');const ok=TKR(h,M.d,M.rp).map(x=>x[0]);const fin=M.rp?val('tk_f'):'';if(fin&&fin<M.d){toast('Choisissez un dernier jour après le premier');return}
+ const o={title:t.slice(0,200),d:M.id&&M.rp&&M.d===M.d0?((S.actions||[]).find(x=>x.id===M.id)||{}).d||M.d:M.d,rp:M.rp||'',fin,h,rem:M.rem.filter(x=>ok.includes(x)),who:M.who,prio:M.prio,vu:Date.now()};let a=(S.actions||[]).find(x=>x.id===M.id);const mv=a&&M.d!==M.d0;if(a)Object.assign(a,o);else{a={id:uid(),done:false,...o};(S.actions=S.actions||[]).push(a)}
  jlog('Action',(mv?'Reportée : ':M.id?'Modifiée : ':'Ajoutée : ')+a.title);ui.modal=null;save();const y=scrollY;render();scrollTo(0,y);toast((mv?'Reportée : ':'Noté : ')+(M.d===T()?'aujourd’hui':fmtL(M.d))+(h?', '+hm(h):''))};
 let tkDl='';
 A.tkDel=()=>{const id=ui.modal.id;if(tkDl!==id){tkDl=id;toast('Touchez encore une fois pour supprimer la tâche');setTimeout(()=>{tkDl=''},5000);return}tkDl='';ui.modal=null;const y=scrollY;A.delAct({dataset:{id}});scrollTo(0,y)};
@@ -5650,10 +5663,11 @@ function tkSheet(M){const t=T(),s6=(6-pd(t).getDay()+7)%7||7,l1=(1-pd(t).getDay(
  <div class="tkg">${['L','M','M','J','V','S','D'].map(x=>`<span aria-hidden="true">${x}</span>`).join('')}${[...Array(wk*7)].map((_,i)=>{const d=addD(st,i);if(d.slice(0,7)!==M.mo.slice(0,7))return '<span></span>';return `<button data-a="tkD" data-k="${d}" class="${d===M.d?'on':''} ${d===t?'td':''}" aria-pressed="${d===M.d}" aria-label="${esc(fmtL(d))}" ${d<t?'disabled':''}>${+d.slice(8)}<i class="${d>=t&&AG.some(x=>x.d===d)?'':'no'}"></i></button>`}).join('')}</div>
  <p class="tkd"><b>${esc(fmtL(M.d).replace(/^./,c=>c.toUpperCase()))}</b> ${day.length?'Déjà prévu : '+esc(day.slice(0,3).map(x=>(x.time?hm(x.time)+' ':'')+x.title).join(', '))+(day.length>3?'…':''):'Rien d’autre de prévu.'}</p></div>
  <div class="tkl"><label for="tk_h">Heure</label><span>${M.h?'<button class="dslk" data-a="tkH0">Sans heure</button>':''}<input id="tk_h" type="time" value="${esc(M.h)}"></span></div>
- <div class="gmt">Me le rappeler</div><div class="gmrx">${TKR(M.h).map(([k,l])=>`<button class="${M.rem.includes(k)?'on':''}" aria-pressed="${M.rem.includes(k)}" data-a="tkR" data-k="${k}">${l}</button>`).join('')}</div>${M.rem.length?'<p class="tkn">Pour l’instant, le rappel s’affiche dans l’application ouverte. Le téléphone ne sonne pas encore.</p>':''}
+ <div class="gmt">Revient</div><div class="gmrx">${TKRP.map(([k,l])=>`<button class="${(M.rp||'')===k?'on':''}" aria-pressed="${(M.rp||'')===k}" data-a="tkRp" data-k="${k}">${l}</button>`).join('')}</div>${M.rp?`<div class="tkl"><label for="tk_f">Jusqu’au, si vous voulez</label><span><input id="tk_f" type="date" min="${esc(M.d)}" value="${esc(M.fin||'')}"></span></div>`:''}
+ <div class="gmt">Me le rappeler</div><div class="gmrx">${TKR(M.h,M.d,M.rp).map(([k,l])=>`<button class="${M.rem.includes(k)?'on':''}" aria-pressed="${M.rem.includes(k)}" data-a="tkR" data-k="${k}">${l}</button>`).join('')}</div>${M.rem.length?'<p class="tkn">Pour l’instant, le rappel s’affiche dans l’application ouverte. Le téléphone ne sonne pas encore.</p>':''}
  <div class="gmt">Qui est concerné</div>${M.who.length?`<div class="gmrx tkw">${M.who.map(x=>`<button class="on" data-a="tkWx" data-n="${esc(x)}" aria-label="Retirer ${esc(x)}">${esc(x)} ×</button>`).join('')}</div>`:''}<div class="tkl"><input id="tk_w" list="tk_l" maxlength="60" placeholder="Un prénom…" aria-label="Ajouter une personne concernée" autocomplete="off"><button class="dslk" data-a="tkW">Ajouter</button><datalist id="tk_l">${ppl.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>${M.who.length?'<p class="tkn">C’est noté pour vous. Ces personnes ne sont pas prévenues.</p>':''}
  <div class="gmt">Importance</div><div class="gmrx">${[...TKIMP].reverse().map(k=>`<button class="${M.prio===k?'on':''}" aria-pressed="${M.prio===k}" data-a="tkP" data-k="${k}">${k==='Normal'?'Normale':k==='Important'?'Importante':'Urgente'}</button>`).join('')}</div>
- <div class="tkb"><button class="n2btn nv" data-a="tkOk">${mv?'Reporter à '+esc(M.d===addD(t,1)?'demain':M.d===t?'aujourd’hui':fmtL(M.d)):'Enregistrer'}</button>${M.id?'<button class="dslk" data-a="tkDel">Supprimer</button>':''}</div>`}
+ <div class="tkb"><button class="n2btn nv" data-a="tkOk">${mv&&!M.rp?'Reporter à '+esc(M.d===addD(t,1)?'demain':M.d===t?'aujourd’hui':fmtL(M.d)):'Enregistrer'}</button>${M.id?'<button class="dslk" data-a="tkDel">Supprimer</button>':''}</div>`}
 const fmtJ=d=>pd(d).toLocaleDateString('fr-FR',{weekday:'long'}).replace(/^./,c=>c.toUpperCase());
 
 /* ==========================================================================
@@ -6747,7 +6761,7 @@ function agMois(big){const c=agC(),d=c.d,t=T(),f=agMF(d);const n=pd(f);n.setMont
 function agAn(){const y=agC().d.slice(0,4),t=T();const L=dsAgenda(y+'-01-01',y+'-12-31').filter(i=>{if(!['culte','reunion','repet'].includes(i.kind))return true;if(i.src==='cu')return !!i.sp;const e=(S.events||[]).find(e=>e.id===i.id)||{};return !e.rec||e.rec==='none'||e.rec==='year'});
  return `<div class="aga">${[...Array(12)].map((_,i)=>{const m=y+'-'+pad(i+1);const I=L.filter(x=>x.d.startsWith(m));const F=[...I.filter(x=>['evt','culte'].includes(x.kind)),...I.filter(x=>!['evt','culte'].includes(x.kind))].slice(0,3).sort((p,q)=>p.d.localeCompare(q.d));
   return `<button class="${t.startsWith(m)?'td':m<t.slice(0,7)?'ps':''}" data-a="calGo" data-k="${t.startsWith(m)?t:m+'-01'}" data-m="mois"><b>${agUp(pd(m+'-01').toLocaleDateString('fr-FR',{month:'long'}))}</b>${F.map(x=>`<span>${agDot(x)}<em>${+x.d.slice(8)}</em><u>${esc(x.title)}</u></span>`).join('')||'<small>Rien de noté</small>'}</button>`}).join('')}</div>`}
-const agDay=(d,L)=>`<div class="dsdayh">${d===T()?'Aujourd’hui':esc(agUp(fmtL(d)))}</div><div class="dsslots">${L.map(dsSlotRow).join('')||'<div class="dsital n2pad">Rien de prévu. Un temps libre est aussi un don.</div>'}</div>`;
+const agDay=(d,L)=>`<div class="dsdayh">${d===T()?'Aujourd’hui':esc(agUp(fmtL(d)))}</div><div class="dsslots">${L.map(dsSlotRow).join('')||'<div class="dsital n2pad">Rien de prévu. Un temps libre est aussi un don.</div>'}</div>${aqLien(d)}`;
 
 function vCal(){const c=agC();header('Mon agenda',S.profile.eglise);const add=`<button class="dsfab" data-a="calAdd" data-k="${c.d<T()?T():c.d}" aria-label="Ajouter à mon agenda">+</button>`;const bar=`<div class="agh">${agSeg()}${agNav()}</div>`;
  if(c.mode==='mois')return bar+`<div class="cs agcm">${agMois(0)}${agLeg()}</div>`+agDay(c.d,dsAgenda(c.d,c.d))+agMis(c.d)+add;
@@ -6758,7 +6772,7 @@ function agDesk(m){const c=agC(),t=T(),d=c.d;const h=document.querySelector('#to
  csHead(agSeg()+`<button class="n2btn gd" data-a="calAdd" data-k="${d<t?t:d}">+ Ajouter</button>`);
  if(c.mode==='ma')return csPlan(m);
  if(c.mode==='annee'){m.innerHTML=agNav()+agAn();return}
- const L=dsAgenda(d,d);m.innerHTML=agNav()+`<div class="csg csplan"><section class="cs agcm">${agMois(1)}${agLeg()}</section><div class="csside">${csC({i:'cal',t:d===t?'Aujourd’hui':agUp(fmtL(d)),b:L.map(x=>csLn(dsAct(x),x.title,csKd(x),x.time?hm(x.time):'jour')).join('')||csNo('Rien de prévu. Un temps libre est aussi un don.')})}${agMis(d)}</div></div>`}
+ const L=dsAgenda(d,d);m.innerHTML=agNav()+`<div class="csg csplan"><section class="cs agcm">${agMois(1)}${agLeg()}</section><div class="csside">${csC({i:'cal',t:d===t?'Aujourd’hui':agUp(fmtL(d)),b:L.map(x=>csLn(dsAct(x),x.title,csKd(x),x.time?hm(x.time):'jour')).join('')||csNo('Rien de prévu. Un temps libre est aussi un don.'),f:aqLien(d)})}${agMis(d)}</div></div>`}
 dsSlotRow=function(x){return `<button class="dsslot ${{b:'n',y:'g',v:'f',g:'r'}[csCol(x)]}" ${dsAct(x)}><b>${esc(x.title)}</b><small>${x.time?hm(x.time)+' · ':''}${esc(agUp(csKd(x)))}</small></button>`};
 /* On revient toujours sur aujourd'hui quand la période d'aujourd'hui repasse à l'écran */
 {const f=A.calStep;A.calStep=function(el){const c=agC();const r=render;f.call(this,el);if(agNow()&&c.d!==T()){c.d=T();render()}}}
@@ -14366,6 +14380,82 @@ A.cuQuel=el=>{S.profile.trajh=el.dataset.k;ntSave(1);cuRe()};
 {const f=A.cuTraj;A.cuTraj=function(el){const M=ui.modal;if(M&&M.type==='yal'){S.profile[cuTrK()]=+el.dataset.k;M.tr=0;yaDer();modal()}else f.apply(this,arguments);ntSave(1)}}
 /* L'avis touché, application ouverte ou fermée : la page du culte, et la même fenêtre par-dessus */
 {const f=ntGo;ntGo=function(g){if(String(g)!=='depart'||!dmOn())return f(g);A.cuCom();A.cuIti();cuFPull(1);egPull(1)}}
+/* ============ L'AGENDA GARDE TOUT, L'ACCUEIL MONTRE CE QUI COMPTE MAINTENANT (2 janvier 2027) ============
+   Une seule règle décide de ce qui paraît dans « Ma journée », quelle que soit la sorte : aqPh(x).
+   - le jour même et la veille, pour tout ;
+   - un grand moment auquel la personne participe : aussi un mois avant, puis une semaine avant ;
+   - plus tôt encore, si la personne l'a choisi : « Me le rappeler plus tôt » (S.rapp).
+   Une ligne annoncée en avance part dès qu'on l'a ouverte (S.aqVu), ou après trois jours ; celle que la personne a choisie reste jusqu'à ce qu'elle l'ouvre.
+   Une tâche urgente passe juste après le prochain rendez-vous.
+   Le culte et qui le conduit ont la tuile défilante : pas de deuxième ligne la veille.
+   Une nouvelle sorte de chose à faire n'a qu'à entrer dans calItems ou dsAgenda : l'Accueil suit tout seul. */
+KINDS.cellule=['Cellule','#3F7D58'];
+const AQR=[[0,'La veille et le jour même'],[3,'Aussi 3 jours avant'],[7,'Aussi 1 semaine avant'],[14,'Aussi 2 semaines avant'],[30,'Aussi 1 mois avant'],[60,'Aussi 2 mois avant']];
+const aqK=x=>(x.src||(x.rel?'rel':x.ouv?'ouv':x.sui?'sui':'x'))+':'+(x.id||x.rel||x.ouv||x.sui||x.title||'');
+const aqEv=e=>({d:e.date,src:'prog',id:e.id,title:e.name,time:e.time});
+/* Un événement de l'église me concerne si j'y suis inscrit, si j'y sers ou si je l'ai créé */
+function aqMien(e){try{return !!e&&((S.myRegs||[]).some(r=>r.ev===e.id&&r.status!=='annulée')||!!evRole(e)||!e._sh&&!!ME.real)}catch(x){return false}}
+const aqSerie=x=>{if(x.rp)return x.rp;if(x.src==='crv'||x.src==='cel')return 'week';const e=x.src==='ev'&&(S.events||[]).find(e=>e.id===x.id),r=e&&e.rec;return r&&r!=='none'&&r!=='year'?r:''};
+const aqGrand=x=>x.src==='prog'||!!x.rel||x.kind==='evt'&&!aqSerie(x);
+/* '' : rien sur l'Accueil ; 'j' : aujourd'hui ; 'v' : demain ; un nombre : annoncé autant de jours avant */
+function aqPh(x){const n=diff(T(),x.d);if(n<0)return '';if(!n)return 'j';if(n===1)return 'v';const c=+(S.rapp||{})[aqK(x)]||0,M=[...(aqGrand(x)?[7,30]:[]),c].filter(m=>m>=n).sort((a,b)=>a-b),m=M[0];if(!m)return '';
+ const vu=+(S.aqVu||{})[aqK(x)+'@'+x.d]||0;if(vu&&vu<=m)return '';return m===c||m-n<3?m:''}
+const aqVuAt=x=>{const p=aqPh(x);return typeof p==='number'?`data-aq="${esc(aqK(x)+'@'+x.d)}" data-aqm="${p}"`:''};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-aq]');if(!b)return;const V=S.aqVu||(S.aqVu={}),t=T();V[b.dataset.aq]=+b.dataset.aqm;Object.keys(V).forEach(k=>{if(k.slice(-10)<t)delete V[k]});save()},true);
+
+/* ---------- Ce qui manquait dans l'agenda ---------- */
+/* Ma cellule, chaque semaine ; la rencontre préparée à une autre date prend la place de la plus proche */
+function aqCel(a,b){const L=[],t=T();if(!celOuv()||ocCache())return L;const long=diff(a,b)>62;celMes().filter(c=>c.status==='active'&&c.dow!=null&&c.dow!=='').forEach(c=>{const p=c.pr&&c.pr.d>=t?c.pr.d:'',fini=cellLast(c),de=[a,t,c.ne||''].sort().pop(),O=p&&p>=a&&p<=b?[p]:[];
+  for(let d=de,n=0;d<=b&&n<400;d=addD(d,1),n++)if(pd(d).getDay()===+c.dow&&d!==fini&&!(p&&Math.abs(diff(d,p))<=3))O.push(d);O.sort();(long?O.slice(0,1):O).forEach(d=>L.push({d,time:c.heure||'',title:c.name,kind:'cellule',id:c.id,src:'cel'}))});return L}
+{const f=dsAgenda;dsAgenda=function(a,b){let L=f.apply(this,arguments);try{
+ /* Un événement de plusieurs jours est là chaque jour */
+ (S.progs||[]).forEach(e=>{if(e.st==='prop'||e.st==='ann'||!e.date||!e.end_date||e.end_date<=e.date||e.end_date<a)return;for(let d=addD(e.date,1),n=2;d<=e.end_date&&d<=b&&n<=31;d=addD(d,1),n++)if(d>=a)L.push({d,time:'',title:e.name+', '+n+'e jour',kind:'evt',id:e.id,src:'prog',su:n})});
+ L=L.concat(aqCel(a,b));
+ /* La même chose n'y est qu'une fois : l'événement et sa copie dans l'agenda de qui l'a créé, ou deux lignes identiques */
+ const P=new Set((S.progs||[]).map(e=>e.id)),V=new Set();L=L.filter(x=>{if(x.src==='ev'){const e=(S.events||[]).find(e=>e.id===x.id);if(e&&e.pg&&P.has(e.pg))return false}const k=[x.d,x.time||'',norm(x.title)].join('|');if(V.has(k))return false;V.add(k);return true})}catch(e){console.warn('agenda',e)}
+ return L.sort((x,y)=>(x.d+(x.time||'')).localeCompare(y.d+(y.time||'')))}}
+{const f=dsAct;dsAct=function(x){return x&&x.src==='cel'?`data-a="cellOpen" data-id="${esc(x.id)}"`:f.apply(this,arguments)}}
+
+/* ---------- « Ma journée » : trois lignes au plus, et une place gardée pour ce qui approche ---------- */
+const aqLa=k=>innerWidth>=1000||!((S.profile.ah||{}).off||[]).includes(k);
+const aqTuile=x=>['cu','mod'].includes(x.src)&&innerWidth<1000&&aqLa('une');
+const aqDans=n=>n===1?'demain':n>=28?'dans un mois':n===14?'dans deux semaines':n===7?'dans une semaine':n>=56?'dans deux mois':'dans '+n+' jours';
+/* La lecture du plan que l'on suit, tant qu'elle n'est pas faite aujourd'hui */
+function aqLit(){try{const id=bbMes().find(id=>!S.bplan[id].z);if(!id)return '';const J=bbPlan(id)[6](),i=bbSuit(id,J);if(i>=J.length||Object.values(S.bplan[id].d||{}).includes(T()))return '';return {t:'Lire '+bbDit(J[i]),s:bbPlan(id)[1],id}}catch(e){return ''}}
+A.aqLire=el=>{const id=el.dataset.id;pushNav();ui.modal=null;ui.view=null;ui.tab='bible';ui.bT='plans';A.bbS({dataset:{k:'pl:'+id}})};
+function aqRow(x,c){const t=T(),n=diff(t,x.d),p=aqPh(x);return {t:x.title,h:`<button class="n2jr ${c||''}" ${dsAct(x)} ${aqVuAt(x)}><em>${n===1?'demain':n>1?esc(fmtS(x.d)):x.time?hm(x.time):'journée'}</em><span>${esc(x.title)}${n>0?`<small>${esc([n>1?agUp(aqDans(n)):'',x.time?hm(x.time):'',n>1||csKd(x)==='rappel personnel'?'':csKd(x)].filter(Boolean).join(' · '))}</small>`:''}</span><u>→</u></button>`}}
+function aqL(saut){const t=T(),now=mzT(),J=dsAgenda(t,t).filter(x=>x.src!=='tk'),K=tkOn(t),F=ui.aqF||{},vif=a=>!a.done||F[a.id],R=a=>({t:a.title,h:tkRow(a)}),past=x=>x.time&&x.time<now;
+ const nx=J.find(x=>x.time&&!past(x)),H=[...J.filter(x=>x.time&&!past(x)).map(x=>({k:x.time,...aqRow(x,x===nx?'nx':'')})),...K.filter(a=>vif(a)&&a.h&&a.d===t).map(a=>({k:a.h,...R(a)}))].sort((a,b)=>a.k.localeCompare(b.k));
+ const S0=K.filter(a=>vif(a)&&!(a.h&&a.d===t)),li=aqLit(),ur=a=>a.prio==='Urgent'&&!a.done,A0=[...H.slice(0,1),...S0.filter(ur).map(R),...H.slice(1),...J.filter(x=>!x.time).map(x=>aqRow(x)),...S0.filter(a=>a.d&&!ur(a)).map(R),...(li?[{t:li.t,h:`<button class="n2jr" data-a="aqLire" data-id="${esc(li.id)}"><em>à lire</em><span>${esc(li.t.replace(/^Lire /,''))}<small>${esc(li.s)}</small></span><u>→</u></button>`}]:[]),...S0.filter(a=>!a.d&&!ur(a)).map(R)];
+ const Z=[...J.filter(past).map(x=>aqRow(x,'ps')),...K.filter(a=>!vif(a)).map(R)];
+ const U=new Set(),B=dsAgenda(addD(t,1),addD(t,62)).filter(x=>{const p=aqPh(x),k=aqK(x);if(!p||x.su||aqTuile(x)||x.src==='tk'&&(x.rp==='day'||p!=='v')||U.has(k)||(saut||[]).includes(x.title))return false;if(x.src==='prog'&&!aqMien((S.progs||[]).find(e=>e.id===x.id)))return false;U.add(k);return true}).sort((a,b)=>(aqPh(a)==='v')-(aqPh(b)==='v')||a.d.localeCompare(b.d)).map(x=>aqRow(x,'av'));
+ return {A:A0,B,Z}}
+function aqJour(saut){const {A:X,B,Z}=aqL(saut),a=X.slice(0,Math.max(2,3-B.length)),b=B.slice(0,3-a.length),re=[...X.slice(a.length),...B.slice(b.length)],plus=re.length+Z.length,o=ui.aqO&&plus;
+ const V=o?[...X,...B,...Z]:[...a,...b];
+ return {h:(V.map(x=>x.h).join('')||`<div class="dsital">${Z.length?'Tout est fait pour aujourd’hui.':'Rien de prévu. Un temps libre est aussi un don.'}</div>`)+(!o&&re.length?`<button class="n2jr aqet" data-a="aqO" aria-expanded="false"><em>et aussi</em><span>${esc(re.map(x=>x.t).join(' · '))}</span></button>`:''),f:plus?`<button class="dslk" data-a="aqO" aria-expanded="${!!o}">${o?'Réduire':'Voir ma journée'}</button>`:''}}
+A.aqO=()=>{ui.aqO=!ui.aqO;const y=scrollY;render();scrollTo(0,y)};
+/* Une tâche cochée reste sous les yeux, pour pouvoir se reprendre ; elle part quand on quitte l'Accueil */
+{const f=A.togAct;A.togAct=function(el){if(!ui.view&&ui.tab==='jour')(ui.aqF=ui.aqF||{})[el.dataset.id]=1;const y=scrollY,r=f.apply(this,arguments);if(!ui.view&&ui.tab==='jour')scrollTo(0,y);return r}}
+{const f=render;render=function(){if(ui.view||ui.tab!=='jour')ui.aqF=null;return f.apply(this,arguments)}}
+
+/* ---------- « Me le rappeler plus tôt » : dans Mon agenda, sous le jour choisi ---------- */
+function aqCh(d){const t=T(),V=new Set();return dsAgenda(d||addD(t,4),d||addD(t,62)).filter(x=>{const k=aqK(x);if(diff(t,x.d)<4||x.src==='cu'||x.rp||x.su||V.has(k))return false;V.add(k);return true}).slice(0,d?30:12)}
+const aqLien=d=>(!d||diff(T(),d)>=4)&&aqCh(d).length?`<button class="dslk aqrl" data-a="aqR" data-k="${esc(d)}">Me le rappeler plus tôt</button>`:'';
+A.aqR=el=>{ui.modal={type:'aqR',d:el.dataset.k||''};modal()};
+A.aqRk=el=>{const o=S.rapp||(S.rapp={}),{k,n,d}=el.dataset;if(+n)o[k]=+n;else delete o[k];if(S.aqVu)delete S.aqVu[k+'@'+d];const K=Object.keys(o);if(K.length>300)delete o[K[0]];save();const s=document.querySelector('#modal .sheet'),y=s?s.scrollTop:0;modal();const z=document.querySelector('#modal .sheet');if(z)z.scrollTop=y;render()};
+function aqRSh(M){return `<h2 class="n2t">Me le rappeler plus tôt</h2><p class="prs">Sans rien toucher, votre Accueil l’affiche la veille et le jour même${aqCh(M.d).some(aqGrand)?'. Un grand événement où vous êtes attendu paraît aussi un mois et une semaine avant':''}.</p>${aqCh(M.d).map(x=>{const n=diff(T(),x.d),s=aqSerie(x),c=+(S.rapp||{})[aqK(x)]||0,O=x.src==='tk'?[]:AQR.filter(([j])=>j<n&&(!s||j<(s==='week'?7:28)));
+  return `<section class="aqit"><b>${esc(x.title)}</b><small>${esc(agUp(fmtL(x.d)))}${x.time?' · '+hm(x.time):''}</small>${x.src==='tk'?`<div class="gmrx"><button data-a="tkOpen" data-id="${esc(x.id)}">Choisir dans la tâche</button></div>`:`<div class="gmrx" role="group" aria-label="${esc(x.title)}">${O.map(([j,l])=>`<button class="${c===j?'on':''}" aria-pressed="${c===j}" data-a="aqRk" data-k="${esc(aqK(x))}" data-d="${esc(x.d)}" data-n="${j}">${j?agUp(l.replace('Aussi ','')):'Comme d’habitude'}</button>`).join('')}</div>`}</section>`}).join('')}<p class="tkn">Le rappel s’affiche sur votre Accueil. Le téléphone ne sonne pas.</p>`}
+{const f=modal0;modal0=function(){const M=ui.modal;if(M&&M.type==='aqR'){document.getElementById('modal').innerHTML=`<div class="ov" data-a="ovClose"><div class="sheet n2sheet" role="dialog" aria-modal="true" aria-label="Me le rappeler plus tôt"><span class="n2grip"></span>${aqRSh(M)}<button class="n2btn nv" data-a="close">Terminé</button></div></div>`;return}
+ const r=f.apply(this,arguments);if(M&&M.type==='calAdd'&&M.mod){const s=document.getElementById('ca_rp');if(s&&!s.dataset.v){s.dataset.v=1;s.value=(S.rapp||{})['ev:'+M.mod]||''}}return r}}
+/* Ce qu'on vient d'écrire dans l'agenda prend aussitôt le rappel choisi */
+{const f=A.calSave;A.calSave=function(){const M=ui.modal||{},n=+val('ca_rp')||0,I=new Set([...(S.events||[]),...(S.rdv||[])].map(x=>x.id)),la=!!document.getElementById('ca_rp'),r=f.apply(this,arguments);if(!la||ui.modal&&ui.modal.type==='calAdd')return r;const e=M.mod?{id:M.mod}:(S.events||[]).find(x=>!I.has(x.id)),d=!e&&(S.rdv||[]).find(x=>!I.has(x.id)),k=e?'ev:'+e.id:d?'rdv:'+d.id:'';if(k){const o=S.rapp||(S.rapp={});if(n)o[k]=n;else delete o[k];save()}return r}}
+{const i=REGLES.findIndex(x=>x[0]==='coursdates');REGLES.splice(i<0?1:i,0,['agenda','Mon agenda et mon Accueil','L’agenda garde tout. L’Accueil montre ce qui compte maintenant.',[
+ ['Tout entre seul dans l’agenda','Un cours suivi, un rendez-vous accepté, un service accepté, une cellule, un culte, un événement, une tâche datée. Si c’est changé ou annulé, l’agenda suit.','On dit oui une fois. Rien à recopier.'],
+ ['Sur l’Accueil, au bon moment','Le jour même et la veille. Un grand événement où vous êtes attendu s’annonce aussi un mois avant, puis une semaine avant. Les autres événements de l’église passent dans la grande case la dernière semaine.','Ce qui aura lieu dans cinq mois ne prend pas la place d’aujourd’hui.'],
+ ['Trois lignes au plus','Les plus proches d’abord, et une place gardée pour ce qui approche. « Voir ma journée » montre le reste.','On sait quoi faire en un regard, et rien ne se perd.'],
+ ['Me le rappeler plus tôt','Planning › Mon agenda : touchez le jour, puis « Me le rappeler plus tôt ». La ligne reste jusqu’à ce que vous l’ouvriez. Le téléphone ne sonne pas.','Certaines choses se préparent.'],
+ ['Une tâche qui revient','Dans une tâche, choisissez chaque jour, chaque semaine ou chaque mois, et une fin si vous voulez. Une fois faite, elle laisse la place jusqu’à la prochaine fois.','Une habitude s’écrit une seule fois. Un jour manqué n’est pas un retard.'],
+ ['Une tâche pas encore faite','Elle reste sur l’Accueil. Touchez-la pour la reporter.','Rien ne disparaît sans vous.']]])}
 /* Fin de l'application : premier affichage, puis fermeture du bloc ouvert dans 01-socle.js. Toujours en dernier. */
 setTimeout(()=>{try{render()}catch(e){}},0);
 }
