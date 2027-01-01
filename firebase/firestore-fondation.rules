@@ -982,7 +982,7 @@ service cloud.firestore {
     // Le son d'une leçon, en morceaux. Un son déjà relu ou publié ne se remplace pas sous le même nom : il faut un nouveau son.
     match /pub/{c}/crs/{id}/s/{p} {
       allow get: if (signed() && resource.data.uid == request.auth.uid)
-        || (isMember(c) && (crsHas(c, id) || crsPub(c))) || craOk(c, id);
+        || (isMember(c) && (crsHas(c, id) || crsPub(c))) || crzSon(c, id) || craOk(c, id);
       allow create: if isMember(c) && okAt() && request.resource.data.uid == request.auth.uid
         && id.matches('[a-z0-9]{16,40}') && p.matches('[a-z0-9]{8,20}_[0-5]?[0-9]')
         && request.resource.data.keys().hasOnly(['d', 'at', 'uid'])
@@ -1431,6 +1431,9 @@ service cloud.firestore {
             && !exists(/databases/$(db)/documents/rg/$(id))
             && getAfter(/databases/$(db)/documents/rg/$(id)).data.by == request.auth.uid));
       allow update: if (signed() && u == request.auth.uid && touche().hasOnly(['n', 'e']) && nom() && txt('e', 120))
+        // pv = Père de la vision : seulement si son église l'a reconnu
+        || (signed() && u == request.auth.uid && touche().hasOnly(['pv']) && (request.resource.data.pv == 0
+            || (request.resource.data.pv == 1 && org(resource.data.c).get('father', '') == request.auth.uid)))
         || (rgAdm(id) && touche().hasOnly(['a']) && request.resource.data.a in [0, 1]);
       allow delete: if signed() && (u == request.auth.uid || rgAdm(id));
     }
@@ -1584,6 +1587,120 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['n', 'at', 'st']) && request.resource.data.st == 'att';
       allow update: if craTient(c, id) && touche().hasOnly(['st']) && request.resource.data.st in ['ok', 'non'];
       allow delete: if signed() && (u == request.auth.uid || craTient(c, id));
+    }
+
+    // ================================================================
+    // UN COURS POUR TOUT LE RÉSEAU (1er janv. 2027)
+    // Le réseau = les églises d'un groupe entre églises. Quatre accords, chacun donné par la personne elle-même :
+    // la personne qui a écrit (oa), celle qui a prêché si le cours vient d'un replay (op), le ministre principal (om), puis le Père de la vision.
+    // pub/{c}/crz/{id} = les accords dans l'église. rg/{g}/crs/{id} = la demande au Père, puis le cours ouvert ; t/p = le texte proposé, t/ok = le texte autorisé, au mot près.
+    // Un texte corrigé repart au Père ; en attendant, le réseau garde le texte autorisé. Un accord repris ferme aussitôt le texte et le son.
+    // ================================================================
+    // Les groupes de l'église, pour que ses membres trouvent les cours du réseau.
+    match /pub/{c}/acl/rgs {
+      allow read: if isMember(c);
+      allow write: if isMember(c) && crsPub(c) && okAt() && request.resource.data.keys().hasOnly(['g', 'by', 'at'])
+        && request.resource.data.by == request.auth.uid && request.resource.data.g is list && request.resource.data.g.size() <= 12;
+    }
+    // Le Père de la vision dans ce groupe : reconnu par son église, et toujours membre.
+    function rgPere(g) { return signed() && org(rgMoi(g).c).get('father', '') == request.auth.uid && isMember(rgMoi(g).c); }
+    // Les églises du groupe, tenues par la personne qui s'occupe du groupe, ou par le Père.
+    match /rg/{g}/net/res {
+      allow read: if inRg(g);
+      allow write: if okAt() && request.resource.data.keys().hasOnly(['u', 'by', 'at']) && request.resource.data.by == request.auth.uid
+        && request.resource.data.u is list && request.resource.data.u.size() <= 60 && (rgAdm(g) || rgPere(g));
+    }
+    // Le passage d'un membre : son église, lu par lui seul, et vérifié à chaque lecture. Personne ne voit qui suit quoi.
+    match /rg/{g}/l/{u} {
+      allow get, delete: if signed() && u == request.auth.uid;
+      allow create, update: if signed() && u == request.auth.uid && okAt() && request.resource.data.keys().hasOnly(['c', 'at'])
+        && request.resource.data.c in get(/databases/$(db)/documents/rg/$(g)/net/res).data.u && isMember(request.resource.data.c);
+    }
+    function resLa(g) {
+      let e = get(/databases/$(db)/documents/rg/$(g)/l/$(request.auth.uid)).data.c;
+      return signed() && e in get(/databases/$(db)/documents/rg/$(g)/net/res).data.u && isMember(e);
+    }
+    function crzDoc(c, id) { return get(/databases/$(db)/documents/pub/$(c)/crz/$(id)).data; }
+    function crzOk(z, g) { return z.g == g && z.oa == 1 && z.om == 1 && z.op != 2; }
+    // Tiré d'un replay : la personne qui a prêché répond elle-même. Si l'on ne sait pas qui elle est dans l'application, le ministre principal écrit qu'il lui a demandé.
+    function crzPr(j, z) {
+      return !j.matches('(?s).*"rp":\\{[^}]*"q":"dit".*')
+        || (j.matches('(?s).*"rp":\\{[^}]*"u":".*') ? (z.op == 1 && j.matches('(?s).*"rp":\\{[^}]*"u":"' + z.pr + '".*')) : z.dit == 1);
+    }
+    function crzSon(c, id) {
+      return signed() && crzOk(crzDoc(c, id), crzDoc(c, id).g) && rezLa(rezDoc(crzDoc(c, id).g, id), crzDoc(c, id).g);
+    }
+    function rezDoc(g, id) { return get(/databases/$(db)/documents/rg/$(g)/crs/$(id)).data; }
+    function rezLa(d, g) { return d.pe == request.auth.uid || (d.st == 1 && resLa(g)); }
+    match /pub/{c}/crz/{id} {
+      allow read: if isMember(c) && (resource.data.uid == request.auth.uid || resource.data.pr == request.auth.uid || crsPub(c));
+      allow create: if isMember(c) && okAt() && adr(id)
+        && request.resource.data.keys().hasOnly(['g', 'pe', 'uid', 'pr', 'pn', 'oa', 'om', 'op', 'dit', 'by', 'at'])
+        && txt('g', 41) && txt('pe', 129) && txt('pr', 129) && txt('pn', 121) && request.resource.data.by == request.auth.uid
+        && request.resource.data.oa in [0, 1] && request.resource.data.om in [0, 1] && request.resource.data.op in [0, 1] && request.resource.data.dit in [0, 1]
+        && (request.resource.data.oa == 0 || request.resource.data.uid == request.auth.uid)
+        && (request.resource.data.op == 0 || request.resource.data.pr == request.auth.uid)
+        && crsDoc(c, id).uid == request.resource.data.uid
+        && ((request.resource.data.om == 0 && request.resource.data.oa == 1) || (crsPub(c) && rgMoi(request.resource.data.g).c == c));
+      allow update: if isMember(c) && (
+          (resource.data.uid == request.auth.uid && touche().hasOnly(['oa']) && request.resource.data.oa in [1, 2])
+          || (resource.data.pr == request.auth.uid && touche().hasOnly(['op']) && request.resource.data.op in [1, 2])
+          || (touche().hasOnly(['g', 'pe', 'om', 'dit', 'by', 'at']) && request.resource.data.om in [0, 1, 2] && request.resource.data.dit in [0, 1]
+            && txt('g', 41) && txt('pe', 129) && okAt() && request.resource.data.by == request.auth.uid
+            && crsPub(c) && rgMoi(request.resource.data.g).c == c));
+      allow delete: if isMember(c) && (resource.data.uid == request.auth.uid || crsPub(c));
+    }
+    match /rg/{g}/crs/{id} {
+      allow read: if signed() && (resource.data.pe == request.auth.uid || resource.data.by == request.auth.uid || resource.data.uid == request.auth.uid
+        || (resource.data.st == 1 && resLa(g)) || (isMember(resource.data.c) && crsPub(resource.data.c)));
+      // La demande part dès que tous les accords de l'église sont là.
+      allow create: if signed() && okAt() && adr(id)
+        && request.resource.data.keys().hasOnly(['c', 'uid', 'by', 'pe', 'st', 'dm', 'json', 'jp', 'at', 'va'])
+        && request.resource.data.by == request.auth.uid && request.resource.data.st == 0 && request.resource.data.dm == 1
+        && request.resource.data.json == '' && request.resource.data.va == 0 && txt('jp', 3000)
+        && crzDoc(request.resource.data.c, id).uid == request.resource.data.uid && rezDem(request.resource.data.c, id, g)
+        && existsAfter(/databases/$(db)/documents/rg/$(g)/crs/$(id)/t/p);
+      allow update: if signed() && resource.data.c == request.resource.data.c && (
+          // Une nouvelle version : le texte autorisé reste ouvert
+          (touche().hasOnly(['jp', 'dm', 'at', 'by', 'pe']) && okAt() && request.resource.data.by == request.auth.uid && request.resource.data.dm == 1 && txt('jp', 3000)
+            && rezDem(resource.data.c, id, g))
+          // Le Père ouvre ce texte, ou répond « pas pour le moment » ; il retire le cours quand il veut
+          || (resource.data.pe == request.auth.uid && touche().hasOnly(['st', 'dm', 'json', 'va']) && request.resource.data.dm == 0
+            && ((request.resource.data.st == 1 && resource.data.dm == 1 && request.resource.data.json == resource.data.jp && request.resource.data.va is int
+                && getAfter(/databases/$(db)/documents/rg/$(g)/crs/$(id)/t/ok).data.at == request.resource.data.va)
+              || (request.resource.data.st in [2, resource.data.st] && request.resource.data.json == resource.data.json && request.resource.data.va == resource.data.va))
+            && rgPere(g)
+            // Une église qui a déjà son Père de la vision ne passe pas par un autre
+            && (!exists(/databases/$(db)/documents/org/$(resource.data.c)) || org(resource.data.c).get('father', '') in ['', request.auth.uid]))
+          // La personne qui a écrit, ou son ministre principal, le retire
+          || (touche().hasOnly(['st', 'dm']) && request.resource.data.st == 2 && request.resource.data.dm == 0
+            && (resource.data.uid == request.auth.uid || (isMember(resource.data.c) && crsPub(resource.data.c)))));
+      allow delete: if signed() && (resource.data.uid == request.auth.uid || (isMember(resource.data.c) && crsPub(resource.data.c)));
+    }
+    // Tous les accords sont donnés, et la personne qui envoie est l'une de celles qui les ont donnés.
+    function rezDem(c, id, g) {
+      let z = crzDoc(c, id);
+      return isMember(c) && crzOk(z, g) && z.pe == request.resource.data.pe && (request.auth.uid in [z.uid, z.pr] || crsPub(c));
+    }
+    match /rg/{g}/crs/{id}/t/{k} {
+      allow get: if signed() && (rezDoc(g, id).pe == request.auth.uid || rezDoc(g, id).uid == request.auth.uid || rezDoc(g, id).by == request.auth.uid
+        || (k == 'ok' && rezLa(rezDoc(g, id), g) && crzOk(crzDoc(rezDoc(g, id).c, id), g))
+        || (isMember(rezDoc(g, id).c) && crsPub(rezDoc(g, id).c)));
+      // Proposé : exactement ce que l'église a publié
+      allow create, update: if signed() && k == 'p' && okAt() && request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'mot'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.mot == '' && rezTxt(getAfter(/databases/$(db)/documents/rg/$(g)/crs/$(id)).data, id, g);
+      // Le mot du Père : lu par l'auteur et le ministre principal
+      allow update: if signed() && k == 'p' && touche().hasOnly(['mot']) && txt('mot', 2000) && rezDoc(g, id).pe == request.auth.uid;
+      // Autorisé : le texte proposé, au mot près
+      allow create, update: if signed() && k == 'ok' && okAt() && request.resource.data.keys().hasOnly(['json', 'at', 'uid'])
+        && request.resource.data.uid == request.auth.uid && rezDoc(g, id).pe == request.auth.uid && rgPere(g)
+        && getAfter(/databases/$(db)/documents/rg/$(g)/crs/$(id)).data.va == request.resource.data.at
+        && request.resource.data.json == get(/databases/$(db)/documents/rg/$(g)/crs/$(id)/t/p).data.json;
+      allow delete: if signed() && (rezDoc(g, id).uid == request.auth.uid || (isMember(rezDoc(g, id).c) && crsPub(rezDoc(g, id).c)));
+    }
+    function rezTxt(d, id, g) {
+      return d.dm == 1 && isMember(d.c) && crzOk(crzDoc(d.c, id), g) && (request.auth.uid in [d.uid, crzDoc(d.c, id).pr] || crsPub(d.c))
+        && request.resource.data.json == crsDoc(d.c, id).json && crzPr(request.resource.data.json, crzDoc(d.c, id));
     }
 
     // ================================================================

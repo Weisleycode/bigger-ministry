@@ -5,7 +5,7 @@ const VRJ='2027-01-04',VRNON=['prix','maison'],voirOn=()=>{const v=S.ouvVoir;ret
 const voirBase=estOuvert,voirSeul=k=>!!TRI[k]&&!VRNON.includes(k)&&!voirBase(k)&&voirOn();
 estOuvert=function(k){return voirBase(k)||voirSeul(k)};
 /* Ce que chaque outil envoie : [adresses, sortes de messages] */
-const VRP='^pub/[^/]+/',VRE={cours:[VRP+'(crs|crp)/'],cellules:[VRP+'(cel/|acl/cel|events/_cells)'],evang:['',/^evgj?$/],partage:[VRP+'part/'],entreeglises:['^rg/|'+VRP+'rel/'],direct:['^reu/|'+VRP+'((dir|reu|ouv)/|acl/ouv)'],gouvernance:['',/^gov$/],publications:[VRP+'(sui|cra|vit)/|'+VRP+'acl/res'],radio:[VRP+'radc?/']};
+const VRP='^pub/[^/]+/',VRE={cours:[VRP+'(crs|crp)/'],cellules:[VRP+'(cel/|acl/cel|events/_cells)'],evang:['',/^evgj?$/],partage:[VRP+'part/'],entreeglises:['^rg/|'+VRP+'rel/'],direct:['^reu/|'+VRP+'((dir|reu|ouv)/|acl/ouv)'],gouvernance:['',/^gov$/],publications:[VRP+'(sui|cra|vit)/|'+VRP+'acl/(res|rgs)'],radio:[VRP+'radc?/']};
 function voirRetient(m,p,b){if(m==='GET'||/:runQuery/.test(p)||!voirOn())return false;const K=((((b||{}).fields||{}).kind)||{}).stringValue||'';
  if(ui.view&&ui.view.type==='gov'&&voirSeul('gouvernance')&&!/^users\//.test(p))return true;
  return Object.keys(VRE).some(k=>voirSeul(k)&&!(k==='partage'&&voirBase('direct'))&&(VRE[k][0]&&new RegExp(VRE[k][0]).test(p)||VRE[k][1]&&/\/feed\//.test(p)&&VRE[k][1].test(K)))}
