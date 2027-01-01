@@ -114,7 +114,7 @@ function plA(u,k){const p=(S.places||{})[k+'__'+u];return p&&p.st==='active'?p:n
 {const p=feedPut;feedPut=function(kind,id,obj){if(kind==='svc'&&obj&&typeof obj==='object'){try{obj.q=myPend().map(fnQItem)}catch(e){}}return p(kind,id,obj)}}
 /* Les accords publiés par le ministre principal (ou le responsable du service pour un adjoint) */
 function faccTrust(w,k,l){if(w===myUid()&&iAmMp())return true;const p=(S.svcDir||[]).find(x=>x.uid===w);if(!p)return false;if(p.ps&&p.mp)return true;if(p.ps&&!(S.svcDir||[]).some(x=>x.mp))return true;return (l==='adj'||l==='equipe')&&(p.d||[]).some(d=>d.k===k&&d.l==='resp')}
-{const f=svcApply;svcApply=function(L){f(L);try{(L||[]).filter(x=>x.kind==='svc').forEach(x=>{const p=(S.svcDir||[]).find(y=>y.uid===x.uid);if(p){p.q=(x.o||{}).q||[];p.mp=(x.o||{}).mp||0}});
+{const f=svcApply;svcApply=function(L){f(L);try{(L||[]).filter(x=>x.kind==='svc').forEach(x=>{const p=(S.svcDir||[]).find(y=>y.uid===x.uid);if(p){p.q=(x.o||{}).q||[];p.mp=(x.o||{}).mp||0;p.ad=(x.o||{}).ad||0;p.as=(x.o||{}).as||0}});
  S.facc=S.facc||{};const me=myUid();const sig=()=>JSON.stringify(Object.keys(S.facc).filter(k=>k.startsWith(me+'|')).sort().map(k=>k+S.facc[k].st+S.facc[k].l));const before=sig();
  (L||[]).filter(x=>x.kind==='facc').forEach(x=>{const a=((x.o||{}).a)||{};Object.entries(a).forEach(([key,v])=>{const k=key.split('|')[1];if(!v||!faccTrust(x.uid,k,v.l))return;const c=S.facc[key];if(!c||(+v.at||0)>(+c.at||0))S.facc[key]=Object.assign({},v,{w:x.uid})})});
  if(before!==sig()&&fnGateOn()){save();const ok=(ME.fnPend||[]).length&&Object.keys(S.facc).some(k=>k.startsWith(me+'|')&&fnIsOk(S.facc[k].st));
