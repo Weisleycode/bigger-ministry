@@ -7,6 +7,7 @@
      même code pour pub/{c}/cel/{id}/p/{personne}, une demande pour venir dans une cellule (fonction « message-cellule ») ;
      même code pour rg/{id}/m/{mid}, les groupes entre églises (fonction « message-reseau ») ;
    - resume  : appelé toutes les 15 minutes, envoie ce qui attendait (heures calmes, culte, résumé du soir),
+     le rappel à qui doit conduire un culte, et l'avis quand sa réponse est acceptée automatiquement,
      et prévient de l'heure de partir au culte (departs).
    Rien de privé dans l'avis : ni le texte, ni le nom de la personne, ni celui du groupe.
    Aucun secret à copier : la clé d'envoi est créée ici au premier appel, dans notif/_cle, fermé à tous par les règles. */
@@ -230,6 +231,7 @@ async function message(chemin, maintenant = Date.now()) {
   const P = await personnes(c, genre, conv), chef = P.some(p => p.u === x.uid && p.resp), cite = genre !== 'dem' && !cu && !co && typeof o.w === 'string' ? o.w.split(',') : [];
   let n = 0;
   /* Par groupes, pour qu'une grande église ne surcharge pas l'envoi. */
+  if (genre === 'dem' && o.en === 'mod') await moderNote(c, conv, m[4], o.w, maintenant);
   const L = P.filter(p => p.u !== x.uid);
   for (let i = 0; i < L.length; i += 40) await Promise.all(L.slice(i, i + 40).map(async p => {
     const b = await boite(p.u); if (!b.ap.length) return;
@@ -348,7 +350,45 @@ async function ouvrables(maintenant = Date.now()) {
   return n;
 }
 
-ff.cloudEvent('message', e => message(String(e.document || e.subject || '').replace(/^documents\//, '')));
-ff.http('resume', async (q, r) => { await resume(); await departs().catch(e => console.warn('départs', e.code || e.message)); await ouvrables().catch(e => console.warn('ouvrables', e.code || e.message)); r.status(204).end(); });
+/* ---------- La modération du mois : le rappel, puis l'accord automatique (98-zzzz-moderation-delais.js) ----------
+   Les heures sont déjà dans pub/{c}/moder/{mois} (ra, fi), posées par qui a choisi. Ici on ne décide rien et on n'écrit rien dans l'église : on prévient, une fois chacun.
+   Seule exception voulue à « rien de privé dans l'avis » : la personne lit son propre rôle, le jour et l'heure. Ni nom, ni église. */
+const RE_D = /^\d{4}-(0[1-9]|1[0-2])-\d\d$/;
+async function moderNote(c, u, id, w, maintenant) {
+  const D = [...new Set(String(w || '').split('\n').filter(x => RE_D.test(x)))].slice(0, 12);
+  if (D.length) await db.doc(`notif/mod_${c}_${u}_${id}`).set({ c, u, D, ra: [], fi: [], md: maintenant });
+}
+const jourL = d => new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+const cultesDe = L => { const [x, ...r] = L, h = RE_H.test(x.c.h || '') ? ' à ' + +x.c.h.slice(0, 2) + ' h' + (x.c.h.slice(3) === '00' ? '' : ' ' + x.c.h.slice(3)) : ''; return `le culte du ${jourL(x.d)}${h}` + (r.length === 1 ? `, et celui du ${jourL(r[0].d)}` : r.length ? `, et ${r.length} autres cultes` : ''); };
+async function moderations(maintenant = Date.now()) {
+  const q = await db.collection('notif').where('md', '<=', maintenant).orderBy('md').limit(200).get(); let n = 0;
+  for (const s of q.docs) {
+    const x = s.data(), { c, u } = x, b = await boite(u), R = reglages(b.reg), M = {};
+    for (const m of [...new Set(x.D.map(d => d.slice(0, 7)))]) { const e = await db.doc(`pub/${c}/moder/${m}`).get(); M[m] = (e.exists && lire(e.data().json).D) || {}; }
+    const L = [];
+    for (const d of x.D) {
+      const k = M[d.slice(0, 7)][d];
+      /* Une autre personne a été choisie, la réponse est donnée, ou le jour est passé : plus rien à dire. */
+      if (!k || !k.pv || !k.fi || k.rp || !(k.uid === u || (k.U || []).includes(u)) || d < new Date(maintenant).toISOString().slice(0, 10)) continue;
+      const r = await db.doc(`pub/${c}/moder/${d.slice(0, 7)}/r/${d}_${u}`).get(), y = r.exists ? r.data() : null;
+      if (y && y.v !== 'vu' && y.at >= (k.at || 0)) continue;
+      L.push({ d, c: k });
+    }
+    const fin = L.filter(y => y.c.fi <= maintenant && !x.fi.includes(y.d)), rap = L.filter(y => y.c.ra && y.c.ra <= maintenant && y.c.fi > maintenant && !x.ra.includes(y.d));
+    /* La nuit de la personne, ou ses heures calmes : on attend, sans rien perdre. */
+    if ((fin.length || rap.length) && b.ap.length && calme(R, maintenant)) { await s.ref.update({ md: apres(R, maintenant) }); continue; }
+    const F2 = [...x.fi, ...fin.map(y => y.d)], R2 = [...x.ra, ...rap.map(y => y.d)];
+    const suite = L.flatMap(y => [F2.includes(y.d) ? 0 : y.c.fi, R2.includes(y.d) ? 0 : y.c.ra || 0]).filter(t => t > maintenant);
+    /* On note d'abord, on envoie ensuite : deux passages en même temps ne sonnent pas deux fois. */
+    try { if (suite.length) await s.ref.update({ fi: F2, ra: R2, md: Math.min(...suite) }, { lastUpdateTime: s.updateTime }); else await s.ref.delete({ lastUpdateTime: s.updateTime }); } catch (e) { continue; }
+    if (!(fin.length || rap.length) || !b.ap.length || !(await membre(c, u))) continue;
+    if (fin.length) n += await envoyer(u, b.ap, { b: `Votre réponse est acceptée automatiquement. Vous conduisez ${cultesDe(fin)}. Soyez à l’heure, car notre Dieu est un Dieu d’ordre.`, g: 'moderation', k: 'mod', c, s: 0 });
+    if (rap.length) n += await envoyer(u, b.ap, { b: `Votre réponse est attendue : pouvez-vous conduire ${cultesDe(rap)} ?`, g: 'demandes', k: 'dem', c, s: 0 });
+  }
+  return n;
+}
 
-module.exports = { message, resume, departs, ouvrables, cle, adresseOk, reglages, calme, apres, db, _poster: f => { poster = f; } };
+ff.cloudEvent('message', e => message(String(e.document || e.subject || '').replace(/^documents\//, '')));
+ff.http('resume', async (q, r) => { await resume(); await departs().catch(e => console.warn('départs', e.code || e.message)); await ouvrables().catch(e => console.warn('ouvrables', e.code || e.message)); await moderations().catch(e => console.warn('moderations', e.code || e.message)); r.status(204).end(); });
+
+module.exports = { message, resume, departs, ouvrables, moderations, cle, adresseOk, reglages, calme, apres, db, _poster: f => { poster = f; } };
