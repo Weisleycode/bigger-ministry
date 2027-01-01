@@ -154,7 +154,7 @@ function calItems(a,b){const out=[],r=ui.role,inR=d=>d>=a&&d<=b,pastorish=r==='p
 const canAddKinds=()=>{const r=ui.role;return GEN.includes(r)||r==='ecodim'||r==='accueil'||r==='comm'?['evt','perso']:r==='pasteur'?['rdv','culte','reunion','evt','perso']:r==='assistant'?['culte','reunion','evt','perso']:r==='chant'?['repet','perso']:['perso']};
 const canEditEv=e=>e.owner?e.owner===ui.role:(ui.role==='pasteur'||ui.role==='assistant'||(ui.role==='chant'&&e.kind==='repet'));
 const monLbl=d=>pd(d).toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
-function calRow(x){const act=x.src==='mis'?`data-a="misOpen" data-id="${esc(x.id)}"`:x.src==='rdv'?`data-a="openRdv" data-id="${esc(x.id)}"`:x.src==='ser'?`data-a="openSermon" data-id="${esc(x.id)}"`:x.src==='p'?`data-a="openPerson" data-id="${esc(x.id)}"`:`data-a="calEv" data-id="${esc(x.id)}" data-k="${esc(x.d)}"`;
+function calRow(x){const act=x.src==='cu'?`data-a="cuCom" data-d="${esc(x.d)}"`:x.src==='mis'?`data-a="misOpen" data-id="${esc(x.id)}"`:x.src==='rdv'?`data-a="openRdv" data-id="${esc(x.id)}"`:x.src==='ser'?`data-a="openSermon" data-id="${esc(x.id)}"`:x.src==='p'?`data-a="openPerson" data-id="${esc(x.id)}"`:`data-a="calEv" data-id="${esc(x.id)}" data-k="${esc(x.d)}"`;
  return `<button class="item" style="margin-top:6px;display:flex;align-items:center" ${act}>${kdot(x.kind)}<span style="flex:1;min-width:0"><span class="t" style="display:block">${esc(x.title)}</span><span class="m">${x.time?esc(x.time)+' · ':''}${esc(KINDS[x.kind]?.[0]||'')}</span></span></button>`}
 function nextSunday(){const t=T();return pd(t).getDay()===0?t:addD(wkStart(t),6)}
 function nextRepet(){const t=T();const L=calItems(t,addD(t,60)).filter(x=>x.kind==='repet');return L[0]}
