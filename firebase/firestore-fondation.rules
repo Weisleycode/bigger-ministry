@@ -1847,6 +1847,31 @@ service cloud.firestore {
       allow delete: if signed() && resource.data.uid == request.auth.uid;
     }
 
+    // ---------- Un cours à heure fixe (v229) ----------
+    // Le rendez-vous et ses changements, lus par l'église. Qui enseigne le fixe ; cette personne, ou le ministre principal, le change.
+    function crvDoc(c, id) { return get(/databases/$(db)/documents/pub/$(c)/crv/$(id)).data; }
+    function crvEns(c) { return isMember(c) && (isStaff(c) || inMin(c) || isMpS(c)); }
+    function crvTient(c, d) { return (d.uid == request.auth.uid && crvEns(c)) || (isMember(c) && crsPub(c)); }
+    match /pub/{c}/crv/{id} {
+      allow read: if isMember(c);
+      allow create: if adr(id) && (crvEns(c) || (isMember(c) && crsPub(c))) && okAt() && txt('json', 30000)
+        && request.resource.data.keys().hasOnly(['json', 'at', 'uid']) && request.resource.data.uid == request.auth.uid;
+      allow update: if crvTient(c, resource.data) && okAt() && txt('json', 30000)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['json', 'at']);
+      allow delete: if signed() && (resource.data.uid == request.auth.uid || (isMember(c) && crsPub(c)));
+      // « Je suis ce cours » : la personne seule le lit, personne ne voit qui suit.
+      match /p/{u} {
+        allow read, delete: if signed() && u == request.auth.uid;
+        allow create, update: if u == request.auth.uid && isMember(c) && okAt() && request.resource.data.keys().hasOnly(['at'])
+          && exists(/databases/$(db)/documents/pub/$(c)/crv/$(id));
+      }
+      // L'avis : il ne dit rien du cours, le serveur le porte à ceux qui suivent. Personne ne le lit.
+      match /m/{k} {
+        allow create: if adr(k) && crvTient(c, crvDoc(c, id)) && okAt() && request.resource.data.keys().hasOnly(['json', 'at', 'uid'])
+          && request.resource.data.uid == request.auth.uid && request.resource.data.json == '{"t":"cours"}';
+      }
+    }
+
     // Tout le reste est fermé.
     match /{document=**} {
       allow read, write: if false;

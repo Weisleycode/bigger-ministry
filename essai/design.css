@@ -2059,3 +2059,8 @@ html[data-ds] .cutx{margin:4px 0 2px;font-size:16px;line-height:1.5;color:var(--
 html[data-ds][data-ds][data-ds] .n2une.cusl .dsst{display:block;overflow:visible}
 html[data-ds][data-ds][data-ds] #cuPrev .cusl{height:auto;min-height:190px;display:flex;align-items:flex-end}html[data-ds][data-ds][data-ds] #cuPrev .cusl .dsin{position:relative;left:auto;right:auto;bottom:auto;width:100%;box-sizing:border-box;padding:18px}
 html[data-ds] .cuplus{display:inline-block;margin:0 0 6px}
+/* Un cours à heure fixe : changer, annuler, prévenir */
+html[data-ds][data-ds][data-ds] .crvl{cursor:default}html[data-ds] .crl>i.no{background:rgba(161,69,47,.14);color:var(--ink)}html[data-ds] .crl b.crvx{text-decoration:line-through;text-decoration-thickness:1.5px;color:var(--mute)}html[data-ds] .crl small em{font-style:normal;font-weight:650;color:var(--ink)}
+html[data-ds] .crvg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 0}html[data-ds][data-ds] .crvg .n2btn{margin:0}
+html[data-ds] .crvpv{white-space:pre-wrap;overflow-wrap:anywhere;padding:14px 16px;border-radius:18px 18px 18px 6px;background:var(--soft);color:var(--ink);font-size:16px;line-height:1.5;margin:4px 0 16px;-webkit-user-select:text;user-select:text}
+html[data-ds] .crvc{margin-bottom:16px}html[data-ds][data-ds] .crvs{margin-top:18px}
