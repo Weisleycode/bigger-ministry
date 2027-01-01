@@ -2065,3 +2065,4 @@ html[data-ds] .crvg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:1
 html[data-ds] .crvpv{white-space:pre-wrap;overflow-wrap:anywhere;padding:14px 16px;border-radius:18px 18px 18px 6px;background:var(--soft);color:var(--ink);font-size:16px;line-height:1.5;margin:4px 0 16px;-webkit-user-select:text;user-select:text}
 html[data-ds] .crvc{margin-bottom:16px}html[data-ds][data-ds] .crvs{margin-top:18px}
 html[data-ds][data-ds] .crvg .crvgl{grid-column:1/-1}html[data-ds] .crvin{padding:12px 0;border-top:1px solid var(--line)}html[data-ds] .crvin small{color:var(--mute)}html[data-ds] .crvin p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+html[data-ds] .crvdu{margin:0 18px 18px;padding:14px 0 0;border-top:1px solid var(--line)}html[data-ds] .crvdu>b{display:block;margin:0 0 4px}

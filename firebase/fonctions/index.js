@@ -56,6 +56,8 @@ async function personnes(c, genre, conv) {
   /* Un cours : les inscrits, et la personne qui le donne. Leur liste ne quitte jamais le serveur. */
   if (genre === 'crv') {
     const [d, q] = await Promise.all([db.doc(`pub/${c}/crv/${conv}`).get(), db.collection(`pub/${c}/crv/${conv}/p`).select().limit(3000).get()]); if (!d.exists) return [];
+    /* Réservé à un groupe ou à des personnes : elles n'ont rien eu à toucher. */
+    if (d.data().pq === 'res') return [...new Set([d.data().uid, ...(d.data().mem || [])])].filter(u => typeof u === 'string' && u).slice(0, 300).map(u => ({ u, d: 'toujours' }));
     return [...new Set([d.data().uid, ...q.docs.map(x => x.id)])].filter(Boolean).map(u => ({ u, d: 'toujours' }));
   }
   if (genre === 'dm') { const L = conv.split('_'); return L.length === 2 ? L.map(u => ({ u, d: 'toujours' })) : []; }

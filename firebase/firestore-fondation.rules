@@ -1852,24 +1852,37 @@ service cloud.firestore {
     function crvDoc(c, id) { return get(/databases/$(db)/documents/pub/$(c)/crv/$(id)).data; }
     function crvEns(c) { return isMember(c) && (isStaff(c) || inMin(c) || isMpS(c)); }
     function crvTient(c, d) { return (d.uid == request.auth.uid && crvEns(c)) || (isMember(c) && crsPub(c)); }
+    function crvPour() {
+      return request.resource.data.pq == 'res'
+        ? request.resource.data.mem is list && request.resource.data.mem.size() <= 300 && request.resource.data.uid in request.resource.data.mem
+        : request.resource.data.pq == 'egl' && !('mem' in request.resource.data);
+    }
     match /pub/{c}/crv/{id} {
-      allow read: if isMember(c);
+      // pq = 'egl' : toute l'église le voit. 'res' : réservé aux personnes de mem, et au ministre principal.
+      allow read: if isMember(c) && (resource.data.pq == 'egl' || request.auth.uid in resource.data.get('mem', []) || crsPub(c));
       allow create: if adr(id) && (crvEns(c) || (isMember(c) && crsPub(c))) && okAt() && txt('json', 30000)
-        && request.resource.data.keys().hasOnly(['json', 'at', 'uid']) && request.resource.data.uid == request.auth.uid;
+        && request.resource.data.keys().hasOnly(['json', 'at', 'uid', 'pq', 'mem']) && request.resource.data.uid == request.auth.uid && crvPour();
       allow update: if crvTient(c, resource.data) && okAt() && txt('json', 30000)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['json', 'at']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['json', 'at', 'pq', 'mem']) && crvPour();
       allow delete: if signed() && (resource.data.uid == request.auth.uid || (isMember(c) && crsPub(c)));
-      // « Je m'inscris » : la personne seule le lit, personne ne voit la liste des inscrits.
+      // « Je suis ce cours » : la personne seule le lit, personne ne voit la liste des inscrits.
       match /p/{u} {
         allow read, delete: if signed() && u == request.auth.uid;
         allow create, update: if u == request.auth.uid && isMember(c) && okAt() && request.resource.data.keys().hasOnly(['at'])
-          && exists(/databases/$(db)/documents/pub/$(c)/crv/$(id));
+          && crvDoc(c, id).pq == 'egl';
       }
       // Une info écrite aux inscrits : eux seuls la lisent, avec qui tient le cours.
       match /i/{k} {
-        allow read: if isMember(c) && (exists(/databases/$(db)/documents/pub/$(c)/crv/$(id)/p/$(request.auth.uid)) || crvTient(c, crvDoc(c, id)));
+        allow read: if isMember(c) && ((crvDoc(c, id).pq == 'egl' ? exists(/databases/$(db)/documents/pub/$(c)/crv/$(id)/p/$(request.auth.uid)) : request.auth.uid in crvDoc(c, id).mem) || crvTient(c, crvDoc(c, id)));
         allow create: if adr(k) && crvTient(c, crvDoc(c, id)) && okAt() && txt('json', 4000)
           && request.resource.data.keys().hasOnly(['json', 'at', 'uid']) && request.resource.data.uid == request.auth.uid;
+        allow delete: if crvTient(c, crvDoc(c, id));
+      }
+      // La petite page derrière le lien, lue sans compte : jour, heure, annulation. Elle se ferme d'elle-même si le cours est réservé ou retiré.
+      match /l/carte {
+        allow get: if crvDoc(c, id).pq == 'egl';
+        allow create, update: if crvTient(c, crvDoc(c, id)) && crvDoc(c, id).pq == 'egl' && okAt() && txt('json', 30000)
+          && request.resource.data.keys().hasOnly(['json', 'at']);
         allow delete: if crvTient(c, crvDoc(c, id));
       }
       // L'avis : il ne dit rien du cours, le serveur le porte à ceux qui suivent. Personne ne le lit.
