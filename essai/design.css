@@ -2066,3 +2066,4 @@ html[data-ds] .crvpv{white-space:pre-wrap;overflow-wrap:anywhere;padding:14px 16
 html[data-ds] .crvc{margin-bottom:16px}html[data-ds][data-ds] .crvs{margin-top:18px}
 html[data-ds][data-ds] .crvg .crvgl{grid-column:1/-1}html[data-ds] .crvin{padding:12px 0;border-top:1px solid var(--line)}html[data-ds] .crvin small{color:var(--mute)}html[data-ds] .crvin p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
 html[data-ds] .crvdu{margin:0 18px 18px;padding:14px 0 0;border-top:1px solid var(--line)}html[data-ds] .crvdu>b{display:block;margin:0 0 4px}
+html[data-ds] .crvq{margin:12px 0 16px;padding:14px;border:1.5px solid #C9A227;border-radius:var(--r-ctl);background:rgba(201,162,39,.1)}html[data-ds] .crvq>b{display:block;font-size:17px;line-height:1.35}html[data-ds] .crvq .prs{margin:4px 0 0}html[data-ds] .crvq .crvg{margin-top:12px}html[data-ds][data-ds] .crvq>.n2btn{margin:12px 0 0}

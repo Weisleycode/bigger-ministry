@@ -2,7 +2,7 @@
    - message : à chaque message créé dans pub/{c}/{genre}/{conv}/m/{mid} (dm, gm, grp),
      à chaque demande confiée à une personne (dem),
      quand une information du culte change (cula : toute l'église),
-     quand un cours à heure fixe change ou qu'une info est écrite aux inscrits (crv : les inscrits et la personne qui le donne),
+     quand un cours à heure fixe change, commence en direct, ou qu'une info est écrite aux inscrits (crv : les inscrits et la personne qui le donne),
      quand un direct commence (dir : toute l'église), et quand une réunion s'ouvre (reu : les personnes choisies) ;
      même code pour pub/{c}/cel/{id}/p/{personne}, une demande pour venir dans une cellule (fonction « message-cellule ») ;
      même code pour rg/{id}/m/{mid}, les groupes entre églises (fonction « message-reseau ») ;
@@ -224,6 +224,8 @@ async function message(chemin, maintenant = Date.now()) {
   /* Un avis très en retard n'a plus de sens. */
   if (Date.now() - d.createTime.toMillis() > JOUR) return 0;
   const cu = genre === 'cula', co = genre === 'crv', nom = cu ? 'culte' : co ? 'cours' : genre === 'rg' ? 'r_' + conv : conv;
+  /* Le direct d'un cours : il ne s'annonce pas après coup. La nuit, rien ne part et rien n'attend. */
+  const vif = co && o.t === 'direct'; if (vif && Date.now() - d.createTime.toMillis() > 600000) return 0;
   const P = await personnes(c, genre, conv), chef = P.some(p => p.u === x.uid && p.resp), cite = genre !== 'dem' && !cu && !co && typeof o.w === 'string' ? o.w.split(',') : [];
   let n = 0;
   /* Par groupes, pour qu'une grande église ne surcharge pas l'envoi. */
@@ -235,6 +237,7 @@ async function message(chemin, maintenant = Date.now()) {
     if (v === 'jamais' || !(await membre(p.c || c, p.u))) return;
     /* On me nomme, ou la personne responsable épingle une consigne : je suis prévenu(e) tout de suite. */
     if (cite.includes(p.u) || (chef && (cite.includes('*') || o.pin))) v = 'toujours';
+    if (vif) { if (v === 'soir' || R.c.direct === 'jamais' || calme({ ...R, culte: [] }, maintenant)) return; n += await envoyer(p.u, b.ap, { b: 'Un de vos cours commence.', g: 'cours', k: 'crv', c, s: v === 'muet' || R.c.direct === 'muet' || calme(R, maintenant) ? 1 : 0 }, 1800); return; }
     if (v === 'soir' || calme(R, maintenant)) { await garder(p.u, apres(R, maintenant, v === 'soir'), d.createTime.toMillis(), v === 'muet', cu, 0, co); return; }
     n += await envoyer(p.u, b.ap, { b: cu ? 'Une information du culte a changé.' : co ? (o.t === 'info' ? 'Une info pour un de vos cours.' : AVIS_COURS) : genre === 'dem' ? 'Quelqu’un vous confie une demande.' : genre === 'dm' ? 'Un nouveau message vous attend.' : 'Du nouveau dans une de vos conversations.', g: genre === 'dem' ? 'demandes' : nom, k: genre, c: p.c || c, s: v === 'muet' ? 1 : 0 });
   }));

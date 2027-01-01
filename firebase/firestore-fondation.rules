@@ -1888,7 +1888,7 @@ service cloud.firestore {
       // L'avis : il ne dit rien du cours, le serveur le porte à ceux qui suivent. Personne ne le lit.
       match /m/{k} {
         allow create: if adr(k) && crvTient(c, crvDoc(c, id)) && okAt() && request.resource.data.keys().hasOnly(['json', 'at', 'uid'])
-          && request.resource.data.uid == request.auth.uid && request.resource.data.json in ['{"t":"cours"}', '{"t":"info"}'];
+          && request.resource.data.uid == request.auth.uid && request.resource.data.json in ['{"t":"cours"}', '{"t":"info"}', '{"t":"direct"}'];
       }
     }
 
