@@ -7706,7 +7706,7 @@ function cuEgl(){const c=churchCfg(),m=cuReal()?egMem():{};return {cultes:(c.cul
 async function egPull(force){if(!cuReal()||!dmOn()||egBusy||!force&&Date.now()-(egMem().at||0)<(ui.view&&ui.view.type==='eglise'?6e4:18e5))return;egBusy=1;const n0=egN;try{let o={};try{o=JSON.parse((fsRead(await fsReq('GET','pub/'+chCode()+'/events/_page',null,true))||{}).json||'{}')||{}}catch(e){if(!/404|NOT_FOUND/i.test(String(e&&(e.message||e.code||e))))throw e}
   if(egN!==n0)return;/* un envoi est parti entre-temps : cette lecture est déjà vieille */
   const n={at:Date.now(),cultes:(Array.isArray(o.cultes)?o.cultes:[]).filter(x=>x&&JOURS.includes(x.j)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x.h)).slice(0,10).map(x=>({j:x.j,h:x.h,n:cuZS(x.n,80)})),adresse:cuZS(o.adresse,200),inf:cuZS(o.cuinf,300)},was=egMem();n.ut=was.ut||'';
-  localStorage.setItem('bm-egl-'+chCode(),JSON.stringify(n));if(JSON.stringify([was.cultes,was.adresse,was.inf||''])!==JSON.stringify([n.cultes,n.adresse,n.inf])&&!ui.modal&&(!ui.view||ui.view.type==='eglise')&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))cuRe()}catch(e){}finally{egBusy=0}}
+  localStorage.setItem('bm-egl-'+chCode(),JSON.stringify(n));if(JSON.stringify([was.cultes,was.adresse,was.inf||''])!==JSON.stringify([n.cultes,n.adresse,n.inf]))cuDoux()}catch(e){}finally{egBusy=0}}
 {const f=postRender;postRender=function(){f.apply(this,arguments);try{if(!cpageParam())egPull()}catch(e){}}}
 /* Un horaire ajouté ou retiré dans l'Administration paraît aussitôt sur la page de l'église */
 async function egPub(){if(!cuReal()||!dmOn())return true;const c=churchCfg();egN++;try{/* Hors réseau, la lecture échoue et rien n'est réécrit ; la page entière ne part que si elle n'existe pas */
@@ -7834,10 +7834,12 @@ function cuFU(L,d){if(!cuReal())return L;const M=new Map();[...L,...cuFL().filte
 /* Sans passer par la liste des cultes, qui s'en sert elle-même */
 const cuInfK=d=>{let b=null;cuFU(Object.prototype.hasOwnProperty.call(cuD.L,d)?cuD.L[d].filter(x=>x.ty==='info'&&x.z==='all'):[],d).concat(cuReal()?[]:cuFL().filter(x=>x.d===d)).forEach(x=>{if(!b||x.at>b.at)b=x});return b?cuISafe(b.i):null};
 const cuInfD=()=>{const s=new Set(cuFL().map(x=>x.d));return [...s].filter(d=>d>=T()&&cuIPlein(cuInfK(d))).sort()};
+/* Une fenêtre ouverte ou un texte en cours : on attend qu'il soit fini, puis l'écran se met à jour */
+let cuDT=0;function cuDoux(){clearTimeout(cuDT);if(ui.modal||daOccupe()){cuDT=setTimeout(cuDoux,1200);return}if(!ui.view||['eglise','cal'].includes(ui.view.type))cuRe()}
 /* Les fiches ont un nom qui commence par leur date : une seule lecture les donne toutes, d'aujourd'hui à la dernière */
 async function cuFPull(force){if(!cuReal()||!dmOn()||cuFB||cpageParam()||!force&&Date.now()-cuFT<60000)return;cuFB=1;cuFT=Date.now();const n0=egN;try{const b=FS.replace(/\/$/,''),R=k=>({fieldFilter:{field:{fieldPath:'__name__'},op:k[0],value:{referenceValue:b.slice(b.indexOf('projects/')).replace('%28default%29','(default)')+'/pub/'+chCode()+'/cul/'+k[1]}}});
   const j=await fsReq('POST','pub/'+chCode()+':runQuery',{structuredQuery:{from:[{collectionId:'cul'}],where:{compositeFilter:{op:'AND',filters:[{fieldFilter:{field:{fieldPath:'z'},op:'EQUAL',value:{stringValue:'all'}}},R(['GREATER_THAN_OR_EQUAL','info'+T().replace(/-/g,'')]),R(['LESS_THAN','infp'])]}},limit:200}});
-  if(egN!==n0)return;const L=(Array.isArray(j)?j:[]).filter(x=>x.document).map(x=>cuFrom(x.document)).filter(x=>x.ty==='info'),a=JSON.stringify(cuFL());cuFG(L);if(a!==JSON.stringify(cuF)&&!ui.modal&&!daOccupe()&&(!ui.view||['eglise','cal'].includes(ui.view.type)))cuRe()}catch(e){}finally{cuFB=0}}
+  if(egN!==n0)return;const L=(Array.isArray(j)?j:[]).filter(x=>x.document).map(x=>cuFrom(x.document)).filter(x=>x.ty==='info'),a=JSON.stringify(cuFL());cuFG(L);if(a!==JSON.stringify(cuF))cuDoux()}catch(e){}finally{cuFB=0}}
 {const f=postRender;postRender=function(){f.apply(this,arguments);try{cuFPull()}catch(e){}}}
 setInterval(()=>{if(document.visibilityState==='visible'&&(!ui.view||['eglise','cal'].includes(ui.view.type)))cuFPull()},30000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>cuFPull(1),700)});
@@ -12218,7 +12220,7 @@ const cuHDeux=(d,H)=>{const a=cuHPeut(),b=cuDroit();if(!a&&!b)return '';const E=
 let egVB=0;async function egVoir(){if(egVB||!cuReal()||!dmOn()||cpageParam()||document.visibilityState!=='visible')return;egVB=1;try{if(S.chPub&&pgEd()&&!ui.modal)await cuHEnv();
  const d=await fsReq('GET','pub/'+chCode()+'/events/_page?mask.fieldPaths=at',null,true),u=(d&&d.updateTime)||'';if(u&&u!==egMem().ut&&!egBusy){const t0=Date.now();await egPull(1);await pgPull(true);const m=egMem();/* lecture manquée : on recommencera */if((m.at||0)>=t0){m.ut=u;localStorage.setItem('bm-egl-'+chCode(),JSON.stringify(m))}}}catch(e){}finally{egVB=0}}
 /* À l'ouverture de l'application, dès que le compte est prêt : ce qui a changé depuis hier se lit tout de suite */
-{let k=0;const o=setInterval(()=>{if(++k>30)clearInterval(o);else if(cuReal()&&dmOn()){clearInterval(o);egVoir()}},1000)}
+{let k=0;const o=setInterval(()=>{if(++k>30)clearInterval(o);else if(cuReal()&&dmOn()){clearInterval(o);egVoir();cuFPull(1)}},1000)}
 setInterval(()=>{if(!ui.view||/^(eglise|cpage)$/.test(ui.view.type))egVoir()},30000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(egVoir,600)});addEventListener('online',()=>setTimeout(egVoir,2000));
 /* La page de l'église en cours de modification se redessine quand une nouveauté arrive : ce que l'on y écrit reste */
 {const f=render;render=function(){const v=ui.view||{},o=v.type==='cpage'&&v.edit&&document.getElementById('cp_d')?[...document.querySelectorAll('#main :is(input,textarea,select)')].filter(e=>/^c[pv]_/.test(e.id)&&e.type!=='file').map(e=>[e.id,e.value]):[],r=f.apply(this,arguments),w=ui.view||{};if(o.length&&w.type==='cpage'&&w.edit)o.forEach(([i,x])=>{const e=document.getElementById(i);if(e&&e.value!==x)e.value=x});return r}}
