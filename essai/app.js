@@ -4085,18 +4085,20 @@ function condHist(txt,instr){try{const d={id:'gd'+Date.now().toString(36)+Math.r
 Object.assign(A,{
  condDesig:el=>{const d=el.dataset.k;const n=val('cd_n').trim();const adm=!canDesig()&&isAdm();const instr=adm?val('cd_i').trim():'';if(!n){toast('Indiquez le nom de la personne');return}if(!canDesig()&&!adm)return;if(adm&&!instr){toast('Indiquez sur instruction de qui vous le faites (le Père ou le ministre principal).');return}
   const p=(S.svcDir||[]).find(x=>norm(x.n)===norm(n)),u=(p&&p.uid)||(ppIn()?cestMoi(n)?myUid():svUid(n):'');S.condDay=S.condDay||{};S.condDay[d]={n,uid:u,by:actorName(),instr,at:Date.now()};
-  if(instr)condHist('Conducteur du '+fmtS(d)+' : '+n+' (appliqué par l’administrateur).',instr);jlog('Culte','Conducteur du '+fmtS(d)+' : '+n);save();condDShare(d);render();toast(n+' conduit le culte du '+fmtP(d)+' Pour ce culte seulement.')},
+  if(instr)condHist('Conducteur du '+fmtS(d)+' désigné (appliqué par l’administrateur).',instr);jlog('Culte','Conducteur du '+fmtS(d)+' : '+n);save();condDShare(d);render();toast(n+' conduit le culte du '+fmtP(d)+' Pour ce culte seulement.')},
  condUndesig:el=>{const d=el.dataset.k;if(!canDesig()&&!isAdm())return;S.condDay=S.condDay||{};S.condDay[d]={n:'',uid:'',by:actorName(),at:Date.now(),off:1};save();condDShare(d);render();toast('Désignation retirée.')},
  condWhoSet:()=>{const w=val('cw_w');const mp=condMpOnly();const instr=mp?'':val('cw_i').trim();if(!mp&&!isAdm())return;if(!mp&&!instr){toast('Indiquez sur instruction de qui vous le faites (le Père ou le ministre principal).');return}
   S.condWho={w,by:actorName(),instr,at:Date.now()};condHist('Qui désigne le conducteur du jour : '+CWHO[w]+'.',instr);jlog('Culte','Désignation du conducteur du jour : '+CWHO[w]);save();try{if(ME&&ME.real&&shareOn())feedPut('condw','condw_'+myUid(),S.condWho)}catch(e){}render();toast('Enregistré et écrit dans l’historique de l’église.')}
 });
-function condDShare(d){try{if(ME&&ME.real&&shareOn())feedPut('condd','condd_'+d+'_'+myUid(),{d,cd:S.condDay[d]})}catch(e){}}
+/* Le nom part dans un coin protégé, jamais dans le fil commun : 98-zzzz-moderation-serveur.js */
+function condDShare(d){}
 function condDesigTrust(u,w){const p=(S.svcDir||[]).find(x=>x.uid===u);if(!p)return u===myUid();const mpOk=p.ps&&(p.mp||!(S.svcDir||[]).some(x=>x.mp));if(mpOk||p.ad)return true;return (p.d||[]).some(x=>x.k===w&&x.l==='resp')}
 {const f=svcApply;svcApply=function(L){f(L);try{
  (L||[]).filter(x=>x.kind==='condw').forEach(x=>{const o=x.o||{};const p=(S.svcDir||[]).find(y=>y.uid===x.uid);const ok=x.uid===myUid()||(p&&((p.ps&&(p.mp||!(S.svcDir||[]).some(y=>y.mp)))||(p.ad&&o.instr)));if(ok&&(+o.at||0)>(+(S.condWho||{}).at||0))S.condWho=o});
- (L||[]).filter(x=>x.kind==='condd').forEach(x=>{const o=x.o||{};if(!o.d||!o.cd)return;if(!condDesigTrust(x.uid,condWho()))return;S.condDay=S.condDay||{};const c=S.condDay[o.d];if(!c||(+o.cd.at||0)>(+c.at||0))S.condDay[o.d]=o.cd})}catch(e){}}}
+ /* Avant la version 230, les noms passaient par le fil : ceux qui choisissent les reprennent, les autres ne les lisent plus */
+ if(canDesig()||isAdm())(L||[]).filter(x=>x.kind==='condd').forEach(x=>{const o=x.o||{};if(!o.d||!o.cd)return;if(!condDesigTrust(x.uid,condWho()))return;S.condDay=S.condDay||{};const c=S.condDay[o.d];if(!c||(+o.cd.at||0)>(+c.at||0))S.condDay[o.d]=o.cd})}catch(e){}}}
 {const f=condCrew;condCrew=function(){return f()||(!!ui.condD&&condDayMe(ui.condD))}}
-function condDayU(d,u){const c=condDay(d);return !!(c&&u&&(c.uid===u||(c.U||[]).includes(u)))}
+function condDayU(d,u){const c=condDay(d);return !!(u&&(c&&(c.uid===u||(c.U||[]).includes(u))||mdV.has(d+'_'+u)))}
 /* Le conducteur du jour voit sa mission sur son accueil */
 function condDayHome(){const t=T();const D=[...new Set([...Object.keys(S.condDay||{}),...[0,7,14,21].map(n=>addD(nextSunday(),n))])].filter(d=>d>=t&&d<=addD(t,28)&&condDayMe(d)&&!siNon(d)).sort();if(!D.length)return '';const d=D[0];const c=condDay(d);
  return `<section class="card" id="condDayHome" style="border-left:4px solid var(--blue)"><h2>Vous conduisez le culte</h2><div class="small">${esc(fmtL(d))} · ${c.tour?'c’est votre tour':'désigné(e) par '+esc(c.by||'')}. Pour ce culte seulement : vous préparez et validez le déroulé au nom du ministre principal.</div><button class="mini" data-a="condGo2" data-k="${d}" style="margin-top:8px">Ouvrir le conducteur</button> <button class="btn3 mini" data-a="siNonO" data-k="${d}" style="margin-top:8px">Je ne peux pas ce jour-là</button></section>`}
@@ -12972,15 +12974,15 @@ let siFB=0;async function siFicheGo(){if(siFB||!ppIn()||!(S.ficheAtt||[]).length
 addEventListener('online',()=>setTimeout(()=>siFicheGo().catch(()=>{}),1500));
 
 /* 2. Qui conduit le culte : une personne désignée pour un jour, sinon le tour de rôle. Le choix est le même sur tous les téléphones, et la personne peut dire non. */
-let siTT=0;const siTour=()=>{S.moder.at=Date.now();S.moder.by=actorName();clearTimeout(siTT);siTT=setTimeout(()=>{if(ppIn()&&shareOn()&&canMod()){const {mode,fixe,list,per,at,by}=S.moder;feedPut('condd','condm_'+myUid(),{mod:{mode,fixe:fixe||'',list:list||[],per:per||1},at,by})}},900)};
+let siTT=0;const siTour=()=>{S.moder.at=Date.now();S.moder.by=actorName();clearTimeout(siTT);siTT=setTimeout(()=>{if(ppIn()&&canMod())mdTourPut()},900)};
 const siNon=d=>{const x=(S.condNon||{})[d],c=(S.condDay||{})[d];return x&&(!c||!c.n||x.at>(+c.at||0))?x:null};
 const siNonT=d=>{const x=siNon(d);return x?`<p class="ekw"><b>${esc(x.n)} ne peut pas conduire ce culte.</b>${canDesig()||isAdm()?' Choisissez une autre personne ci-dessous.':''}</p>`:''};
 const siMoi=d=>siNon(d)?'<p class="prs cuno">Vous avez dit que vous ne pouvez pas conduire ce culte.</p>':`<p class="prs cuno">Vous conduisez ce culte. <button class="dslk" data-a="siNonO" data-k="${d}">Je ne peux pas ce jour-là</button></p>`;
-const siQui=d=>{const c=condDay(d);return c&&!siNon(d)&&(d<=cuNext().d||moVoit())?`<p class="prs cuno">${esc(c.n)} ${(c.L||[]).length>1?'conduisent':'conduit'} ce culte.</p>`:''};
+const siQui=d=>{const c=condDay(d)||mdProuve(d);return c&&!siNon(d)&&(d<=cuNext().d||moVoit())?`<p class="prs cuno">${esc(c.n)} ${(c.L||[]).length>1?'conduisent':'conduit'} ce culte.</p>`:''};
 A.siNonO=el=>{ui.modal={type:'siNon',d:el.dataset.k};modal()};
-A.siNonOk=()=>{const d=(ui.modal||{}).d;ui.modal=null;modal();if(!d||!condDayMe(d))return;(S.condNon=S.condNon||{})[d]={u:myUid(),n:lsMoi(),at:Date.now()};save();if(ppIn()&&shareOn())feedPut('condd','condn_'+d+'_'+myUid(),{d,non:1,n:lsMoi(),at:Date.now()});render();toast('C’est noté. La personne qui choisit le verra.')};
+A.siNonOk=()=>{const d=(ui.modal||{}).d;ui.modal=null;modal();if(!d||!condDayMe(d))return;(S.condNon=S.condNon||{})[d]={u:myUid(),n:lsMoi(),at:Date.now()};save();render();mdNon(d).then(ok=>toast(ok?'C’est noté. La personne qui choisit le verra.':'Pas envoyé : vérifiez Internet, puis recommencez.'))};
 {const f=modal0;modal0=function(){const M=ui.modal;if(!M||M.type!=='siNon')return f.apply(this,arguments);return fenN('Je ne peux pas ce jour-là',`<p>Le ministre principal verra que vous ne pouvez pas conduire le culte du ${esc(fmtP(M.d))} Vous n’avez pas à dire pourquoi.</p><button class="n2btn nv" data-a="siNonOk">Prévenir</button><button class="n2btn ol" data-a="close">Finalement, je peux</button>`)}}
-{const f=svcApply;svcApply=function(L){f.apply(this,arguments);try{const D=(L||[]).filter(x=>x.kind==='condd'&&x.o);
+{const f=svcApply;svcApply=function(L){f.apply(this,arguments);try{const D=canDesig()||isAdm()?(L||[]).filter(x=>x.kind==='condd'&&x.o):[];
  D.filter(x=>x.o.mod&&Array.isArray(x.o.mod.list)&&condDesigTrust(x.uid,condWho())).forEach(x=>{const m=x.o.mod,at=+x.o.at||0;if(at>(+S.moder.at||0))Object.assign(S.moder,{mode:['fixe','tour','manuel'].includes(m.mode)?m.mode:'manuel',fixe:lsT(m.fixe,300),list:m.list.slice(0,60).map(n=>lsT(n,80)).filter(Boolean),per:Math.min(3,Math.max(1,+m.per||1)),at,by:lsT(x.o.by,80)})});
  D.filter(x=>x.o.non&&lsJ(x.o.d)&&x.uid!==myUid()&&condDayU(x.o.d,x.uid)).forEach(x=>{const at=+x.o.at||0,N=S.condNon=S.condNon||{};if(!N[x.o.d]||at>N[x.o.d].at)N[x.o.d]={u:x.uid,n:envNm(x.uid)||lsT(x.o.n,60)||'La personne désignée',at}})}catch(e){}}}
 
@@ -13762,11 +13764,72 @@ const ecEC=[];let ecN=0;
 const ecPasse=(d,re)=>ecEC.some(x=>(!x.f||x.f>d)&&x.p.some(p=>re.test(p)));
 {const R=(f,re)=>async function(){const d=ecN,r=await f.apply(this,arguments);if(ecPasse(d,re)){await new Promise(k=>setTimeout(k,60));await f.call(this,true)}return r};
  placesPull=R(placesPull,/^org\/[^/]+\/place\//);propPull=R(propPull,/^org\/[^/]+\/prop\//);apPull=R(apPull,/^org\/[^/]+\/(call|consec)\//);sdPull=R(sdPull,/\/sdem\//);prPull=R(prPull,/\/(dem|pri)\//)}
+/* ---------- Qui conduit le culte : gardé par le serveur ----------
+   Le fil commun arrive chez tous les membres. Les noms vivent donc à part :
+   pub/{c}/moder/{mois} et pub/{c}/moder/tour : lus par ceux qui conduisent, l'équipe de conduite, ceux qui choisissent et le ministre principal ;
+   pub/{c}/moder/{mois}/r : « je ne peux pas », lu par la personne et par ceux qui choisissent ;
+   pub/{c}/modv : la preuve, lue par tous, que telle personne conduit ce jour-là. Elle n'existe qu'une fois qu'elle prépare ou valide ce culte.
+   Une désignation venue du serveur porte sv = 1. */
+var mdV=new Set(),mdS={at:0,busy:0,ref:0,leg:[]};
+const mdP=x=>'pub/'+chCode()+'/moder'+(x?'/'+x:'');
+const mdLead=()=>canDesig()||isAdm()||quA(myUid(),'ad');
+const mdD=v=>/^\d{4}-\d\d-\d\d$/.test(v||'');
+const mdCd=c=>c&&typeof c==='object'?{n:cuZS(c.n,80),uid:cuZS(c.uid,128),...(Array.isArray(c.L)?{L:c.L.slice(0,3).map(n=>cuZS(n,80)),U:(Array.isArray(c.U)?c.U:[]).slice(0,3).map(u=>cuZS(u,128))}:{}),by:cuZS(c.by,80),instr:cuZS(c.instr,80),at:+c.at||0,...(c.pv?{pv:1}:{}),...(c.off?{off:1}:{}),sv:1}:null;
+const mdLu=d=>{const o=gmU(d);let j={};try{j=JSON.parse(o.json||'{}')||{}}catch(e){}return {id:decodeURIComponent(d.name.split('/').pop()),us:Array.isArray(o.us)?o.us:[],at:+o.at||0,j,ut:d.updateTime||''}};
+const mdQ=(col,w)=>fsReq('POST','pub/'+chCode()+':runQuery',{structuredQuery:{from:[{collectionId:col}],...(w?{where:w}:{}),limit:100}}).then(j=>(Array.isArray(j)?j:[]).filter(x=>x.document).map(x=>x.document));
+/* Écrire un mois : on relit d'abord, pour garder ce qu'une autre personne vient de choisir ; si elle écrit au même instant, on recommence */
+async function mdEcrit(m,N){mdS.ref=0;if(!ppIn()||!dmOn())return false;for(let i=0;i<4;i++){try{await feedJoin();await mdConf();const d=await fsReq('GET',mdP(m)),D={};if(d)Object.entries(mdLu(d).j.D||{}).forEach(([k,c])=>{if(mdD(k)){const x=mdCd(c);if(x)D[k]=x}});
+  Object.entries(N).forEach(([k,c])=>{if(!D[k]||+c.at>=D[k].at)D[k]=mdCd(c)});Object.values(D).forEach(c=>{delete c.sv});
+  const us=[...new Set(Object.values(D).flatMap(moUs))].filter(Boolean),du=Object.entries(D).flatMap(([k,c])=>moUs(c).filter(Boolean).map(u=>k+'_'+u));
+  await fsReq('PATCH',mdP(m)+(d?'?currentDocument.updateTime='+encodeURIComponent(d.updateTime):'?currentDocument.exists=false'),gmF({json:JSON.stringify({D}),us,du,uid:myUid(),at:Date.now()}));
+  /* Une preuve donnée à quelqu'un qui ne conduit plus ce jour-là s'en va */
+  [...mdV].filter(x=>N[x.slice(0,10)]&&!du.includes(x)).forEach(x=>{mdV.delete(x);fsReq('DELETE','pub/'+chCode()+'/modv/'+x).catch(()=>{})});return true}
+ catch(e){if(dmDenied(e)){mdS.ref=1;return false}if(![400,409,412].includes(e&&e.code))return false;await new Promise(r=>setTimeout(r,150+Math.random()*300))}}return false}
+/* À qui le ministre principal a confié le choix : le serveur doit le savoir aussi */
+async function mdConf(){if(!(condMpOnly()||isAdm())||!(S.condWho||{}).w)return;const w=condWho(),k='bm-modw-'+chCode();if(localStorage.getItem(k)===w+(S.condWho.at||''))return;await fsReq('PATCH','pub/'+chCode()+'/acl/mod',gmF({w,uid:myUid(),at:Date.now()}));try{localStorage.setItem(k,w+(S.condWho.at||''))}catch(e){}}
+async function mdTourPut(){if(!dmOn())return;const {mode,fixe,list,per,at,by}=S.moder,us=[...new Set([...(list||[]),...String(fixe||'').split(/\s*(?:,|;|\bet\b)\s*/)].filter(Boolean).map(moUid).filter(Boolean))];try{await mdConf();await fsReq('PATCH',mdP('tour'),gmF({json:JSON.stringify({mode,fixe:fixe||'',list:list||[],per:per||1,at,by}),us,du:[],uid:myUid(),at:Date.now()}));mdS.tourKo=0}catch(e){mdS.tourKo=1;toast(dmDenied(e)?'Le serveur n’accepte pas ce compte pour régler le tour de rôle.':'Le tour de rôle n’est pas encore enregistré : vérifiez Internet.')}}
+/* « Je ne peux pas ce jour-là » */
+async function mdNon(d){if(!ppIn())return true;if(!dmOn())return false;try{await fsReq('PATCH',mdP(d.slice(0,7))+'/r/'+d+'_'+myUid(),gmF({d,uid:myUid(),at:Date.now()}));return true}catch(e){return false}}
+/* La preuve, juste avant d'envoyer un déroulé que l'on conduit */
+{const f=feedPut;feedPut=async function(kind,id,o){if(kind==='cond'&&ppIn()&&o&&mdD(o.d)&&condDayMe(o.d)&&!mdV.has(o.d+'_'+myUid()))try{const i=o.d+'_'+myUid();await fsReq('PATCH','pub/'+chCode()+'/modv/'+i,gmF({d:o.d,uid:myUid(),at:Date.now()}));mdV.add(i)}catch(e){}return f.apply(this,arguments)}}
+const mdProuve=d=>{const u=[...mdV].filter(x=>x.startsWith(d+'_')).map(x=>x.slice(11)),n=u.map(envNm).filter(Boolean);return n.length?{n:n.join(' et '),L:n,U:u,uid:''}:null};
+
+/* ---------- Lire ---------- */
+async function mdPull(force){if(!ppIn()||!dmOn()||mdS.busy||cpageParam()||!force&&Date.now()-mdS.at<(moVoit()?60000:240000))return;mdS.busy=1;mdS.at=Date.now();const me=myUid(),lead=mdLead(),n0=ecN,img=()=>JSON.stringify([S.condDay,S.condNon,S.moder,[...mdV]]),was=img();
+ try{const tout=lead||cuSv().some(x=>x.k==='conduite'),moi={fieldFilter:{field:{fieldPath:'us'},op:'ARRAY_CONTAINS',value:{stringValue:me}}};let R;
+  /* Un droit changé entre-temps : on redemande seulement ce qui me concerne */
+  try{R=await mdQ('moder',tout?null:moi)}catch(e){if(!tout||!dmDenied(e))throw e;R=await mdQ('moder',moi)}
+  const V=cuPeut()?await mdQ('modv',{fieldFilter:{field:{fieldPath:'d'},op:'GREATER_THAN_OR_EQUAL',value:{stringValue:addD(T(),-1)}}}):[];
+  const non={};if(lead)for(const x of R.filter(x=>{const i=x.name.split('/').pop();return i!=='tour'&&i>=T().slice(0,7)})){const i=x.name.split('/').pop(),j=await fsReq('GET',mdP(i)+'/r?pageSize=200').catch(()=>null);((j&&j.documents)||[]).map(gmU).forEach(o=>{if(mdD(o.d))(non[o.d]=non[o.d]||[]).push(o)})}
+  if(ecPasse(n0,/\/moder(\/|$)/)){mdS.at=0;return}
+  const M=R.map(mdLu),C=S.condDay=S.condDay||{},a=T().slice(0,7),vu=new Set();
+  M.filter(x=>x.id!=='tour').forEach(x=>Object.entries(x.j.D||{}).forEach(([d,c])=>{if(!mdD(d)||d.slice(0,7)!==x.id)return;const y=mdCd(c);if(!y)return;vu.add(d);if(!C[d]||C[d].sv||y.at>=(+C[d].at||0))C[d]=y}));
+  /* Ce que le serveur ne me donne plus s'en va de cet appareil ; ce qui venait de l'ancien fil ne reste que chez ceux qui choisissent */
+  Object.keys(C).forEach(d=>{if(!vu.has(d)&&(C[d].sv?d.slice(0,7)>=a||!tout:!lead))delete C[d]});
+  const t=M.find(x=>x.id==='tour');if(t){const m=t.j,at=+m.at||0;if(at>=(+S.moder.at||0))Object.assign(S.moder,{mode:['fixe','tour','manuel'].includes(m.mode)?m.mode:'manuel',fixe:lsT(m.fixe,300),list:(Array.isArray(m.list)?m.list:[]).slice(0,60).map(n=>lsT(n,80)).filter(Boolean),per:Math.min(3,Math.max(1,+m.per||1)),at,by:lsT(m.by,80)})}else if(!lead)Object.assign(S.moder,{list:[],fixe:'',at:0});
+  if(lead)Object.entries(non).forEach(([d,L])=>{const x=L.filter(o=>o.uid!==me&&condDayU(d,o.uid)).sort((p,q)=>q.at-p.at)[0],N=S.condNon=S.condNon||{};if(x&&!(N[d]&&N[d].at>=x.at))N[d]={u:x.uid,n:envNm(x.uid)||'La personne désignée',at:x.at}});
+  else Object.keys(S.condNon||{}).forEach(d=>{if(S.condNon[d].u!==me)delete S.condNon[d]});
+  mdV=new Set(V.map(gmU).filter(o=>mdD(o.d)).map(o=>o.d+'_'+o.uid));
+  if(lead)await mdMig(vu,!!t)}
+ catch(e){mdS.er=e&&e.message}finally{mdS.busy=0}
+ if(was!==img()){save();envRe()}}
+/* Les noms choisis avant la version 230 rejoignent le coin protégé, puis quittent le fil commun */
+async function mdMig(vu,t){const C=S.condDay,Q={};Object.keys(C).filter(d=>d>=T()&&!C[d].sv&&!vu.has(d)).forEach(d=>(Q[d.slice(0,7)]=Q[d.slice(0,7)]||{})[d]=C[d]);for(const m of Object.keys(Q)){if(!await mdEcrit(m,Q[m]))return;Object.keys(Q[m]).forEach(d=>{C[d].sv=1})}
+ if(!t&&+S.moder.at&&((S.moder.list||[]).length||S.moder.fixe)){await mdTourPut();if(mdS.tourKo)return}mdS.mig=1}
+/* Chacun n'efface que ce qu'il a écrit lui-même : les noms une fois repris, et ses anciennes réponses */
+{const f=svcApply;svcApply=function(L){f.apply(this,arguments);if(ppIn())mdS.leg=(L||[]).filter(x=>x.kind==='condd'&&x.uid===myUid()).map(x=>x.id)}}
+{const f=postRender;postRender=function(){f.apply(this,arguments);try{mdPull().then(async()=>{if(!mdS.leg.length||mdS.lb)return;const L=mdS.leg.filter(i=>/^condn_/.test(i)?!mdLead()||mdS.mig:mdS.mig);if(!L.length)return;mdS.lb=1;try{for(const i of L)await feedDel(i);mdS.leg=mdS.leg.filter(i=>!L.includes(i))}finally{mdS.lb=0}}).catch(()=>{})}catch(e){}}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>mdPull(1),900)});
+{const f=A.clOut;A.clOut=function(){mdV=new Set();mdS={at:0,busy:0,ref:0,leg:[]};return f.apply(this,arguments)}}
+/* Désigner une seule date, dans « Préparer » : le même coin protégé, et « désigné » seulement quand le serveur a répondu */
+['condDesig','condUndesig'].forEach(k=>{const f=A[k];A[k]=function(el){if(!ppIn())return f.apply(this,arguments);const d=el.dataset.k,av=(S.condDay||{})[d],t0=toast;let dit='';toast=m=>{dit=m};try{f.apply(this,arguments)}finally{toast=t0}const c=(S.condDay||{})[d];if(c===av){if(dit)toast(dit);return}
+ return mdEcrit(d.slice(0,7),{[d]:c}).then(ok=>{if(ok)c.sv=1;else if(av)S.condDay[d]=av;else delete S.condDay[d];save();if(ok&&moBr()[d])delete moBr()[d];render();toast(ok?dit:mdS.ref?'Le serveur n’accepte pas ce compte pour choisir qui conduit.':'Pas enregistré : vérifiez Internet, puis recommencez.')})}});
+{const f=A.condWhoSet;A.condWhoSet=function(){const r=f.apply(this,arguments);if(ppIn()&&dmOn())mdConf().catch(()=>toast('Votre choix est gardé ici, mais le serveur ne l’a pas encore. Il sera renvoyé à la prochaine ouverture.'));return r}}
 /* ---------- La modération du mois (1er janvier 2027) ----------
    « Modération » : conduire le culte. Un nom par dimanche, sur une seule page, puis un seul envoi.
    Rien de nouveau à côté du conducteur : chaque nom devient la désignation du jour (S.condDay, 15-culte-annonces.js).
    La personne reçoit sa date par le chemin privé des demandes (61-envois-vrais.js) et peut dire qu'elle n'est pas libre.
-   La liste ne se lit que par ceux qui conduisent, ceux qui choisissent et le ministre principal.
+   La liste ne se lit que par ceux qui conduisent, ceux qui choisissent et le ministre principal : le serveur y veille (98-zzzz-moderation-serveur.js).
    cd.pv = 1 : la personne a été prévenue. S.moBr : les noms choisis, pas encore envoyés. */
 const MOISF=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const moM=m=>MOISF[+m.slice(5)-1],moDe=m=>(/^[ao]/.test(moM(m))?'d’':'de ')+moM(m),moAdd=(m,n)=>{const d=pd(m+'-01');d.setMonth(d.getMonth()+n);return ds(d).slice(0,7)};
@@ -13801,7 +13864,7 @@ function moEtat(d){const c=moCh(d);if(moPas(d))return '';if(!c)return d<T()?'':'
 const moN=(d)=>{const c=moCh(d);return c?c.n:''};
 
 /* ---------- La page ---------- */
-{const f=A.modPlan;A.modPlan=function(el){const k=el&&el.dataset&&el.dataset.k;f.apply(this,arguments);ui.view.m=moOk(k)&&k>=T().slice(0,7)?k:moMois();render();if(ppIn()&&dmOn())cuFPull(1)}}
+{const f=A.modPlan;A.modPlan=function(el){const k=el&&el.dataset&&el.dataset.k;f.apply(this,arguments);ui.view.m=moOk(k)&&k>=T().slice(0,7)?k:moMois();render();if(ppIn()&&dmOn()){cuFPull(1);mdPull(1)}}}
 A.moGo=el=>{ui.view={...ui.view,m:moAdd(ui.view.m,+el.dataset.k)};render()};
 function vModPlan(){const v=ui.view,m=v.m=moOk(v.m)?v.m:moMois();dsTitle(S.profile.eglise,'La modération','');
  if(!moVoit())return `<div class="n2full prw">${csNo('Cette page est pour ceux qui conduisent le culte.')}</div>`;
@@ -13829,14 +13892,13 @@ A.moEnv=()=>dpCall(async()=>{const m=ui.view&&ui.view.m;if(ui.moB||!canMod()||!m
  const adm=ppIn()&&!canDesig()&&isAdm(),instr=adm?val('mo_i').trim():'';if(adm&&!instr){formClr();formErr('Indiquez sur instruction de qui vous le faites.','#mo_i');return}
  if(ppIn()&&(!shareOn()||!realMember())){toast('Connectez-vous à votre compte pour enregistrer et prévenir.');return}
  ui.moB=1;render();let rate=0;const P={},ajoute=(u,l)=>{if(u&&u!==myUid())(P[u]=P[u]||[]).push(l)},sans=[];
- try{for(const d of D){const av=(S.condDay||{})[d],c=moCh(d),U=moUs(c),cd=c?{n:c.n,uid:c.uid||'',...(c.L?{L:c.L,U:c.U||[]}:{}),by:actorName(),instr,at:Date.now(),pv:1}:{n:'',uid:'',by:actorName(),at:Date.now(),off:1};
-  /* Un nom n'est « enregistré » que si le serveur l'a pris */
-  if(ppIn()){cloud.shareErr='';await feedPut('condd','condd_'+d+'_'+myUid(),{d,cd});if(cloud.shareErr){rate++;continue}}
-  (S.condDay=S.condDay||{})[d]=cd;delete moBr()[d];U.forEach(u=>ajoute(u,d));if(c&&!U.length)sans.push(c.n);if(av&&av.pv)moUs(av).forEach(u=>{if(!U.includes(u))ajoute(u,'-'+d)});
-  if(instr)condHist('Conducteur du '+fmtS(d)+' : '+(c?c.n:'personne')+' (appliqué par l’administrateur).',instr)}
+ try{const N={},av={...(S.condDay||{})};for(const d of D){const c=moCh(d);N[d]=c?{n:c.n,uid:c.uid||'',...(c.L?{L:c.L,U:c.U||[]}:{}),by:actorName(),instr,at:Date.now(),pv:1}:{n:'',uid:'',by:actorName(),at:Date.now(),off:1}}
+  /* Un nom n'est « enregistré » que si le serveur l'a pris : tout le mois, ou rien */
+  if(ppIn()&&!await mdEcrit(m,N))rate=D.length;else for(const d of D){const c=N[d].n?N[d]:null,U=moUs(c),o=av[d];(S.condDay=S.condDay||{})[d]={...N[d],...(ppIn()?{sv:1}:{})};delete moBr()[d];U.forEach(u=>ajoute(u,d));if(c&&!U.length)sans.push(c.n);if(o&&o.pv)moUs(o).forEach(u=>{if(!U.includes(u))ajoute(u,'-'+d)});
+   if(instr)condHist('Conducteur du '+fmtS(d)+' désigné (appliqué par l’administrateur).',instr)}
  if(rate<D.length){S.moEnvM=m;jlog('Culte','Modération '+moDe(m)+' enregistrée')}save();
  let att=0,ref=[],ok=0;if(ppIn())for(const u of Object.keys(P)){const W=P[u].sort((a,b)=>a.replace('-','').localeCompare(b.replace('-',''))),G=W.filter(x=>x[0]!=='-'),r=await envEnv('mod',[u],{ti:G.length?moTi(G):'Un changement de date',w:W.join('\n'),d:(G[0]||W[0]).replace(/^-/,''),ref:'mo:'+m});if(r===1)ok++;else if(r===0)att++;else ref.push(envNm(u))}
- toast(rate?`${rate===D.length?'Rien n’est encore enregistré':rate+(rate>1?' dates ne sont pas enregistrées':' date n’est pas enregistrée')} : vérifiez Internet, puis recommencez.`:!ppIn()?'C’est enregistré. Dans une vraie église, chaque personne reçoit sa date.':'C’est enregistré.'+(ok?ok>1?` ${ok} personnes sont prévenues.`:' Une personne est prévenue.':'')+(att?' Le reste partira dès que le réseau revient.':'')+(ref.length?' À prévenir de vive voix : '+ref.join(', ')+'.':'')+(sans.length?` Sans compte ici : ${[...new Set(sans)].join(', ')}.`:''))}
+ toast(rate?mdS.ref?'Rien n’est enregistré : le serveur n’accepte pas ce compte pour choisir qui conduit.':'Rien n’est encore enregistré : vérifiez Internet, puis recommencez.':!ppIn()?'C’est enregistré. Dans une vraie église, chaque personne reçoit sa date.':'C’est enregistré.'+(ok?ok>1?` ${ok} personnes sont prévenues.`:' Une personne est prévenue.':'')+(att?' Le reste partira dès que le réseau revient.':'')+(ref.length?' À prévenir de vive voix : '+ref.join(', ')+'.':'')+(sans.length?` Sans compte ici : ${[...new Set(sans)].join(', ')}.`:''))}
  finally{ui.moB=0;if(ui.view&&ui.view.type==='modplan'){const y=scrollY;render();scrollTo(0,y)}}});
 const moTi=G=>agUp(G.length===1?fmtL(G[0]):'les '+G.slice(0,-1).map(d=>+d.slice(8)).join(', ')+' et '+fmtL(G[G.length-1]).replace(/^\S+ /,''));
 /* Une réponse « c'est noté » se lit sur la page du mois : elle n'encombre pas l'Accueil */
@@ -13850,7 +13912,7 @@ const moVif=x=>moLg(x.w).filter(l=>{if(l.d<T())return false;const c=(S.condDay||
 A.moJ=el=>{const M=ui.modal;if(!M||M.type!=='en'||M.busy)return;M.mm=val('en_m');M.non=M.non||[];const d=el.dataset.k,i=M.non.indexOf(d);if(i>=0)M.non.splice(i,1);else M.non.push(d);modal();const e=document.getElementById('en_m');if(e)e.value=M.mm};
 /* Une date refusée prend le même chemin que « Je ne peux pas ce jour-là » : celui qui choisit le lit aussitôt */
 A.moRep=()=>dpCall(async()=>{const M=ui.modal;if(!M||M.type!=='en'||M.busy)return;const x=M.x,N=(M.non||[]).slice(),m=val('en_m').trim();M.busy=1;const b=document.querySelector('#modal [data-a=moRep]');if(b){b.disabled=true;b.textContent='Un instant…'}let ok=true;
- for(const d of N){const o={d,non:1,n:lsMoi(),at:Date.now()};if(ppIn()){cloud.shareErr='';if(shareOn())await feedPut('condd','condn_'+d+'_'+myUid(),o);if(!shareOn()||cloud.shareErr){ok=false;break}}(S.condNon=S.condNon||{})[d]={u:myUid(),n:o.n,at:o.at}}save();
+ for(const d of N){if(!await mdNon(d)){ok=false;break}(S.condNon=S.condNon||{})[d]={u:myUid(),n:lsMoi(),at:Date.now()}}save();
  const tous=moVif(x).filter(l=>!l.moins);if(ok)ok=await envRep(x.id,N.length&&N.length===tous.length?'non':'ok',m);else toast('Pas envoyé : vérifiez Internet.');M.busy=0;if(!ok){if(ui.modal===M)modal();return}if(ui.modal===M)ui.modal=null;render();toast(N.length?'C’est noté. '+x.n+' choisira une autre personne.':'C’est noté. '+x.n+' le sait.')});
 {const f=envSh;envSh=function(M){const x=M.x;if(x.k!=='mod')return f.apply(this,arguments);const J=(L,a)=>L.map(l=>`<div class="csln"><em>${+l.d.slice(8)}</em><span>${esc(agUp(fmtL(l.d)))}${a?`<small>${a}</small>`:''}</span></div>`).join('');
  if(M.s){const W=moLg(x.w);return J(W.filter(l=>!l.moins))+J(W.filter(l=>l.moins),'date retirée')+x.to.map(t=>`<p class="prs">${t.rep?`<b>${esc(t.n)}</b> a répondu${t.m?' : « '+esc(t.m)+' »':'.'}`:t.ok===1?'Envoyé à '+esc(t.n)+'.':t.ok===-1?'Le serveur a refusé l’envoi à '+esc(t.n)+'.':'Pas encore parti chez '+esc(t.n)+' : cela partira dès que le réseau revient.'}</p>`).join('')}

@@ -2,7 +2,7 @@
    « Modération » : conduire le culte. Un nom par dimanche, sur une seule page, puis un seul envoi.
    Rien de nouveau à côté du conducteur : chaque nom devient la désignation du jour (S.condDay, 15-culte-annonces.js).
    La personne reçoit sa date par le chemin privé des demandes (61-envois-vrais.js) et peut dire qu'elle n'est pas libre.
-   La liste ne se lit que par ceux qui conduisent, ceux qui choisissent et le ministre principal.
+   La liste ne se lit que par ceux qui conduisent, ceux qui choisissent et le ministre principal : le serveur y veille (98-zzzz-moderation-serveur.js).
    cd.pv = 1 : la personne a été prévenue. S.moBr : les noms choisis, pas encore envoyés. */
 const MOISF=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const moM=m=>MOISF[+m.slice(5)-1],moDe=m=>(/^[ao]/.test(moM(m))?'d’':'de ')+moM(m),moAdd=(m,n)=>{const d=pd(m+'-01');d.setMonth(d.getMonth()+n);return ds(d).slice(0,7)};
@@ -37,7 +37,7 @@ function moEtat(d){const c=moCh(d);if(moPas(d))return '';if(!c)return d<T()?'':'
 const moN=(d)=>{const c=moCh(d);return c?c.n:''};
 
 /* ---------- La page ---------- */
-{const f=A.modPlan;A.modPlan=function(el){const k=el&&el.dataset&&el.dataset.k;f.apply(this,arguments);ui.view.m=moOk(k)&&k>=T().slice(0,7)?k:moMois();render();if(ppIn()&&dmOn())cuFPull(1)}}
+{const f=A.modPlan;A.modPlan=function(el){const k=el&&el.dataset&&el.dataset.k;f.apply(this,arguments);ui.view.m=moOk(k)&&k>=T().slice(0,7)?k:moMois();render();if(ppIn()&&dmOn()){cuFPull(1);mdPull(1)}}}
 A.moGo=el=>{ui.view={...ui.view,m:moAdd(ui.view.m,+el.dataset.k)};render()};
 function vModPlan(){const v=ui.view,m=v.m=moOk(v.m)?v.m:moMois();dsTitle(S.profile.eglise,'La modération','');
  if(!moVoit())return `<div class="n2full prw">${csNo('Cette page est pour ceux qui conduisent le culte.')}</div>`;
@@ -65,14 +65,13 @@ A.moEnv=()=>dpCall(async()=>{const m=ui.view&&ui.view.m;if(ui.moB||!canMod()||!m
  const adm=ppIn()&&!canDesig()&&isAdm(),instr=adm?val('mo_i').trim():'';if(adm&&!instr){formClr();formErr('Indiquez sur instruction de qui vous le faites.','#mo_i');return}
  if(ppIn()&&(!shareOn()||!realMember())){toast('Connectez-vous à votre compte pour enregistrer et prévenir.');return}
  ui.moB=1;render();let rate=0;const P={},ajoute=(u,l)=>{if(u&&u!==myUid())(P[u]=P[u]||[]).push(l)},sans=[];
- try{for(const d of D){const av=(S.condDay||{})[d],c=moCh(d),U=moUs(c),cd=c?{n:c.n,uid:c.uid||'',...(c.L?{L:c.L,U:c.U||[]}:{}),by:actorName(),instr,at:Date.now(),pv:1}:{n:'',uid:'',by:actorName(),at:Date.now(),off:1};
-  /* Un nom n'est « enregistré » que si le serveur l'a pris */
-  if(ppIn()){cloud.shareErr='';await feedPut('condd','condd_'+d+'_'+myUid(),{d,cd});if(cloud.shareErr){rate++;continue}}
-  (S.condDay=S.condDay||{})[d]=cd;delete moBr()[d];U.forEach(u=>ajoute(u,d));if(c&&!U.length)sans.push(c.n);if(av&&av.pv)moUs(av).forEach(u=>{if(!U.includes(u))ajoute(u,'-'+d)});
-  if(instr)condHist('Conducteur du '+fmtS(d)+' : '+(c?c.n:'personne')+' (appliqué par l’administrateur).',instr)}
+ try{const N={},av={...(S.condDay||{})};for(const d of D){const c=moCh(d);N[d]=c?{n:c.n,uid:c.uid||'',...(c.L?{L:c.L,U:c.U||[]}:{}),by:actorName(),instr,at:Date.now(),pv:1}:{n:'',uid:'',by:actorName(),at:Date.now(),off:1}}
+  /* Un nom n'est « enregistré » que si le serveur l'a pris : tout le mois, ou rien */
+  if(ppIn()&&!await mdEcrit(m,N))rate=D.length;else for(const d of D){const c=N[d].n?N[d]:null,U=moUs(c),o=av[d];(S.condDay=S.condDay||{})[d]={...N[d],...(ppIn()?{sv:1}:{})};delete moBr()[d];U.forEach(u=>ajoute(u,d));if(c&&!U.length)sans.push(c.n);if(o&&o.pv)moUs(o).forEach(u=>{if(!U.includes(u))ajoute(u,'-'+d)});
+   if(instr)condHist('Conducteur du '+fmtS(d)+' désigné (appliqué par l’administrateur).',instr)}
  if(rate<D.length){S.moEnvM=m;jlog('Culte','Modération '+moDe(m)+' enregistrée')}save();
  let att=0,ref=[],ok=0;if(ppIn())for(const u of Object.keys(P)){const W=P[u].sort((a,b)=>a.replace('-','').localeCompare(b.replace('-',''))),G=W.filter(x=>x[0]!=='-'),r=await envEnv('mod',[u],{ti:G.length?moTi(G):'Un changement de date',w:W.join('\n'),d:(G[0]||W[0]).replace(/^-/,''),ref:'mo:'+m});if(r===1)ok++;else if(r===0)att++;else ref.push(envNm(u))}
- toast(rate?`${rate===D.length?'Rien n’est encore enregistré':rate+(rate>1?' dates ne sont pas enregistrées':' date n’est pas enregistrée')} : vérifiez Internet, puis recommencez.`:!ppIn()?'C’est enregistré. Dans une vraie église, chaque personne reçoit sa date.':'C’est enregistré.'+(ok?ok>1?` ${ok} personnes sont prévenues.`:' Une personne est prévenue.':'')+(att?' Le reste partira dès que le réseau revient.':'')+(ref.length?' À prévenir de vive voix : '+ref.join(', ')+'.':'')+(sans.length?` Sans compte ici : ${[...new Set(sans)].join(', ')}.`:''))}
+ toast(rate?mdS.ref?'Rien n’est enregistré : le serveur n’accepte pas ce compte pour choisir qui conduit.':'Rien n’est encore enregistré : vérifiez Internet, puis recommencez.':!ppIn()?'C’est enregistré. Dans une vraie église, chaque personne reçoit sa date.':'C’est enregistré.'+(ok?ok>1?` ${ok} personnes sont prévenues.`:' Une personne est prévenue.':'')+(att?' Le reste partira dès que le réseau revient.':'')+(ref.length?' À prévenir de vive voix : '+ref.join(', ')+'.':'')+(sans.length?` Sans compte ici : ${[...new Set(sans)].join(', ')}.`:''))}
  finally{ui.moB=0;if(ui.view&&ui.view.type==='modplan'){const y=scrollY;render();scrollTo(0,y)}}});
 const moTi=G=>agUp(G.length===1?fmtL(G[0]):'les '+G.slice(0,-1).map(d=>+d.slice(8)).join(', ')+' et '+fmtL(G[G.length-1]).replace(/^\S+ /,''));
 /* Une réponse « c'est noté » se lit sur la page du mois : elle n'encombre pas l'Accueil */
@@ -86,7 +85,7 @@ const moVif=x=>moLg(x.w).filter(l=>{if(l.d<T())return false;const c=(S.condDay||
 A.moJ=el=>{const M=ui.modal;if(!M||M.type!=='en'||M.busy)return;M.mm=val('en_m');M.non=M.non||[];const d=el.dataset.k,i=M.non.indexOf(d);if(i>=0)M.non.splice(i,1);else M.non.push(d);modal();const e=document.getElementById('en_m');if(e)e.value=M.mm};
 /* Une date refusée prend le même chemin que « Je ne peux pas ce jour-là » : celui qui choisit le lit aussitôt */
 A.moRep=()=>dpCall(async()=>{const M=ui.modal;if(!M||M.type!=='en'||M.busy)return;const x=M.x,N=(M.non||[]).slice(),m=val('en_m').trim();M.busy=1;const b=document.querySelector('#modal [data-a=moRep]');if(b){b.disabled=true;b.textContent='Un instant…'}let ok=true;
- for(const d of N){const o={d,non:1,n:lsMoi(),at:Date.now()};if(ppIn()){cloud.shareErr='';if(shareOn())await feedPut('condd','condn_'+d+'_'+myUid(),o);if(!shareOn()||cloud.shareErr){ok=false;break}}(S.condNon=S.condNon||{})[d]={u:myUid(),n:o.n,at:o.at}}save();
+ for(const d of N){if(!await mdNon(d)){ok=false;break}(S.condNon=S.condNon||{})[d]={u:myUid(),n:lsMoi(),at:Date.now()}}save();
  const tous=moVif(x).filter(l=>!l.moins);if(ok)ok=await envRep(x.id,N.length&&N.length===tous.length?'non':'ok',m);else toast('Pas envoyé : vérifiez Internet.');M.busy=0;if(!ok){if(ui.modal===M)modal();return}if(ui.modal===M)ui.modal=null;render();toast(N.length?'C’est noté. '+x.n+' choisira une autre personne.':'C’est noté. '+x.n+' le sait.')});
 {const f=envSh;envSh=function(M){const x=M.x;if(x.k!=='mod')return f.apply(this,arguments);const J=(L,a)=>L.map(l=>`<div class="csln"><em>${+l.d.slice(8)}</em><span>${esc(agUp(fmtL(l.d)))}${a?`<small>${a}</small>`:''}</span></div>`).join('');
  if(M.s){const W=moLg(x.w);return J(W.filter(l=>!l.moins))+J(W.filter(l=>l.moins),'date retirée')+x.to.map(t=>`<p class="prs">${t.rep?`<b>${esc(t.n)}</b> a répondu${t.m?' : « '+esc(t.m)+' »':'.'}`:t.ok===1?'Envoyé à '+esc(t.n)+'.':t.ok===-1?'Le serveur a refusé l’envoi à '+esc(t.n)+'.':'Pas encore parti chez '+esc(t.n)+' : cela partira dès que le réseau revient.'}</p>`).join('')}

@@ -9,15 +9,15 @@ let siFB=0;async function siFicheGo(){if(siFB||!ppIn()||!(S.ficheAtt||[]).length
 addEventListener('online',()=>setTimeout(()=>siFicheGo().catch(()=>{}),1500));
 
 /* 2. Qui conduit le culte : une personne désignée pour un jour, sinon le tour de rôle. Le choix est le même sur tous les téléphones, et la personne peut dire non. */
-let siTT=0;const siTour=()=>{S.moder.at=Date.now();S.moder.by=actorName();clearTimeout(siTT);siTT=setTimeout(()=>{if(ppIn()&&shareOn()&&canMod()){const {mode,fixe,list,per,at,by}=S.moder;feedPut('condd','condm_'+myUid(),{mod:{mode,fixe:fixe||'',list:list||[],per:per||1},at,by})}},900)};
+let siTT=0;const siTour=()=>{S.moder.at=Date.now();S.moder.by=actorName();clearTimeout(siTT);siTT=setTimeout(()=>{if(ppIn()&&canMod())mdTourPut()},900)};
 const siNon=d=>{const x=(S.condNon||{})[d],c=(S.condDay||{})[d];return x&&(!c||!c.n||x.at>(+c.at||0))?x:null};
 const siNonT=d=>{const x=siNon(d);return x?`<p class="ekw"><b>${esc(x.n)} ne peut pas conduire ce culte.</b>${canDesig()||isAdm()?' Choisissez une autre personne ci-dessous.':''}</p>`:''};
 const siMoi=d=>siNon(d)?'<p class="prs cuno">Vous avez dit que vous ne pouvez pas conduire ce culte.</p>':`<p class="prs cuno">Vous conduisez ce culte. <button class="dslk" data-a="siNonO" data-k="${d}">Je ne peux pas ce jour-là</button></p>`;
-const siQui=d=>{const c=condDay(d);return c&&!siNon(d)&&(d<=cuNext().d||moVoit())?`<p class="prs cuno">${esc(c.n)} ${(c.L||[]).length>1?'conduisent':'conduit'} ce culte.</p>`:''};
+const siQui=d=>{const c=condDay(d)||mdProuve(d);return c&&!siNon(d)&&(d<=cuNext().d||moVoit())?`<p class="prs cuno">${esc(c.n)} ${(c.L||[]).length>1?'conduisent':'conduit'} ce culte.</p>`:''};
 A.siNonO=el=>{ui.modal={type:'siNon',d:el.dataset.k};modal()};
-A.siNonOk=()=>{const d=(ui.modal||{}).d;ui.modal=null;modal();if(!d||!condDayMe(d))return;(S.condNon=S.condNon||{})[d]={u:myUid(),n:lsMoi(),at:Date.now()};save();if(ppIn()&&shareOn())feedPut('condd','condn_'+d+'_'+myUid(),{d,non:1,n:lsMoi(),at:Date.now()});render();toast('C’est noté. La personne qui choisit le verra.')};
+A.siNonOk=()=>{const d=(ui.modal||{}).d;ui.modal=null;modal();if(!d||!condDayMe(d))return;(S.condNon=S.condNon||{})[d]={u:myUid(),n:lsMoi(),at:Date.now()};save();render();mdNon(d).then(ok=>toast(ok?'C’est noté. La personne qui choisit le verra.':'Pas envoyé : vérifiez Internet, puis recommencez.'))};
 {const f=modal0;modal0=function(){const M=ui.modal;if(!M||M.type!=='siNon')return f.apply(this,arguments);return fenN('Je ne peux pas ce jour-là',`<p>Le ministre principal verra que vous ne pouvez pas conduire le culte du ${esc(fmtP(M.d))} Vous n’avez pas à dire pourquoi.</p><button class="n2btn nv" data-a="siNonOk">Prévenir</button><button class="n2btn ol" data-a="close">Finalement, je peux</button>`)}}
-{const f=svcApply;svcApply=function(L){f.apply(this,arguments);try{const D=(L||[]).filter(x=>x.kind==='condd'&&x.o);
+{const f=svcApply;svcApply=function(L){f.apply(this,arguments);try{const D=canDesig()||isAdm()?(L||[]).filter(x=>x.kind==='condd'&&x.o):[];
  D.filter(x=>x.o.mod&&Array.isArray(x.o.mod.list)&&condDesigTrust(x.uid,condWho())).forEach(x=>{const m=x.o.mod,at=+x.o.at||0;if(at>(+S.moder.at||0))Object.assign(S.moder,{mode:['fixe','tour','manuel'].includes(m.mode)?m.mode:'manuel',fixe:lsT(m.fixe,300),list:m.list.slice(0,60).map(n=>lsT(n,80)).filter(Boolean),per:Math.min(3,Math.max(1,+m.per||1)),at,by:lsT(x.o.by,80)})});
  D.filter(x=>x.o.non&&lsJ(x.o.d)&&x.uid!==myUid()&&condDayU(x.o.d,x.uid)).forEach(x=>{const at=+x.o.at||0,N=S.condNon=S.condNon||{};if(!N[x.o.d]||at>N[x.o.d].at)N[x.o.d]={u:x.uid,n:envNm(x.uid)||lsT(x.o.n,60)||'La personne désignée',at}})}catch(e){}}}
 

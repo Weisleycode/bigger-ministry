@@ -1115,6 +1115,57 @@ service cloud.firestore {
         && request.resource.data.fin is int && request.resource.data.fin < request.time.toMillis() + 15552000000;
       allow delete: if signed() && resource.data.uid == request.auth.uid;
     }
+    // ---------- LA MODÉRATION DU MOIS (1er janv. 2027) : qui conduit chaque culte. Début du bloc « mod ». ----------
+    // pub/{c}/moder/{AAAA-MM} : les noms d'un mois ; pub/{c}/moder/tour : le tour de rôle. Ils ne passent plus par le fil commun.
+    // us = les comptes des personnes choisies : elles lisent ce mois-là. du = « date_compte », pour prouver qui conduit quel jour.
+    // Lu par : ces personnes, l'équipe de conduite du culte, ceux qui choisissent, le ministre principal. Personne d'autre.
+    // Qui choisit : le ministre principal ; le responsable qu'il a désigné (acl/mod) ; l'administrateur, sur instruction.
+    function modQui(c) {
+      return mpC(c)
+        || 'ad' in get(/databases/$(db)/documents/pub/$(c)/qui/$(request.auth.uid)).data.r
+        || placeResp(c, get(/databases/$(db)/documents/pub/$(c)/acl/mod).data.w);
+    }
+    function placeResp(c, k) {
+      let p = placeOf(c, k, request.auth.uid);
+      return k in ['chant', 'conduite'] && p.st == 'active' && p.l == 'resp';
+    }
+    function modDoc(c, m) { return get(/databases/$(db)/documents/pub/$(c)/moder/$(m)).data; }
+    match /pub/{c}/acl/mod {
+      allow read: if isMember(c);
+      allow create, update: if isMember(c) && okAt()
+        && request.resource.data.keys().hasOnly(['w', 'uid', 'at']) && request.resource.data.uid == request.auth.uid
+        && request.resource.data.w in ['mp', 'chant', 'conduite']
+        && (mpC(c) || 'ad' in get(/databases/$(db)/documents/pub/$(c)/qui/$(request.auth.uid)).data.r);
+    }
+    match /pub/{c}/moder/{m} {
+      allow read: if isMember(c) && (request.auth.uid in resource.data.us || placeAct(c, 'conduite') || modQui(c));
+      allow create, update: if isMember(c) && okAt() && (m == 'tour' || m.matches('[0-9]{4}-(0[1-9]|1[0-2])'))
+        && request.resource.data.keys().hasOnly(['json', 'us', 'du', 'uid', 'at']) && request.resource.data.uid == request.auth.uid
+        && txt('json', 20000) && request.resource.data.us is list && request.resource.data.us.size() <= 100
+        && request.resource.data.du is list && request.resource.data.du.size() <= 200
+        && modQui(c);
+      allow delete: if isMember(c) && modQui(c);
+    }
+    // « Je ne peux pas ce jour-là » : écrit par la personne choisie, lu par elle et par ceux qui choisissent.
+    match /pub/{c}/moder/{m}/r/{id} {
+      allow read: if isMember(c) && (resource.data.uid == request.auth.uid || modQui(c));
+      allow create, update: if isMember(c) && okAt() && id == request.resource.data.d + '_' + request.auth.uid
+        && request.resource.data.keys().hasOnly(['d', 'uid', 'at']) && request.resource.data.uid == request.auth.uid
+        && request.resource.data.d.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && (request.auth.uid in modDoc(c, m).us || request.auth.uid in modDoc(c, 'tour').us);
+      allow delete: if signed() && resource.data.uid == request.auth.uid;
+    }
+    // La personne qui conduit commence à préparer ou valide ce culte : alors seulement, l'équipe apprend que c'est elle, et le croit.
+    match /pub/{c}/modv/{id} {
+      allow read: if isMember(c);
+      allow create, update: if isMember(c) && okAt() && id == request.resource.data.d + '_' + request.auth.uid
+        && request.resource.data.keys().hasOnly(['d', 'uid', 'at']) && request.resource.data.uid == request.auth.uid
+        && request.resource.data.d.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && (id in modDoc(c, request.resource.data.d[0:7]).du || request.auth.uid in modDoc(c, 'tour').us);
+      allow delete: if signed() && (resource.data.uid == request.auth.uid || (isMember(c) && modQui(c)));
+    }
+    // ---------- Fin du bloc « mod ». ----------
+
     // L'argent d'un service (28 déc. 2026) : pub/{c}/dbud/{z}_{service}__{personne}. Il ne passe plus par le fil que tous les membres reçoivent.
     // z = dem : les demandes et les entrées, écrites par le responsable du service (ou la direction).
     // z = acc : le montant de l'année, les accords et les totaux, écrits par la trésorerie ou la direction, jamais par le service.

@@ -70,18 +70,20 @@ function condHist(txt,instr){try{const d={id:'gd'+Date.now().toString(36)+Math.r
 Object.assign(A,{
  condDesig:el=>{const d=el.dataset.k;const n=val('cd_n').trim();const adm=!canDesig()&&isAdm();const instr=adm?val('cd_i').trim():'';if(!n){toast('Indiquez le nom de la personne');return}if(!canDesig()&&!adm)return;if(adm&&!instr){toast('Indiquez sur instruction de qui vous le faites (le Père ou le ministre principal).');return}
   const p=(S.svcDir||[]).find(x=>norm(x.n)===norm(n)),u=(p&&p.uid)||(ppIn()?cestMoi(n)?myUid():svUid(n):'');S.condDay=S.condDay||{};S.condDay[d]={n,uid:u,by:actorName(),instr,at:Date.now()};
-  if(instr)condHist('Conducteur du '+fmtS(d)+' : '+n+' (appliqué par l’administrateur).',instr);jlog('Culte','Conducteur du '+fmtS(d)+' : '+n);save();condDShare(d);render();toast(n+' conduit le culte du '+fmtP(d)+' Pour ce culte seulement.')},
+  if(instr)condHist('Conducteur du '+fmtS(d)+' désigné (appliqué par l’administrateur).',instr);jlog('Culte','Conducteur du '+fmtS(d)+' : '+n);save();condDShare(d);render();toast(n+' conduit le culte du '+fmtP(d)+' Pour ce culte seulement.')},
  condUndesig:el=>{const d=el.dataset.k;if(!canDesig()&&!isAdm())return;S.condDay=S.condDay||{};S.condDay[d]={n:'',uid:'',by:actorName(),at:Date.now(),off:1};save();condDShare(d);render();toast('Désignation retirée.')},
  condWhoSet:()=>{const w=val('cw_w');const mp=condMpOnly();const instr=mp?'':val('cw_i').trim();if(!mp&&!isAdm())return;if(!mp&&!instr){toast('Indiquez sur instruction de qui vous le faites (le Père ou le ministre principal).');return}
   S.condWho={w,by:actorName(),instr,at:Date.now()};condHist('Qui désigne le conducteur du jour : '+CWHO[w]+'.',instr);jlog('Culte','Désignation du conducteur du jour : '+CWHO[w]);save();try{if(ME&&ME.real&&shareOn())feedPut('condw','condw_'+myUid(),S.condWho)}catch(e){}render();toast('Enregistré et écrit dans l’historique de l’église.')}
 });
-function condDShare(d){try{if(ME&&ME.real&&shareOn())feedPut('condd','condd_'+d+'_'+myUid(),{d,cd:S.condDay[d]})}catch(e){}}
+/* Le nom part dans un coin protégé, jamais dans le fil commun : 98-zzzz-moderation-serveur.js */
+function condDShare(d){}
 function condDesigTrust(u,w){const p=(S.svcDir||[]).find(x=>x.uid===u);if(!p)return u===myUid();const mpOk=p.ps&&(p.mp||!(S.svcDir||[]).some(x=>x.mp));if(mpOk||p.ad)return true;return (p.d||[]).some(x=>x.k===w&&x.l==='resp')}
 {const f=svcApply;svcApply=function(L){f(L);try{
  (L||[]).filter(x=>x.kind==='condw').forEach(x=>{const o=x.o||{};const p=(S.svcDir||[]).find(y=>y.uid===x.uid);const ok=x.uid===myUid()||(p&&((p.ps&&(p.mp||!(S.svcDir||[]).some(y=>y.mp)))||(p.ad&&o.instr)));if(ok&&(+o.at||0)>(+(S.condWho||{}).at||0))S.condWho=o});
- (L||[]).filter(x=>x.kind==='condd').forEach(x=>{const o=x.o||{};if(!o.d||!o.cd)return;if(!condDesigTrust(x.uid,condWho()))return;S.condDay=S.condDay||{};const c=S.condDay[o.d];if(!c||(+o.cd.at||0)>(+c.at||0))S.condDay[o.d]=o.cd})}catch(e){}}}
+ /* Avant la version 230, les noms passaient par le fil : ceux qui choisissent les reprennent, les autres ne les lisent plus */
+ if(canDesig()||isAdm())(L||[]).filter(x=>x.kind==='condd').forEach(x=>{const o=x.o||{};if(!o.d||!o.cd)return;if(!condDesigTrust(x.uid,condWho()))return;S.condDay=S.condDay||{};const c=S.condDay[o.d];if(!c||(+o.cd.at||0)>(+c.at||0))S.condDay[o.d]=o.cd})}catch(e){}}}
 {const f=condCrew;condCrew=function(){return f()||(!!ui.condD&&condDayMe(ui.condD))}}
-function condDayU(d,u){const c=condDay(d);return !!(c&&u&&(c.uid===u||(c.U||[]).includes(u)))}
+function condDayU(d,u){const c=condDay(d);return !!(u&&(c&&(c.uid===u||(c.U||[]).includes(u))||mdV.has(d+'_'+u)))}
 /* Le conducteur du jour voit sa mission sur son accueil */
 function condDayHome(){const t=T();const D=[...new Set([...Object.keys(S.condDay||{}),...[0,7,14,21].map(n=>addD(nextSunday(),n))])].filter(d=>d>=t&&d<=addD(t,28)&&condDayMe(d)&&!siNon(d)).sort();if(!D.length)return '';const d=D[0];const c=condDay(d);
  return `<section class="card" id="condDayHome" style="border-left:4px solid var(--blue)"><h2>Vous conduisez le culte</h2><div class="small">${esc(fmtL(d))} · ${c.tour?'c’est votre tour':'désigné(e) par '+esc(c.by||'')}. Pour ce culte seulement : vous préparez et validez le déroulé au nom du ministre principal.</div><button class="mini" data-a="condGo2" data-k="${d}" style="margin-top:8px">Ouvrir le conducteur</button> <button class="btn3 mini" data-a="siNonO" data-k="${d}" style="margin-top:8px">Je ne peux pas ce jour-là</button></section>`}
