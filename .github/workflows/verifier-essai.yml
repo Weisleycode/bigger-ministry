@@ -94,3 +94,5 @@ jobs:
         run: node outils/essai-radio.js
       - name: Les cellules et la page de l'église
         run: node outils/essai-cellules.js
+      - name: Toutes les adresses ouvrent la même fenêtre
+        run: node outils/essai-y-aller.js
