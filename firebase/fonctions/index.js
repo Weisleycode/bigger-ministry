@@ -9,9 +9,10 @@
    - resume  : appelé toutes les 15 minutes, envoie ce qui attendait (heures calmes, culte, résumé du soir),
      le rappel à qui doit conduire un culte, et l'avis quand sa réponse est acceptée automatiquement,
      et prévient de l'heure de partir au culte (departs).
+   - resume?rappels=1 : appelé toutes les 5 minutes, fait sonner les rappels de tâches (rappels).
    Rien de privé dans l'avis : ni le texte, ni le nom de la personne, ni celui du groupe.
    Aucun secret à copier : la clé d'envoi est créée ici au premier appel, dans notif/_cle, fermé à tous par les règles. */
-const { Firestore } = require('@google-cloud/firestore');
+const { Firestore, FieldValue } = require('@google-cloud/firestore');
 const crypto = require('crypto');
 const ff = require('@google-cloud/functions-framework');
 const webpush = require('web-push');
@@ -395,7 +396,33 @@ async function moderations(maintenant = Date.now()) {
   return n;
 }
 
-ff.cloudEvent('message', e => message(String(e.document || e.subject || '').replace(/^documents\//, '')));
-ff.http('resume', async (q, r) => { await resume(); await departs().catch(e => console.warn('départs', e.code || e.message)); await ouvrables().catch(e => console.warn('ouvrables', e.code || e.message)); await moderations().catch(e => console.warn('moderations', e.code || e.message)); r.status(204).end(); });
+/* ---------- Le rappel d'une tâche ----------
+   La personne range elle-même, dans users/{u}/rapt/n, les heures de ses prochains rappels : at (la prochaine) et L (les suivantes). Jamais le nom de la tâche.
+   Passage toutes les 5 minutes ; on part jusqu'à 2 min 30 avant l'heure. La nuit et pendant le culte, le rappel attend la fin du calme.
+   f : les derniers rappels déjà dits, pour ne pas les redire si l'application réécrit sa liste entre-temps. g : ceux qui attendent la fin du calme (at = p), toujours à leur vraie heure.
+   Un rappel vieux de plus de douze heures n'a plus de sens. Le signe r:1, à côté de la clé publique, dit à l'application que le téléphone sonne. */
+const RETARD = 43200000;
+async function rappels(maintenant = Date.now()) {
+  await cle();
+  const C = db.doc('pub/_app/events/cle'), pc = await C.get(), k = lire(pc.exists && pc.data().json);
+  if (k.k && !k.r) await C.update({ json: JSON.stringify({ ...k, r: 1 }) });
+  const q = await db.collectionGroup('rapt').where('at', '<=', maintenant + 150000).orderBy('at').limit(300).get();
+  const un = async d => {
+    const m = /^users\/([^/]+)\/rapt\/n$/.exec(d.ref.path); if (!m) { await d.ref.delete(); return 0; }
+    const u = m[1], x = d.data(), dit = (Array.isArray(x.f) ? x.f : []).slice(-60), G = Array.isArray(x.g) ? x.g : [], T = [...new Set([x.at === x.p ? 0 : x.at, ...G, ...(Array.isArray(x.L) ? x.L : [])])].filter(t => Number.isFinite(t) && t > 0 && !dit.includes(t)).sort((a, b) => a - b).slice(0, 61);
+    const D = T.filter(t => t <= maintenant + 150000), du = D.filter(t => G.includes(t) || t > maintenant - RETARD).length, f = [...dit, ...D].slice(-60), L = T.filter(t => t > maintenant + 150000), b = du ? await boite(u) : { ap: [] }, R = reglages(b.reg || {}), choix = R.c.tache;
+    if (du && b.ap.length && choix !== 'jamais' && calme(R, maintenant)) { const a = apres(R, maintenant); await d.ref.update({ at: a, p: a, g: D, L }, { lastUpdateTime: d.updateTime }).catch(() => {}); return 0; }
+    /* On note d'abord, on envoie ensuite : deux passages en même temps ne sonnent pas deux fois. */
+    try { await d.ref.update({ at: L.length ? L[0] : FieldValue.delete(), L: L.slice(1), f, g: FieldValue.delete(), p: FieldValue.delete() }, { lastUpdateTime: d.updateTime }); } catch (e) { return 0; }
+    if (!du || !b.ap.length || choix === 'jamais') return 0;
+    return envoyer(u, b.ap, { b: du > 1 ? du + ' tâches vous attendent.' : 'Une de vos tâches vous attend.', g: 'taches', k: 'tk', s: choix === 'muet' ? 1 : 0 }, 7200);
+  };
+  let n = 0;
+  for (let i = 0; i < q.docs.length; i += 20) (await Promise.all(q.docs.slice(i, i + 20).map(d => un(d).catch(e => { console.warn('rappel', e.code || e.message); return 0; })))).forEach(x => { n += x; });
+  return n;
+}
 
-module.exports = { message, resume, departs, ouvrables, moderations, cle, adresseOk, reglages, calme, apres, db, _poster: f => { poster = f; } };
+ff.cloudEvent('message', e => message(String(e.document || e.subject || '').replace(/^documents\//, '')));
+ff.http('resume', async (q, r) => { if ((q.query || {}).rappels) { await rappels(); return r.status(204).end(); } await resume(); await departs().catch(e => console.warn('départs', e.code || e.message)); await ouvrables().catch(e => console.warn('ouvrables', e.code || e.message)); await moderations().catch(e => console.warn('moderations', e.code || e.message)); r.status(204).end(); });
+
+module.exports = { message, resume, departs, ouvrables, moderations, rappels, cle, adresseOk, reglages, calme, apres, db, _poster: f => { poster = f; } };

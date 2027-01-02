@@ -20,6 +20,7 @@ echo "Base de données : $LIEU. Fonctions : $REGION."
 
 if [ "${1:-}" = "--arreter" ]; then
   g scheduler jobs delete bm-resume --location="$REGION" || true
+  g scheduler jobs delete bm-rappels --location="$REGION" || true
   g functions delete message --gen2 --region="$REGION" || true
   g functions delete message-reseau --gen2 --region="$REGION" || true
   g functions delete message-cellule --gen2 --region="$REGION" || true
@@ -80,4 +81,13 @@ g scheduler jobs describe bm-resume --location="$REGION" >/dev/null 2>&1 && FAIR
 g scheduler jobs "$FAIRE" http bm-resume --location="$REGION" --schedule='*/15 * * * *' --time-zone=Europe/Paris \
   --uri="$URL" --http-method=GET --oidc-service-account-email="$SA" --oidc-token-audience="$URL"
 g scheduler jobs run bm-resume --location="$REGION"
+
+echo "    Les rappels de tâches : un index, puis un passage toutes les 5 minutes"
+g firestore indexes fields update at --collection-group=rapt --database='(default)' \
+  --index=order=ascending,query-scope=collection --index=order=ascending,query-scope=collection-group
+FAIRE=create
+g scheduler jobs describe bm-rappels --location="$REGION" >/dev/null 2>&1 && FAIRE=update
+g scheduler jobs "$FAIRE" http bm-rappels --location="$REGION" --schedule='*/5 * * * *' --time-zone=Europe/Paris \
+  --uri="$URL/?rappels=1" --http-method=GET --oidc-service-account-email="$SA" --oidc-token-audience="$URL"
+g scheduler jobs run bm-rappels --location="$REGION"
 echo "En service. Le premier passage crée la clé : l'invitation paraît alors dans Messages."
