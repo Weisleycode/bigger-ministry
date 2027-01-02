@@ -2489,7 +2489,7 @@ A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le mot
 
 // ===== Mise à jour automatique : la page compare sa version à celle du site (version.json), toutes les 20 s et à chaque retour. =====
 // Le numéro vient de essai/sw.js ; outils/assembler.js le recopie ici et dans essai/version.json. Ne pas le changer à la main.
-const APPV='v264';
+const APPV='v265';
 /* Jamais pendant un vocal, ni si quelque chose est commencé dans un champ : la barre propose alors la mise à jour */
 function updPris(){try{if(voR)return true}catch(e){}return [...document.querySelectorAll('main textarea,main input:not([type]),main input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)}
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto;font-size:16px';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}
@@ -14729,7 +14729,7 @@ A.msBlOk=async()=>{const M=ui.modal,F=msBlGarde();if(!F||M.busy)return;formClr()
 async function msPd(x,a){const p={d:a.d||'',h:a.d?a.h||'':''},av=x.pd;if(x.v!=='pr'||x.cl||msPdA(av,p))return;if(!await envRep(x.id,'pr',x.m||'',{pd:p}))return;if(av)msNou(x,1,'dt')}
 {const f=A.tkOk;A.tkOk=function(){const M=ui.modal,r=f.apply(this,arguments);if(!M||ui.modal===M)return r;const a=(S.actions||[]).find(y=>M.id?y.id===M.id:M.srv&&y.srv===M.srv.srv&&!y.done),x=a&&a.srv&&!a.rp&&!a.done&&msSrv(a.srv);if(x)msPd(x,a).catch(()=>{});return r}}
 /* L'autre date proposée par qui a confié : elle prend sa place */
-A.msDOk=async()=>{const M=ui.modal,x=M&&M.x,r=x&&x.rp;if(!r||r.v!=='date'||M.busy)return;M.busy=1;const L=msBlNet(x.bl),b=L[L.length-1];if(b)Object.assign(b,{d:r.d,h:r.h});const ok=await msReporte(x,'D’accord pour le '+msQd(r)+'.',L,r.d,r.h);M.busy=0;if(!ok)return;if(ui.modal===M)ui.modal=null;modal();render();toast('C’est noté pour le '+msQd(r)+'.')};
+A.msDOk=async()=>{const M=ui.modal,x=M&&M.x,r=x&&x.rp;if(!r||r.v!=='date'||M.busy)return;M.busy=1;const L=msBlNet(x.bl),b=L[L.length-1];if(b)Object.assign(b,{d:r.d,h:r.h});const ok=await msReporte(x,'D’accord pour le '+msQd(r)+'.',L,r.d,r.h);M.busy=0;if(!ok)return;msNou(x,1,'dt');if(ui.modal===M)ui.modal=null;modal();render();toast('C’est noté pour le '+msQd(r)+'.')};
 {const f=envSh;envSh=function(M){const x=M.x;if(!x||x.k!=='mis')return f.apply(this,arguments);const dep=(h,L)=>L&&L.length&&envQd(x)?h.replace('<span>'+esc(agUp(envQd(x)))+'</span>',()=>'<span>Au départ : '+esc(envQd(x))+'</span>'):h;
  if(M.s)return M.dt?msDtForm(M):dep(f.apply(this,arguments),(x.to.find(t=>t.bl&&t.bl.length)||{}).bl);if(M.bl)return msBlForm(M);let h=dep(f.apply(this,arguments),x.bl);const r=x.rp,ouv=!x.cl&&(!x.v||x.v==='pr'||x.rl);
  if(r){const dit=r.v==='date'?`<p class="prs msrl">${esc(x.n)} propose une autre date\u00a0: <b>${esc(msQd(r))}</b>.${r.w?' « '+esc(r.w)+' »':''}</p><button class="n2btn nv" data-a="msDOk">D’accord pour cette date</button>`:`<p class="prs msrl">${esc(x.n)} ${(x.bl||[]).some(b=>b.p)&&x.bl[x.bl.length-1].p?'est d’accord pour cette date':'a lu votre compte rendu : c’est d’accord'}.</p>`;h=/<p class="prs msrl">[^]*?<\/p>/.test(h)?h.replace(/<p class="prs msrl">[^]*?<\/p>/,()=>dit):h.replace('<p class="prs">Vous vous en occupez.',()=>dit+'<p class="prs">Vous vous en occupez.')}
@@ -15325,6 +15325,20 @@ function bvDeux(f,p,ti){return `<div class="bvdx"><p class="prs"><b>${ti}</b></p
 {const f=envSh;envSh=function(M){const x=M.x,h=f.apply(this,arguments);if(!x||x.k!=='mis'||x.cl||x.v!=='pr'||M.s||M.rf||M.bl||M.dt)return h;
  const s=h.replace(/<button class="n2btn \w+" data-a="envOk" data-k="ok">[^<]*<\/button>/,'').replace(/<button class="n2btn ol" data-a="msBl">[^<]*<\/button>/,'').replace('<p class="prs">Vous vous en occupez. Dites quand c’est fait.</p>','');
  return s.replace(/<div class="svt">[^]*?<\/div>/,z=>z+bvDeux('data-a="envOk" data-k="ok"','data-a="msBl"','Vous vous en occupez. <span>Où en est-ce ?</span>'))}}
+/* Un accord clôt l'échange : l'avis ouvre la mission avec sa nouvelle date, sans rien redemander. Une autre date proposée n'appelle qu'un oui ou un mot.
+   Le reste (c'est déjà fait, un empêchement) est derrière une seule ligne, et revient en haut le jour venu. */
+function bvClos(x){const r=x.rp,d=(x.pd||{}).d||'',n=esc(x.n),a=msTache(x.id),dit=(t,s)=>`<div class="bvok" role="status"><b>${t}</b><span>${s}</span></div>`;
+ if(r.v==='date')return dit(n+' propose le '+esc(msQd(r))+'.',r.w?'« '+esc(r.w)+' »':'Cela vous convient ?')+`<div class="svc"><button class="n2btn nv" data-a="msDOk">D’accord pour cette date</button><button class="n2btn ol" data-a="reMsg" data-u="${esc(x.uid)}">Écrire à ${n}</button></div>`;
+ if(d>T())return dit('C’est d’accord pour le '+esc(msQd(x.pd))+'.',n+' le sait. Vous n’avez rien à répondre.'+(a?' C’est dans vos tâches'+((a.rem||[]).length?', avec un rappel':'')+'.':''))+'<div class="svc"><button class="n2btn nv" data-a="close">C’est noté</button></div>';
+ if(!d)return dit(n+' a lu votre message.','La mission reste ouverte. Choisissez le jour quand vous le saurez.')+`<div class="svc">${a?`<button class="n2btn nv" data-a="tkOpen" data-id="${esc(a.id)}">Choisir le jour</button>`:''}<button class="n2btn ol" data-a="close">Plus tard</button></div>`;
+ return ''}
+{const f=envSh;envSh=function(M){const x=M.x,c=x&&x.k==='mis'&&!x.cl&&x.v==='pr'&&x.rp&&!M.s&&!M.rf&&!M.bl&&!M.dt&&!M.ch?bvClos(x):'';if(!c)return f.apply(this,arguments);
+ return `<div class="dsital">De la part de ${esc(x.n)}</div><div class="svt"><b>${esc(x.ti)}</b></div>${c}${msHist(x.bl)}<button class="dslk n2all" data-a="bvCh">C’est déjà fait, ou un empêchement ?</button>`}}
+A.bvCh=()=>{const M=ui.modal;if(M&&M.type==='en'){M.ch=1;modal()}};
+/* Un refus prévient aussi qui a confié : il peut se tourner vers quelqu'un d'autre */
+{const f=envRep;envRep=async function(id,v){const ok=await f.apply(this,arguments),x=ok&&v==='non'&&envL().find(y=>y.id===id);if(x&&x.k==='mis')msNou(x,1,'non');return ok}}
+/* Chez qui a confié : toucher l'avis ou la ligne de l'Accueil ouvre la fenêtre complète, avec une suite pour chaque réponse (d'accord, autre date, confier à une autre personne) */
+{const f=A.envO;A.envO=function(el){const r=f.apply(this,arguments),M=ui.modal;if(!M||M.type!=='en'||!M.s||M.x.k!=='mis')return r;const m=(S.missions||[]).find(q=>'m:'+q.id===M.x.ref);if(m)A.misOpen({dataset:{id:m.id}});return r}}
 /* La tâche qui vient d'une mission */
 function bvTa(M){const a=M&&M.type==='tk'&&M.id&&(S.actions||[]).find(y=>y.id===M.id),x=a&&a.srv&&!a.rp&&!a.done&&msSrv(a.srv);return x&&!x.cl&&(!x.v||x.v==='pr')?x:null}
 {const f=tkSheet;tkSheet=function(M){const h=f.apply(this,arguments),x=bvTa(M);if(!x)return h;return bvDeux('data-a="tkFait"','data-a="bvPas"','Confiée par '+esc(x.n)+'. <span>Où en est-ce ?</span>')+h.replace(/<button class="n2btn ol tkfa" data-a="tkFait">[^<]*<\/button>/,'')}}

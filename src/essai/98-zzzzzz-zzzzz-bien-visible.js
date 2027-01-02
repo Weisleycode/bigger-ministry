@@ -7,6 +7,20 @@ function bvDeux(f,p,ti){return `<div class="bvdx"><p class="prs"><b>${ti}</b></p
 {const f=envSh;envSh=function(M){const x=M.x,h=f.apply(this,arguments);if(!x||x.k!=='mis'||x.cl||x.v!=='pr'||M.s||M.rf||M.bl||M.dt)return h;
  const s=h.replace(/<button class="n2btn \w+" data-a="envOk" data-k="ok">[^<]*<\/button>/,'').replace(/<button class="n2btn ol" data-a="msBl">[^<]*<\/button>/,'').replace('<p class="prs">Vous vous en occupez. Dites quand c’est fait.</p>','');
  return s.replace(/<div class="svt">[^]*?<\/div>/,z=>z+bvDeux('data-a="envOk" data-k="ok"','data-a="msBl"','Vous vous en occupez. <span>Où en est-ce ?</span>'))}}
+/* Un accord clôt l'échange : l'avis ouvre la mission avec sa nouvelle date, sans rien redemander. Une autre date proposée n'appelle qu'un oui ou un mot.
+   Le reste (c'est déjà fait, un empêchement) est derrière une seule ligne, et revient en haut le jour venu. */
+function bvClos(x){const r=x.rp,d=(x.pd||{}).d||'',n=esc(x.n),a=msTache(x.id),dit=(t,s)=>`<div class="bvok" role="status"><b>${t}</b><span>${s}</span></div>`;
+ if(r.v==='date')return dit(n+' propose le '+esc(msQd(r))+'.',r.w?'« '+esc(r.w)+' »':'Cela vous convient ?')+`<div class="svc"><button class="n2btn nv" data-a="msDOk">D’accord pour cette date</button><button class="n2btn ol" data-a="reMsg" data-u="${esc(x.uid)}">Écrire à ${n}</button></div>`;
+ if(d>T())return dit('C’est d’accord pour le '+esc(msQd(x.pd))+'.',n+' le sait. Vous n’avez rien à répondre.'+(a?' C’est dans vos tâches'+((a.rem||[]).length?', avec un rappel':'')+'.':''))+'<div class="svc"><button class="n2btn nv" data-a="close">C’est noté</button></div>';
+ if(!d)return dit(n+' a lu votre message.','La mission reste ouverte. Choisissez le jour quand vous le saurez.')+`<div class="svc">${a?`<button class="n2btn nv" data-a="tkOpen" data-id="${esc(a.id)}">Choisir le jour</button>`:''}<button class="n2btn ol" data-a="close">Plus tard</button></div>`;
+ return ''}
+{const f=envSh;envSh=function(M){const x=M.x,c=x&&x.k==='mis'&&!x.cl&&x.v==='pr'&&x.rp&&!M.s&&!M.rf&&!M.bl&&!M.dt&&!M.ch?bvClos(x):'';if(!c)return f.apply(this,arguments);
+ return `<div class="dsital">De la part de ${esc(x.n)}</div><div class="svt"><b>${esc(x.ti)}</b></div>${c}${msHist(x.bl)}<button class="dslk n2all" data-a="bvCh">C’est déjà fait, ou un empêchement ?</button>`}}
+A.bvCh=()=>{const M=ui.modal;if(M&&M.type==='en'){M.ch=1;modal()}};
+/* Un refus prévient aussi qui a confié : il peut se tourner vers quelqu'un d'autre */
+{const f=envRep;envRep=async function(id,v){const ok=await f.apply(this,arguments),x=ok&&v==='non'&&envL().find(y=>y.id===id);if(x&&x.k==='mis')msNou(x,1,'non');return ok}}
+/* Chez qui a confié : toucher l'avis ou la ligne de l'Accueil ouvre la fenêtre complète, avec une suite pour chaque réponse (d'accord, autre date, confier à une autre personne) */
+{const f=A.envO;A.envO=function(el){const r=f.apply(this,arguments),M=ui.modal;if(!M||M.type!=='en'||!M.s||M.x.k!=='mis')return r;const m=(S.missions||[]).find(q=>'m:'+q.id===M.x.ref);if(m)A.misOpen({dataset:{id:m.id}});return r}}
 /* La tâche qui vient d'une mission */
 function bvTa(M){const a=M&&M.type==='tk'&&M.id&&(S.actions||[]).find(y=>y.id===M.id),x=a&&a.srv&&!a.rp&&!a.done&&msSrv(a.srv);return x&&!x.cl&&(!x.v||x.v==='pr')?x:null}
 {const f=tkSheet;tkSheet=function(M){const h=f.apply(this,arguments),x=bvTa(M);if(!x)return h;return bvDeux('data-a="tkFait"','data-a="bvPas"','Confiée par '+esc(x.n)+'. <span>Où en est-ce ?</span>')+h.replace(/<button class="n2btn ol tkfa" data-a="tkFait">[^<]*<\/button>/,'')}}
