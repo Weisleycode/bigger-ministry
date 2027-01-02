@@ -2490,7 +2490,7 @@ A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le mot
 
 // ===== Mise à jour automatique : la page compare sa version à celle du site (version.json), toutes les 20 s et à chaque retour. =====
 // Le numéro vient de essai/sw.js ; outils/assembler.js le recopie ici et dans essai/version.json. Ne pas le changer à la main.
-const APPV='v242';
+const APPV='v244';
 /* Jamais pendant un vocal, ni si quelque chose est commencé dans un champ : la barre propose alors la mise à jour */
 function updPris(){try{if(voR)return true}catch(e){}return [...document.querySelectorAll('main textarea,main input:not([type]),main input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)}
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto;font-size:16px';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}
@@ -14703,6 +14703,9 @@ const rpDep=()=>{const L=[];mySvc().forEach(({k})=>{if(!DEPTS[k])return;const D=
 /* Ma place, accordée après ma demande */
 const rpPl=()=>Object.values(S.places||{}).filter(p=>p.u===myUid()&&p.st==='active'&&p.src==='demande'&&p.by&&p.by!==p.u&&DEPTS[p.k]&&Date.now()-(+p.at||0)<14*RPJ&&rpVu()['p'+p.k+p.l]!==1);
 const rpSdA=()=>[...new Set(mySvc().map(x=>x.k))].filter(sdRe).flatMap(sdVers).filter(x=>x.st==='dem');
+/* Qui demande, de quel service, à lequel des miens, et quoi : on sait pourquoi la ligne est là */
+const RPA={chant:'à la Louange',ecodim:'à l’École du dimanche',accueil:'au Protocole',comm:'à la Communication',logistique:'à la Logistique',restauration:'à la Restauration',entretien:'à l’Entretien',evenementiel:'à l’Événementiel',intercession:'à l’Intercession',media:'au Média'};
+const rpQui=x=>{const n=pfirst(x.o.n||''),s=x.de==='min'?'ministre':n2DeptN(x.de);return (n?n+' ('+s+')':x.de==='min'?'Un ministre':s)+' demande '+(RPA[x.k]||'à '+n2DeptN(x.k))+' : '+x.o.t};
 const rpSdR=()=>Object.values(sdD.m).filter(x=>x&&x.o.t&&x.uid===sdMoi()&&x.st==='oui'&&Date.now()-x.at<14*RPJ&&rpVu()['s'+x.id]!==x.at);
 /* Ce que j'ai demandé, et qui dort depuis trois jours : à qui écrire, et quoi */
 function rpDort(){const L=[],t=Date.now(),me=myUid(),vieux=at=>+at>0&&t-at>3*RPJ,resp=k=>(Object.values(S.places||{}).find(p=>p.k===k&&p.st==='active'&&p.l==='resp'&&p.u!==me)||Object.values(S.places||{}).find(p=>p.k===k&&p.st==='active'&&p.l==='adj'&&p.u!==me)||{}).u,mp=((S.acl||{}).mp||[]).find(u=>u!==me),P=(id,at,u,q,w)=>{if(vieux(at)&&u&&!(t-(+rpVu()['r'+id]||0)<3*RPJ))L.push({id,u,q,w})};
@@ -14714,7 +14717,7 @@ function rpDort(){const L=[],t=Date.now(),me=myUid(),vieux=at=>+at>0&&t-at>3*RPJ
 /* Les demandes sans heure d'envoi : on compte à partir du jour où l'on voit qu'elles attendent */
 const rpNe=k=>{const V=rpVu(),z='n'+k;if(!V[z]){V[z]=Date.now();save()}return V[z]};
 {const f=dsAtt;dsAtt=function(R){const L=[],F=[];try{if(ppIn()){
- const A1=rpSdA();A1.slice(0,2).forEach(x=>L.push({t:(x.de==='min'?'Un ministre':n2DeptN(x.de))+' vous demande : '+x.o.t,a:`data-a="sdO" data-id="${esc(x.id)}"`,l:'Répondre'}));if(A1.length>2)L.push({t:'D’autres services vous attendent',a:`data-a="sd" data-k="${esc(A1[2].k)}"`,l:'Voir'});
+ const A1=rpSdA();A1.slice(0,2).forEach(x=>L.push({t:rpQui(x),a:`data-a="sdO" data-id="${esc(x.id)}"`,l:'Répondre'}));if(A1.length>2)L.push({t:'D’autres services vous attendent',a:`data-a="sd" data-k="${esc(A1[2].k)}"`,l:'Voir'});
  rpSdR().slice(0,2).forEach(x=>L.push({t:suFait(x)?sdN(x.k)+' l’a fait : '+x.o.t:sdN(x.k)+' dit oui : '+x.o.t,a:`data-a="sdO" data-id="${esc(x.id)}"`,l:'Lire'}));
  rpDep().slice(0,2).forEach(({k,x,v})=>L.push({t:'Dépense '+(v.st==='ok'?'acceptée':'refusée')+' : '+x.l,a:`data-a="rpDe" data-k="${esc(k)}"`,l:'Voir'}));
  rpPl().slice(0,1).forEach(p=>L.push({t:'Votre place est ouverte : '+n2DeptN(p.k)+', '+fnLc(LVLN[p.l]),a:`data-a="rpPla" data-k="${esc(p.k)}"`,l:'Entrer'}));
