@@ -2109,3 +2109,9 @@ html[data-ds] .msrl{font-weight:700;color:var(--ink)}
 /* La nuit, les heures ordinaires étaient déjà dorées : elles passent au bleu clair, pour que l'or reste à l'important */
 html[data-ds][data-theme=dark] :is(.n2jr,.csln):not([data-im]) em{color:#A9C2DC}@media (prefers-color-scheme:dark){html[data-ds]:not([data-theme=light]):not([data-look=o]) :is(.n2jr,.csln):not([data-im]) em{color:#A9C2DC}}
 html[data-ds] .ecdh{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}html[data-ds] .ecdh input{width:100%;min-width:0}html[data-ds] .ecdh+.prs{margin:8px 0 16px}
+
+/* L'heure d'une tâche : des choix à toucher, et une case visible même vide (sur iPhone, une heure vide ne montre rien) */
+html[data-ds] .tkhs{margin-bottom:12px!important}
+html[data-ds] .tkhb{position:relative}html[data-ds][data-ds] .tkhb input{min-width:118px;border:1px solid var(--line);border-radius:12px;padding:0 12px;text-align:center;background:var(--card,#fff)}
+html[data-ds] .tkhb.vide:not(:focus-within)::before{content:'Choisir';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;color:var(--ink);font-size:16px}
+html[data-ds][data-ds] .tkhb.vide:not(:focus-within) input{color:transparent}html[data-ds] .tkhb.vide:not(:focus-within) input::-webkit-calendar-picker-indicator{opacity:0}
