@@ -80,7 +80,11 @@ function tkSheet(M){const t=T(),s6=(6-pd(t).getDay()+7)%7||7,l1=(1-pd(t).getDay(
  ${RAP}
  <div class="gmt">Qui est concerné</div>${M.who.length?`<div class="gmrx tkw">${M.who.map(x=>`<button class="on" data-a="tkWx" data-n="${esc(x)}" aria-label="Retirer ${esc(x)}">${esc(x)} ×</button>`).join('')}</div>`:''}<div class="tkl"><input id="tk_w" list="tk_l" maxlength="60" placeholder="Un prénom…" aria-label="Ajouter une personne concernée" autocomplete="off"><button class="dslk" data-a="tkW">Ajouter</button><datalist id="tk_l">${ppl.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>${M.who.length?'<p class="tkn">C’est noté pour vous. Ces personnes ne sont pas prévenues.</p>':''}
  ${IMP}
- <div class="tkb"><button class="n2btn nv" data-a="tkOk">${mv&&!M.rp?'Reporter à '+esc(M.d===addD(t,1)?'demain':M.d===t?'aujourd’hui':fmtL(M.d)):'Enregistrer'}</button>${M.id?'<button class="dslk" data-a="tkDel">Supprimer</button>':''}</div>`}
+ <div class="tkb"><button class="n2btn nv" data-a="tkOk">${mv&&!M.rp?'Reporter à '+esc(M.d===addD(t,1)?'demain':M.d===t?'aujourd’hui':fmtL(M.d)):'Enregistrer'}</button>${tkFaitB(M)}${M.id?'<button class="dslk" data-a="tkDel">Supprimer</button>':''}</div>`}
+/* Dire que c'est fait là où l'on est : agenda, liste ou rappel, sans revenir à l'Accueil. Une tâche répétée : seulement la fois en cours */
+function tkFaitO(M){const a=M.id&&(S.actions||[]).find(x=>x.id===M.id);if(!a)return null;const o=a.rp?tkCur(a,T()):a.d||'';return a.rp&&!o?null:{a,o,f:a.rp?!!(a.ok||{})[o]:!!a.done}}
+function tkFaitB(M){const x=tkFaitO(M);return x?`<button class="n2btn ol tkfa" data-a="tkFait">${x.f?'Remettre à faire':x.a.rp?x.o===T()?'C’est fait pour aujourd’hui':'C’est fait pour '+esc(fmtL(x.o)):'C’est fait'}</button>`:''}
+A.tkFait=()=>{const M=ui.modal,x=M&&M.type==='tk'&&tkFaitO(M);if(!x)return;const y=scrollY;ui.modal=null;modal();A.togAct({dataset:{id:x.a.id,...(x.a.rp?{d:x.o}:{})}});scrollTo(0,y);if(!ui.modal)toast(x.f?'Remise à faire':'C’est noté : fait')};
 const fmtJ=d=>pd(d).toLocaleDateString('fr-FR',{weekday:'long'}).replace(/^./,c=>c.toUpperCase());
 
 /* ==========================================================================
