@@ -70,7 +70,7 @@ const NTLUNE='<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>';
 const ntH=h=>hm(h).replace(/\s?h\s?00$/,' h');
 function ntCarte(){const t=ntTel(),P='Notification' in window?Notification.permission:'';let k='',ti='',s='',b='';
  if(n2Demo()){ti='Être prévenu(e) avec douceur';s='Dans votre vrai espace, l’accord se donne ici, en un geste.'}
- else if(!ntOk()&&ntIos()&&!matchMedia('(display-mode: standalone)').matches){k='Une étape avant';ti='Ajoutez l’application à votre écran d’accueil';s='Dans Safari, touchez Partager, puis « Sur l’écran d’accueil ». Ouvrez-la ensuite depuis cette nouvelle icône et revenez ici.'}
+ else if(!ntOk()&&ntIos()&&!matchMedia('(display-mode: standalone)').matches){k='Une étape avant';ti='Ici, BIGGER est ouvert comme une page internet';s='Pour être prévenu(e), il faut son icône. Dans Safari, touchez Partager, puis « Sur l’écran d’accueil ». Si « Ouvrir comme app web » paraît, laissez-le activé. Ouvrez BIGGER depuis cette nouvelle icône, puis revenez ici.'}
  else if(!ntOk()){ti='Pas d’avis possible ici';s='Ce navigateur ne sait pas prévenir. Vos réglages restent valables sur vos autres appareils.'}
  else if(P==='denied'){ti='Les avis sont bloqués sur '+t;s='Pour les permettre, ouvrez les réglages du navigateur ou du téléphone, puis Notifications.'}
  else if(ntDev()&&P==='granted'){k='C’est en place';ti=(t==='ce téléphone'?'Ce téléphone':t==='cette tablette'?'Cette tablette':'Cet appareil')+' vous prévient';s='Vous choisissez le rythme, conversation par conversation.';b='<button data-a="ntOff">Arrêter ici</button>'}
