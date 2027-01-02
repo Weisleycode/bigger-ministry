@@ -7058,7 +7058,7 @@ const quResp=u=>quT(u)||(placeOn()?Object.values(S.places||{}).some(p=>p.u===u&&
 /* Le nom : celui de l'inscription, et jamais celui d'un ministre à la place d'un autre */
 const QUTI=/^((mon |notre )?(pasteure?|apôtre|proph[eè]te|proph[eé]tesse|[ée]vang[ée]liste|docteur|ministre|p[eè]re|mgr|[ée]v[eê]que|r[ée]v[ée]rend)\.? )+/i;
 function quNu(n){return norm(String(n||'').replace(QUTI,'')).trim()}
-function quNom(u,dit){if(quT(u))return String((S.qui[u]||{}).n||dit||'');const m=((S.memList||[]).find(x=>x.uid===u)||{}).name,n=String(m||dit||'').replace(QUTI,'').trim(),nn=quNu(n);
+function quNom(u,dit){if(quT(u))return String(((S.qui||{})[u]||{}).n||dit||'');const m=((S.memList||[]).find(x=>x.uid===u)||{}).name,n=String(m||dit||'').replace(QUTI,'').trim(),nn=quNu(n);
  const pris=nn&&Object.entries(S.qui||{}).some(([v,x])=>{const w=quNu(x.n);return v!==u&&w&&(w===nn||quNu(String(x.n).replace(QUTI,'').trim().split(/\s+/)[0])===nn)});return pris||!n?'Un membre (nom à vérifier)':n}
 /* Chaque élément du fil, vu avec ce que le serveur sait de son auteur */
 function quFiltre(L){if(!(ME&&ME.real))return L;const me=myUid(),okEv=new Set(),okCe=new Set();
