@@ -2137,3 +2137,7 @@ html[data-ds] .jll{display:block;color:var(--mute)}html[data-ds] .jll:is(.non,.j
 html[data-ds] .tkb:has(.tkfa){display:flex;flex-wrap:wrap;gap:8px}html[data-ds][data-ds] .tkb:has(.tkfa) .n2btn{flex:1 1 140px;width:auto;white-space:nowrap;padding:0 16px}html[data-ds] .tkb:has(.tkfa) .tkfa{order:-1}html[data-ds] .tkb:has(.tkfa) .dslk{flex:1 1 100%}
 /* Une mission faite, dans la semaine à l'ordinateur : barrée, comme ailleurs */
 html[data-ds][data-ds] button.csun.done,html[data-ds][data-ds] .csev b.done{text-decoration:line-through;color:var(--mute)}
+/* Les essais d'une mission : ce qui a bloqué, et la date suivante */
+html[data-ds] .msbl{list-style:none;margin:12px 0;padding:0 0 0 14px;border-left:3px solid #C9A227}html[data-ds] .msbl li{display:grid;gap:3px;padding:6px 0}html[data-ds] .msbl li+li{margin-top:6px}html[data-ds] .msbl small{color:var(--mute);font-size:15px}html[data-ds] .msbl span{overflow-wrap:anywhere}
+html[data-ds] .msbd input:disabled{opacity:.45}html[data-ds] .mssu{margin:10px 0 16px}
+html[data-ds] .msbd+.gmrx{margin-top:12px}
