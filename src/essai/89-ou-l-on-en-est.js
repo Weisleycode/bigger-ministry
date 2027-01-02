@@ -9,7 +9,7 @@ function chMoment(C,t){const G=dgR;if(!t||!C.h||!G||G.d!==C.id)return;const s=Ma
 {const f=dgDebut;dgDebut=function(){const av=dgR,r=f.apply(this,arguments),C=dirC;if(C&&dgR&&dgR!==av)chMoment(C,chLu(C.o));return r}}
 const chPub=async C=>{if(!C.k&&ouvC&&ouvC.id===C.id&&!C.o.res&&chLu(ouvC.o)!==chLu(C.o))await ouvMaj({tc:chLu(C.o)})};
 const chMaj=t=>dpCall(async()=>{const C=dirC;if(!C||!C.h)return;try{await(C.k==='reu'?reuMaj:dirMaj)({tc:t})}catch(e){toast('Le titre n’est pas parti : vérifiez Internet.');return}
- C.tcv=undefined;if(t){C.tl=(C.tl||[]).filter(x=>x!==t);C.tl.push(t);chMoment(C,t)}const a=document.activeElement;if(a&&a.id==='ch_t')a.blur();chPub(C).catch(()=>{});toast(t?'Tout le monde lit ce titre.':'Le titre est retiré.');dirRe();chTic()});
+ C.tcv=undefined;/* le titre est parti : la case se prépare pour le suivant, sans garder l'ancien */delete caM.P.d.ch_t;delete caM.F.d.ch_t;if(t){C.tl=(C.tl||[]).filter(x=>x!==t);C.tl.push(t);chMoment(C,t)}const a=document.activeElement;if(a&&a.id==='ch_t')a.blur();chPub(C).catch(()=>{});toast(t?'Tout le monde lit ce titre.':'Le titre est retiré.');dirRe();chTic()});
 A.chOk=()=>{formClr();const t=val('ch_t').trim().replace(/\s*:$/,'').slice(0,CHN);if(t.length<2){formErr('Écrivez le titre.','#ch_t');return}return chMaj(t)};
 A.chX=()=>chMaj('');
 document.addEventListener('input',e=>{if(e.target.id==='ch_t'&&dirC)dirC.tcv=e.target.value});

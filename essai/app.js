@@ -2490,7 +2490,7 @@ A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le mot
 
 // ===== Mise à jour automatique : la page compare sa version à celle du site (version.json), toutes les 20 s et à chaque retour. =====
 // Le numéro vient de essai/sw.js ; outils/assembler.js le recopie ici et dans essai/version.json. Ne pas le changer à la main.
-const APPV='v239';
+const APPV='v240';
 /* Jamais pendant un vocal, ni si quelque chose est commencé dans un champ : la barre propose alors la mise à jour */
 function updPris(){try{if(voR)return true}catch(e){}return [...document.querySelectorAll('main textarea,main input:not([type]),main input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)}
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto;font-size:16px';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}
@@ -3002,7 +3002,7 @@ async function admPull(){if(!(ME&&ME.real)||!CLOUD_OK||!chCode()||admBusy)return
  for(const k of ADMK){let d=null;try{const j=await fsReq('GET','pub/'+chCode()+'/events/_adm_'+k,null,true);d=j&&JSON.parse(fsRead(j).json)}catch(e){d=null}
   /* Changé ici et pas encore envoyé : la lecture ne l'efface pas */if(![undefined,'__none__'].includes(S._admSnap[k])&&JSON.stringify(admVal(k))!==S._admSnap[k])continue;
   if(d&&Array.isArray(d.v)){if(k==='poles'){const P=polesSeed();P.length=0;d.v.forEach(p=>P.push(p))}else (S.admins=S.admins||{})[k]=d.v.slice();S._admSnap[k]=JSON.stringify(admVal(k))}
-  else if(S._admSnap[k]===undefined)S._admSnap[k]='__none__'}
+  else if(S._admSnap[k]===undefined)/* Rien sur le serveur : seul le ministre principal ou le créateur de l'espace y met la première liste */S._admSnap[k]=admCreator()||iAmMp()?'__none__':JSON.stringify(admVal(k))}
  admPulledAt=Date.now();const lvl=admVal('reseau').some(admIsMe)?'reseau':admVal('general').some(admIsMe)?'general':'';const poles=admVal('poles').filter(p=>(p.who||[]).some(admIsMe)).map(p=>p.name);
  if(S.account){const old=JSON.stringify(S.account.adm||{});S.account.adm={lvl,poles};if(JSON.stringify(S.account.adm)!==old){save();if(!ui.modal)render()}}
  admApplyMe(!!lvl);if(admCanPush())await avStPull()}finally{admBusy=0}try{await admAuto()}catch(e){}try{if(admCreator()&&admCanPush())admStaff()}catch(e){}}
@@ -3012,7 +3012,7 @@ function admApplyMe(on){try{const P=JSON.parse(localStorage.getItem('bm-real')||
 async function admStaff(){try{const g=await churchGet();if(!g||g.denied||g.owner!==myUid())return;memAt=0;await memberSync();const names=[...admVal('general'),...admVal('reseau')];const pool=[...(S.joinReqs||[]).filter(x=>x.uid&&x.done!=='refusée').map(x=>({uid:x.uid,name:x.name})),...(S.memList||[])];const want=[...new Set(pool.filter(m=>names.some(n=>admKey(n)===admKey(m.name))).map(m=>m.uid))];
  const prev=S._admUids||[];let us=(g.staffUids||[]).filter(u=>!prev.includes(u)||want.includes(u)||u===myUid());us=[...new Set([...us,...want])];if(JSON.stringify(us)!==JSON.stringify(g.staffUids||[]))await churchSave(g.staff||[],false,us);S._admUids=want;save()}catch(e){}}
 async function admAuto(){if(!admPulledAt||admBusy||!admCanPush())return;S._admSnap=S._admSnap||{};for(const k of ADMK){const cur=JSON.stringify(admVal(k));if(S._admSnap[k]===undefined||cur===S._admSnap[k])continue;
- admBusy=1;try{await fsReq('PATCH','pub/'+chCode()+'/events/_adm_'+k,fsJson(JSON.stringify({v:admVal(k),by:meFull(),at:Date.now()})));S._admSnap[k]=cur;save();if(k!=='poles')await admStaff();const lvl=admVal('reseau').some(admIsMe)?'reseau':admVal('general').some(admIsMe)?'general':'';if(S.account){S.account.adm=Object.assign({},S.account.adm||{},{lvl})}}catch(e){S._admSnap[k]=cur;save();toast('Nomination gardée sur ce téléphone seulement : '+fbMsg(e.message))}finally{admBusy=0}}}
+ admBusy=1;try{await fsReq('PATCH','pub/'+chCode()+'/events/_adm_'+k,fsJson(JSON.stringify({v:admVal(k),by:meFull(),at:Date.now()})));S._admSnap[k]=cur;save();if(k!=='poles')await admStaff();const lvl=admVal('reseau').some(admIsMe)?'reseau':admVal('general').some(admIsMe)?'general':'';if(S.account){S.account.adm=Object.assign({},S.account.adm||{},{lvl})}}catch(e){const neuve=S._admSnap[k]!=='__none__';S._admSnap[k]=cur;save();if(neuve)toast(e.code===403?'Nomination pas envoyée : votre compte ne peut pas changer cette liste.':'Nomination gardée sur ce téléphone seulement : '+fbMsg(e.message))}finally{admBusy=0}}}
 if(ME&&ME.real){setTimeout(()=>{admPull()},4000);setInterval(()=>{admPull()},180000)}
 
 /* ---------- v78 : avis et erreurs vers l'équipe, copie de secours, démonstration signalée ---------- */
@@ -4353,6 +4353,8 @@ Object.assign(A,{
  finfoVu:el=>{const id=el.dataset.k;if(id==='demo-i1'){S.finfoDemoVu=1}else{const x=(S.finfoIn||[]).find(y=>y.id===id);if(x)x.vu=1}save();render()},
  propNew:el=>{const d=(el&&el.dataset)||{};ui.modal={type:'propForm',u:d.u||'',k:d.k||(ui.view&&ui.view.k)||'',l:d.l||'equipe'};modal()},
  propSend:async()=>{formClr();const u=val('pp_u'),k=val('pp_k'),l=val('pp_l')||'equipe';if(!u){formErr('Choisissez une personne.','#pp_u');return}if(!DEPTS[k])return;
+  /* Sans responsable, personne ne pourrait donner l'accord : la proposition attendrait pour toujours */
+  if(placeOn()&&l!=='resp'&&!Object.values(S.places||{}).some(p=>p.k===k&&p.st==='active'&&p.l==='resp')){const e=document.getElementById('pp_l');if(e)e.value='resp';formErr(DEPTS[k]+' n’a pas encore de responsable pour donner son accord. Proposez d’abord la place de responsable : elle est choisie ci-dessus.','#pp_l');return}
   const real=ME&&ME.real;const n=((real?(S.memList||[]):[{uid:'demo-ruth',name:'Sœur Ruth'},{uid:'demo-paul',name:'Frère Paul'},{uid:'demo-lea',name:'Sœur Léa'}]).find(x=>x.uid===u)||{}).name||'';
   const mot=val('pp_m').trim()||(n+', je pense à vous pour servir dans l’équipe '+DEPTS[k]+' comme '+fnLc(LVLN[l])+'. Prenez le temps d’y réfléchir.');
   const o={u,n,k,l,mot,by:meFull()||mpName(),at:Date.now()};if(l!=='resp'&&iRespOf(k))o.ok={by:myUid()||'moi',st:'oui',at:Date.now()};
@@ -4458,7 +4460,7 @@ const DS_TODAY=[['propMe','Une place vous est proposée',1],['fnRet','Un message
 const DS_H2=[[/^⏳\s*Votre accord est demandé/,'Votre accord est demandé',1],[/^Urgences reçues/,'Une urgence a été reçue',2],[/^🆘/,'Urgence pastorale',2],[/^Vous conduisez le culte/,'Vous conduisez le culte',1],[/^À visiter/,'Des personnes à visiter',0],[/^À faire cette semaine/,'À faire cette semaine',0],[/^📧 Confirmez/,'Confirmez votre adresse e-mail',0]];
 function dsToday(){const m=document.getElementById('main');if(!m||FICHE||INSCR||ui.view||ui.tab!=='jour'||m.querySelector('#dsToday'))return;
  const L=[];const seen=new Set();
- for(const [id,lb,w] of DS_TODAY){const el=m.querySelector('#'+id);if(el&&!seen.has(el)){seen.add(el);L.push({k:id,lb,w})}}
+ for(const [id,lb,w] of DS_TODAY){const el=m.querySelector('#'+id);if(el&&!seen.has(el)){seen.add(el);/* une proposition qui attend encore n'est pas une nouvelle */if(id==='propMp'&&!el.querySelector('[data-a=propVu]'))continue;L.push({k:id,lb,w})}}
  m.querySelectorAll('section.card>h2').forEach((h,i)=>{const sec=h.parentElement;if(seen.has(sec))return;const tx=(h.textContent||'').trim();for(const [re,lb,w] of DS_H2){if(re.test(tx)){seen.add(sec);let k=sec.id;if(!k){k='ds'+i;sec.setAttribute('data-dsk',k)}L.push({k,lb,w});break}}});
  ui._dsAtt=seen;if(!L.length)return;L.sort((a,b)=>b.w-a.w);const V=L.slice(0,3);
  const html=`<section class="card" id="dsToday"><h2><span>Pour vous aujourd’hui</span><span class="dsn" aria-label="${L.length} à regarder">${L.length}</span></h2>${V.map(x=>`<button class="dsl" data-a="dsGo" data-k="${esc(x.k)}"><span class="d${x.w>1?' u':''}"></span><span class="t">${esc(x.lb)}</span><span class="go">Voir →</span></button>`).join('')}${L.length>3?`<div class="dsmore">et ${L.length-3} autre${L.length-3>1?'s':''} plus bas</div>`:''}</section>`;
@@ -10896,7 +10898,7 @@ function chMoment(C,t){const G=dgR;if(!t||!C.h||!G||G.d!==C.id)return;const s=Ma
 {const f=dgDebut;dgDebut=function(){const av=dgR,r=f.apply(this,arguments),C=dirC;if(C&&dgR&&dgR!==av)chMoment(C,chLu(C.o));return r}}
 const chPub=async C=>{if(!C.k&&ouvC&&ouvC.id===C.id&&!C.o.res&&chLu(ouvC.o)!==chLu(C.o))await ouvMaj({tc:chLu(C.o)})};
 const chMaj=t=>dpCall(async()=>{const C=dirC;if(!C||!C.h)return;try{await(C.k==='reu'?reuMaj:dirMaj)({tc:t})}catch(e){toast('Le titre n’est pas parti : vérifiez Internet.');return}
- C.tcv=undefined;if(t){C.tl=(C.tl||[]).filter(x=>x!==t);C.tl.push(t);chMoment(C,t)}const a=document.activeElement;if(a&&a.id==='ch_t')a.blur();chPub(C).catch(()=>{});toast(t?'Tout le monde lit ce titre.':'Le titre est retiré.');dirRe();chTic()});
+ C.tcv=undefined;/* le titre est parti : la case se prépare pour le suivant, sans garder l'ancien */delete caM.P.d.ch_t;delete caM.F.d.ch_t;if(t){C.tl=(C.tl||[]).filter(x=>x!==t);C.tl.push(t);chMoment(C,t)}const a=document.activeElement;if(a&&a.id==='ch_t')a.blur();chPub(C).catch(()=>{});toast(t?'Tout le monde lit ce titre.':'Le titre est retiré.');dirRe();chTic()});
 A.chOk=()=>{formClr();const t=val('ch_t').trim().replace(/\s*:$/,'').slice(0,CHN);if(t.length<2){formErr('Écrivez le titre.','#ch_t');return}return chMaj(t)};
 A.chX=()=>chMaj('');
 document.addEventListener('input',e=>{if(e.target.id==='ch_t'&&dirC)dirC.tcv=e.target.value});
@@ -14661,6 +14663,54 @@ function gdPose(){document.querySelectorAll('gd-p,gd-t').forEach(x=>x.remove());
  const l=m.querySelector('div.agl');if(l&&!l.querySelector('.gdl'))l.insertAdjacentHTML('afterbegin',`<span class="gdl"><i class="agd"></i>${GDT}</span>`)}
 {const f=postRender;postRender=function(){const r=f.apply(this,arguments);try{gdPose()}catch(e){console.warn('point doré',e)}return r}}
 {const g=REGLES.find(x=>x[0]==='agenda');if(g)g[3].push(['Le point doré','Il montre le chemin jusqu’à ce qui attend votre réponse : Planning, Mon agenda, le mois, le jour, puis la ligne. Une demande sans date vous attend sur l’Accueil. Dès que vous avez répondu, il s’en va.','On suit le point, sans chercher. Il ne paraît jamais pour une simple information.'])}
+/* ============ UNE DEMANDE, UNE RÉPONSE : LES DEUX CÔTÉS LE SAVENT (2 janvier 2027) ============
+   Trouvé en jouant douze échanges entre six comptes : certaines demandes n'étaient écrites que dans la page du service,
+   certaines réponses ne revenaient jamais, et une application laissée ouverte ne montrait pas tout.
+   1. Ce qu'un autre service me demande, sa réponse, celle de la trésorerie et l'accord pour une place se lisent sur l'Accueil, une fois.
+   2. Sans réponse après trois jours, la personne qui a demandé peut relancer, au plus une fois tous les trois jours.
+   3. L'application ouverte se tient à jour seule : elle relit, et ne redessine l'Accueil que si quelque chose a changé. */
+const RPJ=864e5,rpVu=()=>S.rpVu||(S.rpVu={}),rpLu=(k,v)=>{const V=rpVu();if(V[k]===v)return 0;V[k]=v;const K=Object.keys(V);if(K.length>300)delete V[K[0]];save();return 1};
+/* Ma dépense, décidée par quelqu'un d'autre il y a moins de deux semaines */
+const rpDep=()=>{const L=[];mySvc().forEach(({k})=>{if(!DEPTS[k])return;const D=dptS(k);(D.exp||[]).forEach(x=>{const v=(D.dec||{})[x.id];if(v&&x.ub===myUid()&&v.u!==x.ub&&(v.st==='ok'||v.st==='no')&&Date.now()-(+v.at||0)<14*RPJ&&rpVu()['d'+x.id]!==+v.at)L.push({k,x,v})})});return L};
+/* Ma place, accordée après ma demande */
+const rpPl=()=>Object.values(S.places||{}).filter(p=>p.u===myUid()&&p.st==='active'&&p.src==='demande'&&p.by&&p.by!==p.u&&DEPTS[p.k]&&Date.now()-(+p.at||0)<14*RPJ&&rpVu()['p'+p.k+p.l]!==1);
+const rpSdA=()=>[...new Set(mySvc().map(x=>x.k))].filter(sdRe).flatMap(sdVers).filter(x=>x.st==='dem');
+const rpSdR=()=>Object.values(sdD.m).filter(x=>x&&x.o.t&&x.uid===sdMoi()&&x.st==='oui'&&Date.now()-x.at<14*RPJ&&rpVu()['s'+x.id]!==x.at);
+/* Ce que j'ai demandé, et qui dort depuis trois jours : à qui écrire, et quoi */
+function rpDort(){const L=[],t=Date.now(),me=myUid(),vieux=at=>+at>0&&t-at>3*RPJ,resp=k=>(Object.values(S.places||{}).find(p=>p.k===k&&p.st==='active'&&p.l==='resp'&&p.u!==me)||Object.values(S.places||{}).find(p=>p.k===k&&p.st==='active'&&p.l==='adj'&&p.u!==me)||{}).u,mp=((S.acl||{}).mp||[]).find(u=>u!==me),P=(id,at,u,q,w)=>{if(vieux(at)&&u&&!(t-(+rpVu()['r'+id]||0)<3*RPJ))L.push({id,u,q,w})};
+ Object.values(sdD.m).filter(x=>x&&x.uid===sdMoi()&&x.st==='dem'&&(!x.o.d||x.o.d>=T())).forEach(x=>P('s'+x.id,x.at,resp(x.k)||mp,x.o.t,'Bonjour, je reviens vers vous pour ma demande : '+x.o.t+'. Avez-vous pu la regarder ?'));
+ (S.progs||[]).filter(e=>e.st==='prop'&&!e._sh&&!e.okNote&&e.date>=T()&&!gP()).forEach(e=>P('e'+e.id,rpNe('e'+e.id),mp,e.name,'Bonjour, je reviens vers vous pour l’événement « '+e.name+' » du '+fmtL(e.date)+'. Votre accord est attendu dans l’application.'));
+ mySvc().forEach(({k})=>{if(!DEPTS[k])return;const D=dptS(k);(D.exp||[]).filter(x=>x.ub===me&&!(D.dec||{})[x.id]&&(x.d||'').slice(0,4)===T().slice(0,4)).forEach(x=>P('d'+x.id,+x.u||0,resp('finances')||mp,x.l,'Bonjour, je reviens vers vous pour ma demande de dépense : '+x.l+'. Avez-vous pu la regarder ?'))});
+ myPend().filter(x=>!x.a).forEach(x=>P('p'+x.k+x.l,rpNe('p'+x.k+x.l),(x.l==='resp'?0:resp(x.k))||mp,'servir, '+n2DeptN(x.k),'Bonjour, j’ai demandé à servir dans '+n2DeptN(x.k)+'. Avez-vous pu regarder ma demande ?'));
+ return L}
+/* Les demandes sans heure d'envoi : on compte à partir du jour où l'on voit qu'elles attendent */
+const rpNe=k=>{const V=rpVu(),z='n'+k;if(!V[z]){V[z]=Date.now();save()}return V[z]};
+{const f=dsAtt;dsAtt=function(R){const L=[],F=[];try{if(ppIn()){
+ const A1=rpSdA();A1.slice(0,2).forEach(x=>L.push({t:(x.de==='min'?'Un ministre':n2DeptN(x.de))+' vous demande : '+x.o.t,a:`data-a="sdO" data-id="${esc(x.id)}"`,l:'Répondre'}));if(A1.length>2)L.push({t:'D’autres services vous attendent',a:`data-a="sd" data-k="${esc(A1[2].k)}"`,l:'Voir'});
+ rpSdR().slice(0,2).forEach(x=>L.push({t:suFait(x)?sdN(x.k)+' l’a fait : '+x.o.t:sdN(x.k)+' dit oui : '+x.o.t,a:`data-a="sdO" data-id="${esc(x.id)}"`,l:'Lire'}));
+ rpDep().slice(0,2).forEach(({k,x,v})=>L.push({t:'Dépense '+(v.st==='ok'?'acceptée':'refusée')+' : '+x.l,a:`data-a="rpDe" data-k="${esc(k)}"`,l:'Voir'}));
+ rpPl().slice(0,1).forEach(p=>L.push({t:'Votre place est ouverte : '+n2DeptN(p.k)+', '+fnLc(LVLN[p.l]),a:`data-a="rpPla" data-k="${esc(p.k)}"`,l:'Entrer'}));
+ rpDort().slice(0,1).forEach(x=>F.push({t:'Pas encore de réponse : '+x.q,a:`data-a="rpRel" data-id="${esc(x.id)}"`,l:'Relancer'}))}}catch(e){console.warn('réponses',e)}return [...L,...f(R),...F]}}
+A.rpDe=el=>{rpDep().filter(x=>x.k===el.dataset.k).forEach(({x,v})=>rpLu('d'+x.id,+v.at));A.mdGo({dataset:{k:el.dataset.k,t:'budget'}})};
+A.rpPla=el=>{rpPl().filter(p=>p.k===el.dataset.k).forEach(p=>rpLu('p'+p.k+p.l,1));A.mdept({dataset:{k:el.dataset.k}})};NAV.push('rpDe','rpPla');
+{const f=A.sdO;A.sdO=function(el){const x=sdD.m[el.dataset.id];if(x&&x.st==='oui'&&x.uid===sdMoi())rpLu('s'+x.id,x.at);return f.apply(this,arguments)}}
+A.rpRel=el=>{const x=rpDort().find(y=>y.id===el.dataset.id);if(!x)return;ui.modal={type:'rpRel',id:x.id,u:x.u,q:x.q,f:{w:x.w}};modal()};
+A.rpRelOk=()=>{fmGarde();const M=ui.modal,t=String(M.f.w||'').trim();if(!t){formClr();formErr('Écrivez quelques mots.','fm_w');return}rpLu('r'+M.id,Date.now());ui.modal=null;modal();A.reMsg({dataset:{u:M.u}});setTimeout(()=>{const a=document.getElementById('dm_t');if(a&&!a.value){a.value=t;a.dispatchEvent(new Event('input',{bubbles:true}));toast('Relisez, puis envoyez.')}},250)};
+A.rpTard=()=>{const M=ui.modal;rpLu('r'+M.id,Date.now());ui.modal=null;modal();render()};
+{const f=modal0;modal0=function(){const M=ui.modal;if(!M||M.type!=='rpRel')return f.apply(this,arguments);return fenN('Relancer',`<p class="prs">${esc(M.q)} : pas de réponse depuis trois jours. Votre mot part en message privé à ${esc(envNm(M.u)||'la personne qui décide')}.</p>${fmTx('w','Votre mot',M.f.w)}<button class="n2btn nv" data-a="rpRelOk">Écrire</button><button class="n2btn ol" data-a="rpTard">Attendre encore</button>`)}}
+
+/* Ce qu'un autre service me demande attend ma réponse : le point doré mène à l'Accueil */
+{const f=gdAtt;gdAtt=function(){const L=f.apply(this,arguments);try{if(ppIn())rpSdA().forEach(x=>L.push({s:`[data-a=sdO][data-id="${CSS.escape(x.id)}"]`,d:''}))}catch(e){}return L}}
+
+/* L'application ouverte, sans que personne n'y touche */
+let rpS='',rpT={};
+const rpSig=()=>{return JSON.stringify([dsAtt([]).map(x=>x.t),dsAgenda(T(),addD(T(),31)).map(x=>[x.d,x.time,x.title]),(S.progs||[]).map(e=>[e.id,e.st,e.date,e.time,e.lieu])])};
+const rpIci=()=>ppIn()&&!document.hidden&&!ui.view&&ui.tab==='jour'&&!ui.inEsp&&!cpageParam()&&!FICHE&&!INSCR;
+function rpTic(){if(!ppIn()||!dmOn()||document.hidden||cpageParam()||FICHE||INSCR)return;const q=(k,ms,f)=>{if(Date.now()-(rpT[k]||0)<ms)return;rpT[k]=Date.now();try{const r=f();if(r&&r.catch)r.catch(()=>{})}catch(e){}};
+ q('fil',60000,feedMaybe);q('pl',60000,()=>placesPull());q('pro',90000,()=>propPull());q('ap',90000,()=>apPull());if([...new Set(mySvc().map(x=>x.k))].some(sdRe)||miMin())q('sd',60000,()=>sdPull());q('as',150000,()=>asPull());q('nl',6e5,()=>nlPull());q('mb',3e5,()=>mbPull());q('md',240000,()=>mdPull());
+ if(!rpIci()||ui.modal||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))return;let s;try{s=rpSig()}catch(e){return}if(rpS&&s!==rpS){rpS=s;const y=scrollY;render();scrollTo(0,y)}rpS=s}
+{const f=postRender;postRender=function(){const r=f.apply(this,arguments);if(rpIci())try{rpS=rpSig()}catch(e){}return r}}
+setInterval(rpTic,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(rpTic,1200)});
 /* Fin de l'application : premier affichage, puis fermeture du bloc ouvert dans 01-socle.js. Toujours en dernier. */
 setTimeout(()=>{try{render()}catch(e){}},0);
 }
