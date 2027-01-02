@@ -1048,7 +1048,7 @@ html[data-ds] .tkmh{display:flex;align-items:center;justify-content:space-betwee
 html[data-ds][data-ds][data-ds] .tkm button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;text-align:center;min-height:44px;min-width:40px;border-radius:14px!important;font-size:16px;color:var(--ink)}
 html[data-ds][data-ds][data-ds] .tkm button:disabled{opacity:.35;cursor:default}
 html[data-ds] .tkg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}html[data-ds] .tkg>span{font-size:14px;color:var(--mute);min-height:20px}
-html[data-ds] .tkg i{display:block;width:5px;height:5px;border-radius:50%;background:#C9A227;margin-top:-6px}html[data-ds] .tkg i.no{background:transparent}
+html[data-ds] .tkg i{display:block;width:5px;height:5px;border-radius:50%;background:#5C86B0;margin-top:-6px}html[data-ds] .tkg i.no{background:transparent}
 html[data-ds][data-ds][data-ds] .tkg button.td{font-weight:700;text-decoration:underline;text-decoration-color:#C9A227;text-underline-offset:4px}
 html[data-ds][data-ds][data-ds] .tkg button.on{background:#1A3A5C;color:#fff;font-weight:700}
 html[data-theme=dark][data-ds][data-ds][data-ds] .tkg button.on{background:#E6C766;color:#14263B}
