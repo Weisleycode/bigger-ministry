@@ -20,10 +20,12 @@ function echTitre(x,s){return x.pp&&!s&&ui.modal&&ui.modal.plus?'Une autre heure
 function echDire(k,x){return k==='prie'?['Vous avez prié','Lui dire que j’ai prié','Je porte cela avec vous.']:k==='pec'?['Je m’en occupe','Lui dire que je m’en occupe','Je me renseigne et je reviens vers vous.']:k==='vu'?['Nous nous sommes parlé','Terminer','Merci pour votre confiance.']:['C’est réglé','Lui dire que c’est réglé','']}
 
 /* ---------- Chez qui reçoit : les gestes sous la demande ---------- */
+/* Suis-je libre à l'heure que la personne propose ? La même ligne que partout (98-zzzzzz-zz-pris.js), pour moi seul */
+function echPris(c,e){try{return jlLi({d:c.d,h:c.h,ex:['ec:'+e.id]})}catch(x){return ''}}
 function echSuite(x){const id=esc(x.id),e=echDe(x),o=echOu(x),m=String(x.mot||''),par=x.t==='parler'||x.t==='rdv',B=(c,a,l,k='')=>`<button class="${c}" data-a="${a}"${k?` data-k="${k}"`:''} data-id="${id}">${l}</button>`,G='n2pl nv',N='n2pl',L='dslk',
   ecr=c=>B(c,'prWr','Lui écrire'),vu=c=>par?B(c,'prDo','Nous nous sommes parlé','vu'):'',pro=(c,l='Proposer un moment')=>B(c,'echNew',l),F=(t,...b)=>`${t?`<p class="prs">${t}</p>`:''}<div class="csf">${b.join('')}</div>`;
  if(e){const s=echEt(e),q=`<b>${esc(echJour(e))}</b>, ${ECM[e.pp]}`,t=e.to[0]||{},an='Proposer un autre moment',no=c=>B(c,'echNote','Noter l’heure retenue');/* Un aller-retour au plus : on propose, l'autre accepte ou donne son heure, puis on dit oui ou on s'écrit */
-  if(s==='non'&&echAv(e))return F(`${esc(first(x.n||'La personne'))} ne peut pas ${esc(echJour(e))} et propose <b>${esc(echJour(t.ct))}</b>.${t.m?' « '+esc(t.m)+' »':''}`,B(G,'echOui','C’est d’accord'),B(N,'prWr','S’écrire'),no(L));
+  if(s==='non'&&echAv(e))return F(`${esc(first(x.n||'La personne'))} ne peut pas ${esc(echJour(e))} et propose <b>${esc(echJour(t.ct))}</b>.${t.m?' « '+esc(t.m)+' »':''}${echPris(t.ct,e)}`,B(G,'echOui','C’est d’accord'),B(N,'prWr','S’écrire'),no(L));
   if(s==='non')return F(`Pas possible ${esc(echJour(e))}.${t.m?' « '+esc(t.m)+' »':''}`,B(G,'prWr','S’écrire'),no(N),vu(L));
   if(s==='ref')return F('Le serveur a refusé l’envoi de ce moment.',pro(G,an),ecr(N));
   if(s==='ok')return echPasse(e)?F(`Vous aviez rendez-vous ${q}.`,par?vu(G):B(G,'prDo','C’est fait','rep'),pro(L,an)):F(`C’est d’accord : ${q}.`,ecr(N),B(L,'echRet','Annuler ce moment'));
@@ -37,14 +39,13 @@ A.echTk=el=>{const x=prGot().find(y=>y.id===el.dataset.id);if(x)tkM(0,{id:'',t:'
 
 /* ---------- Proposer un moment ---------- */
 const echLib=()=>rvMin()||!prReal()?(slotsGet()||[]).filter(s=>!s._u&&!s.taken&&(s.date>T()||s.date===T()&&s.time>nowHM())).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).slice(0,4):[];
-const echJr=f=>{if(!/^\d{4}-\d\d-\d\d$/.test(f.d||''))return '';const L=calItems(f.d,f.d).filter(x=>x.time);return L.length?'Ce jour-là, vous avez déjà : '+L.slice(0,4).map(x=>hm(x.time)+', '+x.title).join(' ; ')+'.':'Rien d’autre à heure fixe ce jour-là dans votre agenda.'};
 A.echNew=el=>{const x=prGot().find(y=>y.id===el.dataset.id);if(!x)return;const e=echDe(x);ui.modal={type:'ech',id:x.id,m:e?e.pp:x.ct==='enpersonne'||x.t==='rdv'&&x.ct!=='appel'?'enpersonne':'appel',f:{d:'',h:'',l:'',w:''},sl:''};modal()};
 /* Entendus par écrit ou de vive voix : l'heure retenue va droit dans les deux agendas */
 A.echNote=el=>{A.echNew(el);if(ui.modal&&ui.modal.type==='ech'){ui.modal.n=1;modal()}};
 const echRe=f=>{fmGarde();f(ui.modal);const s=document.querySelector('#modal .sheet'),y=s?s.scrollTop:0;modal();const z=document.querySelector('#modal .sheet');if(z)z.scrollTop=y};
 A.echMo=el=>echRe(M=>{M.m=el.dataset.k});
 A.echSl=el=>echRe(M=>{const s=echLib().find(y=>y.id===el.dataset.id);if(!s)return;M.sl=s.id;M.f.d=s.date;M.f.h=s.time;if(/t[ée]l[ée]phone|appel/i.test(s.lieu||''))M.m='appel';else if(s.lieu){M.m='enpersonne';M.f.l=s.lieu}});
-document.addEventListener('input',e=>{const M=ui.modal;if(!M||M.type!=='ech'||!/^fm_[dh]$/.test(e.target.id))return;fmGarde();M.sl='';document.querySelectorAll('#modal [data-a=echSl]').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-pressed','false')});const j=document.getElementById('echJ');if(j)j.textContent=echJr(M.f)});
+document.addEventListener('input',e=>{const M=ui.modal;if(!M||M.type!=='ech'||!/^fm_[dh]$/.test(e.target.id))return;fmGarde();M.sl='';document.querySelectorAll('#modal [data-a=echSl]').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-pressed','false')});});
 /* Écrire dans la demande d'origine : la personne le lit aussi dans « Mes demandes » */
 async function echMot(x,mot){const o={st:'rep',mot:mot.slice(0,1000),rat:Date.now()};if(prReal())try{await fsReq('PATCH',prP('dem/'+myUid()+'/m/'+x.id)+gmMask(o)+'&currentDocument.exists=true',gmF(o))}catch(e){toast(dmDenied(e)||e.code===404?'La personne a retiré sa demande.':'Pas envoyé : vérifiez Internet.');prPull(true);return false}Object.assign(x,o);return true}
 /* Une heure ouverte à tous, proposée puis libérée, redevient libre */
@@ -71,7 +72,7 @@ A.echRetOk=async()=>{fmGarde();const M=ui.modal,x=M&&prGot().find(y=>y.id===M.id
 {const f=modal0;modal0=function(){const M=ui.modal,ty=M&&M.type;if(ty!=='ech'&&ty!=='echRet')return f.apply(this,arguments);const x=prGot().find(y=>y.id===M.id);if(!x){ui.modal=null;return f.apply(this,arguments)}const n=esc(x.n||'la personne');
  if(ty==='echRet'){const e=echDe(x);if(!e){ui.modal=null;return f.apply(this,arguments)}return fenN(echEt(e)==='ok'?'Annuler ce moment':'Retirer ce moment',`<p class="prs">${esc(agUp(echJour(e)))}, avec ${n}. Sa demande vous attendra de nouveau.</p>${fmTx('w','Un mot pour '+n+', si vous le souhaitez','')}<button class="n2btn nv" data-a="echRetOk">${echEt(e)==='ok'?'Annuler et prévenir':'Retirer et prévenir'}</button><button class="dslk n2all" data-a="close">Le garder</button>`)}
  const F=M.f,S0=echLib();return fenN(M.n?'L’heure retenue':'Proposer un moment',`<p class="prs">${M.n?'Vous vous êtes entendus avec '+n+'. Notez l’heure : elle ira dans vos deux agendas.':'À '+n+', qui choisira de dire oui ou non.'}</p>${S0.length?`<h3>Vos heures ouvertes</h3><div class="gmrx" role="group" aria-label="Vos heures ouvertes">${S0.map(s=>`<button class="${M.sl===s.id?'on':''}" aria-pressed="${M.sl===s.id}" data-a="echSl" data-id="${esc(s.id)}">${esc(agUp(fmtS(s.date)))}, ${hm(s.time)}</button>`).join('')}</div><h3>Ou un autre moment</h3>`:''}
- <div class="ecdh"><div>${fmIn('d','Le jour',F.d,`type="date" min="${T()}"`)}</div><div>${fmIn('h','L’heure',F.h,'type="time"')}</div></div><p class="prs" id="echJ" role="status">${esc(echJr(F))}</p>
+ <div class="ecdh"><div>${fmIn('d','Le jour',F.d,`type="date" min="${T()}"`)}</div><div>${fmIn('h','L’heure',F.h,'type="time"')}</div></div><div id="echJ"></div>
  <h3>Comment ?</h3><div class="gmrx" role="group" aria-label="Comment">${Object.entries(ECM).map(([k,l])=>`<button class="${M.m===k?'on':''}" aria-pressed="${M.m===k}" data-a="echMo" data-k="${k}">${agUp(l)}</button>`).join('')}</div>${M.m==='enpersonne'?fmIn('l','Où ? (facultatif)',F.l,'placeholder="Au bureau, chez vous, un café…"'):''}${fmTx('w','Un mot, si vous le souhaitez',F.w)}<button class="n2btn nv" data-a="echOk">${M.n?'Noter dans nos deux agendas':'Envoyer la proposition'}</button>`)}}
 
 /* ---------- Chez qui a demandé ---------- */
@@ -81,8 +82,8 @@ function echEtat(x){if(x.type==='priere'&&!echAmoi(x))return null;const y=echAmo
 /* Ma demande est réglée ou retirée : le moment proposé ne reste pas dans l'agenda de l'autre */
 function echRends(x){const y=echAmoi(x);if(y&&y.v!=='non'&&(prOf(x).st==='exau'||!prMine().includes(x)))envRep(y.id,'non','Ma demande est réglée.').then(()=>envRe())}
 function echPlusH(M){const x=M.x;return !x.pp||x.v!=='ok'||echPasse(x)?'':'<button class="dslk" data-a="echPlus">Je ne peux plus</button>'}
-A.echPlus=()=>{const M=ui.modal,i=document.getElementById('en_m');M.mot=i?i.value:'';M.plus=1;M.f={d:'',h:''};modal()};
-A.echMoins=()=>{const M=ui.modal;M.plus=0;delete M.f;modal()};
+A.echPlus=()=>{const M=ui.modal,i=document.getElementById('en_m');M.mot=i?i.value:'';M.plus=1;M.f={d:'',h:''};const a=S.agT||{},r='re:'+M.x.re;if(a['en:'+M.x.id]&&!a[r])jlMet(r,a['en:'+M.x.id]);modal()};
+A.echMoins=()=>{const M=ui.modal,m=val('en_m');M.plus=0;delete M.f;modal();const i=document.getElementById('en_m');if(i)i.value=m};
 /* « Pas à cette heure » : un autre jour, une autre heure, ou seulement un mot */
 function echAutre(M){const x=M.x;if(x.oui)return `<div class="dsital">${esc(agUp(echJour(x)))} ne va plus</div><label class="f" for="en_m">Un mot pour ${esc(x.n)}</label><textarea id="en_m" rows="3" maxlength="900">${esc(M.mot||'')}</textarea><button class="n2btn nv" data-a="envOk" data-k="non">Prévenir ${esc(x.n)}</button><button class="dslk n2all" data-a="echMoins">Revenir</button>`;return `<div class="dsital">${esc(agUp(echJour(x)))} ne va pas</div><h3>Un autre moment vous irait ?</h3><div class="ecdh"><div>${fmIn('d','Le jour',M.f.d,`type="date" min="${T()}"`)}</div><div>${fmIn('h','L’heure',M.f.h,'type="time"')}</div></div><p class="prs">${esc(x.n)} n’aura plus qu’à dire oui.</p><label class="f" for="en_m">Ou dites quand vous êtes libre</label><textarea id="en_m" rows="2" maxlength="900" placeholder="Plutôt en fin de semaine, après 18 h">${esc(M.mot||'')}</textarea><button class="n2btn nv" data-a="envOk" data-k="non">Envoyer à ${esc(x.n)}</button><button class="dslk n2all" data-a="echMoins">Revenir</button>`}
 /* false : à compléter ; null : pas d'heure, seulement un mot */
