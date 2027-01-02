@@ -105,7 +105,7 @@ A.foDel=el=>{const x=foGet(el.dataset.id);if(!x||!confirm('Effacer '+x.n+' de ce
 const foRdv=x=>(S.rdv||[]).filter(r=>r.avec===x.n&&r.date>=T()&&r.status==='prévu').sort((a,b)=>a.date.localeCompare(b.date))[0];
 const foMis=x=>(S.missions||[]).filter(m=>(m.to||[]).some(t=>nmN(t.name)===nmN(x.n)));
 const miMis=()=>(S.missions||[]).filter(m=>m.status!=='faite').sort((a,b)=>String(a.date).localeCompare(String(b.date)));
-const misLn=m=>csLn(`data-a="misOpen" data-id="${esc(m.id)}"`,m.title||'Une mission',[(m.to||[]).map(t=>t.name).join(', '),m.status==='faite'?'faite':fmtS(m.date)].filter(Boolean).join(' · '));
+const misLn=m=>csLn(`data-a="misOpen" data-id="${esc(m.id)}"`,m.title||'Une mission',[(m.to||[]).map(t=>t.name).join(', '),msEt(m),m.status==='faite'?'':fmtS(m.date)].filter(Boolean).join(' · '));
 const foLn=x=>csLn(`data-a="foVoir" data-id="${esc(x.id)}"`,x.n,x.pas||x.ap||'écrire la prochaine étape');
 miPage('fo',()=>{dsTitle('Mon ministère','Ceux que je forme','« Confie-le à des hommes fidèles » 2 Timothée 2:2');const L=foOn(),F=foL().filter(x=>x.fin),M=miMis();
  return `<div class="cuw prw mbw"><button class="n2btn nv" data-a="foNew">Ajouter une personne</button><div class="cug">${csC({c:'cubx',i:'who',k:'g',t:'Je les accompagne',b:L.map(foLn).join('')||csNo('Une personne à qui vous transmettez : ce qu’elle apprend, la prochaine étape, vos temps ensemble.')})}
