@@ -104,7 +104,7 @@ document.addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTo
 /* « Ma journée » : la semaine en haut pour choisir le jour, et juste dessous ce qu'il y a à faire ce jour-là */
 A.dsDay=el=>{ui.dsD={t:T(),d:el.dataset.k};const y=scrollY;render();scrollTo(0,y)};
 function dsJour(){const t=T(),d=ui.dsD&&ui.dsD.t===t?ui.dsD.d:t,aq=d===t?aqJour():null;const now=new Date().toTimeString().slice(0,5);const ws=wkStart(t);const all=dsAgenda(ws,addD(ws,6));
- const G=dsAgenda(d,d).filter(x=>x.src!=='tk').filter((x,i,a)=>a.findIndex(y=>y.title===x.title&&y.time===x.time)===i);const T0=tkOn(d);
+ const G=dsAgenda(d,d).filter(x=>x.src!=='tk'&&!msDouble(x,d)).filter((x,i,a)=>a.findIndex(y=>y.title===x.title&&y.time===x.time)===i);const T0=tkOn(d);
  const nx=G.find(x=>x.time&&x.time>=now);const past=x=>d<t||d===t&&x.time&&x.time<now;const V=G.length>5?[...G.filter(x=>!past(x)),...G.filter(past)].slice(0,5).sort((a,b)=>(a.time||'').localeCompare(b.time||'')):G;
  const wd=[...Array(7)].map((_,i)=>addD(ws,i));
  return `<div class="dssec"><b>${d===t?'Ma journée':esc(fmtL(d).replace(/^./,c=>c.toUpperCase()))}</b><button class="dslk" data-a="menuGo" data-k="cal">Planning →</button></div>
