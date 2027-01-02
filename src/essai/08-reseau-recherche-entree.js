@@ -171,7 +171,7 @@ function srchMods(){const P=ui.role==='pasteur'||ui.role==='assistant';const L=[
  ['Droits et administrateurs','droits administrateur admin niveau accès pôle','eqGo','admin',P],
  ['Vue d’ensemble','tableau bord chiffres statistiques présents','eqGo','dash',P],
  ['Organisation et nominations','organisation nomination nommer responsable départements','eqGo','org',P],
- ['Missions confiées','mission déléguer tâche','eqGo','missions',P],
+ ['Ce que j’ai confié','missions confiées mission déléguer tâche envoyé suivre relancer','eqGo','missions',P],
  ['Annonces de l’église (annonces)','annonce info général valider','eqGo','ann',P],
  ['Les cellules','groupe cellule responsable valider','eqGo','groups',P],
  ['Dépenses et dons','finances dons dîme offrande budget reçu fiscal','eqGo','fin',P],

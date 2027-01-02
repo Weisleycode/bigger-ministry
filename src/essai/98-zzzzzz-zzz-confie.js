@@ -7,7 +7,7 @@
 function cfAttL(){const L=[];envL().forEach(x=>{if(x.k==='mod'?avModAtt(x):!x.v||x.rl)L.push({at:Math.max(x.at,x.rl||0),u:x.k==='inc'||x.pr==='Urgent'?1:0,a:`data-a="envO" data-id="${esc(x.id)}"`,t:x.k==='mod'?'Conduire le culte '+moDu(moVif(x).filter(l=>!l.moins&&moAttend(l.d)).map(l=>l.d)):x.ti,s:(x.k==='mod'?'':echTitre(x)+', ')+'de la part de '+x.n})});
  svL().filter(x=>!x.v||x.v==='ref').forEach(x=>L.push({at:+x.at||0,u:0,a:`data-a="svO" data-id="${esc(x.id)}"`,t:svLis(x),s:agUp(svQd(x))+(x.v==='ref'?', je réfléchis':', de la part de '+x.n)}));return L.sort((a,b)=>b.u-a.u||b.at-a.at)}
 const cfAtt=()=>[...cfAttL(),...prWait()];
-const cfOn=()=>envL().length||prGot().length||suL().length||svL().some(x=>!x.v||x.v==='ref')||prReal()&&envOut().length;
+const cfOn=()=>envL().length||prGot().length||suL().length||svL().some(x=>!x.v||x.v==='ref')||prReal()&&envOut().length||cfMis().length;
 /* Les confidences gardent leurs cartes et leurs gestes ; l'image du haut et « Rien n'attend » n'ont plus lieu d'être ici */
 function cfConf(){if(!prGot().length)return '';const e=document.createElement('template');e.innerHTML=prRecu();e.content.querySelectorAll('.prpic').forEach(x=>x.remove());return `<div class="cfco">${dsH('Des confidences, pour vous seul(e)')}${e.innerHTML}</div>`}
 /* Une ligne qui se coche : la même que celle des tâches. Cocher une mission ouvre « C'est fait » */
@@ -20,6 +20,22 @@ function cfFaire(w){const t=T(),L=[];(S.actions||[]).filter(a=>!w||(w==='vie')==
  const V=new Set();return L.filter(x=>{const k=x.d+x.r;if(V.has(k))return false;V.add(k);return true})}
 /* Ce qui est fait garde son jour : on le retrouve après minuit */
 const cfIso=n=>{const d=new Date(+n||0);return n?new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10):''};
+/* Ce que j'ai confié ou envoyé : le seul endroit où le suivre. La page « Missions confiées » de « Gérer l'église » ne montrait que mes propres envois : elle faisait double emploi, et ses liens mènent ici.
+   Une mission ouvre sa fenêtre complète (relancer, importance, faite, confier à une autre personne), y compris pour qui n'a pas de compte. */
+function cfMis(){return misTri().filter(m=>{const E=envOut().filter(z=>z.ref==='m:'+m.id);return !E.length||!prReal()||E.some(z=>z.c===chCode())})}
+function cfEnvoye(O,box,plus,env){const M=cfMis(),R=new Set(M.map(m=>'m:'+m.id)),A1=O.filter(x=>!R.has(x.ref)),A0=A1.filter(x=>x.k!=='mis'),N=A1.filter(x=>x.k==='mis'),T0=(S.tasks||[]).filter(t=>t.to==='assistant'&&!t.srv&&!isAsst()&&!O.some(x=>x.ref==='t:'+t.id)),
+  re=(h,b)=>b?`<div class="cfre">${h}${b}</div>`:h,ln=m=>re(csLn(`data-a="misOpen" data-id="${esc(m.id)}"`,m.title||'Une mission',[m.cm?'Coup de main demandé':'Mission confiée',(m.to||[]).length?'à '+m.to.map(t=>t.name).join(' et '):'',m.status==='faite'?'':m.imp==='Urgent'?'urgente':m.imp==='Important'?'importante':'',msEt(m),m.status==='faite'?'':fmtS(m.date)].filter(Boolean).join(' · ')),m.status==='faite'?'':msRlB(m)),
+  /* Confié à l'assistance depuis une fiche */
+  as=x=>csLn(`data-a="envO" data-id="${esc(x.id)}" data-k="s"`,x.ti,echTitre(x,1)+' · '+x.to.map(t=>envQn(t)+' '+(t.rep==='non'?'ne peut pas':t.rep==='ok'?'l’a fait':t.rep==='pr'?msBlMot(t)||'s’en occupe':'n’a pas encore répondu')).join(' · ')),asf=x=>x.to.length>0&&x.to.every(t=>t.rep==='ok'),
+  ta=t=>`<div class="csln"><i class="dot"></i><span>${t.status==='done'?'<b class="done" style="font-weight:400">'+esc(t.title)+'</b>':esc(t.title)}<small>${esc([(person(t.personId)||{}).name?'pour '+person(t.personId).name:'','à '+(t.qui||S.profile.assistant),t.status==='done'?'fait'+(t.retour?' : « '+t.retour+' »':''):'en attente'].filter(Boolean).join(' · '))}</small></span></div>`,
+  o=M.filter(m=>m.status!=='faite'),f=M.filter(m=>m.status==='faite'),to=T0.filter(t=>t.status!=='done'),tf=T0.filter(t=>t.status==='done');if(!M.length&&!A1.length&&!T0.length)return '';
+ return `<div class="cug">${o.length||to.length||N.some(x=>!asf(x))?box('En cours','hand','b',plus([...o.map(m=>()=>ln(m)),...N.filter(x=>!asf(x)).map(x=>()=>as(x)),...to.map(t=>()=>ta(t))],g=>g())):''}${A0.length?box('Mes autres envois','hand','y',plus(A0,env)):''}${f.length||tf.length||N.some(asf)?box('Terminé','leaf','g',plus([...f.map(m=>()=>ln(m)),...N.filter(asf).map(x=>()=>as(x)),...tf.map(t=>()=>ta(t))],g=>g())):''}</div>`}
+/* Un ancien lien, un raccourci ou une page restée ouverte mène au bon endroit */
+{const f=render0;render0=function(){if(ui.view&&ui.view.type==='eq'&&ui.view.k==='missions'&&!isAsst())ui.view={type:'en',t:'s'};return f.apply(this,arguments)}}
+/* Envoyer se fait dans Planning */
+A.cfPlan=()=>{ui.modal=null;ui.cal={mode:'ma',d:T()};A.cal()};NAV.push('cfPlan');
+/* Lue depuis la fenêtre complète : la nouvelle date n'est plus à annoncer */
+{const f=A.misOpen;A.misOpen=function(el){const r=f.apply(this,arguments),x=(S.missions||[]).find(y=>y.id===el.dataset.id);let ch=0;if(x)msT(x).forEach(t=>{if(t.pn){delete t.pn;ch=1}});if(ch)save();return r}}
 function vEn(){const s=ui.view.t==='s',f=ui.view.t==='f',w=s?'':ui.view.w||'',O=envOut().filter(x=>x.c===chCode()||!prReal()),A0=w==='vie'?[]:cfAttL(),W=w==='vie'?0:prWait().length,t=T();dsTitle('Planning','À faire','tout est ici');
  const tout=ui.envAll,plus=(X,f,n=6)=>X.slice(0,tout?200:n).map(f).join('')+(X.length>n&&!tout?'<button class="dslk n2all" data-a="envAll">Tout voir</button>':''),ln=x=>csLn(x.a,x.t,x.s),env=k=>x=>csLn(`data-a="envO" data-id="${esc(x.id)}" data-k="${k}"`,x.ti,echTitre(x,k)+', '+(k?envNms2(x)+(x.to.some(t=>t.rep)?', une réponse est là':''):'de la part de '+x.n)),
   box=(t,i,k,b)=>csC({c:'cubx',t,i,k,b}),K=cfFaire(w),tri=X=>X.sort((a,b)=>(a.d+(a.h||'99')).localeCompare(b.d+(b.h||'99'))),P=tri(K.filter(x=>!x.fin&&x.d&&x.d<t)),D=tri(K.filter(x=>!x.fin&&x.d>=t)),N=K.filter(x=>!x.fin&&!x.d),
@@ -27,7 +43,7 @@ function vEn(){const s=ui.view.t==='s',f=ui.view.t==='f',w=s?'':ui.view.w||'',O=
   jr=d=>d===addD(t,-1)?'Hier':d?erDay(d):'Plus tôt';let j0='';const dat=k=>(x,i)=>{if(!i)j0='';const j=jr(x[k]),h=j!==j0?`<h3 class="cfj">${esc(j)}</h3>`:'';j0=j;return h+x.r},
   tab=`<div class="n2tabs prtb" role="tablist">${[['','Reste à faire',A0.length+W],['f','Faites',0],['s','Envoyé',O.some(x=>x.nv)]].map(([k,l,d])=>`<button role="tab" aria-selected="${k===(ui.view.t||'')}" class="${k===(ui.view.t||'')?'on':''}" data-a="enTab" data-k="${k}">${l}${d?'<i class="n2d2"></i>':''}</button>`).join('')}</div>`;
  const seul=w?`<p class="prs cfw">${w==='vie'?'Seulement votre vie personnelle.':'Sans votre vie personnelle.'} <button class="dslk" data-a="en" data-k="${ui.view.t||''}">Tout voir</button></p>`:'';
- const h=s?O.length?`<div class="cug">${box('Ce que j’ai envoyé','hand','b',plus(O,env('s')))}</div>`:prPic('hall','Envoyé','Rien pour le moment','Une mission, un rapport ou une dépense que vous envoyez se suit ici.')
+ const h=s?cfEnvoye(O,box,plus,env('s'))||prPic('hall','Envoyé','Rien pour le moment','Une mission, un rapport ou une dépense que vous envoyez se suit ici.')
   :f?seul+(F.length?`<div class="cug cf1">${box('Ce qui est fait','leaf','g',plus(F,dat('j'),12))}</div>`:prPic('hall','Faites','Rien pour le moment','Ce que vous cochez vient ici, avec le jour où vous l’avez fait.'))
   :`${seul}<div class="cug">${A0.length||W?box('En attente de votre réponse','eye','y',A0.map(ln).join('')+(W?csLn('data-a="cfVa"',W>1?W+' confidences':'Une confidence','pour vous seul(e)'):'')):''}${P.length?box('Pas encore faites','eye','y','<p class="csno">Leur jour est passé. Cochez ce qui est fait, ou touchez pour choisir un autre jour.</p>'+plus(P,dat('d'),8)):''}${box('Avec une date','cal','b',D.length?plus(D,dat('d'),8):csNo('Rien de prévu.'))}${box('Sans date','hand','g',(N.length?plus(N,x=>x.r,8):csNo('Rien en attente d’une date.'))+'<button class="dslk n2all" data-a="tkNew">+ Ajouter une tâche</button>')}</div>${w==='vie'?'':cfConf()}`;
  return `<div class="n2full prw" data-keep="1">${tab}${h}</div>`}

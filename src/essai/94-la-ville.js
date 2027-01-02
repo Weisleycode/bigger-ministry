@@ -17,7 +17,7 @@ miLieux=()=>{try{return viLieux()}catch(e){console.warn('ministère',e);return '
 A.bes=()=>miOuvre('bes');
 miPage('bes',()=>{const n=soiQui(),L=(t,i,k,X)=>csC({c:'cubx',i,k,t,b:X.map(x=>csLn(...x)).join('')});dsTitle('Mon ministère','J’ai besoin de quelqu’un','pour quoi ?');
  return `<div class="cuw prw mbw"><div class="cug">${L('Pour moi','heart','r',[['data-a="pri" data-k="new"','Que l’on prie pour moi','vous choisissez qui lit votre demande'],['data-a="soi"',n?'Parler à '+n:'Quelqu’un qui veille sur moi',n?'la personne qui veille sur moi':'choisir une personne à qui tout dire']])}
- ${L('Pour m’aider à servir','hand','g',[['data-a="misNew"','Confier une tâche','une visite, un appel, un enseignement'],['data-a="foNew"','Préparer quelqu’un à servir','une personne que je forme'],['data-a="rep"','Trouver une personne de l’église','son service, et comment la joindre']])}
+ ${L('Pour m’aider à servir','hand','g',[['data-a="cfPlan"',cmBt(),'dans Planning : une visite, un appel, un enseignement'],['data-a="foNew"','Préparer quelqu’un à servir','une personne que je forme'],['data-a="rep"','Trouver une personne de l’église','son service, et comment la joindre']])}
  ${L('Pour une dépense','coin','y',[mbIns()?['data-a="mbDem"','Demander à la trésorerie','avant de payer, ou après']:['data-a="mb"','Budget de mon ministère','ce qu’il reste, et vos demandes']])}</div><p class="prs">Cette page ne garde rien et n’envoie rien. Devant un danger pour quelqu’un, appelez le 112 sans attendre.</p></div>`});
 NAV.push('bes');
 /* Un lieu, cherché par son nom */
