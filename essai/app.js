@@ -548,7 +548,7 @@ function vSemaine(){const t=T(),D=day(),[vr,vt]=verseOfDay();
 `,actions:()=>` <section class="card"><h2>À faire ${qm('actions')}<span class="small">${openA.length} à faire</span></h2>
   <ul class="list">${acts.map(aRow).join('')||'<li class="muted">Rien à faire. Profitez-en pour prier.</li>'}</ul>
   ${hidden>0||ui.open.acts?`<button class="more" data-a="fold" data-k="acts">${ui.open.acts?'Réduire':'Voir + ('+hidden+')'}</button>`:''}
-  ${ui.open.addAct?`<div class="row2" style="margin-top:8px"><input id="na" placeholder="Nouvelle action"><select id="nap" style="flex:0 0 130px"><option>Urgent</option><option selected>Important</option><option>Normal</option></select><button data-a="addAct">Ajouter</button></div>`:`<button class="btn2" style="width:100%;margin-top:8px" data-a="fold" data-k="addAct">+ Ajouter une action</button>`}
+  <button class="btn2" style="width:100%;margin-top:8px" data-a="tkNew" data-w="1">+ Ajouter une action</button>
  </section>
 `,sermon:()=>` ${next?`<button class="item" data-a="openSermon" data-id="${esc(next.id)}"><div class="m">Prochaine prédication · ${dayLbl(next.date)}</div><div class="t">${esc(next.title)}</div></button>`:''}
 `,victoire:()=>` <section class="card"><h2>Ma victoire du jour ${qm('victoire')}</h2><textarea data-f="day:victory" rows="2" style="min-height:0" placeholder="Une victoire, même petite…">${esc(D.victory)}</textarea>
@@ -1836,7 +1836,7 @@ const A={
  loginN:()=>{const m=ui.modal;m.i=m.i||0;if(m.i===0){m.i=1;modal();scrollTo(0,0)}else if(m.i<4){m.i++;modal()}else{S.loginDone=1;save();ui.modal=null;modal();maybeTour()}},
  firstOk:()=>{S.firstSeen=T();save();render()},
  firstFreq:el=>{S.profile.firstFreq=el.dataset.k;if(el.dataset.k!=='jamais')S.firstSeen='';save();render();toast('C’est noté')},
- dashPray:()=>{S.actions.unshift({id:uid(),title:'Prier pour l’église à partir de la vue d’ensemble',prio:'Important',done:false});save();toast('Ajouté à vos actions de la journée')},
+ dashPray:()=>{tkM(0,{court:1,id:'',t:'Prier pour l’église à partir de la vue d’ensemble',d:'',d0:'',h:'',rem:[],who:[],prio:'Important'})},
  misNew:el=>{const pr=ui.modal&&ui.modal.type==='teamMsg'?ui.modal:null;ui.modal={type:'misNew',d:el.dataset.k||T(),to:el.dataset.id?[{pid:el.dataset.id,name:(person(el.dataset.id)||{}).name}]:[],about:el.dataset.about||''};modal()},
  misKeep:()=>{const m=ui.modal;m.d=val('mi_d')||m.d;m.h=val('mi_h');m.about=val('mi_a');m.t=val('mi_t');m.n=val('mi_n');m.mot=val('mi_w')},
  misAddTo:()=>{A.misKeep();const p=person(val('mi_p'));if(!p){toast('Choisissez une personne');return}ui.modal.to.push({pid:p.id,name:p.name});modal()},
@@ -2145,7 +2145,7 @@ const A={
  space:el=>{if(el.dataset.r){ui.role=el.dataset.r;ui.tab='jour';ui.view=null;ui.stack=[];try{localStorage.setItem('bm-role-'+WHOK,ui.role)}catch(e){}}if(el.dataset.k==='moi'&&ui.role==='pasteur'&&ME&&ME.roles){ui.role=ME.roles.find(r=>r!=='pasteur');ui.tab='jour'}ui.space=el.dataset.k;ui.view=null;ui.mode=null;try{localStorage.setItem('bm-space-'+(typeof WHOK!=='undefined'?WHOK:''),ui.space)}catch(e){}render();scrollTo(0,0)},
  preach:()=>{S.profile.preach=!S.profile.preach;save();render();toast(S.profile.preach?'« Mes prédications » ajouté à Mon parcours':'« Mes prédications » retiré')},
  objOk:el=>{const W=sunRec(el.dataset.w||wkKey());W.ok=W.ok||{};const k=el.dataset.k;const v=el.dataset.v||'oui';W.ok[k]=W.ok[k]===v?'':v;save();render()},
- objAct:el=>{const W=sunRec(wkKey());const t=W[el.dataset.k];if(!t)return;S.actions.push({id:uid(),title:'Objectif : '+t,prio:'Important',done:false});jlog('Action','Objectif transformé en action : '+t);save();render();toast('Ajouté à « À faire »')},
+ objAct:el=>{const W=sunRec(wkKey());const t=W[el.dataset.k];if(!t)return;tkM(0,{court:1,id:'',t:'Objectif : '+t,d:'',d0:'',h:'',rem:[],who:[],prio:'Important'})},
  objCarry:el=>{const from=sunRec(el.dataset.w),to=sunRec(el.dataset.k);from.ok=from.ok||{};let n=0;OBJ().forEach(([k])=>{if(from[k]&&from.ok[k]!=='oui'&&!to[k]){to[k]=from[k];n++}});save();render();toast(n?n+' objectif(s) reporté(s) à la semaine prochaine':'Rien à reporter')},
  bestPick:el=>{sunRec(el.dataset.w).best=el.dataset.k;save();render()},
  predAdd:()=>{const t=val('pr_t');if(!t){toast('Donnez un titre');return}(S.myPreach||(S.myPreach=[])).unshift({id:uid(),date:val('pr_d')||T(),title:t,ref:val('pr_r'),notes:val('pr_n')});save();render();toast('Prédication ajoutée')},
@@ -2490,7 +2490,7 @@ A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le mot
 
 // ===== Mise à jour automatique : la page compare sa version à celle du site (version.json), toutes les 20 s et à chaque retour. =====
 // Le numéro vient de essai/sw.js ; outils/assembler.js le recopie ici et dans essai/version.json. Ne pas le changer à la main.
-const APPV='v244';
+const APPV='v247';
 /* Jamais pendant un vocal, ni si quelque chose est commencé dans un champ : la barre propose alors la mise à jour */
 function updPris(){try{if(voR)return true}catch(e){}return [...document.querySelectorAll('main textarea,main input:not([type]),main input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)}
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto;font-size:16px';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}
@@ -5634,22 +5634,27 @@ setInterval(()=>{try{if(document.visibilityState!=='visible')return;const L=tkDu
 /* ---------- L'écran qui coulisse ---------- */
 function tkM(x,o){ui.modal={type:'tk',mo:(o.d||T()).slice(0,8)+'01',...o};modal()}
 A.tkOpen=el=>{const a=(S.actions||[]).find(x=>x.id===el.dataset.id);if(!a)return;if((a.rem||[]).length){a.vu=Date.now();save()}const n0=a.rp&&(tkOcc(a,T(),addD(T(),40))[0]||T());tkM(a,{id:a.id,t:a.title,rp:a.rp||'',fin:a.fin||'',d:n0||(a.d&&a.d>=T()?a.d:T()),d0:n0||a.d||T(),h:a.h||'',rem:[...(a.rem||[])],who:[...(a.who||[])],prio:a.prio||'Normal',done:a.done})};
-A.tkNew=el=>tkM(0,{id:'',t:'',d:el.dataset.k||T(),d0:'',h:'',rem:[],who:[],prio:'Normal'});
+A.tkNew=el=>tkM(0,{id:'',t:'',d:el.dataset.k||T(),d0:'',h:'',rem:[],who:[],prio:'Normal',...(el.dataset.w&&miMin()&&miCtx()?{srv:{w:miCtx()}}:{})});
 /* Redessiner sans perdre ce qui est écrit ni l'endroit où l'on est */
 function tkKeep(f){const M=ui.modal;if(!M||M.type!=='tk')return;const g=i=>document.getElementById(i);if(g('tk_t'))M.t=g('tk_t').value;if(g('tk_h')&&M.h!==g('tk_h').value){M.h=g('tk_h').value}if(g('tk_f'))M.fin=g('tk_f').value;f(M);const s=document.querySelector('#modal .sheet'),y=s?s.scrollTop:0;M.still=1;modal();const z=document.querySelector('#modal .sheet');if(z)z.scrollTop=y}
-A.tkD=el=>tkKeep(M=>{M.d=el.dataset.k;M.mo=M.d.slice(0,8)+'01'});
+A.tkD=el=>tkKeep(M=>{M.d=el.dataset.k;if(!el.closest('.tkg'))M.cal=0;M.mo=M.d.slice(0,8)+'01'});
 A.tkMo=el=>tkKeep(M=>{const d=pd(M.mo);d.setMonth(d.getMonth()+ +el.dataset.k);M.mo=ds(d)});
-A.tkH0=()=>tkKeep(M=>{M.h=''});
-A.tkR=el=>tkKeep(M=>{const k=+el.dataset.k;M.rem=M.rem.includes(k)?M.rem.filter(x=>x!==k):[...M.rem,k]});
+A.tkH0=()=>tkKeep(M=>{M.h=''});A.tkHq=el=>tkKeep(M=>{M.h=el.dataset.k});A.tkAu=()=>tkKeep(M=>{M.cal=1;if(!M.d)return;M.mo=M.d.slice(0,8)+'01'});A.tkPlus=()=>tkKeep(M=>{M.court=0;M.rt=1;M.d=M.d||T()});
+/* Le rappel proposé, tant qu'on n'y a pas touché : le plus tôt qui a encore un sens */
+function tkPro(M){if(!M.d)return [];const L=(M.h?[60,15,0]:[0,1440]).filter(m=>tkAt(M,m)>Date.now());return L.slice(0,1)}
+A.tkR=el=>tkKeep(M=>{M.rt=1;const k=+el.dataset.k;M.rem=M.rem.includes(k)?M.rem.filter(x=>x!==k):[...M.rem,k]});
 A.tkRp=el=>tkKeep(M=>{M.rp=el.dataset.k;if(!M.rp)M.fin=''});
 A.tkP=el=>tkKeep(M=>{M.prio=el.dataset.k});
 A.tkW=()=>{const v=val('tk_w').trim().slice(0,60);if(!v){const i=document.getElementById('tk_w');if(i)i.focus();toast('Écrivez un prénom, puis Ajouter');return}tkKeep(M=>{if(!M.who.includes(v))M.who.push(v)});const i=document.getElementById('tk_w');if(i)i.focus()};
 A.tkWx=el=>tkKeep(M=>{M.who=M.who.filter(x=>x!==el.dataset.n)});
-document.addEventListener('change',e=>{if(e.target.id==='tk_h')tkKeep(()=>{})});
+/* Sur un téléphone, la roue de l'heure prévient à chaque cran : redessiner à ce moment la refermerait. On attend que la personne ait fini */
+const tkDoigt=()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){return false}};
+document.addEventListener('change',e=>{if(e.target.id!=='tk_h')return;if(!tkDoigt()||document.activeElement!==e.target)tkKeep(()=>{})});
+document.addEventListener('focusout',e=>{if(e.target.id==='tk_h'&&tkDoigt())setTimeout(()=>{const i=document.getElementById('tk_h');if(i&&i!==document.activeElement&&ui.modal&&ui.modal.type==='tk'&&ui.modal.h!==i.value)tkKeep(()=>{})},350)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tk_w'){e.preventDefault();A.tkW()}});
 /* Plus tôt : seulement quand il reste assez de jours, et jamais pour ce qui revient */
 const TKR=(h,d,rp)=>[...(h?[[0,'À l’heure'],[15,'15 min avant'],[60,'1 h avant'],[1440,'La veille']]:[[0,'Le matin même'],[1440,'La veille']]),...(rp||!d?[]:[[3,'3 jours avant'],[7,'1 semaine avant'],[14,'2 semaines avant'],[30,'1 mois avant']].filter(x=>diff(T(),d)>=x[0]).map(([n,l])=>[n*1440,l]))];
-A.tkOk=()=>{const M=ui.modal,t=val('tk_t').trim();if(!t){toast('Écrivez ce qu’il y a à faire');return}const w=val('tk_w').trim();if(w&&!M.who.includes(w))M.who.push(w.slice(0,60));const h=val('tk_h');const ok=TKR(h,M.d,M.rp).map(x=>x[0]);const fin=M.rp?val('tk_f'):'';if(fin&&fin<M.d){toast('Choisissez un dernier jour après le premier');return}
+A.tkOk=()=>{const M=ui.modal,t=val('tk_t').trim();if(!M.d){toast('Choisissez d’abord le jour');return}if(M.srv&&M.srv.srv&&!M.id&&msTache(M.srv.srv)){ui.modal=null;render();return}if(!t){toast('Écrivez ce qu’il y a à faire');return}const w=val('tk_w').trim();if(w&&!M.who.includes(w))M.who.push(w.slice(0,60));const h=val('tk_h');const ok=TKR(h,M.d,M.rp).map(x=>x[0]);const fin=M.rp?val('tk_f'):'';if(fin&&fin<M.d){toast('Choisissez un dernier jour après le premier');return}
  const o={title:t.slice(0,200),d:M.id&&M.rp&&M.d===M.d0?((S.actions||[]).find(x=>x.id===M.id)||{}).d||M.d:M.d,rp:M.rp||'',fin,h,rem:M.rem.filter(x=>ok.includes(x)),who:M.who,prio:M.prio,vu:Date.now()};let a=(S.actions||[]).find(x=>x.id===M.id);const mv=a&&M.d!==M.d0;if(a)Object.assign(a,o);else{a={id:uid(),done:false,...o,...(M.srv||{})};(S.actions=S.actions||[]).push(a)}
  jlog('Action',(mv?'Reportée : ':M.id?'Modifiée : ':'Ajoutée : ')+a.title);ui.modal=null;save();const y=scrollY;render();scrollTo(0,y);toast((mv?'Reportée : ':'Noté : ')+(M.d===T()?'aujourd’hui':fmtL(M.d))+(h?', '+hm(h):''))};
 let tkDl='';
@@ -5657,16 +5662,29 @@ A.tkDel=()=>{const id=ui.modal.id;if(tkDl!==id){tkDl=id;toast('Touchez encore un
 function tkSheet(M){const t=T(),s6=(6-pd(t).getDay()+7)%7||7,l1=(1-pd(t).getDay()+7)%7||7;const Q=[[t,'Aujourd’hui'],[addD(t,1),'Demain'],...(s6<7?[[addD(t,s6),fmtJ(addD(t,s6))]]:[]),...(l1<7?[[addD(t,l1),fmtJ(addD(t,l1))]]:[]),[addD(t,7),'Dans une semaine']].filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i);
  const m0=pd(M.mo),st=addD(M.mo,-((m0.getDay()+6)%7)),n=new Date(m0.getFullYear(),m0.getMonth()+1,0).getDate(),wk=Math.ceil(((m0.getDay()+6)%7+n)/7);const AG=dsAgenda(st,addD(st,wk*7-1)).filter(x=>x.id!==M.id);const day=AG.filter(x=>x.d===M.d).filter((x,i,a)=>a.findIndex(y=>y.title===x.title)===i);
  const ppl=[...new Set([...gmPool([]).map(x=>x.name),...(isMem()?[]:(S.people||[]).map(p=>p.name))])].filter(x=>x&&!M.who.includes(x)).slice(0,300);const mv=M.id&&M.d!==M.d0;
+ /* Ajouter une chose déjà connue (une mission) : le jour d'abord, puis l'heure et le rappel, dans une seule petite fenêtre */
+ if(M.court&&!M.rt)M.rem=tkPro(M);
+ const CAL=`<div class="tkm"><div class="tkmh"><button data-a="tkMo" data-k="-1" aria-label="Mois d’avant" ${M.mo<=t.slice(0,8)+'01'?'disabled':''}>${N2('<path d="M15 5l-7 7 7 7"/>',20)}</button><b>${esc(m0.toLocaleDateString('fr-FR',{month:'long',year:'numeric'}))}</b><button data-a="tkMo" data-k="1" aria-label="Mois d’après">${N2('<path d="M9 5l7 7-7 7"/>',20)}</button></div>
+ <div class="tkg">${['L','M','M','J','V','S','D'].map(x=>`<span aria-hidden="true">${x}</span>`).join('')}${[...Array(wk*7)].map((_,i)=>{const d=addD(st,i);if(d.slice(0,7)!==M.mo.slice(0,7))return '<span></span>';return `<button data-a="tkD" data-k="${d}" class="${d===M.d?'on':''} ${d===t?'td':''}" aria-pressed="${d===M.d}" aria-label="${esc(fmtL(d))}" ${d<t?'disabled':''}>${+d.slice(8)}<i class="${d>=t&&AG.some(x=>x.d===d)?'':'no'}"></i></button>`}).join('')}</div>
+ ${M.d?`<p class="tkd"><b>${esc(fmtL(M.d).replace(/^./,c=>c.toUpperCase()))}</b> ${day.length?'Déjà prévu : '+esc(day.slice(0,3).map(x=>(x.time?hm(x.time)+' ':'')+x.title).join(', '))+(day.length>3?'…':''):'Rien d’autre de prévu.'}</p>`:''}</div>`;
+ const HEU=`<div class="gmt">À quelle heure&nbsp;?</div><div class="gmrx tkhs">${['09:00','12:00','15:00','19:00'].map(h=>`<button class="${M.h===h?'on':''}" aria-pressed="${M.h===h}" data-a="tkHq" data-k="${h}">${hm(h)}</button>`).join('')}<button class="${M.h?'':'on'}" aria-pressed="${!M.h}" data-a="tkH0">Sans heure</button></div><div class="tkl"><label for="tk_h">Une autre heure</label><span class="tkhb${M.h?'':' vide'}"><input id="tk_h" type="time" value="${esc(M.h)}"></span></div>${M.h&&M.d===t&&tkAt(M,0)<Date.now()?'<p class="tkn">Cette heure est déjà passée aujourd’hui.</p>':''}`;
+ const RAP=`<div class="gmt">Me le rappeler</div><div class="gmrx">${TKR(M.h,M.d,M.rp).map(([k,l])=>`<button class="${M.rem.includes(k)?'on':''}" aria-pressed="${M.rem.includes(k)}" data-a="tkR" data-k="${k}">${l}</button>`).join('')}</div>${M.rem.length?'<p class="tkn">Pour l’instant, le rappel s’affiche dans l’application ouverte. Le téléphone ne sonne pas encore.</p>':''}`;
+ const IMP=`<div class="gmt">Importance</div><div class="gmrx">${[...TKIMP].reverse().map(k=>`<button class="${M.prio===k?'on':''}" aria-pressed="${M.prio===k}" data-a="tkP" data-k="${k}">${k==='Normal'?'Normale':k==='Important'?'Importante':'Urgente'}</button>`).join('')}</div>`;
+ if(M.court){const au=M.cal||M.d&&!Q.some(x=>x[0]===M.d);return `${M.dit?`<p class="prs">${esc(M.dit)}</p>`:''}<input type="hidden" id="tk_t" value="${esc(M.t)}"><div class="msti"><b>${esc(M.t)}</b>${M.dem?`<span>${esc(M.dem)}</span>`:''}</div>
+ <div class="gmt">Quel jour&nbsp;?</div><div class="gmrx tkq">${Q.map(([k,l])=>`<button class="${M.d===k?'on':''}" aria-pressed="${M.d===k}" data-a="tkD" data-k="${k}">${esc(l)}</button>`).join('')}<button class="${au?'on':''}" aria-expanded="${!!au}" data-a="tkAu">Un autre jour</button></div>${au?CAL:''}
+ ${HEU}
+ ${RAP}
+ ${IMP}
+ <button class="dslk n2all" data-a="tkPlus">Plus de choix : la répéter, ajouter quelqu’un</button>
+ <div class="tkb"><button class="n2btn nv" data-a="tkOk">${M.d?'Ajouter : '+esc(M.d===t?'aujourd’hui':M.d===addD(t,1)?'demain':fmtL(M.d))+(M.h?' à '+hm(M.h):''):'Ajouter à mes tâches'}</button><button class="dslk" data-a="close">Non, merci</button></div>`}
  return `<label class="n2in2">À faire<input id="tk_t" maxlength="200" value="${esc(M.t)}" placeholder="Appeler, préparer, acheter…"></label>
  <div class="gmrx tkq">${Q.map(([k,l])=>`<button class="${M.d===k?'on':''}" aria-pressed="${M.d===k}" data-a="tkD" data-k="${k}">${esc(l)}</button>`).join('')}</div>
- <div class="tkm"><div class="tkmh"><button data-a="tkMo" data-k="-1" aria-label="Mois d’avant" ${M.mo<=t.slice(0,8)+'01'?'disabled':''}>${N2('<path d="M15 5l-7 7 7 7"/>',20)}</button><b>${esc(m0.toLocaleDateString('fr-FR',{month:'long',year:'numeric'}))}</b><button data-a="tkMo" data-k="1" aria-label="Mois d’après">${N2('<path d="M9 5l7 7-7 7"/>',20)}</button></div>
- <div class="tkg">${['L','M','M','J','V','S','D'].map(x=>`<span aria-hidden="true">${x}</span>`).join('')}${[...Array(wk*7)].map((_,i)=>{const d=addD(st,i);if(d.slice(0,7)!==M.mo.slice(0,7))return '<span></span>';return `<button data-a="tkD" data-k="${d}" class="${d===M.d?'on':''} ${d===t?'td':''}" aria-pressed="${d===M.d}" aria-label="${esc(fmtL(d))}" ${d<t?'disabled':''}>${+d.slice(8)}<i class="${d>=t&&AG.some(x=>x.d===d)?'':'no'}"></i></button>`}).join('')}</div>
- <p class="tkd"><b>${esc(fmtL(M.d).replace(/^./,c=>c.toUpperCase()))}</b> ${day.length?'Déjà prévu : '+esc(day.slice(0,3).map(x=>(x.time?hm(x.time)+' ':'')+x.title).join(', '))+(day.length>3?'…':''):'Rien d’autre de prévu.'}</p></div>
- <div class="tkl"><label for="tk_h">Heure</label><span>${M.h?'<button class="dslk" data-a="tkH0">Sans heure</button>':''}<input id="tk_h" type="time" value="${esc(M.h)}"></span></div>
+ ${CAL}
+ ${HEU}
  <div class="gmt">Revient</div><div class="gmrx">${TKRP.map(([k,l])=>`<button class="${(M.rp||'')===k?'on':''}" aria-pressed="${(M.rp||'')===k}" data-a="tkRp" data-k="${k}">${l}</button>`).join('')}</div>${M.rp?`<div class="tkl"><label for="tk_f">Jusqu’au, si vous voulez</label><span><input id="tk_f" type="date" min="${esc(M.d)}" value="${esc(M.fin||'')}"></span></div>`:''}
- <div class="gmt">Me le rappeler</div><div class="gmrx">${TKR(M.h,M.d,M.rp).map(([k,l])=>`<button class="${M.rem.includes(k)?'on':''}" aria-pressed="${M.rem.includes(k)}" data-a="tkR" data-k="${k}">${l}</button>`).join('')}</div>${M.rem.length?'<p class="tkn">Pour l’instant, le rappel s’affiche dans l’application ouverte. Le téléphone ne sonne pas encore.</p>':''}
+ ${RAP}
  <div class="gmt">Qui est concerné</div>${M.who.length?`<div class="gmrx tkw">${M.who.map(x=>`<button class="on" data-a="tkWx" data-n="${esc(x)}" aria-label="Retirer ${esc(x)}">${esc(x)} ×</button>`).join('')}</div>`:''}<div class="tkl"><input id="tk_w" list="tk_l" maxlength="60" placeholder="Un prénom…" aria-label="Ajouter une personne concernée" autocomplete="off"><button class="dslk" data-a="tkW">Ajouter</button><datalist id="tk_l">${ppl.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>${M.who.length?'<p class="tkn">C’est noté pour vous. Ces personnes ne sont pas prévenues.</p>':''}
- <div class="gmt">Importance</div><div class="gmrx">${[...TKIMP].reverse().map(k=>`<button class="${M.prio===k?'on':''}" aria-pressed="${M.prio===k}" data-a="tkP" data-k="${k}">${k==='Normal'?'Normale':k==='Important'?'Importante':'Urgente'}</button>`).join('')}</div>
+ ${IMP}
  <div class="tkb"><button class="n2btn nv" data-a="tkOk">${mv&&!M.rp?'Reporter à '+esc(M.d===addD(t,1)?'demain':M.d===t?'aujourd’hui':fmtL(M.d)):'Enregistrer'}</button>${M.id?'<button class="dslk" data-a="tkDel">Supprimer</button>':''}</div>`}
 const fmtJ=d=>pd(d).toLocaleDateString('fr-FR',{weekday:'long'}).replace(/^./,c=>c.toUpperCase());
 
@@ -5730,7 +5748,7 @@ let mtQt=0;document.addEventListener('input',e=>{if(e.target.id!=='mt_q')return;
  mtQt=setTimeout(async()=>{try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=fr&format=json&name='+encodeURIComponent(v),{credentials:'omit',referrerPolicy:'no-referrer'});const L=((await r.json()).results||[]).filter(x=>x&&typeof x.latitude==='number');const X=document.getElementById('mtX'),i=document.getElementById('mt_q');if(!X||!i||i.value.trim()!==v)return;
   X.innerHTML=L.map(x=>`<button class="mtr" data-a="mtSet" data-n="${esc(String(x.name).slice(0,60))}" data-la="${Math.round(x.latitude*10)/10}" data-lo="${Math.round(x.longitude*10)/10}">${esc(x.name)}<small>${esc([x.admin1,x.country].filter(Boolean).join(', '))}</small></button>`).join('')}catch(e){}},450)});
 {const f=modal0;modal0=function(){const M=ui.modal,ty=M&&M.type;const box=(l,h,c='')=>{document.getElementById('modal').innerHTML=`<div class="ov" data-a="ovClose"><div class="sheet n2sheet ${c}" role="dialog" aria-modal="true" aria-label="${l}"><span class="n2grip"></span><h2 class="n2t">${l}</h2>${h}</div></div>`};
- if(ty==='tk'){box(M.id?'Ma tâche':'Nouvelle tâche',tkSheet(M),'tks'+(M.still?' still':''));return}
+ if(ty==='tk'){box(M.court?'L’ajouter à mes tâches&nbsp;?':M.id?'Ma tâche':'Nouvelle tâche',tkSheet(M),'tks'+(M.still?' still':''));return}
  if(ty==='mtPick'){const tr=M.tr;box(tr?'Je me déplace':'La météo, où ?',`${tr?`<div class="dsital">La météo suit votre voyage, puis revient toute seule chez vous.</div><div class="mtdt"><label>Du<input type="date" id="mt_d" value="${esc(M.d)}" min="${T()}"></label><label>au<input type="date" id="mt_to" value="${esc(M.to)}" min="${T()}"></label></div>`:`<button class="n2btn nv" data-a="mtMe">Suivre ma position</button><p class="tkn">Votre position reste sur cet appareil. Elle est arrondie à dix kilomètres pour demander la météo ; l’église ne la voit jamais.</p>`}<label class="n2find">${N2(N2TOOL['search|'],20)}<input id="mt_q" placeholder="${tr?'Où allez-vous ?':'Ou chercher une ville…'}" aria-label="Chercher une ville" autocomplete="off"></label><div id="mtP" class="gmp">${MTR.map((r,i)=>`<button class="mtr" data-a="mtSet" data-k="${i}">${esc(r[0])}</button>`).join('')}</div><div id="mtX" class="gmp" aria-live="polite"></div>${tr?'':'<button class="n2btn ol" data-a="mtNo">Pas de météo sur mon Accueil</button>'}`);return}
  if(ty==='mt'){const x=mtNow();if(!x){ui.modal=null;return f()}const t=T(),h=new Date().getHours();const R=[[t,0,'Ce matin',6,11],[t,0,'Cet après-midi',12,17],[t,0,'Ce soir',18,22],[addD(t,1),1,'Demain',7,22],[addD(t,2),1,fmtJ(addD(t,2)),7,22]].filter(r=>r[1]||r[4]>=h).map(r=>[r[2],mtSum(x.D.H.filter(y=>y.t.slice(0,10)===r[0]&&+y.t.slice(11,13)>=Math.max(r[3],r[1]?0:h)&&+y.t.slice(11,13)<=r[4]))]).filter(r=>r[1]);
   box(esc(x.n),`<div class="dsital">${esc(x.tip.join('. '))}.</div>${mtKids(x).map(k=>`<p class="mtkd"><b>${esc(k.n)}</b> : ${esc(k.t)}</p>`).join('')}<div class="n2kvs gmwh mtk">${R.map(([l,s])=>`<div class="n2kv"><span>${esc(l)}<small>${esc(s.w.replace(/^./,c=>c.toUpperCase()))}</small></span><b>${mtR(s)}</b></div>`).join('')}</div>${(c=>{const o=mtL('bm-meteo')||{};return `<button class="ntsw" role="switch" aria-checked="${!!o.me}" data-a="mtMe"><span><b>Suivre ma position</b><small>Elle reste sur cet appareil</small></span><i></i></button>${o.tr&&o.tr.to>=T()?`<div class="n2kv"><span>${esc(o.tr.n)}<small>du ${esc(fmtS(o.tr.d))} au ${esc(fmtS(o.tr.to))}</small></span><button class="dslk" data-a="mtTrOff">Terminer</button></div>`:'<button class="n2btn ol" data-a="mtTrip">Je me déplace</button>'}`})()}<button class="n2btn ol" data-a="mtPick">Changer de ville</button><button class="dslk n2all" data-a="mtNo">Ne plus afficher la météo</button><p class="tkn">Mis à jour à ${esc(hm(new Date(x.D.at).toTimeString().slice(0,5)))}. Prévisions de Météo-France, par <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>), résumées par l’application.</p>`);return}
@@ -14609,16 +14627,12 @@ function msVuJ(x){if(!x||x.k!=='mis'||!aqLa('jour'))return false;const t=T(),m=a
 {const f=calItems;calItems=function(){return f.apply(this,arguments).filter(x=>!(x.src==='en'&&msTache(x.id)))}}
 
 /* ---------- « Je m'en occupe » : l'ajouter à mes tâches ? ---------- */
-function msTkO(x){const t=T(),d=x.d&&x.d>=t?x.d:t,h=x.d===d?x.h||'':'',pos=[1440,h?60:0].filter(m=>tkAt({d,h},m)>Date.now());return {t:x.ti,d,h,rem:pos.length?pos:[],prio:(ui.modal&&ui.modal.type==='msTk'&&ui.modal.pr!=null?ui.modal.pr:x.pr)||'Normal'}}
-const msRem=(R,h)=>R.map(m=>m===1440?'la veille':m===60?'1 h avant':h?'à l’heure':'le matin même').join(' et ');
+/* Le jour n'est jamais décidé à la place de la personne. Celui de la mission est proposé s'il est plus tard ; aujourd'hui, non : c'est la date que le formulaire met tout seul quand on confie */
+function msTkV(x,neuf){const t=T(),d=x.d&&x.d>t?x.d:'';tkM(0,{court:1,id:'',t:x.ti,d,d0:'',h:d?x.h||'':'',rem:[],who:[],prio:x.pr||'Normal',dem:x.d===t?'Demandée pour aujourd’hui'+(x.h?', '+hm(x.h):''):d?'Demandée pour '+fmtL(d)+(x.h?', '+hm(x.h):''):'',srv:{srv:x.id,de:x.n,sc:chCode()},dit:(neuf?'C’est dit à '+x.n+' : vous vous en occupez. ':'')+'Quand vous la cocherez, '+x.n+' le saura.'})}
 function msTkL(x){if(x.k!=='mis'||x.v!=='pr')return '';const a=msTache(x.id);return a?`<p class="prs">Dans vos tâches${a.d?', '+esc(fmtL(a.d)):''}${a.h?' à '+hm(a.h):''}. <button class="dslk" data-a="tkOpen" data-id="${esc(a.id)}">Modifier</button></p>`:`<button class="dslk" data-a="msTk" data-id="${esc(x.id)}">L’ajouter à mes tâches</button>`}
-A.msTk=el=>{const x=msSrv(el.dataset.id);if(x){ui.modal={type:'msTk',id:x.id};modal()}};
-A.msTkP=el=>{ui.modal.pr=el.dataset.k;modal()};
-A.msTkOk=()=>{const x=msSrv((ui.modal||{}).id);if(!x)return;const o=msTkO(x);if(!msTache(x.id)){(S.actions=S.actions||[]).push({id:uid(),done:false,title:x.ti.slice(0,200),d:o.d,h:o.h,rp:'',fin:'',rem:o.rem,who:[],prio:o.prio,vu:Date.now(),srv:x.id,de:x.n,sc:chCode()});jlog('Action','Ajoutée : '+x.ti)}
- ui.modal=null;save();const y=scrollY;modal();render();scrollTo(0,y);toast('Dans vos tâches : '+(o.d===T()?'aujourd’hui':fmtL(o.d))+(o.h?', '+hm(o.h):''))};
-A.msTkCh=()=>{const x=msSrv((ui.modal||{}).id);if(!x)return;const o=msTkO(x);tkM(0,{x:{id:x.id},id:'',t:o.t,d:o.d,d0:'',h:o.h,rem:o.rem,who:[],prio:o.prio,srv:{srv:x.id,de:x.n,sc:chCode()}})};
+A.msTk=el=>{const x=msSrv(el.dataset.id);if(x)msTkV(x)};
 {const f=A.envOk;A.envOk=async function(el){const M=ui.modal,x=M&&M.x,pr=el.dataset.k==='pr'&&x&&x.k==='mis'&&!msTache(x.id);if(!pr)return f.apply(this,arguments);const t0=toast,L=[],g=m=>{L.push(m)};toast=g;try{await f.apply(this,arguments)}finally{if(toast===g)toast=t0}
- const y=msSrv(x.id);if(y&&y.v==='pr'&&!ui.modal){ui.modal={type:'msTk',id:x.id,neuf:1};modal()}else L.forEach(m=>toast(m))}}
+ const y=msSrv(x.id);if(y&&y.v==='pr'&&!ui.modal)msTkV(y,1);else L.forEach(m=>toast(m))}}
 /* Répondre règle aussi la tâche ; cocher la tâche, c'est répondre */
 const msRegle=(id,v)=>{const a=msTache(id);if(!a)return 0;if(v==='non')S.actions=S.actions.filter(y=>y!==a);else if(a.rp)a.fin=addD(T(),-1);else{a.done=true;a.doneAt=T();if(!ui.view&&ui.tab==='jour')(ui.aqF=ui.aqF||{})[a.id]=1}return 1};
 {const f=envRep;envRep=async function(id,v){const ok=await f.apply(this,arguments);if(ok){const x=envL().find(y=>y.id===id);if(x)x.rl=0;if(v!=='pr')msRegle(id,v);save()}return ok}}
@@ -14629,16 +14643,13 @@ const msRegle=(id,v)=>{const a=msTache(id);if(!a)return 0;if(v==='non')S.actions
 /* ---------- Les deux petites fenêtres ---------- */
 {const f=modal0;modal0=function(){const M=ui.modal,ty=M&&M.type,box=(l,h)=>{document.getElementById('modal').innerHTML=`<div class="ov" data-a="ovClose"><div class="sheet n2sheet" role="dialog" aria-modal="true" aria-label="${l}"><span class="n2grip"></span><h2 class="n2t">${l}</h2>${h}</div></div>`};
  if(ty==='msGo'){box('Envoi en cours',`<p class="prs" role="status">Votre mission part chez ${esc(M.n)}.</p>`);return}
- if(ty==='msTk'){const x=msSrv(M.id);if(!x){ui.modal=null;return f.apply(this,arguments)}const o=msTkO(x);
-  box('L’ajouter à mes tâches&nbsp;?',`${M.neuf?`<p class="prs">C’est dit à ${esc(x.n)} : vous vous en occupez.</p>`:''}<div class="msti"><b>${esc(x.ti)}</b><span>${esc(agUp(o.d===T()?'aujourd’hui':fmtL(o.d)))}${o.h?' à '+hm(o.h):''}${o.rem.length?', rappel '+msRem(o.rem,o.h):''}</span></div><div class="gmt">Importance pour moi</div>${msChips('msTkP',o.prio==='Normal'?'':o.prio)}<p class="prs">Elle sera aussi dans votre agenda. Quand vous la cocherez, ${esc(x.n)} le saura.</p>
-  <button class="n2btn nv" data-a="msTkOk">Ajouter à mes tâches</button><button class="n2btn ol" data-a="msTkCh">Choisir le jour ou le rappel</button><button class="dslk n2all" data-a="close">Non, merci</button><p class="tkn">Le rappel s’affiche dans l’application ouverte. Le téléphone ne sonne pas encore.</p>`);return}
  return f.apply(this,arguments)}}
 {const i=REGLES.findIndex(x=>x[0]==='agenda');REGLES.splice(i<0?1:i+1,0,['missions','Confier une mission','On confie en un geste, on sait où ça en est, on relance si besoin.',[
  ['Confier','Écrivez la mission, choisissez la personne, puis « Confier ». Elle part aussitôt dans BIGGER et la fenêtre se ferme. L’importance est facultative, et se change ensuite : la personne le voit.','Un seul geste. WhatsApp ne sert que pour une personne sans compte.'],
  ['Suivre','« Missions confiées » dit où en est chacune : pas encore de réponse, s’en occupe, ne peut pas, faite.','On n’a pas à demander pour savoir.'],
  ['Relancer','Sans nouvelles, touchez « Relancer ». C’est possible une fois par jour, même si la personne a déjà dit « Je m’en occupe ».','Une relance aide. Dix relances fatiguent.'],
  ['Recevoir','La mission est une seule fois sur l’Accueil : en haut tant qu’elle attend votre réponse, puis dans votre journée.','Une chose, une ligne.'],
- ['« Je m’en occupe »','BIGGER propose de l’ajouter à vos tâches, avec le jour, un rappel et l’importance que vous lui donnez. Une fois cochée, la personne qui vous l’a confiée le sait.','Rien à recopier, rien à redire.']]])}
+ ['« Je m’en occupe »','BIGGER propose de l’ajouter à vos tâches, avec le jour, l’heure, le rappel et l’importance que vous choisissez. Tout se change ensuite : touchez la tâche. Une fois cochée, la personne qui vous l’a confiée le sait.','Rien à recopier, rien à redire.']]])}
 /* L'application ouverte, sans que personne n'y touche : ce qu'on me confie arrive quand même (au plus une lecture toutes les 90 secondes, comme le reste), et dès que l'on revient dessus */
 {const g=()=>{if(document.visibilityState==='visible'&&prReal())try{prPull()}catch(e){}};setInterval(g,20000);document.addEventListener('visibilitychange',g)}
 /* ============ LE RAPPEL D'UNE TÂCHE FAIT SONNER LE TÉLÉPHONE ============ (2 janvier 2027)
@@ -14655,13 +14666,13 @@ async function raPousse(){if(raB||!raSrv()||!(S.nt&&S.nt.on))return;const n=Date
   const f={L:{arrayValue:{values:L.slice(1).map(x=>({integerValue:String(x)}))}}};if(L.length)f.at={integerValue:String(L[0])};await fsReq('PATCH','users/'+myUid()+'/rapt/n?updateMask.fieldPaths=at&updateMask.fieldPaths=L&updateMask.fieldPaths=g&updateMask.fieldPaths=p',{fields:f});localStorage.setItem(K,JSON.stringify({u:myUid(),L}))}catch(e){}finally{raB=0}}
 /* Regardé toutes les 20 secondes, et en quittant l'application */
 const raVoit=()=>{try{raPousse()}catch(e){}};setInterval(raVoit,20000);document.addEventListener('visibilitychange',raVoit);
-['tkOk','togAct','delAct','msTkOk'].forEach(k=>{const f=A[k];if(f)A[k]=function(){const r=f.apply(this,arguments);clearTimeout(raT);raT=setTimeout(raVoit,900);return r}});
+['tkOk','togAct','delAct'].forEach(k=>{const f=A[k];if(f)A[k]=function(){const r=f.apply(this,arguments);clearTimeout(raT);raT=setTimeout(raVoit,900);return r}});
 /* Les mots disent ce qui est vrai sur cet appareil */
 const raPerm=()=>'Notification' in window&&'PushManager' in window?Notification.permission:'non';
 const raMot=()=>ntS().c.tache==='jamais'?'Le rappel s’affiche seulement dans l’application : c’est votre choix dans « Quand me déranger ? ».':raTel()?'Votre téléphone sonnera, sauf la nuit et pendant le culte : là, le rappel attend la fin.':raPerm()==='denied'?'Les avis sont bloqués sur cet appareil. Ouvrez ses réglages, puis Notifications, pour que le téléphone sonne.':raPerm()==='non'?'Ici, le rappel s’affiche seulement dans l’application. Sur iPhone, ouvrez BIGGER depuis l’icône de votre écran d’accueil pour que le téléphone sonne.':'Pour que le téléphone sonne, il faut votre accord. <button class="dslk" data-a="raOui">Donner mon accord</button>';
 /* L'accord se donne sur place : la tâche en cours d'écriture reste là */
 A.raOui=()=>{tkKeep(()=>{});return A.ntOui()};
-{const f=modal0;modal0=function(){const r=f.apply(this,arguments),ty=(ui.modal||{}).type;if((ty==='tk'||ty==='msTk')&&raSrv()){const p=[...document.querySelectorAll('#modal .tkn')].find(x=>/ne sonne pas encore/.test(x.textContent));if(p)p.innerHTML=raMot()}return r}}
+{const f=modal0;modal0=function(){const r=f.apply(this,arguments),ty=(ui.modal||{}).type;if(ty==='tk'&&raSrv()){const p=[...document.querySelectorAll('#modal .tkn')].find(x=>/ne sonne pas encore/.test(x.textContent));if(p)p.innerHTML=raMot()}return r}}
 /* « Quand me déranger ? » : mes tâches, avec les mêmes choix que le reste */
 {const f=ntConvs;ntConvs=function(){const L=f.apply(this,arguments);if(raSrv())L.push({id:'tache',ti:'Les rappels de mes tâches',f:'cul',g:'✓',c:'bl',d:'toujours',tk:1});return L}}
 /* Toucher l'avis ouvre l'Accueil, là où sont les tâches du jour */
