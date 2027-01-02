@@ -1748,7 +1748,9 @@ function render0(){tabs();const main=document.getElementById('main');let h='';
  else {ui.view=null;h=ui.tab==='jour'?vJour():ui.tab==='sermons'?vSermons():ui.tab==='bible'?vBible():ui.tab==='carnet'?vCarnet():vEquipe()}
  main.innerHTML=withFirst(h);modal();micSetup();hydrate()}
 const snap=()=>({tab:ui.tab,view:ui.view?{...ui.view}:null,stab:ui.stab,folder:ui.folder,bq:ui.q.bible,minT:ui.minT,minB:ui.minB,nw:ui.nw,msK:ui.msK,msV:ui.msV,bT:ui.bT,bS:ui.bS,bPl:ui.bPl,bBook:ui.bBook,bch:ui.q.bch,y:scrollY});
-function pushNav(){ui.fwd=[];const a=snap(),t=ui.stack[ui.stack.length-1];if(t&&JSON.stringify({...t,y:0})===JSON.stringify({...a,y:0}))return;ui.stack.push(a);if(ui.stack.length>40)ui.stack.shift();ui.hdepth=ui.stack.length;try{location.hash='v'+ui.hdepth}catch(e){}}
+/* L'adresse de la page où l'on est suit toujours le chemin gardé : sans cela, le geste retour tombait sur une ancienne adresse et ne faisait rien, ou reculait de deux pages */
+function navCale(){const d=ui.stack.length,h=d?'#v'+d:'#'+ui.tab;ui.hdepth=d;if(location.hash!==h)try{history.replaceState(history.state,'',h)}catch(e){}}
+function pushNav(){ui.fwd=[];const a=snap(),t=ui.stack[ui.stack.length-1];if(t&&JSON.stringify({...t,y:0})===JSON.stringify({...a,y:0}))return;navCale();ui.stack.push(a);if(ui.stack.length>40)ui.stack.shift();ui.hdepth=ui.stack.length;try{location.hash='v'+ui.hdepth}catch(e){}}
 function popNav(fw){ui.popSeq=(ui.popSeq||0)+1;const t=ui.stack.pop();if(fw&&t)(ui.fwd||(ui.fwd=[])).push(snap());ui.hdepth=ui.stack.length;if(!t){ui.view=null;ui.q.bible='';ui.bS='';ui.q.bch='';ui.bPl=null;return 0}ui.tab=t.tab;ui.view=t.view;ui.stab=t.stab;ui.folder=t.folder;ui.q.bible=t.bq;ui.q.bch=t.bch||'';['minT','minB','nw','msK','msV','bT','bS','bPl','bBook'].forEach(k=>{ui[k]=t[k]});return t.y}
 const LOGO_SVG=`<svg id="lgSvg" viewBox="0 0 64 64" style="width:min(60vw,220px);height:auto;display:block;margin:4px auto 10px" role="img" aria-label="Logo animé : la houlette ramène la brebis dans le cercle doré"><defs><filter id="lgNeon" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation=".7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><radialGradient id="lgIn" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#F6D97A" stop-opacity=".22"/><stop offset=".75" stop-color="#C9A227" stop-opacity=".08"/><stop offset="1" stop-color="#C9A227" stop-opacity="0"/></radialGradient></defs><rect width="64" height="64" rx="14" fill="#1A3A5C"/><circle id="lgIns" cx="32" cy="32" r="25.3" fill="url(#lgIn)" opacity="0"/><circle id="lgRing" cx="32" cy="32" r="26" fill="none" stroke="#C9A227" stroke-width="1.4" opacity=".75"/><g id="lgCrook"><path id="lgPath" d="M37 47V23a8 8 0 0 0-16 0v2.6" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/></g><circle id="lgSheep" cx="21" cy="30" r="2.7" fill="#C9A227"/><g id="lgNeonL" opacity="0" filter="url(#lgNeon)"><circle cx="32" cy="32" r="26" fill="none" stroke="#FFE38A" stroke-width="1.4"/><circle cx="32" cy="32" r="26" fill="none" stroke="#FFFBEA" stroke-width=".5"/><path d="M37 47V23a8 8 0 0 0-16 0v2.6" fill="none" stroke="#FFF7DC" stroke-width="3.6" stroke-linecap="round"/><circle cx="21" cy="30" r="2.7" fill="#FFE38A"/><circle cx="21" cy="30" r="1.3" fill="#FFFBEA"/></g></svg>`;
 let lgRaf=0,lgAc=null;
@@ -2232,14 +2234,14 @@ try{if(window.claude&&claude.use){claude.use('dictation').then(d=>{if(!d)return;
  d.onState(({state})=>{listening=state==='listening';micSetup()});micSetup()}).catch(()=>{})}}catch(e){}
 
 /* ---------- gestes : bord gauche = retour, bord droit = écran quitté ---------- */
-{const custom=()=>window.top!==window||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;let sx=0,sy=0,edge=0;
-document.addEventListener('touchstart',e=>{edge=0;if(!custom()||ui.modal||e.touches.length>1)return;const t=e.touches[0];edge=t.clientX<30?1:t.clientX>innerWidth-30?-1:0;sx=t.clientX;sy=t.clientY},{passive:true});
-document.addEventListener('touchend',e=>{if(!edge)return;const t=e.changedTouches[0];const dx=t.clientX-sx,dy=Math.abs(t.clientY-sy);if(dy<80){if(edge===1&&dx>70&&(ui.stack.length||ui.view))A.back();else if(edge===-1&&dx<-70&&ui.fwd&&ui.fwd.length)A.fwd()}edge=0},{passive:true})}
+{const custom=()=>window.top!==window||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;let sx=0,sy=0,edge=0,gs=0;
+document.addEventListener('touchstart',e=>{edge=0;if(!custom()||ui.modal||e.touches.length>1)return;const t=e.touches[0];gs=ui.popSeq||0;ui.glA=0;edge=t.clientX<30?1:t.clientX>innerWidth-30?-1:0;sx=t.clientX;sy=t.clientY},{passive:true});
+document.addEventListener('touchend',e=>{if(!edge)return;const t=e.changedTouches[0];const dx=t.clientX-sx,dy=Math.abs(t.clientY-sy);if(dy<80){if(edge===1&&dx>70&&(ui.stack.length||ui.view)){/* l'iPhone a peut-être déjà reculé lui-même : un geste, une seule page */if((ui.popSeq||0)===gs){ui.glA=Date.now();ui.glS=gs;A.back()}}else if(edge===-1&&dx<-70&&ui.fwd&&ui.fwd.length)A.fwd()}edge=0},{passive:true})}
 /* ---------- application installable (hors claude.ai) ---------- */
 try{if('serviceWorker' in navigator&&window.top===window&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 /* ---------- démarrage ---------- */
 const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))ui.tab=h;
-window.addEventListener('hashchange',()=>{const hm=location.hash.match(/^#v(\d+)$/);const hd=hm?+hm[1]:0;if(hd<(ui.hdepth||0)){if(rtFen()){rtFerme();try{location.hash='v'+ui.hdepth}catch(e){}return}var yy=0;while(ui.stack.length>hd){yy=popNav(true)}ui.modal=null;render();scrollTo(0,yy||0);return}if(hm){return}const k=location.hash.slice(1);if(TABS.some(t=>t[0]===k)&&k!==ui.tab){ui.tab=k;ui.view=null;render()}});
+window.addEventListener('hashchange',()=>{const hm=location.hash.match(/^#v(\d+)$/);const hd=hm?+hm[1]:0;if(hd<(ui.hdepth||0)){if(Date.now()-(ui.glA||0)<600&&(ui.popSeq||0)!==ui.glS){ui.glA=0;location.hash='v'+ui.hdepth;return}if(rtFen()){rtFerme();try{location.hash='v'+ui.hdepth}catch(e){}return}/* deux reculs comptés pour un seul glissement : une page */const un=Date.now()-(ui.glA||0)<600;var yy=0;while(ui.stack.length>hd){yy=popNav(true);if(un)break}if(un&&hd<ui.hdepth)location.hash='v'+ui.hdepth;ui.modal=null;render();scrollTo(0,yy||0);return}if(hm){return}const k=location.hash.slice(1);if(TABS.some(t=>t[0]===k)&&k!==ui.tab){ui.tab=k;ui.view=null;render()}});
 
 // ===== v31 : partage réel entre testeurs dans « Mon église » (annonces, nouvelles, sondages, votes, prières, mots) =====
 function shareOn(){return CLOUD_OK&&signedIn()}
@@ -2490,7 +2492,7 @@ A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le mot
 
 // ===== Mise à jour automatique : la page compare sa version à celle du site (version.json), toutes les 20 s et à chaque retour. =====
 // Le numéro vient de essai/sw.js ; outils/assembler.js le recopie ici et dans essai/version.json. Ne pas le changer à la main.
-const APPV='v247';
+const APPV='v248';
 /* Jamais pendant un vocal, ni si quelque chose est commencé dans un champ : la barre propose alors la mise à jour */
 function updPris(){try{if(voR)return true}catch(e){}return [...document.querySelectorAll('main textarea,main input:not([type]),main input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)}
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto;font-size:16px';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}
@@ -6362,8 +6364,11 @@ document.addEventListener('change',e=>{if(!/^nt_[ab]$/.test(e.target.id))return;
 
 /* ---------- Toucher un avis ouvre la conversation, seulement si elle est à moi ---------- */
 let ntGoN=0;
-function ntGo(g){g=String(g||'');ntGoN++;const me=ntGoN,fin=Date.now()+15000;const liste=()=>{ui.modal=null;ui.view={type:'dm0'};render();scrollTo(0,0)};
- const essai=()=>{if(me!==ntGoN)return true;if(dmOn()&&dmS().convs[g]&&!dmNo(g)&&!dmReq(g)){ui.modal=null;A.dmOpen({dataset:{k:g}});return true}if(gmIds().some(c=>c.id===g)){ui.modal=null;A.n2dm({dataset:{k:g}});return true}return false};
+function ntGo(g){g=String(g||'');ntGoN++;const me=ntGoN,fin=Date.now()+15000;const ty=()=>(ui.view||{}).type;
+ /* Le retour depuis la conversation mène à la liste des messages, puis à la page où l'on était */
+ const liste=()=>{ui.modal=null;if(!/^dm0?$/.test(ty())){if(ui.view||ui.tab!=='jour'||ui.stack.length)pushNav();ui.view={type:'dm0'}}render();scrollTo(0,0)};
+ const avant=()=>{ui.modal=null;if(ty()==='dmc'&&ui.view.cid===g||ty()==='n2dm'&&ui.view.id===g)return;if(!/^(dm0?|dmc|n2dm)$/.test(ty()))liste()};
+ const essai=()=>{if(me!==ntGoN)return true;if(dmOn()&&dmS().convs[g]&&!dmNo(g)&&!dmReq(g)){avant();A.dmOpen({dataset:{k:g}});return true}if(gmIds().some(c=>c.id===g)){avant();A.n2dm({dataset:{k:g}});return true}return false};
  if(dmOn()){dmPull(true);gmPull(true)}if(!g||g==='resume'||!dmOn()){liste();return}if(essai())return;liste();
  /* La conversation peut être toute neuve : on la laisse arriver, sauf si la personne est partie ailleurs */
  const t=setInterval(()=>{if(!(ui.view&&/^dm0?$/.test(ui.view.type))||ui.modal||Date.now()>fin||essai())clearInterval(t)},700)}
@@ -11743,6 +11748,12 @@ addEventListener('online',()=>setTimeout(()=>eaPart().catch(()=>{}),1500));
 /* ---------- Revenir d'où l'on vient (29 déc. 2026) ----------
    Avant : ouvrir la Bible, le carnet ou les prédications depuis une page effaçait le chemin, sans bouton Retour. La barre du bas, elle, repart de zéro. */
 {const f=A.tab;A.tab=function(el){const k=el&&el.dataset&&el.dataset.k;if(!k||!el.closest||!el.closest('#main,#modal')||!ui.view&&ui.tab===k)return f.apply(this,arguments);if(k==='bible'){S.bibleDays=S.bibleDays||{};S.bibleDays[T()]=1;save()}ui.modal=null;pushNav();ui.minB=0;ui.nw='';ui.tab=k;ui.view=null;render();scrollTo(0,0)}}
+/* Une conversation ouverte sans chemin gardé (un avis touché, une page rechargée) : le retour mène à la liste des messages, jamais à l'Accueil (2 janv. 2027) */
+{const f=popNav;popNav=function(){const c=!ui.stack.length&&['dmc','n2dm','n2quiet'].includes((ui.view||{}).type),y=f.apply(this,arguments);if(c)ui.view={type:'dm0'};return y}}
+/* Partout où une conversation s'ouvre (équipe, cellule, personne, avis), la page d'où l'on vient est gardée ; pushNav ne la garde pas deux fois */
+['dmOpen','dmWith','n2dm'].forEach(k=>{const f=A[k];A[k]=function(el){const v=ui.view||{},d=(el&&el.dataset||{}).k;if(!(v.type==='n2dm'&&v.id===d||v.type==='dmc'&&(v.cid===d||v.cid===dmCid(myUid(),d||''))))pushNav();return f.apply(this,arguments)}});
+/* Le même défaut existait sur ces pages : le retour menait à l'Accueil au lieu de la page d'avant */
+[['reuN0','reu'],['reuVue','reu'],['cpOpen','cpage'],['dsBarre','dsBarre'],['culte','eglise']].forEach(([k,t])=>{const f=A[k];if(f)A[k]=function(){if((ui.view||{}).type!==t)pushNav();return f.apply(this,arguments)}});
 /* ============ MA CELLULE (30 déc. 2026) ============
    La cellule remplace « Mon groupe » : une vraie cellule de l'église, avec sa conversation.
    pub/{église}/cel/{id} = la carte (nom, jour, ville, responsable) : c'est tout ce que l'on voit avant d'être accueilli.

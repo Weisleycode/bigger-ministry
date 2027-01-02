@@ -8,14 +8,14 @@ try{if(window.claude&&claude.use){claude.use('dictation').then(d=>{if(!d)return;
  d.onState(({state})=>{listening=state==='listening';micSetup()});micSetup()}).catch(()=>{})}}catch(e){}
 
 /* ---------- gestes : bord gauche = retour, bord droit = écran quitté ---------- */
-{const custom=()=>window.top!==window||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;let sx=0,sy=0,edge=0;
-document.addEventListener('touchstart',e=>{edge=0;if(!custom()||ui.modal||e.touches.length>1)return;const t=e.touches[0];edge=t.clientX<30?1:t.clientX>innerWidth-30?-1:0;sx=t.clientX;sy=t.clientY},{passive:true});
-document.addEventListener('touchend',e=>{if(!edge)return;const t=e.changedTouches[0];const dx=t.clientX-sx,dy=Math.abs(t.clientY-sy);if(dy<80){if(edge===1&&dx>70&&(ui.stack.length||ui.view))A.back();else if(edge===-1&&dx<-70&&ui.fwd&&ui.fwd.length)A.fwd()}edge=0},{passive:true})}
+{const custom=()=>window.top!==window||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;let sx=0,sy=0,edge=0,gs=0;
+document.addEventListener('touchstart',e=>{edge=0;if(!custom()||ui.modal||e.touches.length>1)return;const t=e.touches[0];gs=ui.popSeq||0;ui.glA=0;edge=t.clientX<30?1:t.clientX>innerWidth-30?-1:0;sx=t.clientX;sy=t.clientY},{passive:true});
+document.addEventListener('touchend',e=>{if(!edge)return;const t=e.changedTouches[0];const dx=t.clientX-sx,dy=Math.abs(t.clientY-sy);if(dy<80){if(edge===1&&dx>70&&(ui.stack.length||ui.view)){/* l'iPhone a peut-être déjà reculé lui-même : un geste, une seule page */if((ui.popSeq||0)===gs){ui.glA=Date.now();ui.glS=gs;A.back()}}else if(edge===-1&&dx<-70&&ui.fwd&&ui.fwd.length)A.fwd()}edge=0},{passive:true})}
 /* ---------- application installable (hors claude.ai) ---------- */
 try{if('serviceWorker' in navigator&&window.top===window&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 /* ---------- démarrage ---------- */
 const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))ui.tab=h;
-window.addEventListener('hashchange',()=>{const hm=location.hash.match(/^#v(\d+)$/);const hd=hm?+hm[1]:0;if(hd<(ui.hdepth||0)){if(rtFen()){rtFerme();try{location.hash='v'+ui.hdepth}catch(e){}return}var yy=0;while(ui.stack.length>hd){yy=popNav(true)}ui.modal=null;render();scrollTo(0,yy||0);return}if(hm){return}const k=location.hash.slice(1);if(TABS.some(t=>t[0]===k)&&k!==ui.tab){ui.tab=k;ui.view=null;render()}});
+window.addEventListener('hashchange',()=>{const hm=location.hash.match(/^#v(\d+)$/);const hd=hm?+hm[1]:0;if(hd<(ui.hdepth||0)){if(Date.now()-(ui.glA||0)<600&&(ui.popSeq||0)!==ui.glS){ui.glA=0;location.hash='v'+ui.hdepth;return}if(rtFen()){rtFerme();try{location.hash='v'+ui.hdepth}catch(e){}return}/* deux reculs comptés pour un seul glissement : une page */const un=Date.now()-(ui.glA||0)<600;var yy=0;while(ui.stack.length>hd){yy=popNav(true);if(un)break}if(un&&hd<ui.hdepth)location.hash='v'+ui.hdepth;ui.modal=null;render();scrollTo(0,yy||0);return}if(hm){return}const k=location.hash.slice(1);if(TABS.some(t=>t[0]===k)&&k!==ui.tab){ui.tab=k;ui.view=null;render()}});
 
 // ===== v31 : partage réel entre testeurs dans « Mon église » (annonces, nouvelles, sondages, votes, prières, mots) =====
 function shareOn(){return CLOUD_OK&&signedIn()}
@@ -266,7 +266,7 @@ A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le mot
 
 // ===== Mise à jour automatique : la page compare sa version à celle du site (version.json), toutes les 20 s et à chaque retour. =====
 // Le numéro vient de essai/sw.js ; outils/assembler.js le recopie ici et dans essai/version.json. Ne pas le changer à la main.
-const APPV='v247';
+const APPV='v248';
 /* Jamais pendant un vocal, ni si quelque chose est commencé dans un champ : la barre propose alors la mise à jour */
 function updPris(){try{if(voR)return true}catch(e){}return [...document.querySelectorAll('main textarea,main input:not([type]),main input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)}
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto;font-size:16px';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}

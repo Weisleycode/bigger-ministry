@@ -117,8 +117,11 @@ document.addEventListener('change',e=>{if(!/^nt_[ab]$/.test(e.target.id))return;
 
 /* ---------- Toucher un avis ouvre la conversation, seulement si elle est à moi ---------- */
 let ntGoN=0;
-function ntGo(g){g=String(g||'');ntGoN++;const me=ntGoN,fin=Date.now()+15000;const liste=()=>{ui.modal=null;ui.view={type:'dm0'};render();scrollTo(0,0)};
- const essai=()=>{if(me!==ntGoN)return true;if(dmOn()&&dmS().convs[g]&&!dmNo(g)&&!dmReq(g)){ui.modal=null;A.dmOpen({dataset:{k:g}});return true}if(gmIds().some(c=>c.id===g)){ui.modal=null;A.n2dm({dataset:{k:g}});return true}return false};
+function ntGo(g){g=String(g||'');ntGoN++;const me=ntGoN,fin=Date.now()+15000;const ty=()=>(ui.view||{}).type;
+ /* Le retour depuis la conversation mène à la liste des messages, puis à la page où l'on était */
+ const liste=()=>{ui.modal=null;if(!/^dm0?$/.test(ty())){if(ui.view||ui.tab!=='jour'||ui.stack.length)pushNav();ui.view={type:'dm0'}}render();scrollTo(0,0)};
+ const avant=()=>{ui.modal=null;if(ty()==='dmc'&&ui.view.cid===g||ty()==='n2dm'&&ui.view.id===g)return;if(!/^(dm0?|dmc|n2dm)$/.test(ty()))liste()};
+ const essai=()=>{if(me!==ntGoN)return true;if(dmOn()&&dmS().convs[g]&&!dmNo(g)&&!dmReq(g)){avant();A.dmOpen({dataset:{k:g}});return true}if(gmIds().some(c=>c.id===g)){avant();A.n2dm({dataset:{k:g}});return true}return false};
  if(dmOn()){dmPull(true);gmPull(true)}if(!g||g==='resume'||!dmOn()){liste();return}if(essai())return;liste();
  /* La conversation peut être toute neuve : on la laisse arriver, sauf si la personne est partie ailleurs */
  const t=setInterval(()=>{if(!(ui.view&&/^dm0?$/.test(ui.view.type))||ui.modal||Date.now()>fin||essai())clearInterval(t)},700)}
