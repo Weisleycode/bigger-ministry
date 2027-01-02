@@ -24,7 +24,7 @@ function miFil(){const g=dsGr('r:pasteur','sea'),r=miRdv()[0],s=miNext(),p=miGen
  return L.length===1?L[0]:`<div class="mifil" tabindex="0" role="group" aria-label="Ce qui compte dans mon ministère">${L.join('')}</div>`}
 function miLieux(){return ''} /* les panneaux, 94 */
 function miJour(at){const K=tkOn(T()).filter(miDans),D=day();
- return `${miFil()}${miLieux()}${at}<div class="ercs">${csC({c:'erg',i:'hand',k:'g',t:'À faire',b:K.slice(0,3).map(tkRow).join('')||csNo('Rien à faire aujourd’hui.'),f:csL(K.length>3?'Tout voir':'Ma liste','data-a="openMod" data-k="actions"')})}
+ return `${miFil()}${miLieux()}${at}<div class="ercs">${csC({c:'erg',i:'hand',k:'g',t:'À faire',b:cfCarte(K),f:csL(K.filter(a=>!a.done).length>3?'Tout voir':'Ma liste','data-a="openMod" data-k="actions"')})}
  ${csC({c:'erg',i:'sun',k:'y',t:'Rendre grâce aujourd’hui',b:`<label class="milb" for="mi_gr">Ce que le Seigneur a fait, même petit.</label><textarea id="mi_gr" class="migr" data-f="day:victory" rows="2" placeholder="Merci Seigneur pour…">${esc(D.victory)}</textarea><p class="prs">Visible de vous seul. Vous le retrouvez dans votre bilan de la semaine.</p>`,f:csL('Ma semaine','data-a="mode" data-k="dim"')})}</div>`}
 /* Ce qui attend une réponse, puis la dernière prédication partagée : on le lit ici, sans changer de page */
 function miPart(){try{const M=dpMine(),R=M.flatMap(s=>dpTodo(s).map(r=>({s,r}))).sort((a,b)=>b.r.at-a.r.at).slice(0,2),d=M[0];return R.map(({s,r})=>csLn(`data-a="dpOpen" data-id="${esc(s.id)}" data-t="rep"`,dpNm(r),((DPR.find(x=>x[0]===r.k)||[])[1]||'une réponse')+', à accueillir')).join('')+(d?csLn(`data-a="dpOpen" data-id="${esc(d.id)}"`,d.title||'Sans titre',dpEtat(d)):'')}catch(e){return ''}}
