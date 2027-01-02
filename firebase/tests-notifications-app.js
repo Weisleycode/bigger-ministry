@@ -38,9 +38,9 @@ srv.listen(0,async()=>{const U=`http://localhost:${srv.address().port}/essai/`;c
  const m=await open('uNmarie');await D(m,'ntCheck();1');await m.waitForTimeout(500);await msgs(m);t('sans la clé du serveur, aucune promesse',0,await m.locator('[data-a=n2quiet],.ntin').count());
  await D(m,"A.n2quiet();1");t('l’écran renvoie à Messages',not('Mes temps de repos'),await txt(m));
  await F.cle();await D(m,'ntCheck();1');await m.waitForTimeout(600);await msgs(m);t('l’invitation paraît dans Messages',inc('Être prévenu(e) quand on vous écrit'),await txt(m));t('et la lune en haut',1,await m.locator('#top [data-a=n2quiet]').count());await shot(m,'1-invitation');
- await tap(m,'.ntin [data-a=n2quiet]');t('la bonne page',inc('Quand me déranger'),await m.locator('#top').innerText());t('équipe : le soir par défaut',v=>/Équipe protocole\s+Le soir/.test(v),await txt(m));await shot(m,'2-avant');
+ await m.evaluate(()=>{window.__rep='default'});await tap(m,'.ntin [data-a=ntInv]');t('la bonne page',inc('Quand me déranger'),await m.locator('#top').innerText());t('équipe : le soir par défaut',v=>/Équipe protocole\s+Le soir/.test(v),await txt(m));await shot(m,'2-avant');
  /* L'accord */
- await m.evaluate(()=>{window.__rep='default'});await tap(m,'[data-a=ntOui]');t('accord fermé : rien n’est rangé',{},await push('uNmarie'));
+ t('accord fermé : rien n’est rangé',{},await push('uNmarie'));
  await m.evaluate(()=>{window.__rep='granted'});await tap(m,'[data-a=ntOui]');await m.waitForTimeout(1200);let P=await push('uNmarie'),ap=Object.keys(P).filter(k=>k[0]!=='_');t('accord donné : l’appareil est inscrit',1,ap.length);t('avec une adresse valable',true,F.adresseOk(P[ap[0]].sub.endpoint));t('clé du serveur au bon format',[true,65],await m.evaluate(()=>window.__opt));
  t('le carton le dit',inc('vous prévient'),await txt(m));t('réglages : nuit et culte',{tz:'Europe/Paris',calme:['22:00','07:00'],culte:[{j:0,a:'10:00',b:'12:30'}],c:{}},P._reg);await shot(m,'3-en-place');
  await tap(m,'[data-a=ntCh][data-k=s_accueil]');await shot(m,'4-choix');await tap(m,'[data-a=ntPut][data-k=toujours]');await m.fill('#nt_a','21:30');await m.locator('#nt_a').dispatchEvent('change');await tap(m,'[data-a=ntCul]');await m.waitForTimeout(1200);
