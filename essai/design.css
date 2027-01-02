@@ -2108,6 +2108,7 @@ html[data-ds] .msrl{font-weight:700;color:var(--ink)}
 .toast.mstt{pointer-events:auto;display:flex;align-items:center;gap:12px;width:max-content;max-width:min(92vw,460px)}.toast.mstt button{flex:none;width:auto;min-height:44px;margin:-6px -8px -6px 0;padding:0 14px;background:transparent;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;box-shadow:none}
 /* La nuit, les heures ordinaires étaient déjà dorées : elles passent au bleu clair, pour que l'or reste à l'important */
 html[data-ds][data-theme=dark] :is(.n2jr,.csln):not([data-im]) em{color:#A9C2DC}@media (prefers-color-scheme:dark){html[data-ds]:not([data-theme=light]):not([data-look=o]) :is(.n2jr,.csln):not([data-im]) em{color:#A9C2DC}}
+html[data-ds] .ecdh{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}html[data-ds] .ecdh input{width:100%;min-width:0}html[data-ds] .ecdh+.prs{margin:8px 0 16px}
 
 /* L'heure d'une tâche : des choix à toucher, et une case visible même vide (sur iPhone, une heure vide ne montre rien) */
 html[data-ds] .tkhs{margin-bottom:12px!important}

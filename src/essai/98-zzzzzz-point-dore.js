@@ -8,7 +8,7 @@
 const GDT='Votre réponse est attendue';
 function gdAtt(){const t=T(),L=[],V=(d,o)=>L.push({...o,d:d&&d>=t?d:''}),E=f=>{try{f()}catch(e){console.warn('point doré',e)}};
  E(()=>moMiens().forEach(d=>{if(['att','appel'].includes(moSt(d,myUid())))V(d,{s:`[data-a=moMoi][data-k="${d}"]`})}));
- E(()=>envAtt().forEach(x=>{if(x.k==='mod'||x.k==='rap')return;/* un rapport s'est déjà dit : ce n'est qu'à lire */const o={s:`[data-a=envO][data-id="${CSS.escape(x.id)}"]`};if(x.k==='rdv')V(x.d,{...o,n:1,h:x.h,t:(x.n||'Quelqu’un')+' demande un rendez-vous',at:['envO',x.id]});else V(x.k==='mis'?x.d:'',o)}));
+ E(()=>envAtt().forEach(x=>{if(x.k==='mod'||x.k==='rap')return;/* un rapport s'est déjà dit : ce n'est qu'à lire */const o={s:`[data-a=envO][data-id="${CSS.escape(x.id)}"]`};if(x.k==='rdv')V(x.d,{...o,n:1,h:x.h,t:(x.n||'Quelqu’un')+(x.pp?' vous propose un moment':' demande un rendez-vous'),at:['envO',x.id]});else V(x.k==='mis'?x.d:'',o)}));
  E(()=>svAtt().forEach(x=>{let d=x.d==='tous'?x.de||t:x.d;if(x.d==='tous'&&x.dow>=0){if(d<t)d=t;for(let i=0;i<7&&pd(d).getDay()!==x.dow;i++)d=addD(d,1)}V(d,{n:1,h:x.h1,t:'On vous demande : '+svLis(x),at:['svO',x.id],s:`[data-a=svO][data-id="${CSS.escape(x.id)}"]`})}));
  E(()=>{if(!isAsst())asPr().forEach(x=>V(x.d,{n:1,h:x.h,t:'On vous propose : '+x.t,at:['asst',x.id],s:`[data-a=asst][data-id="${CSS.escape(x.id)}"]`}))});
  E(()=>prWait().forEach(()=>V('',{})));
