@@ -45,7 +45,7 @@ RIVERS[1].L.splice(1,0,['en','À faire']);{const e=E5.find(x=>x.k==='planning5')
 /* ---------- Cocher : la chose quitte « À faire » et va dans « Faites » ; on peut se reprendre aussitôt ---------- */
 /* Les cases « À faire » de Mon ministère et de Mon parcours : ce qui reste, et une ligne pour ce qui est fait aujourd'hui */
 function cfCarte(K){const R=K.filter(a=>!a.done),n=K.length-R.length;return (R.slice(0,3).map(tkRow).join('')||csNo(n?'Tout est fait pour aujourd’hui.':'Rien à faire aujourd’hui.'))+(n?csLn('data-a="enF"',n>1?n+' faites aujourd’hui':'1 faite aujourd’hui','dans « Faites »'):'')}
-A.enF=()=>A.en({dataset:{k:'f'}},miCtx());
+A.enF=()=>A.en({dataset:{k:'f'}},miCtx());NAV.push('enF');
 let afDer=null;
 const afFin=(id,d)=>{const a=(S.actions||[]).find(x=>x.id===id);return !!a&&(a.rp?!!(a.ok||{})[d]:!!a.done)};
 {const f=A.togAct;A.togAct=function(el){const id=el.dataset.id,a=(S.actions||[]).find(x=>x.id===id),d=a&&a.rp?el.dataset.d||tkCur(a,T()):'',av=afFin(id,d),y=scrollY,vu=el.nodeType&&el.closest('.tkc'),r=f.apply(this,arguments);
