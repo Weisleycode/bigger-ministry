@@ -61,7 +61,7 @@ A.msDOk=async()=>{const M=ui.modal,x=M&&M.x,r=x&&x.rp;if(!r||r.v!=='date'||M.bus
  if(r){const dit=r.v==='date'?`<p class="prs msrl">${esc(x.n)} propose une autre date\u00a0: <b>${esc(msQd(r))}</b>.${r.w?' « '+esc(r.w)+' »':''}</p><button class="n2btn nv" data-a="msDOk">D’accord pour cette date</button>`:`<p class="prs msrl">${esc(x.n)} a lu votre compte rendu : c’est d’accord.</p>`;h=/<p class="prs msrl">[^]*?<\/p>/.test(h)?h.replace(/<p class="prs msrl">[^]*?<\/p>/,()=>dit):h.replace('<p class="prs">Vous vous en occupez.',()=>dit+'<p class="prs">Vous vous en occupez.')}
  if(r&&r.v==='date')h=h.replace(/<button class="n2btn nv" data-a="envOk" data-k="pr">[^<]*<\/button>/,'');
  if(x.bl&&x.bl.length)h=h.replace(/(<h3><label for="en_m">|$)/,z=>msHist(x.bl)+z);
- if(ouv)h=h.replace('<button class="n2btn ol" data-a="envOk" data-k="non">',z=>'<button class="n2btn ol" data-a="msBl">Pas pu cette fois</button>'+z);return h}}
+ if(ouv)h=h.replace(/<button class="n2btn ol" data-a="(envOk|rfMis)" data-k="non">/,z=>'<button class="n2btn ol" data-a="msBl">Pas pu cette fois</button>'+z);return h}}
 
 /* ---------- Chez qui a confié ---------- */
 /* Le compte rendu, l'histoire, et trois suites : d'accord, autre date, écrire */
