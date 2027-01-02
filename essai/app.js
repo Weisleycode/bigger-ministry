@@ -2494,7 +2494,7 @@ A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le mot
 
 // ===== Mise à jour automatique : la page compare sa version à celle du site (version.json), toutes les 20 s et à chaque retour. =====
 // Le numéro vient de essai/sw.js ; outils/assembler.js le recopie ici et dans essai/version.json. Ne pas le changer à la main.
-const APPV='v233';
+const APPV='v235';
 /* Jamais pendant un vocal, ni si quelque chose est commencé dans un champ : la barre propose alors la mise à jour */
 function updPris(){try{if(voR)return true}catch(e){}return [...document.querySelectorAll('main textarea,main input:not([type]),main input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)}
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto;font-size:16px';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}
@@ -5275,8 +5275,8 @@ const csCk=(on,a,t,h='',s='')=>`<button class="csck ${on?'on':''}" aria-pressed=
 const csNb=t=>String(t).replace(/ (?=[:;?!»])/g,'\u00a0').replace(/« /g,'«\u00a0');
 const csLn=(a,t,s='',h='')=>`<button class="csln${csAttend(t+' '+s)?' att':''}" ${a}>${h?`<em>${esc(h)}</em>`:'<i class="dot"></i>'}<span>${esc(csNb(t))}${s?`<small>${esc(csNb(s))}</small>`:''}</span><u>→</u></button>`;
 const csNo=t=>`<div class="csno">${t}</div>`;
-const csCol=x=>x.src==='mz'?'v':x.kind==='perso'?'g':x.src==='sv'||['repet','mission','sermon'].includes(x.kind)?'y':'b';/* sv : je sers dans un service */
-const csKd=x=>x.src==='mz'?'en famille':x.src==='sv'?'je sers':x.kind==='dept'?'service':x.kind==='evg'?'évangélisation':(KINDS[x.kind]||KINDS.perso)[0].toLowerCase();
+let csCol=x=>x.src==='mz'?'v':x.kind==='perso'?'g':x.src==='sv'||['repet','mission','sermon'].includes(x.kind)?'y':'b';/* sv : je sers dans un service */
+let csKd=x=>x.src==='mz'?'en famille':x.src==='sv'?'je sers':x.kind==='dept'?'service':x.kind==='evg'?'évangélisation':(KINDS[x.kind]||KINDS.perso)[0].toLowerCase();
 const csPosts=()=>{cpSeed();return (S.cposts||[]).filter(x=>x.ok!==false&&!modOf(x.id)).sort((a,b)=>String(b.at).localeCompare(String(a.at)))};
 const csPray=n=>csPosts().filter(x=>x.t==='prie'&&!x.ans&&!cpMe(x)).slice(0,n).map(x=>csCk(cpMine(x).pray,`data-a="cpReact" data-k="pray" data-id="${esc(x.id)}"`,cpTi(x))).join('');
 const csHead=h=>{const r=document.querySelector('#top .row');if(!r)return;r.querySelectorAll('.csact').forEach(x=>x.remove());r.insertAdjacentHTML('beforeend',`<div class="csact">${h}</div>`);const x=[...r.querySelectorAll('.row2>[data-a="cpMenu"]')];x.forEach(b=>r.querySelector('.csact').append(b))};
@@ -5325,7 +5325,7 @@ function csPlan(m){const c=ui.cal,t=T(),d=c.d,ws=wkStart(d),we=addD(ws,6);const 
  const tm=L.filter(x=>x.time);const h0=Math.min(8,...tm.map(x=>Math.floor(mn(x.time)/60))),h1=Math.max(22,...tm.map(x=>Math.min(24,Math.ceil(mn(x.time)/60+1.2))));const px=Math.max(L.some(x=>!x.time)?31:34,Math.min(56,Math.floor((innerHeight-(L.some(x=>!x.time)?435:385))/(h1-h0))));const du=Math.max(70,Math.ceil(44/px*60));
  const col=dd=>{const I=tm.filter(x=>x.d===dd).map(x=>({x,s:mn(x.time)}));let g=[],end=-1;const out=[];const fl=()=>{const n=g.reduce((a,b)=>Math.max(a,b.l+1),1);g.forEach(o=>out.push({...o,n}));g=[]};I.forEach(o=>{if(o.s>=end)fl();const used=g.filter(q=>q.s+du>o.s).map(q=>q.l);let l=0;while(used.includes(l))l++;o.l=l;g.push(o);end=Math.max(end,o.s+du)});fl();
   return out.map(o=>`<button class="csev ${csCol(o.x)}" style="top:${(o.s-h0*60)/60*px+2}px;height:${du/60*px-4}px;left:calc(${100*o.l/o.n}% + 4px);width:calc(${100/o.n}% - 8px)" ${dsAct(o.x)} title="${esc(o.x.title)}"><b>${esc(o.x.title)}</b><span>${hm(o.x.time)}</span></button>`).join('')};
- const un=L.filter(x=>!x.time);const nt=mzT();const nw=mn(nt);const nx=dsAgenda(t,addD(t,60)).filter(x=>x.d>t||!x.time||x.time>=nt).filter((x,i,a)=>a.findIndex(y=>y.title===x.title)===i);const p=nx.find(x=>x.time)||nx[0];const N=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];const mo=mzM()?mzMom().slice(0,3):[];
+ const un=L.filter(x=>!x.time);const nt=mzT();const nw=mn(nt);const nx=dsAgenda(t,addD(t,60)).filter(x=>x.src!=='att'&&(x.d>t||!x.time||x.time>=nt)).filter((x,i,a)=>a.findIndex(y=>y.title===x.title)===i);const p=nx.find(x=>x.time)||nx[0];const N=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];const mo=mzM()?mzMom().slice(0,3):[];
  m.innerHTML=agNav()+`<div class="csg csplan">${csC({c:'csweek',
  b:`${agLeg()}<div class="cswk"><div class="hd"><span></span>${D.map((x,i)=>`<span class="${x===t?'on':''}">${N[i]} ${+x.slice(8)}</span>`).join('')}</div>${un.length?`<div class="un"><span>jour</span>${D.map(x=>{const J=un.filter(y=>y.d===x),n=J.length>4?3:4;/* quatre au plus : une semaine chargée bloquait le navigateur */return `<div>${J.slice(0,n).map(y=>`<button class="csun ${csCol(y)}" ${dsAct(y)}>${esc(y.title)}</button>`).join('')}${J.length>n?`<button class="csun pl" data-a="csJourV" data-k="${x}">et ${J.length-n} autres</button>`:''}</div>`}).join('')}</div>`:''}<div class="gr" style="height:${(h1-h0)*px}px"><div class="hr">${Array.from({length:h1-h0},(_,i)=>`<span style="top:${i*px}px">${h0+i} h</span>`).join('')}</div>${D.map(x=>`<div class="dy ${x===t?'on':''}" style="background-size:100% ${px}px">${x===t&&nw>h0*60&&nw<h1*60?`<i class="nw" style="top:${(nw-h0*60)/60*px}px"></i>`:''}${col(x)}</div>`).join('')}</div></div>`})}
  <div class="csside">${csC({i:'home',k:'n',t:'Prochain rendez-vous',b:p?`<strong>${p.time?hm(p.time):esc(fmtS(p.d))}</strong><p><b>${esc(p.title)}</b><br>${esc(p.d===t?'Aujourd’hui':fmtL(p.d).replace(/^./,c=>c.toUpperCase()))}</p>`:csNo('Rien de prévu. Un temps libre est aussi un don.'),f:p?csL('Ouvrir',dsAct(p)):''})}
@@ -14456,6 +14456,41 @@ function aqRSh(M){return `<h2 class="n2t">Me le rappeler plus tôt</h2><p class=
  ['Me le rappeler plus tôt','Planning › Mon agenda : touchez le jour, puis « Me le rappeler plus tôt ». La ligne reste jusqu’à ce que vous l’ouvriez. Le téléphone ne sonne pas.','Certaines choses se préparent.'],
  ['Une tâche qui revient','Dans une tâche, choisissez chaque jour, chaque semaine ou chaque mois, et une fin si vous voulez. Une fois faite, elle laisse la place jusqu’à la prochaine fois.','Une habitude s’écrit une seule fois. Un jour manqué n’est pas un retard.'],
  ['Une tâche pas encore faite','Elle reste sur l’Accueil. Touchez-la pour la reporter.','Rien ne disparaît sans vous.']]])}
+/* ============ LE POINT DORÉ : LE CHEMIN JUSQU'À CE QUI ATTEND MA RÉPONSE (2 janvier 2027) ============
+   Il ne veut dire qu'une chose : « votre réponse est attendue ici ». Jamais une simple information.
+   Une seule liste, gdAtt() : conduire un culte, une mission, un service, un rendez-vous demandé ou proposé.
+   - avec une date à venir : Planning, Mon agenda, Mois (ou la flèche, ou le mois dans l'année), le jour, la ligne ;
+   - sans date, ou date passée : Accueil, où la demande est écrite.
+   La réponse donnée, la liste se vide et le point s'en va partout. Une nouvelle sorte de demande n'a qu'à entrer dans gdAtt.
+   Les autres points de l'agenda disent seulement qu'il y a quelque chose ce jour-là : ils ne sont plus dorés. */
+const GDT='Votre réponse est attendue';
+function gdAtt(){const t=T(),L=[],V=(d,o)=>L.push({...o,d:d&&d>=t?d:''}),E=f=>{try{f()}catch(e){console.warn('point doré',e)}};
+ E(()=>moMiens().forEach(d=>{if(['att','appel'].includes(moSt(d,myUid())))V(d,{s:`[data-a=moMoi][data-k="${d}"]`})}));
+ E(()=>envAtt().forEach(x=>{if(x.k==='mod'||x.k==='rap')return;/* un rapport s'est déjà dit : ce n'est qu'à lire */const o={s:`[data-a=envO][data-id="${CSS.escape(x.id)}"]`};if(x.k==='rdv')V(x.d,{...o,n:1,h:x.h,t:(x.n||'Quelqu’un')+' demande un rendez-vous',at:['envO',x.id]});else V(x.k==='mis'?x.d:'',o)}));
+ E(()=>svAtt().forEach(x=>{let d=x.d==='tous'?x.de||t:x.d;if(x.d==='tous'&&x.dow>=0){if(d<t)d=t;for(let i=0;i<7&&pd(d).getDay()!==x.dow;i++)d=addD(d,1)}V(d,{n:1,h:x.h1,t:'On vous demande : '+svLis(x),at:['svO',x.id],s:`[data-a=svO][data-id="${CSS.escape(x.id)}"]`})}));
+ E(()=>{if(!isAsst())asPr().forEach(x=>V(x.d,{n:1,h:x.h,t:'On vous propose : '+x.t,at:['asst',x.id],s:`[data-a=asst][data-id="${CSS.escape(x.id)}"]`}))});
+ E(()=>prWait().forEach(()=>V('',{})));
+ return L}
+/* Dans Mon agenda seulement : la demande est écrite à sa date, avant même la réponse */
+{const f=dsAgenda;dsAgenda=function(a,b){const L=f.apply(this,arguments);if(!ui.view||ui.view.type!=='cal')return L;const X=gdAtt().filter(x=>x.n&&x.d&&x.d>=a&&x.d<=b).map(x=>({d:x.d,time:x.h||'',title:x.t,kind:'dept',src:'att',id:x.at[1],at:x.at}));return X.length?[...L,...X].sort((x,y)=>(x.d+(x.time||'')).localeCompare(y.d+(y.time||''))):L}}
+{const f=dsAct;dsAct=function(x){return x&&x.src==='att'?`data-a="${x.at[0]}" data-id="${esc(x.at[1])}"`:f.apply(this,arguments)}}
+{const f=aqCh;aqCh=function(){return f.apply(this,arguments).filter(x=>x.src!=='att')}}
+{const f=csKd;csKd=function(x){return x&&x.src==='att'?GDT.toLowerCase():f.apply(this,arguments)}}
+
+/* Poser le point, sans jamais le poser deux fois */
+function gdMet(b,o){if(!b||b.querySelector('gd-p'))return;const p=document.createElement('gd-p');p.className=o||'';p.setAttribute('aria-hidden','true');b.classList.add('gdb');b.append(p);const l=b.getAttribute('aria-label');if(l)b.setAttribute('aria-label',l+', '+GDT.toLowerCase());else b.insertAdjacentHTML('beforeend',`<gd-t>, ${GDT.toLowerCase()}</gd-t>`)}
+function gdPose(){document.querySelectorAll('gd-p,gd-t').forEach(x=>x.remove());if(FICHE||INSCR)return;const W=gdAtt(),J=W.filter(x=>x.d).map(x=>x.d),$=(q,o,r)=>(r||document).querySelectorAll(q).forEach(b=>gdMet(b,o)),nav='#tabs>button';
+ const pl=document.querySelector(nav+'[data-k=planning5]');if(J.length&&pl)gdMet(pl,'na');if(W.length>J.length||J.length&&!pl)$(nav+'[data-k=jour]','na');
+ if(!J.length)return;$('#main .rivers [data-k=cal],nav.tabs .dsk [data-k=cal]','li');const m=document.getElementById('main'),v=ui.view;
+ J.forEach(d=>$(`.dsweek [data-k="${d}"],.agm [data-k="${d}"]`,'jo',m));
+ if(!v||v.type!=='cal')return;const c=agC(),ws=wkStart(c.d),mo=c.d.slice(0,7);
+ if(c.mode==='ma'){if(J.some(d=>d<ws||d>addD(ws,6)))$('.ags [data-k=mois]','li');m.querySelectorAll('.cswk .hd span').forEach((s,i)=>{if(i&&J.includes(addD(ws,i-1)))gdMet(s,'li')})}
+ else if(c.mode==='mois'){if(J.some(d=>d.slice(0,7)>mo))$('.agb[data-k="1"]','co',m);if(J.some(d=>d.slice(0,7)<mo))$('.agb[data-k="-1"]','co',m)}
+ else{J.forEach(d=>{if(d.slice(0,4)===mo.slice(0,4))m.querySelectorAll('.aga>button').forEach(b=>{if(b.dataset.k.slice(0,7)===d.slice(0,7))gdMet(b.querySelector('b'),'li')})});if(J.some(d=>d.slice(0,4)>mo.slice(0,4)))$('.agb[data-k="1"]','co',m)}
+ W.forEach(x=>x.d&&x.s&&m.querySelectorAll(x.s).forEach(b=>{gdMet(b,'co');const e=b.querySelector('b')||b.querySelector('span'),e0=e&&e.firstChild;if(e0&&e0.nodeType===3&&b.matches('.dsslot,.csln'))e0.data=e0.data.replace(/\s\(votre\sréponse\sest\sattendue\)$/,'');if(b.matches('.dsslot,.csln')){const s=b.querySelector('small'),v=b.querySelector('gd-t');if(v)v.remove();if(s&&!/réponse est attendue/i.test(s.textContent))s.append(' · '+GDT)}}));
+ const l=m.querySelector('div.agl');if(l&&!l.querySelector('.gdl'))l.insertAdjacentHTML('afterbegin',`<span class="gdl"><i class="agd"></i>${GDT}</span>`)}
+{const f=postRender;postRender=function(){const r=f.apply(this,arguments);try{gdPose()}catch(e){console.warn('point doré',e)}return r}}
+{const g=REGLES.find(x=>x[0]==='agenda');if(g)g[3].push(['Le point doré','Il montre le chemin jusqu’à ce qui attend votre réponse : Planning, Mon agenda, le mois, le jour, puis la ligne. Une demande sans date vous attend sur l’Accueil. Dès que vous avez répondu, il s’en va.','On suit le point, sans chercher. Il ne paraît jamais pour une simple information.'])}
 /* Fin de l'application : premier affichage, puis fermeture du bloc ouvert dans 01-socle.js. Toujours en dernier. */
 setTimeout(()=>{try{render()}catch(e){}},0);
 }
