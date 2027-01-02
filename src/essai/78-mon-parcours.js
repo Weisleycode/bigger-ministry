@@ -18,7 +18,7 @@ function mpSien(x){if(!miMin())return true;if(['ser','p','slot','mis'].includes(
 /* Ce qui vient dans ma semaine, sans ce qui est déjà passé */
 function mpAg(){const t=T(),n=mzT();return dsAgenda(t,addD(t,7)).filter(x=>mpSien(x)&&(x.d>t||!x.time||x.time>=n))}
 function mpReste(){if(!miMin())return [];return [...(S.actions||[]).filter(a=>!a.done&&!a.w).map(a=>['tk',a,a.d?erDay(a.d):'à faire']),...miRdv().filter(r=>!r.w).map(r=>['rdv',r,erDay(r.date)+(r.time?' · '+hm(r.time):'')])]}
-function mpJour(liste,sem,une){const V=mpAg().filter(x=>x.src!=='tk').slice(une?1:0,une?4:3);const K=tkOn(T()).filter(miDans),n=mpReste().length;
+function mpJour(liste,sem,une){const V=mpAg().filter(x=>x.src!=='tk'&&!msDouble(x,T())).slice(une?1:0,une?4:3);const K=tkOn(T()).filter(miDans),n=mpReste().length;
  return `<div class="ercs">${csC({c:'erg',i:'hand',k:'g',t:'À faire',b:cfCarte(K)+(n?csLn('data-a="mpRg"',n>1?n+' à ranger':'Une chose à ranger','ministère, ou votre vie ?'):''),f:csL('Ajouter','data-a="tkNew"')+(liste?csL(K.filter(a=>!a.done).length>3?'Tout voir':'Ma liste','data-a="openMod" data-k="actions"'):'')})}
  ${csC({c:'erg',i:'cal',k:'b',t:'Ma semaine à venir',b:V.map(x=>csLn(dsAct(x),x.title,erDay(x.d)+(x.time?' · '+hm(x.time):''))).join('')||csNo(une?'Rien d’autre de prévu.':'Rien de prévu pour l’instant.'),f:csL('Tout mon agenda','data-a="p5plan"')})}
  ${csC({c:'erg',i:'sun',k:'y',t:'Rendre grâce aujourd’hui',b:`<label class="milb" for="mp_gr">Ce que le Seigneur a fait, même petit.</label><textarea id="mp_gr" class="migr" data-f="day:victory" rows="2" placeholder="Merci Seigneur pour…">${esc(day().victory)}</textarea><p class="prs">Visible de vous seul.</p>${mpMerci()}`,f:sem?csL('Ma semaine','data-a="mode" data-k="dim"'):''})}</div>`}
