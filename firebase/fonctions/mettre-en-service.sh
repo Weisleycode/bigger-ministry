@@ -24,8 +24,8 @@ echo "Base de données : $LIEU. Fonctions : $REGION."
 rappels() {
   local URL FAIRE=create
   echo "    Les rappels de tâches : un index, puis un passage toutes les 5 minutes"
-  curl -sS --fail-with-body -o /dev/null -X PATCH -H "Authorization: Bearer $(g auth print-access-token)" -H 'Content-Type: application/json' \
-    "https://firestore.googleapis.com/v1/projects/$P/databases/(default)/collectionGroups/rapt/fields/at?updateMask.fieldPaths=indexConfig" \
+  curl -sS --fail-with-body -X PATCH -H "Authorization: Bearer $(g auth print-access-token)" -H 'Content-Type: application/json' \
+    "https://firestore.googleapis.com/v1/projects/$P/databases/(default)/collectionGroups/rapt/fields/at?updateMask=indexConfig" \
     -d '{"indexConfig":{"indexes":[{"queryScope":"COLLECTION","fields":[{"fieldPath":"at","order":"ASCENDING"}]},{"queryScope":"COLLECTION_GROUP","fields":[{"fieldPath":"at","order":"ASCENDING"}]}]}}'
   URL="$(g functions describe resume --gen2 --region="$REGION" --format='value(serviceConfig.uri)')"
   g scheduler jobs describe bm-rappels --location="$REGION" >/dev/null 2>&1 && FAIRE=update
