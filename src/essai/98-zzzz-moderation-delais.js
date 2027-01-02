@@ -35,7 +35,6 @@ A.moMoi=el=>{const d=el.dataset.k,x=envL().find(x=>x.k==='mod'&&!x.v&&moLg(x.w).
 {const f=dsAct;dsAct=function(x){return x&&x.src==='mod'?`data-a="moMoi" data-k="${esc(x.id)}"`:f.apply(this,arguments)}}
 {const f=calRow;calRow=function(x){const h=f.apply(this,arguments);return x&&x.src==='mod'?h.replace(/data-a="calEv" data-id="[^"]*" data-k="[^"]*"/,`data-a="moMoi" data-k="${esc(x.id)}"`):h}}
 /* L'avis « accepté automatiquement » ouvre son culte, dans le Conducteur */
-{const f=ntGo;ntGo=function(g){/* une réponse est arrivée, ou n'est pas venue */if(String(g)==='moderep'){const N=canMod()?moNeufs():[];A.modPlan({dataset:{k:N.length?N[0][0].slice(0,7):''}});return}if(String(g)!=='moderation')return f.apply(this,arguments);const va=()=>{const d=moMiens()[0];if(d){ui.modal=null;A.condGo2({dataset:{k:d}})}return !!d};if(va())return;ui.modal=null;ui.view=null;ui.tab='jour';render();scrollTo(0,0);if(ppIn()&&dmOn())mdPull(1).then(()=>{if(!ui.view&&!ui.modal)va()})}}
 /* Chez qui choisit : à moins de 24 h, sans réponse, on appelle */
 {const f=dsAtt;dsAtt=function(){const L=f.apply(this,arguments);try{if(canMod())Object.keys(S.condDay||{}).filter(d=>d>=T()&&diff(T(),d)<=1&&!moPas(d)&&!siNon(d)).forEach(d=>{const c=S.condDay[d],U=moUs(c);if(c.n&&!U.includes(myUid())&&(U.length===1?moSt(d,U[0])==='appel':!U.length&&c.pv&&!c.rp))L.unshift({t:c.n+' n’a pas encore répondu pour le culte '+(d===T()?'d’aujourd’hui':'de demain')+' : appelez',a:`data-a="modPlan" data-k="${d.slice(0,7)}"`,l:'Voir'})})}catch(e){}return L}}
 
