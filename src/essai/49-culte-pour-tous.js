@@ -65,7 +65,8 @@ const cuIT=d=>{const i=cuInfo(d),c=cuOf(d);return !(i&&(i.spe||i.non))&&cuSpec(c
 /* Un jour différent de l'habitude : un nom, une heure, une adresse, une information, un invité, ou pas de culte. Ouvrir le déroulé n'y change rien */
 const cuDiff=d=>{const i=cuInfo(d);return cuSpec(cuOf(d))||!!i&&!!(i.non||i.ad||i.spe||i.h||i.inv||i.q)};
 /* Le culte habituel entre dans la tuile trois jours avant, à 18 h : le jeudi pour un dimanche. Si l'horaire de chaque semaine vient de changer, il y est aussitôt, jusqu'au prochain culte */
-const cuTot=d=>{const o=addD(d,-3),t=T(),c=cuEgl().ch;return t>o||t===o&&cuNow()>=1080||!!c&&c>=addD(d,-7)&&diff(t,d)<=7};
+const cuJeu=d=>{const o=addD(d,-3),t=T();return t>o||t===o&&cuNow()>=1080};
+const cuTot=d=>{const t=T(),c=cuEgl().ch;return cuJeu(d)||!!c&&c>=addD(d,-7)&&diff(t,d)<=7};
 /* Un jour différent y paraît dès qu'il est annoncé, quatre semaines à l'avance au plus ; l'agenda, lui, garde tout */
 function cuSl(){try{const L=[...new Set(cuList().map(x=>x.d))].filter(d=>{const n=diff(T(),d);return n>=0&&n<=28&&(n||cuFen(d,cuInfo(d)))&&(cuDiff(d)||cuTot(d))}).map(d=>({d,h:cuCaseH(d,cuIT(d))})).filter(x=>x.h),a=L[0];
  if(a){const g=(cuInfo(a.d)||{}).gr,b=L.find(x=>x.d>a.d&&cuDiff(x.d)&&!(g&&(cuInfo(x.d)||{}).gr===g));return {...a,h2:b?b.h:''}}if(cuSansH())return {d:'',h:dsPic('dawn','','<span class="dsin"><span class="dspill n2in"><span class="dot"></span>Le culte</span><span class="dstt">À quelle heure est votre culte ?</span><span class="dsst mtt">Indiquez-le une fois : toute l’église le lira ici.</span></span>','n2une n2jour cuslh','data-a="cuHeu"')}}catch(e){console.warn('culte',e)}return null}

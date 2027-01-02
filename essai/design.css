@@ -2139,3 +2139,5 @@ html[data-ds] .rfla{display:flex;align-items:center;justify-content:space-betwee
 html[data-ds][data-ds] #modal .rfla h3{margin:0!important;padding:0!important;text-align:left}html[data-ds][data-ds] #modal .rfla label{margin:0!important;padding:0!important;text-align:left;width:auto}html[data-ds] .rfla{margin:20px 0 10px}html[data-ds] .rfdi{margin-top:4px}
 /* « C'est fait » à côté d'« Enregistrer », l'un sous l'autre quand les mots sont longs */
 html[data-ds] .tkb:has(.tkfa){display:flex;flex-wrap:wrap;gap:8px}html[data-ds][data-ds] .tkb:has(.tkfa) .n2btn{flex:1 1 140px;width:auto;white-space:nowrap;padding:0 16px}html[data-ds] .tkb:has(.tkfa) .tkfa{order:-1}html[data-ds] .tkb:has(.tkfa) .dslk{flex:1 1 100%}
+/* Une mission faite, dans la semaine à l'ordinateur : barrée, comme ailleurs */
+html[data-ds][data-ds] button.csun.done,html[data-ds][data-ds] .csev b.done{text-decoration:line-through;color:var(--mute)}

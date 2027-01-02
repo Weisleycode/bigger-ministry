@@ -214,6 +214,8 @@ const AVIS_CEL = { b: 'Quelqu’un voudrait venir dans votre cellule.', g: 'cell
 /* rg/{id}/m/{mid} se lit comme les autres chemins, sans église : chaque personne a la sienne */
 const groupeReseau = chemin => { const m = /^rg\/([^/]+)\/m\/([^/]+)$/.exec(chemin); return m && [chemin, '', 'rg', m[1], m[2]]; };
 
+/* L'identifiant d'une mission, écrit par l'application de quelqu'un : rien d'autre qu'un identifiant */
+const idDe = x => /^[\w-]{1,60}$/.test(x || '') ? x : '';
 async function message(chemin, maintenant = Date.now()) {
   const q = /^pub\/([^/]+)\/cel\/([^/]+)\/p\/([^/]+)$/.exec(chemin); if (q) { await cle(); return cellule(q[1], q[2], q[3], chemin, maintenant); }
   const m = /^pub\/([^/]+)\/(dm|gm|grp|dem|cula|crv|dir|reu)\/([^/]+)\/m\/([^/]+)$/.exec(chemin) || groupeReseau(chemin); if (!m) return 0;
@@ -223,7 +225,7 @@ async function message(chemin, maintenant = Date.now()) {
   if (genre === 'reu') return reunion(c, conv, d.data(), maintenant);
   const x = d.data(), o = lire(x.json);
   /* Une réaction, une réponse à un moment ou un choix ne dérange personne. */
-  if (o.rs || o.rx || o.vt || !(o.t || o.po || o.mo || o.pin || (genre === 'dem' && o.w))) return 0;
+  if (o.rs || o.rx || o.vt || !(o.t || o.po || o.mo || o.pin || (genre === 'dem' && (o.w || (o.en === 'mis' && o.ti))))) return 0;
   /* Un avis très en retard n'a plus de sens. */
   if (Date.now() - d.createTime.toMillis() > JOUR) return 0;
   const cu = genre === 'cula', co = genre === 'crv', nom = cu ? 'culte' : co ? 'cours' : genre === 'rg' ? 'r_' + conv : conv;
@@ -233,6 +235,7 @@ async function message(chemin, maintenant = Date.now()) {
   let n = 0;
   /* Par groupes, pour qu'une grande église ne surcharge pas l'envoi. */
   if (genre === 'dem' && o.en === 'mod') await moderNote(c, conv, m[4], o.w, maintenant, x.uid);
+  if (genre === 'dem' && attendRep(o)) await demNote(c, conv, m[4], maintenant);
   const L = P.filter(p => p.u !== x.uid);
   for (let i = 0; i < L.length; i += 40) await Promise.all(L.slice(i, i + 40).map(async p => {
     const b = await boite(p.u); if (!b.ap.length) return;
@@ -243,7 +246,7 @@ async function message(chemin, maintenant = Date.now()) {
     if (cite.includes(p.u) || (chef && (cite.includes('*') || o.pin))) v = 'toujours';
     if (vif) { if (v === 'soir' || R.c.direct === 'jamais' || calme({ ...R, culte: [] }, maintenant)) return; n += await envoyer(p.u, b.ap, { b: 'Un de vos cours commence.', g: 'cours', k: 'crv', c, s: v === 'muet' || R.c.direct === 'muet' || calme(R, maintenant) ? 1 : 0 }, 1800); return; }
     if (v === 'soir' || calme(R, maintenant)) { await garder(p.u, apres(R, maintenant, v === 'soir'), d.createTime.toMillis(), v === 'muet', cu, 0, co); return; }
-    n += await envoyer(p.u, b.ap, { b: cu ? 'Une information du culte a changé.' : co ? (o.t === 'info' ? 'Une info pour un de vos cours.' : AVIS_COURS) : genre === 'dem' ? (o.en === 'mor' ? 'Une réponse est arrivée pour conduire le culte.' : o.en === 'rel' ? 'On attend de vos nouvelles.' : 'Quelqu’un vous confie une demande.') : genre === 'dm' ? 'Un nouveau message vous attend.' : 'Du nouveau dans une de vos conversations.', g: genre === 'dem' ? (o.en === 'mor' ? 'moderep' : 'demandes') : nom, k: genre, c: p.c || c, s: v === 'muet' ? 1 : 0 });
+    n += await envoyer(p.u, b.ap, { b: cu ? 'Une information du culte a changé.' : co ? (o.t === 'info' ? 'Une info pour un de vos cours.' : AVIS_COURS) : genre === 'dem' ? (o.en === 'mor' ? 'Une réponse est arrivée pour conduire le culte.' : o.en === 'nou' ? (o.r === 'bl' ? 'Une mission confiée n’a pas pu se faire cette fois. On vous explique pourquoi.' : 'Des nouvelles d’une mission confiée.') : o.en === 'rel' ? (o.rp === 'ok' ? 'Votre nouvelle date est acceptée.' : o.rp === 'vu' ? 'Votre message a été lu. C’est d’accord.' : o.rp === 'date' ? 'Une autre date vous est proposée pour une mission.' : 'On attend de vos nouvelles.') : 'Quelqu’un vous confie une demande.') : genre === 'dm' ? 'Un nouveau message vous attend.' : 'Du nouveau dans une de vos conversations.', g: genre === 'dem' ? (o.en === 'mor' ? 'moderep' : o.en === 'nou' ? 'envoi:' + idDe(o.re) : o.en === 'rel' && o.rp ? 'demandes:' + idDe(o.re) : 'demandes') : nom, k: genre, c: p.c || c, s: v === 'muet' ? 1 : 0 });
   }));
   return n;
 }
@@ -396,6 +399,51 @@ async function moderations(maintenant = Date.now()) {
   return n;
 }
 
+/* ---------- Une demande restée sans réponse : un seul rappel ----------
+   Une mission ou une demande de service. Le rappel part 48 heures après ; 8 heures après si c'est urgent ou dans moins de quatre jours ;
+   et toujours avant la moitié du temps qui reste. Jamais une fois la date passée, ni moins de 24 heures après une relance faite à la main.
+   La note notif/rep_… ne garde que le chemin et l'heure du prochain regard (rq) : la demande est relue au moment d'envoyer. */
+const attendRep = o => (o.en === 'mis' || !!o.sv) && !o.oui;
+const noteRep = (c, u, id) => db.doc(`notif/rep_${c}_${u}_${id}`);
+const demNote = (c, u, id, maintenant) => noteRep(c, u, id).set({ c, u, id, rq: maintenant });
+/* Un jour et une heure, là où vit la personne */
+function instant(d, h, tz) { const t = Date.parse(`${d}T${h}:00Z`), e = x => { const j = jourDe(x, tz), y = heure(x, tz).m; return Date.parse(j + 'T00:00:00Z') + y * 60000 - x; }; return t - e(t - e(t)); }
+/* Quand la demande n'a plus de sens. Une mission sans heure datée du jour même n'a pas de limite : c'est la date proposée d'office. */
+function limite(o, cree, tz) {
+  const s = !!o.sv, d = s ? (o.d === 'tous' ? o.de : o.d) : o.d, h = s ? o.h1 : o.h; if (!RE_D.test(d || '')) return 0;
+  /* Un service de chaque semaine continue après sa première date */
+  if (s && o.d === 'tous' && o.dow >= 0) return d < jourDe(cree, tz) ? 0 : instant(d, RE_H.test(h || '') ? h : '21:00', tz);
+  if (!s && !RE_H.test(h || '') && d <= jourDe(cree, tz)) return 0;
+  return instant(d, RE_H.test(h || '') ? h : '21:00', tz);
+}
+function quandRappeler(o, pr, cree, fin) {
+  let a = pr === 'Urgent' || (fin && fin - cree < 4 * JOUR) ? 8 * 3600000 : 2 * JOUR;
+  if (fin) a = Math.min(a, Math.max(0, fin - cree) / 2); return cree + a;
+}
+async function sansReponse(maintenant = Date.now()) {
+  await cle();
+  const q = await db.collection('notif').where('rq', '<=', maintenant).orderBy('rq').limit(200).get(); let n = 0;
+  for (const s of q.docs) try {
+    const { c, u, id } = s.data(), d = await db.doc(`pub/${c}/dem/${u}/m/${id}`).get(), x = d.exists ? d.data() : null, o = lire(x && x.json), vu = { lastUpdateTime: s.updateTime };
+    /* Retirée, répondue ou terminée : plus rien à dire. */
+    if (!x || x.st !== 'env' || !attendRep(o)) { await s.ref.delete(vu); continue; }
+    const b = await boite(u), R = reglages(b.reg), cree = d.createTime.toMillis() > maintenant ? +x.at || 0 : d.createTime.toMillis(), fin = limite(o, cree, R.tz);
+    /* Les relances et l'importance, telles qu'elles sont maintenant */
+    const F = (await db.collection(`pub/${c}/dem/${u}/m`).where('uid', '==', x.uid).limit(300).get()).docs.map(e => ({ at: +e.data().at || 0, o: lire(e.data().json) })).filter(e => e.o.en === 'rel' && e.o.re === id).sort((y, z) => z.at - y.at);
+    const pr = F[0] && typeof F[0].o.pr === 'string' ? F[0].o.pr : o.pr, rl = F.find(e => e.o.w && e.at <= maintenant);
+    const a = Math.max(quandRappeler(o, pr, cree, fin), rl ? rl.at + JOUR : 0);
+    if (fin && Math.max(a, maintenant) >= fin) { await s.ref.delete(vu); continue; }
+    /* On regarde de nouveau toutes les six heures : entre-temps, la demande a pu devenir urgente. */
+    if (a > maintenant) { await s.ref.update({ rq: Math.min(a, maintenant + JOUR / 4) }, vu); continue; }
+    if (b.ap.length && calme(R, maintenant)) { await s.ref.update({ rq: apres(R, maintenant) }, vu); continue; }
+    /* On note d'abord, on envoie ensuite : deux passages en même temps ne sonnent pas deux fois. */
+    await s.ref.delete(vu);
+    if (!b.ap.length || !(await membre(c, u))) continue;
+    n += await envoyer(u, b.ap, { b: o.sv ? 'Une demande de service attend encore votre réponse.' : 'Une mission confiée attend encore votre réponse.', g: 'demandes:' + id, k: 'dem', c, s: 0 });
+  } catch (e) { if (e.code !== 9 && e.code !== 5) console.warn('sans réponse', e.code || e.message); }
+  return n;
+}
+
 /* ---------- Le rappel d'une tâche ----------
    La personne range elle-même, dans users/{u}/rapt/n, les heures de ses prochains rappels : at (la prochaine) et L (les suivantes). Jamais le nom de la tâche.
    Passage toutes les 5 minutes ; on part jusqu'à 2 min 30 avant l'heure. La nuit et pendant le culte, le rappel attend la fin du calme.
@@ -423,6 +471,6 @@ async function rappels(maintenant = Date.now()) {
 }
 
 ff.cloudEvent('message', e => message(String(e.document || e.subject || '').replace(/^documents\//, '')));
-ff.http('resume', async (q, r) => { if ((q.query || {}).rappels) { await rappels(); return r.status(204).end(); } await resume(); await departs().catch(e => console.warn('départs', e.code || e.message)); await ouvrables().catch(e => console.warn('ouvrables', e.code || e.message)); await moderations().catch(e => console.warn('moderations', e.code || e.message)); r.status(204).end(); });
+ff.http('resume', async (q, r) => { if ((q.query || {}).rappels) { await rappels(); return r.status(204).end(); } await resume(); await departs().catch(e => console.warn('départs', e.code || e.message)); await ouvrables().catch(e => console.warn('ouvrables', e.code || e.message)); await moderations().catch(e => console.warn('moderations', e.code || e.message)); await sansReponse().catch(e => console.warn('sans réponse', e.code || e.message)); r.status(204).end(); });
 
-module.exports = { message, resume, departs, ouvrables, moderations, rappels, cle, adresseOk, reglages, calme, apres, db, _poster: f => { poster = f; } };
+module.exports = { message, resume, departs, ouvrables, moderations, rappels, sansReponse, cle, adresseOk, reglages, calme, apres, db, _poster: f => { poster = f; } };
