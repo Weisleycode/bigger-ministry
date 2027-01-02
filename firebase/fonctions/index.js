@@ -231,7 +231,7 @@ async function message(chemin, maintenant = Date.now()) {
   const P = await personnes(c, genre, conv), chef = P.some(p => p.u === x.uid && p.resp), cite = genre !== 'dem' && !cu && !co && typeof o.w === 'string' ? o.w.split(',') : [];
   let n = 0;
   /* Par groupes, pour qu'une grande église ne surcharge pas l'envoi. */
-  if (genre === 'dem' && o.en === 'mod') await moderNote(c, conv, m[4], o.w, maintenant);
+  if (genre === 'dem' && o.en === 'mod') await moderNote(c, conv, m[4], o.w, maintenant, x.uid);
   const L = P.filter(p => p.u !== x.uid);
   for (let i = 0; i < L.length; i += 40) await Promise.all(L.slice(i, i + 40).map(async p => {
     const b = await boite(p.u); if (!b.ap.length) return;
@@ -242,7 +242,7 @@ async function message(chemin, maintenant = Date.now()) {
     if (cite.includes(p.u) || (chef && (cite.includes('*') || o.pin))) v = 'toujours';
     if (vif) { if (v === 'soir' || R.c.direct === 'jamais' || calme({ ...R, culte: [] }, maintenant)) return; n += await envoyer(p.u, b.ap, { b: 'Un de vos cours commence.', g: 'cours', k: 'crv', c, s: v === 'muet' || R.c.direct === 'muet' || calme(R, maintenant) ? 1 : 0 }, 1800); return; }
     if (v === 'soir' || calme(R, maintenant)) { await garder(p.u, apres(R, maintenant, v === 'soir'), d.createTime.toMillis(), v === 'muet', cu, 0, co); return; }
-    n += await envoyer(p.u, b.ap, { b: cu ? 'Une information du culte a changé.' : co ? (o.t === 'info' ? 'Une info pour un de vos cours.' : AVIS_COURS) : genre === 'dem' ? 'Quelqu’un vous confie une demande.' : genre === 'dm' ? 'Un nouveau message vous attend.' : 'Du nouveau dans une de vos conversations.', g: genre === 'dem' ? 'demandes' : nom, k: genre, c: p.c || c, s: v === 'muet' ? 1 : 0 });
+    n += await envoyer(p.u, b.ap, { b: cu ? 'Une information du culte a changé.' : co ? (o.t === 'info' ? 'Une info pour un de vos cours.' : AVIS_COURS) : genre === 'dem' ? (o.en === 'mor' ? 'Une réponse est arrivée pour conduire le culte.' : o.en === 'rel' ? 'On attend de vos nouvelles.' : 'Quelqu’un vous confie une demande.') : genre === 'dm' ? 'Un nouveau message vous attend.' : 'Du nouveau dans une de vos conversations.', g: genre === 'dem' ? (o.en === 'mor' ? 'moderep' : 'demandes') : nom, k: genre, c: p.c || c, s: v === 'muet' ? 1 : 0 });
   }));
   return n;
 }
@@ -354,23 +354,25 @@ async function ouvrables(maintenant = Date.now()) {
    Les heures sont déjà dans pub/{c}/moder/{mois} (ra, fi), posées par qui a choisi. Ici on ne décide rien et on n'écrit rien dans l'église : on prévient, une fois chacun.
    Seule exception voulue à « rien de privé dans l'avis » : la personne lit son propre rôle, le jour et l'heure. Ni nom, ni église. */
 const RE_D = /^\d{4}-(0[1-9]|1[0-2])-\d\d$/;
-async function moderNote(c, u, id, w, maintenant) {
+async function moderNote(c, u, id, w, maintenant, par) {
   const D = [...new Set(String(w || '').split('\n').filter(x => RE_D.test(x)))].slice(0, 12);
   if (D.length) await db.doc(`notif/mod_${c}_${u}_${id}`).set({ c, u, D, ra: [], fi: [], md: maintenant });
+  /* Qui a choisi l'apprend aussi, si rien ne vient. v : la personne dont on attend la réponse. */
+  if (D.length && par && par !== u) await db.doc(`notif/mod_${c}_${u}_${id}_q`).set({ c, u: par, v: u, D, ra: [], fi: [], md: maintenant });
 }
 const jourL = d => new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 const cultesDe = L => { const [x, ...r] = L, h = RE_H.test(x.c.h || '') ? ' à ' + +x.c.h.slice(0, 2) + ' h' + (x.c.h.slice(3) === '00' ? '' : ' ' + x.c.h.slice(3)) : ''; return `le culte du ${jourL(x.d)}${h}` + (r.length === 1 ? `, et celui du ${jourL(r[0].d)}` : r.length ? `, et ${r.length} autres cultes` : ''); };
 async function moderations(maintenant = Date.now()) {
   const q = await db.collection('notif').where('md', '<=', maintenant).orderBy('md').limit(200).get(); let n = 0;
   for (const s of q.docs) {
-    const x = s.data(), { c, u } = x, b = await boite(u), R = reglages(b.reg), M = {};
+    const x = s.data(), { c, u } = x, v = x.v || u, b = await boite(u), R = reglages(b.reg), M = {};
     for (const m of [...new Set(x.D.map(d => d.slice(0, 7)))]) { const e = await db.doc(`pub/${c}/moder/${m}`).get(); M[m] = (e.exists && lire(e.data().json).D) || {}; }
     const L = [];
     for (const d of x.D) {
       const k = M[d.slice(0, 7)][d];
       /* Une autre personne a été choisie, la réponse est donnée, ou le jour est passé : plus rien à dire. */
-      if (!k || !k.pv || !k.fi || k.rp || !(k.uid === u || (k.U || []).includes(u)) || d < new Date(maintenant).toISOString().slice(0, 10)) continue;
-      const r = await db.doc(`pub/${c}/moder/${d.slice(0, 7)}/r/${d}_${u}`).get(), y = r.exists ? r.data() : null;
+      if (!k || !k.pv || !k.fi || k.rp || !(k.uid === v || (k.U || []).includes(v)) || d < new Date(maintenant).toISOString().slice(0, 10)) continue;
+      const r = await db.doc(`pub/${c}/moder/${d.slice(0, 7)}/r/${d}_${v}`).get(), y = r.exists ? r.data() : null;
       if (y && y.v !== 'vu' && y.at >= (k.at || 0)) continue;
       L.push({ d, c: k });
     }
@@ -382,6 +384,11 @@ async function moderations(maintenant = Date.now()) {
     /* On note d'abord, on envoie ensuite : deux passages en même temps ne sonnent pas deux fois. */
     try { if (suite.length) await s.ref.update({ fi: F2, ra: R2, md: Math.min(...suite) }, { lastUpdateTime: s.updateTime }); else await s.ref.delete({ lastUpdateTime: s.updateTime }); } catch (e) { continue; }
     if (!(fin.length || rap.length) || !b.ap.length || !(await membre(c, u))) continue;
+    if (x.v) {
+      if (fin.length) n += await envoyer(u, b.ap, { b: `Pas de réponse pour ${cultesDe(fin)}. C’est accepté automatiquement.`, g: 'moderep', k: 'dem', c, s: 0 });
+      else if (rap.length) n += await envoyer(u, b.ap, { b: `Pas encore de réponse pour ${cultesDe(rap)}. Vous pouvez relancer.`, g: 'moderep', k: 'dem', c, s: 0 });
+      continue;
+    }
     if (fin.length) n += await envoyer(u, b.ap, { b: `Votre réponse est acceptée automatiquement. Vous conduisez ${cultesDe(fin)}. Soyez à l’heure, car notre Dieu est un Dieu d’ordre.`, g: 'moderation', k: 'mod', c, s: 0 });
     if (rap.length) n += await envoyer(u, b.ap, { b: `Votre réponse est attendue : pouvez-vous conduire ${cultesDe(rap)} ?`, g: 'demandes', k: 'dem', c, s: 0 });
   }
