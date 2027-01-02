@@ -154,7 +154,7 @@ function vSemaine(){const t=T(),D=day(),[vr,vt]=verseOfDay();
 `,actions:()=>` <section class="card"><h2>À faire ${qm('actions')}<span class="small">${openA.length} à faire</span></h2>
   <ul class="list">${acts.map(aRow).join('')||'<li class="muted">Rien à faire. Profitez-en pour prier.</li>'}</ul>
   ${hidden>0||ui.open.acts?`<button class="more" data-a="fold" data-k="acts">${ui.open.acts?'Réduire':'Voir + ('+hidden+')'}</button>`:''}
-  ${ui.open.addAct?`<div class="row2" style="margin-top:8px"><input id="na" placeholder="Nouvelle action"><select id="nap" style="flex:0 0 130px"><option>Urgent</option><option selected>Important</option><option>Normal</option></select><button data-a="addAct">Ajouter</button></div>`:`<button class="btn2" style="width:100%;margin-top:8px" data-a="fold" data-k="addAct">+ Ajouter une action</button>`}
+  <button class="btn2" style="width:100%;margin-top:8px" data-a="tkNew" data-w="1">+ Ajouter une action</button>
  </section>
 `,sermon:()=>` ${next?`<button class="item" data-a="openSermon" data-id="${esc(next.id)}"><div class="m">Prochaine prédication · ${dayLbl(next.date)}</div><div class="t">${esc(next.title)}</div></button>`:''}
 `,victoire:()=>` <section class="card"><h2>Ma victoire du jour ${qm('victoire')}</h2><textarea data-f="day:victory" rows="2" style="min-height:0" placeholder="Une victoire, même petite…">${esc(D.victory)}</textarea>

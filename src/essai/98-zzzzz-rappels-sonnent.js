@@ -12,13 +12,13 @@ async function raPousse(){if(raB||!raSrv()||!(S.nt&&S.nt.on))return;const n=Date
   const f={L:{arrayValue:{values:L.slice(1).map(x=>({integerValue:String(x)}))}}};if(L.length)f.at={integerValue:String(L[0])};await fsReq('PATCH','users/'+myUid()+'/rapt/n?updateMask.fieldPaths=at&updateMask.fieldPaths=L&updateMask.fieldPaths=g&updateMask.fieldPaths=p',{fields:f});localStorage.setItem(K,JSON.stringify({u:myUid(),L}))}catch(e){}finally{raB=0}}
 /* Regardé toutes les 20 secondes, et en quittant l'application */
 const raVoit=()=>{try{raPousse()}catch(e){}};setInterval(raVoit,20000);document.addEventListener('visibilitychange',raVoit);
-['tkOk','togAct','delAct','msTkOk'].forEach(k=>{const f=A[k];if(f)A[k]=function(){const r=f.apply(this,arguments);clearTimeout(raT);raT=setTimeout(raVoit,900);return r}});
+['tkOk','togAct','delAct'].forEach(k=>{const f=A[k];if(f)A[k]=function(){const r=f.apply(this,arguments);clearTimeout(raT);raT=setTimeout(raVoit,900);return r}});
 /* Les mots disent ce qui est vrai sur cet appareil */
 const raPerm=()=>'Notification' in window&&'PushManager' in window?Notification.permission:'non';
 const raMot=()=>ntS().c.tache==='jamais'?'Le rappel s’affiche seulement dans l’application : c’est votre choix dans « Quand me déranger ? ».':raTel()?'Votre téléphone sonnera, sauf la nuit et pendant le culte : là, le rappel attend la fin.':raPerm()==='denied'?'Les avis sont bloqués sur cet appareil. Ouvrez ses réglages, puis Notifications, pour que le téléphone sonne.':raPerm()==='non'?'Ici, le rappel s’affiche seulement dans l’application. Sur iPhone, ouvrez BIGGER depuis l’icône de votre écran d’accueil pour que le téléphone sonne.':'Pour que le téléphone sonne, il faut votre accord. <button class="dslk" data-a="raOui">Donner mon accord</button>';
 /* L'accord se donne sur place : la tâche en cours d'écriture reste là */
 A.raOui=()=>{tkKeep(()=>{});return A.ntOui()};
-{const f=modal0;modal0=function(){const r=f.apply(this,arguments),ty=(ui.modal||{}).type;if((ty==='tk'||ty==='msTk')&&raSrv()){const p=[...document.querySelectorAll('#modal .tkn')].find(x=>/ne sonne pas encore/.test(x.textContent));if(p)p.innerHTML=raMot()}return r}}
+{const f=modal0;modal0=function(){const r=f.apply(this,arguments),ty=(ui.modal||{}).type;if(ty==='tk'&&raSrv()){const p=[...document.querySelectorAll('#modal .tkn')].find(x=>/ne sonne pas encore/.test(x.textContent));if(p)p.innerHTML=raMot()}return r}}
 /* « Quand me déranger ? » : mes tâches, avec les mêmes choix que le reste */
 {const f=ntConvs;ntConvs=function(){const L=f.apply(this,arguments);if(raSrv())L.push({id:'tache',ti:'Les rappels de mes tâches',f:'cul',g:'✓',c:'bl',d:'toujours',tk:1});return L}}
 /* Toucher l'avis ouvre l'Accueil, là où sont les tâches du jour */

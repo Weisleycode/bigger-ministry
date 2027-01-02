@@ -76,16 +76,12 @@ function msVuJ(x){if(!x||x.k!=='mis'||!aqLa('jour'))return false;const t=T(),m=a
 {const f=calItems;calItems=function(){return f.apply(this,arguments).filter(x=>!(x.src==='en'&&msTache(x.id)))}}
 
 /* ---------- « Je m'en occupe » : l'ajouter à mes tâches ? ---------- */
-function msTkO(x){const t=T(),d=x.d&&x.d>=t?x.d:t,h=x.d===d?x.h||'':'',pos=[1440,h?60:0].filter(m=>tkAt({d,h},m)>Date.now());return {t:x.ti,d,h,rem:pos.length?pos:[],prio:(ui.modal&&ui.modal.type==='msTk'&&ui.modal.pr!=null?ui.modal.pr:x.pr)||'Normal'}}
-const msRem=(R,h)=>R.map(m=>m===1440?'la veille':m===60?'1 h avant':h?'à l’heure':'le matin même').join(' et ');
+/* Le jour n'est jamais décidé à la place de la personne. Celui de la mission est proposé s'il est plus tard ; aujourd'hui, non : c'est la date que le formulaire met tout seul quand on confie */
+function msTkV(x,neuf){const t=T(),d=x.d&&x.d>t?x.d:'';tkM(0,{court:1,id:'',t:x.ti,d,d0:'',h:d?x.h||'':'',rem:[],who:[],prio:x.pr||'Normal',dem:x.d===t?'Demandée pour aujourd’hui'+(x.h?', '+hm(x.h):''):d?'Demandée pour '+fmtL(d)+(x.h?', '+hm(x.h):''):'',srv:{srv:x.id,de:x.n,sc:chCode()},dit:(neuf?'C’est dit à '+x.n+' : vous vous en occupez. ':'')+'Quand vous la cocherez, '+x.n+' le saura.'})}
 function msTkL(x){if(x.k!=='mis'||x.v!=='pr')return '';const a=msTache(x.id);return a?`<p class="prs">Dans vos tâches${a.d?', '+esc(fmtL(a.d)):''}${a.h?' à '+hm(a.h):''}. <button class="dslk" data-a="tkOpen" data-id="${esc(a.id)}">Modifier</button></p>`:`<button class="dslk" data-a="msTk" data-id="${esc(x.id)}">L’ajouter à mes tâches</button>`}
-A.msTk=el=>{const x=msSrv(el.dataset.id);if(x){ui.modal={type:'msTk',id:x.id};modal()}};
-A.msTkP=el=>{ui.modal.pr=el.dataset.k;modal()};
-A.msTkOk=()=>{const x=msSrv((ui.modal||{}).id);if(!x)return;const o=msTkO(x);if(!msTache(x.id)){(S.actions=S.actions||[]).push({id:uid(),done:false,title:x.ti.slice(0,200),d:o.d,h:o.h,rp:'',fin:'',rem:o.rem,who:[],prio:o.prio,vu:Date.now(),srv:x.id,de:x.n,sc:chCode()});jlog('Action','Ajoutée : '+x.ti)}
- ui.modal=null;save();const y=scrollY;modal();render();scrollTo(0,y);toast('Dans vos tâches : '+(o.d===T()?'aujourd’hui':fmtL(o.d))+(o.h?', '+hm(o.h):''))};
-A.msTkCh=()=>{const x=msSrv((ui.modal||{}).id);if(!x)return;const o=msTkO(x);tkM(0,{x:{id:x.id},id:'',t:o.t,d:o.d,d0:'',h:o.h,rem:o.rem,who:[],prio:o.prio,srv:{srv:x.id,de:x.n,sc:chCode()}})};
+A.msTk=el=>{const x=msSrv(el.dataset.id);if(x)msTkV(x)};
 {const f=A.envOk;A.envOk=async function(el){const M=ui.modal,x=M&&M.x,pr=el.dataset.k==='pr'&&x&&x.k==='mis'&&!msTache(x.id);if(!pr)return f.apply(this,arguments);const t0=toast,L=[],g=m=>{L.push(m)};toast=g;try{await f.apply(this,arguments)}finally{if(toast===g)toast=t0}
- const y=msSrv(x.id);if(y&&y.v==='pr'&&!ui.modal){ui.modal={type:'msTk',id:x.id,neuf:1};modal()}else L.forEach(m=>toast(m))}}
+ const y=msSrv(x.id);if(y&&y.v==='pr'&&!ui.modal)msTkV(y,1);else L.forEach(m=>toast(m))}}
 /* Répondre règle aussi la tâche ; cocher la tâche, c'est répondre */
 const msRegle=(id,v)=>{const a=msTache(id);if(!a)return 0;if(v==='non')S.actions=S.actions.filter(y=>y!==a);else if(a.rp)a.fin=addD(T(),-1);else{a.done=true;a.doneAt=T();if(!ui.view&&ui.tab==='jour')(ui.aqF=ui.aqF||{})[a.id]=1}return 1};
 {const f=envRep;envRep=async function(id,v){const ok=await f.apply(this,arguments);if(ok){const x=envL().find(y=>y.id===id);if(x)x.rl=0;if(v!=='pr')msRegle(id,v);save()}return ok}}
@@ -96,15 +92,12 @@ const msRegle=(id,v)=>{const a=msTache(id);if(!a)return 0;if(v==='non')S.actions
 /* ---------- Les deux petites fenêtres ---------- */
 {const f=modal0;modal0=function(){const M=ui.modal,ty=M&&M.type,box=(l,h)=>{document.getElementById('modal').innerHTML=`<div class="ov" data-a="ovClose"><div class="sheet n2sheet" role="dialog" aria-modal="true" aria-label="${l}"><span class="n2grip"></span><h2 class="n2t">${l}</h2>${h}</div></div>`};
  if(ty==='msGo'){box('Envoi en cours',`<p class="prs" role="status">Votre mission part chez ${esc(M.n)}.</p>`);return}
- if(ty==='msTk'){const x=msSrv(M.id);if(!x){ui.modal=null;return f.apply(this,arguments)}const o=msTkO(x);
-  box('L’ajouter à mes tâches&nbsp;?',`${M.neuf?`<p class="prs">C’est dit à ${esc(x.n)} : vous vous en occupez.</p>`:''}<div class="msti"><b>${esc(x.ti)}</b><span>${esc(agUp(o.d===T()?'aujourd’hui':fmtL(o.d)))}${o.h?' à '+hm(o.h):''}${o.rem.length?', rappel '+msRem(o.rem,o.h):''}</span></div><div class="gmt">Importance pour moi</div>${msChips('msTkP',o.prio==='Normal'?'':o.prio)}<p class="prs">Elle sera aussi dans votre agenda. Quand vous la cocherez, ${esc(x.n)} le saura.</p>
-  <button class="n2btn nv" data-a="msTkOk">Ajouter à mes tâches</button><button class="n2btn ol" data-a="msTkCh">Choisir le jour ou le rappel</button><button class="dslk n2all" data-a="close">Non, merci</button><p class="tkn">Le rappel s’affiche dans l’application ouverte. Le téléphone ne sonne pas encore.</p>`);return}
  return f.apply(this,arguments)}}
 {const i=REGLES.findIndex(x=>x[0]==='agenda');REGLES.splice(i<0?1:i+1,0,['missions','Confier une mission','On confie en un geste, on sait où ça en est, on relance si besoin.',[
  ['Confier','Écrivez la mission, choisissez la personne, puis « Confier ». Elle part aussitôt dans BIGGER et la fenêtre se ferme. L’importance est facultative, et se change ensuite : la personne le voit.','Un seul geste. WhatsApp ne sert que pour une personne sans compte.'],
  ['Suivre','« Missions confiées » dit où en est chacune : pas encore de réponse, s’en occupe, ne peut pas, faite.','On n’a pas à demander pour savoir.'],
  ['Relancer','Sans nouvelles, touchez « Relancer ». C’est possible une fois par jour, même si la personne a déjà dit « Je m’en occupe ».','Une relance aide. Dix relances fatiguent.'],
  ['Recevoir','La mission est une seule fois sur l’Accueil : en haut tant qu’elle attend votre réponse, puis dans votre journée.','Une chose, une ligne.'],
- ['« Je m’en occupe »','BIGGER propose de l’ajouter à vos tâches, avec le jour, un rappel et l’importance que vous lui donnez. Une fois cochée, la personne qui vous l’a confiée le sait.','Rien à recopier, rien à redire.']]])}
+ ['« Je m’en occupe »','BIGGER propose de l’ajouter à vos tâches, avec le jour, l’heure, le rappel et l’importance que vous choisissez. Tout se change ensuite : touchez la tâche. Une fois cochée, la personne qui vous l’a confiée le sait.','Rien à recopier, rien à redire.']]])}
 /* L'application ouverte, sans que personne n'y touche : ce qu'on me confie arrive quand même (au plus une lecture toutes les 90 secondes, comme le reste), et dès que l'on revient dessus */
 {const g=()=>{if(document.visibilityState==='visible'&&prReal())try{prPull()}catch(e){}};setInterval(g,20000);document.addEventListener('visibilitychange',g)}
