@@ -78,3 +78,4 @@ Avec l'émulateur : `firebase/tests-culte-prive.js` (règles) et `firebase/tests
 - `essai-rappel-bandeau.js` : le rappel d’une tâche quand l’application est ouverte (bandeau en haut, « C’est fait », « Plus tard », une seule fois, jamais par-dessus ce qu’on écrit). Code : `src/essai/98-zzzzz-rappels-bandeau.js`.
 - Une demande sans réponse : le rappel automatique (48 h, 8 h si urgent ou proche, ni la nuit ni pendant le culte) est essayé dans `firebase/tests-notifications.js` ; l’ouverture de la demande précise dans `firebase/tests-avis.js` ; « une mission faite est barrée partout » dans `outils/essai-missions.js`.
 - « Pas pu cette fois » (raconter ce qui a bloqué, reporter, réponse de qui a confié) : `firebase/tests-suite-mission.js`, avec l’émulateur.
+- Qui confie à qui (ministre, assistant, responsable, fidèle) et « Demander un coup de main » : `firebase/tests-coup-de-main.js`, avec l’émulateur.

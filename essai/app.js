@@ -126,7 +126,7 @@ const PAYSIND={FR:'33',BE:'32',CH:'41',CD:'243'};
 function waN(ph,pays,ind){let d=String(ph||'').replace(/[^\d+]/g,'');if(d.startsWith('+'))return d.slice(1).replace(/\D/g,'');d=d.replace(/\D/g,'');if(d.startsWith('00'))return d.slice(2);const R=(typeof S!=='undefined'&&S&&S.church&&S.church.reg)||{};const cc=ind||(pays?PAYSIND[pays]:'')||R.ind||PAYSIND[R.pays]||'33';if(d.startsWith('0'))return cc+d.slice(1);if(d.length&&d.length<=10&&!d.startsWith(cc))return cc+d;return d}
 function waTo(name,phone,text,lbl){const p=phone||(S.people.find(x=>norm(x.name)===norm(name))||{}).phone||'';return `<a class="btn wa mini" target="_blank" rel="noopener" href="https://wa.me/${waN(p)}?text=${encodeURIComponent(text)}">${esc(lbl||'WhatsApp')}</a>`}
 function misCard(){const L=misTri(),n=L.filter(x=>x.status!=='faite').length;
- return `<section class="card"><h2>Missions confiées à d’autres <span class="tag t-blue">${n}</span></h2>${L.slice(0,ui.open.misAll?50:6).map(x=>`<div class="pn msli" style="margin-top:8px"><div class="who${x.status==='faite'?' done':''}">${msImp(x.imp)}${esc(x.title)}</div><div class="why">${fmtS(x.date)} · ${esc(x.to.map(t=>t.name).join(', '))} · ${esc(msEt(x))}</div><div class="row2" style="margin-top:6px"><button class="btn2 mini" data-a="misOpen" data-id="${esc(x.id)}">Ouvrir</button>${msRlB(x)}</div></div>`).join('')||'<div class="muted" style="margin-top:6px">Aucune pour l’instant.</div>'}${L.length>6?`<button class="more" data-a="fold" data-k="misAll">${ui.open.misAll?'Réduire':'Voir tout ('+L.length+')'}</button>`:''}<div class="row2" style="margin-top:8px"><button data-a="misNew" data-k="${T()}">Confier une mission</button></div></section>`}
+ return `<section class="card"><h2>Missions confiées à d’autres <span class="tag t-blue">${n}</span></h2>${L.slice(0,ui.open.misAll?50:6).map(x=>`<div class="pn msli" style="margin-top:8px"><div class="who${x.status==='faite'?' done':''}">${msImp(x.imp)}${esc(x.title)}</div><div class="why">${fmtS(x.date)} · ${esc(x.to.map(t=>t.name).join(', '))} · ${esc(msEt(x))}</div><div class="row2" style="margin-top:6px"><button class="btn2 mini" data-a="misOpen" data-id="${esc(x.id)}">Ouvrir</button>${msRlB(x)}</div></div>`).join('')||'<div class="muted" style="margin-top:6px">Aucune pour l’instant.</div>'}${L.length>6?`<button class="more" data-a="fold" data-k="misAll">${ui.open.misAll?'Réduire':'Voir tout ('+L.length+')'}</button>`:''}<div class="row2" style="margin-top:8px"><button data-a="misNew" data-k="${T()}">${cmBt()}</button></div></section>`}
 /* ---------- v10 : tableau de bord de l'église ---------- */
 function recM(){if(!S.fin)return 0;const a=addD(T(),-29);return S.fin.entries.filter(e=>e.type==='recette'&&e.status!=='annulé'&&e.date>=a&&e.date<=T()).reduce((s,e)=>s+e.amount,0)}
 function todoCard(AL){if(!gP()||inPerso())return AL.length?`<div class="alerts">${AL.map(([k,l])=>`<button data-a="openMod" data-k="${k}">${esc(l)} ›</button>`).join('')}</div>`:'';
@@ -777,7 +777,7 @@ function vOrg(){header('Organisation et nominations','Qui sert où, et qui l’a
  const noms=(S.noms||[]).filter(n=>n.status==='prepa'),past=(S.noms||[]).filter(n=>n.status!=='prepa');const mv=(S.moves||[]).filter(x=>!x.undone);const mvs=mv.slice(0,ui.open.mv?50:3);const mins=S.people.filter(p=>p.titre||(p.charges||[]).length);const R=S.nomRules||(S.nomRules={team:'libre'});
  const nrow=n=>{const nx=n.steps.find(s=>!s.done);const dn=n.steps.filter(s=>s.done).length;return `<div class="pn" style="margin-top:8px"><div class="who">${esc(nomWhat(n))}</div><div class="why">Effective le ${fmtS(n.eff)} · annoncé ${dn}/${n.steps.length}${nx?' · prochaine étape : '+esc(AUDL[nx.aud].toLowerCase())+', le '+fmtS(nx.date)+(nx.date<=T()?' <span class="tag t-imp">c’est le moment</span>':''):''}</div><div class="row2" style="margin-top:6px"><button class="btn2 mini" data-a="nomOpen" data-id="${esc(n.id)}">Ouvrir</button></div></div>`};
  return `<p class="reminder">${qm('orga')} Appartenance, charge, ministère, services et étape de croissance sont des choses distinctes. Une personne peut tout cumuler.</p>
- <div class="row2" style="margin-bottom:10px"><button data-a="nomNew">Nommer quelqu'un</button><button class="btn2" data-a="misNew" data-k="${T()}">Confier une mission</button></div>
+ <div class="row2" style="margin-bottom:10px"><button data-a="nomNew">Nommer quelqu'un</button><button class="btn2" data-a="misNew" data-k="${T()}">${cmBt()}</button></div>
  ${S.org&&(isFond()||!isSiege())?fold('o_net',isSiege()?'Nos églises':'Notre réseau',isSiege()?S.org.eglises.length+' églises · chiffres d’ensemble':'Rattachée à '+esc(S.org.siege),netCard().replace(/^<section class="card"><h2>.*?<\/h2>/,'').replace(/<\/section>$/,'')):''}
  ${govCard()}${joinCard()}
  ${fold('o_nom','Nominations en préparation'+(noms.length?' ('+noms.length+')':''),noms.length?esc(noms.map(nomWhat).join(' · ')):'Aucune pour l’instant','<div class="small">Personne ne les voit tant que vous ne les avez pas annoncées. '+qm('nomin')+'</div>'+(noms.map(nrow).join('')||'<div class="muted" style="margin-top:6px">Aucune.</div>'))}
@@ -985,7 +985,7 @@ function calItems(a,b){const out=[],r=ui.role,inR=d=>d>=a&&d<=b,pastorish=r==='p
    p.moments.forEach(m=>{if(!m.date)return;if(['Mariage','Conversion','Baptême'].includes(m.type)){const n=y-+m.date.slice(0,4);const d=y+m.date.slice(4);if(n>=1&&inR(d))out.push({d,time:'',title:(m.type==='Mariage'?'Anniversaire de mariage':m.type==='Conversion'?'Anniversaire de conversion':'Anniversaire de baptême')+' de '+p.name+' ('+n+' an'+(n>1?'s':'')+')',kind:'date',id:p.id,src:'p'})}
     if(m.type==='Deuil'&&y===+a.slice(0,4)){const j=addD(m.date,40);if(inR(j))out.push({d:j,time:'',title:'40e jour après le deuil — '+p.name,kind:'date',id:p.id,src:'p'})}})})}
  if(pastorish)(slotsGet()||[]).forEach(x=>{if(x.taken&&inR(x.date))out.push({d:x.date,time:x.time,title:'Rendez-vous : '+x.taken.name+(x.taken.motif?' ('+x.taken.motif+')':''),kind:'rdv',id:x.id,src:'slot'})});
- if(pastorish)(S.missions||[]).forEach(x=>{if(inR(x.date))out.push({d:x.date,time:x.time||'',title:(x.status==='faite'?'✓ ':'')+'Mission : '+x.title+' ('+x.to.map(t=>first(t.name)).join(', ')+')',kind:'mission',id:x.id,src:'mis'})});
+ if(pastorish)(S.missions||[]).forEach(x=>{if(inR(x.date))out.push({d:x.date,time:x.time||'',title:(x.status==='faite'?'✓ ':'')+(x.cm?'Coup de main : ':'Mission : ')+x.title+' ('+x.to.map(t=>first(t.name)).join(', ')+')',kind:'mission',id:x.id,src:'mis'})});
  if(r==='membre')S.myPrayers.forEach(()=>{});
  return out.sort((x,y)=>(x.d+(x.time||'')).localeCompare(y.d+(y.time||'')))}
 const canAddKinds=()=>{const r=ui.role;return GEN.includes(r)||r==='ecodim'||r==='accueil'||r==='comm'?['evt','perso']:r==='pasteur'?['rdv','culte','reunion','evt','perso']:r==='assistant'?['culte','reunion','evt','perso']:r==='chant'?['repet','perso']:['perso']};
@@ -2492,7 +2492,7 @@ A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le mot
 
 // ===== Mise à jour automatique : la page compare sa version à celle du site (version.json), toutes les 20 s et à chaque retour. =====
 // Le numéro vient de essai/sw.js ; outils/assembler.js le recopie ici et dans essai/version.json. Ne pas le changer à la main.
-const APPV='v261';
+const APPV='v262';
 /* Jamais pendant un vocal, ni si quelque chose est commencé dans un champ : la barre propose alors la mise à jour */
 function updPris(){try{if(voR)return true}catch(e){}return [...document.querySelectorAll('main textarea,main input:not([type]),main input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)}
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto;font-size:16px';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}
@@ -6792,7 +6792,7 @@ function agNav(){const c=agC(),w={ma:['Semaine d’avant','Semaine d’après'],
  return `<div class="agn"><button class="agb" data-a="calStep" data-k="-1" aria-label="${w[0]}">${N2('<path d="M15 5l-7 7 7 7"/>',20)}</button><b aria-live="polite">${esc(agLbl())}</b><button class="agb" data-a="calStep" data-k="1" aria-label="${w[1]}">${N2('<path d="M9 5l7 7-7 7"/>',20)}</button><button class="agt" data-a="calToday" ${n?'disabled aria-hidden="true"':''}>Aujourd’hui</button></div>`}
 const agDot=x=>`<i class="agd ${csCol(x)}"></i>`;
 const agLeg=()=>`<div class="agl">${[['b','L’église et mes rendez-vous'],['y','Quand je sers'],['v','En famille'],['g','Pour moi']].map(([k,l])=>`<span><i class="agd ${k}"></i>${l}</span>`).join('')}</div>`;
-const agMis=d=>['pasteur','assistant'].includes(ui.role)?`<button class="n2btn ol agmi" data-a="misNew" data-k="${d}">Confier une mission</button>`:'';
+const agMis=d=>cmDroit()?`<button class="n2btn ol agmi" data-a="misNew" data-k="${d}">${cmBt()}</button>`:'';
 
 /* Le mois : des points au téléphone, les titres à l'ordinateur */
 function agMois(big){const c=agC(),d=c.d,t=T(),f=agMF(d);const n=pd(f);n.setMonth(n.getMonth()+1);const a=wkStart(f),b=addD(wkStart(addD(ds(n),-1)),6);const L=dsAgenda(a,b);const D=[];for(let x=a;x<=b;x=addD(x,1))D.push(x);
@@ -6810,10 +6810,10 @@ function vCal(){const c=agC();header('Mon agenda',S.profile.eglise);const add=`<
  return bar+dsMaSemaine().replace(/<button class="dsfab"[\s\S]*$/,'')+agMis(c.d)+add}
 /* À l'ordinateur : même titre, mêmes boutons, même ligne de dates ; seule la grande case change */
 function agDesk(m){const c=agC(),t=T(),d=c.d;const h=document.querySelector('#top h1'),s=document.querySelector('#top .sub');if(s)s.textContent='';if(h&&!document.querySelector('#top .dsvz'))h.insertAdjacentHTML('afterend','<div class="dsvz">Ma semaine, mon mois, mon année.</div>');
- csHead(agSeg()+`<button class="n2btn gd" data-a="calAdd" data-k="${d<t?t:d}">+ Ajouter</button>`);
+ csHead(agSeg()+`<button class="n2btn gd" data-a="calAdd" data-k="${d<t?t:d}">+ Ajouter</button>`+(cmDroit()?`<button class="n2btn ol" data-a="misNew" data-k="${d<t?t:d}">${cmBt()}</button>`:''));
  if(c.mode==='ma')return csPlan(m);
  if(c.mode==='annee'){m.innerHTML=agNav()+agAn();return}
- const L=dsAgenda(d,d);m.innerHTML=agNav()+`<div class="csg csplan"><section class="cs agcm">${agMois(1)}${agLeg()}</section><div class="csside">${csC({i:'cal',t:d===t?'Aujourd’hui':agUp(fmtL(d)),b:L.map(x=>csLn(dsAct(x),x.title,csKi(x),x.time?hm(x.time):'jour')).join('')||csNo('Rien de prévu. Un temps libre est aussi un don.'),f:aqLien(d)})}${agMis(d)}</div></div>`}
+ const L=dsAgenda(d,d);m.innerHTML=agNav()+`<div class="csg csplan"><section class="cs agcm">${agMois(1)}${agLeg()}</section><div class="csside">${csC({i:'cal',t:d===t?'Aujourd’hui':agUp(fmtL(d)),b:L.map(x=>csLn(dsAct(x),x.title,csKi(x),x.time?hm(x.time):'jour')).join('')||csNo('Rien de prévu. Un temps libre est aussi un don.'),f:aqLien(d)})}</div></div>`}
 dsSlotRow=function(x){return `<button class="dsslot ${{b:'n',y:'g',v:'f',g:'r'}[csCol(x)]}" ${dsAct(x)}><b>${esc(x.title)}</b><small>${x.time?`<time>${hm(x.time)}</time> · `:''}${esc(agUp(csKd(x)))}${aqIm(x)?' · '+aqImW(x):''}</small></button>`};
 /* On revient toujours sur aujourd'hui quand la période d'aujourd'hui repasse à l'écran */
 {const f=A.calStep;A.calStep=function(el){const c=agC();const r=render;f.call(this,el);if(agNow()&&c.d!==T()){c.d=T();render()}}}
@@ -8741,9 +8741,9 @@ function envQui(t){const p=t.pid?person(t.pid):null,M=(S.memList||[]);if(p&&p.ui
 let envBusy=0;
 /* Rien n'est perdu sans réseau : l'envoi reste en attente et repart à la prochaine lecture */
 async function envPart(){if(envBusy||!prReal()||!dmOn())return;envBusy=1;let ch=0;try{for(const x of envOut())for(const t of x.to){if(t.ok||x.c!==chCode())continue;
-  try{await feedJoin();await fsReq('PATCH',svPath(t.u,x.id)+'?currentDocument.exists=false',gmF({json:JSON.stringify({en:x.k,w:x.w,ti:x.ti,d:x.d||'',h:x.h||'',n:dmMe(),...(x.pr?{pr:x.pr}:{}),...(x.pp?{pp:x.pp,re:x.re,...(x.oui?{oui:1}:{})}:{}),...(x.k==='mod'?{...(x.oui?{oui:1}:{}),...((x.li||[]).length?{li:x.li}:{})}:{})}),at:Date.now(),uid:myUid(),st:'env'}));t.ok=1;ch=1}
+  try{await feedJoin();await fsReq('PATCH',svPath(t.u,x.id)+'?currentDocument.exists=false',gmF({json:JSON.stringify({en:x.k,w:x.w,ti:x.ti,d:x.d||'',h:x.h||'',n:dmMe(),...(x.pr?{pr:x.pr}:{}),...(x.cm?{cm:1}:{}),...(x.pp?{pp:x.pp,re:x.re,...(x.oui?{oui:1}:{})}:{}),...(x.k==='mod'?{...(x.oui?{oui:1}:{}),...((x.li||[]).length?{li:x.li}:{})}:{})}),at:Date.now(),uid:myUid(),st:'env'}));t.ok=1;ch=1}
   catch(e){if(e.code===409||/ALREADY_EXISTS/.test(String(e&&e.message))){t.ok=1;ch=1}else if(dmDenied(e)){t.ok=-1;ch=1}}}}finally{envBusy=0}if(ch)save()}
-async function envEnv(k,L,o){const x={id:'en'+envNow(),k,ti:envS(o.ti,160),w:envS(o.w,3500),d:o.d||'',h:o.h||'',ref:o.ref||'',pr:o.pr||'',...(o.pp?{pp:o.pp,re:o.re,...(o.oui?{oui:1}:{})}:{}),...(k==='mod'?{...(o.oui?{oui:1}:{}),li:o.li||[]}:{}),at:Date.now(),c:chCode(),to:L.map(u=>({u,n:envNm(u),ok:0}))};S.envSor=[x,...envOut()].slice(0,80);save();await envPart();envRe();return x.to.some(t=>t.ok===1)?1:x.to.every(t=>t.ok===-1)?-1:0}
+async function envEnv(k,L,o){const x={id:'en'+envNow(),k,ti:envS(o.ti,160),w:envS(o.w,3500),d:o.d||'',h:o.h||'',ref:o.ref||'',pr:o.pr||'',...(k==='mis'&&L.length&&L.every(cmMin)?{cm:1}:{}),...(o.pp?{pp:o.pp,re:o.re,...(o.oui?{oui:1}:{})}:{}),...(k==='mod'?{...(o.oui?{oui:1}:{}),li:o.li||[]}:{}),at:Date.now(),c:chCode(),to:L.map(u=>({u,n:envNm(u),ok:0}))};S.envSor=[x,...envOut()].slice(0,80);save();await envPart();envRe();return x.to.some(t=>t.ok===1)?1:x.to.every(t=>t.ok===-1)?-1:0}
 /* On ne nomme que ceux qui ont vraiment reçu ; les autres sont nommés aussi, avec ce qui les attend */
 function envDit(L,p,non){const x=envOut().find(y=>y.to.length===L.length&&y.to.every((t,i)=>t.u===L[i])),N=k=>x?x.to.filter(t=>t.ok===k).map(t=>t.u):[],at=N(0),re=N(-1);
  if(p===1)return toast('Envoyé à '+envNms(N(1))+'.'+(at.length?' Pas encore parti chez '+envNms(at)+' : cela partira dès que le réseau revient.':'')+(re.length?' Le serveur a refusé l’envoi à '+envNms(re)+' : prévenez de vive voix.':''));
@@ -8782,7 +8782,7 @@ async function envRep(id,v,m,ct){if(prReal()){const o={st:'rep',mot:JSON.stringi
 /* Ce qui arrive rejoint aussi les pages où l'on a l'habitude de le chercher */
 function envRange(){let ch=0;for(const x of prD.en||[]){if(x.k==='inc'&&!(S.incidents=S.incidents||[]).some(y=>y.srv===x.id)){S.incidents.unshift({at:x.d||dsIso(x.at).slice(0,10),time:x.h||'',kid:x.ti.replace(/^À propos de /,''),text:x.w,by:x.n,srv:x.id});ch=1}
   if(x.k==='rap'&&!(S.reports=S.reports||[]).some(y=>y.srv===x.id)){S.reports.unshift({id:x.id,srv:x.id,dept:Object.keys(DEPTS).find(k=>DEPTS[k]===x.ti)||x.ti,month:x.d.slice(0,7),text:x.w,at:x.d||T(),by:x.n});ch=1}
-  if(x.k==='mis'&&isAsst()&&!(S.tasks=S.tasks||[]).some(y=>y.srv===x.id)){S.tasks.push({id:x.id,srv:x.id,personId:'',title:x.ti,note:x.w,to:'assistant',created:x.d||T(),status:x.v==='non'?'non':x.v&&x.v!=='pr'?'done':'todo',retour:x.m,doneAt:x.v&&x.v!=='pr'?T():''});ch=1}}if(ch)save()}
+  if(x.k==='mis'&&!cmDem(x)&&isAsst()&&!(S.tasks=S.tasks||[]).some(y=>y.srv===x.id)){S.tasks.push({id:x.id,srv:x.id,personId:'',title:x.ti,note:x.w,to:'assistant',created:x.d||T(),status:x.v==='non'?'non':x.v&&x.v!=='pr'?'done':'todo',retour:x.m,doneAt:x.v&&x.v!=='pr'?T():''});ch=1}}if(ch)save()}
 /* Chez l'auteur : la réponse retrouve sa mission, son plan ou sa dépense */
 async function envSuivi(){await envPart();let ch=0;/* Avant la version 204, « Je m'en occupe » fermait l'incident : on reprend le suivi */envOut().forEach(x=>{if(x.k==='inc')x.to.forEach(t=>{if(t.rep==='ok'&&!t.f)t.rep='pr'})});const L=envOut().filter(x=>x.c===chCode()).flatMap(x=>x.to.filter(t=>t.ok===1&&(!t.rep||t.rep==='pr')).map(t=>[x,t])).slice(0,20);
  await Promise.all(L.map(async([x,t])=>{let d;try{d=await fsReq('GET',svPath(t.u,x.id))}catch(e){return}const y=d&&envRd(d);if(!y||!y.v||y.v===t.rep&&!(t.rlc&&y.up>t.rlc)&&!msBlNeuf(t,y))return;if(t.rlc&&y.up>t.rlc){t.rlc=0;t.dd=null}const seul=msPdSeul(t,y),nv0=x.nv,fl=dsIso(y.up||Date.now()).slice(0,10);msBlPrend(x,t,y);t.rep=y.v;t.m=y.m;t.ct=y.ct||null;if(x.k==='mod'){t.no=y.no;t.dpd=y.dpd}if(y.v==='ok')t.f=1;x.nv=seul?nv0:1;ch=1;const s=x.ref||'';
@@ -8806,7 +8806,7 @@ A.envAll=()=>{ui.envAll=1;const y=scrollY;render();scrollTo(0,y)};
 {const f=render0;render0=function(){if(ui.view&&ui.view.type==='en'&&!cpageParam()){tabs();document.getElementById('main').innerHTML=vEn();modal();return}return f.apply(this,arguments)}}
 OU.unshift([/^à faire$/,'hand','dawn','Porter ensemble, sans rien oublier']);
 /* Sur l'Accueil : l'incident d'abord */
-{const f=dsAtt;dsAtt=function(R){const L=[];try{const W=envAtt().slice().sort((a,b)=>(b.k==='inc')-(a.k==='inc')||(b.pr==='Urgent')-(a.pr==='Urgent')||b.at-a.at);W.slice(0,2).forEach(x=>L.push({u:x.k==='inc'||x.pr==='Urgent'?1:0,t:x.rl?x.n+' demande des nouvelles : '+x.ti:x.pr==='Urgent'&&x.k==='mis'?'Urgent, '+x.n+' vous confie : '+x.ti:x.k==='inc'?'Incident signalé par '+x.n:x.k==='mis'?x.n+' vous confie : '+x.ti:x.pp?x.n+' vous propose un moment : '+envQd(x):ENK[x.k][0]+' : '+x.ti,a:`data-a="envO" data-id="${esc(x.id)}"`,l:'Lire'}));if(W.length>2)L.push({t:'D’autres choses vous sont confiées',a:'data-a="en"',l:'Voir'});const o=prReal()&&envOut().find(x=>x.nv&&!x.pp&&!x.to.some(msBlLire));if(o)L.push({t:envQn(o.to.find(t=>t.rep)||o.to[0])+' '+(o.k==='mis'&&o.to.some(t=>t.rep==='non')?'ne peut pas : ':o.k==='mis'&&o.to.some(t=>t.rep==='pr')?'s’en occupe : ':o.k==='mis'&&o.to.some(t=>t.rep==='ok')?'l’a fait : ':'vous a répondu : ')+o.ti,a:'data-a="en"',l:'Lire'})}catch(e){}return [...L,...f(R)]}}
+{const f=dsAtt;dsAtt=function(R){const L=[];try{const W=envAtt().slice().sort((a,b)=>(b.k==='inc')-(a.k==='inc')||(b.pr==='Urgent')-(a.pr==='Urgent')||b.at-a.at);W.slice(0,2).forEach(x=>L.push({u:x.k==='inc'||x.pr==='Urgent'?1:0,t:x.rl?x.n+' demande des nouvelles : '+x.ti:x.pr==='Urgent'&&x.k==='mis'?'Urgent, '+x.n+cmVerbe(x)+x.ti:x.k==='inc'?'Incident signalé par '+x.n:x.k==='mis'?x.n+cmVerbe(x)+x.ti:x.pp?x.n+' vous propose un moment : '+envQd(x):ENK[x.k][0]+' : '+x.ti,a:`data-a="envO" data-id="${esc(x.id)}"`,l:'Lire'}));if(W.length>2)L.push({t:'D’autres choses vous sont confiées',a:'data-a="en"',l:'Voir'});const o=prReal()&&envOut().find(x=>x.nv&&!x.pp&&!x.to.some(msBlLire));if(o)L.push({t:envQn(o.to.find(t=>t.rep)||o.to[0])+' '+(o.k==='mis'&&o.to.some(t=>t.rep==='non')?'ne peut pas : ':o.k==='mis'&&o.to.some(t=>t.rep==='pr')?(o.cm?'a dit oui : ':'s’en occupe : '):o.k==='mis'&&o.to.some(t=>t.rep==='ok')?'l’a fait : ':'vous a répondu : ')+o.ti,a:'data-a="en"',l:'Lire'})}catch(e){}return [...L,...f(R)]}}
 {const f=srchMods;srchMods=function(){return [...f(),['Ce que l’on me confie','rapport incident mission depense valider retour reponse envoye','en','',1]]}}
 
 /* ---------- Le nom de l'église et son verset : pour tous ---------- */
@@ -14002,7 +14002,7 @@ async function msFerme(x,geste){let ko=0;for(const z of msEnv(x)){for(const t of
  if(M.type==='misNew'){const s=m.querySelector('#mi_p'),L=msMem().filter(x=>!(M.to||[]).some(t=>t.uid===x.uid));if(s&&L.length&&!s.querySelector('optgroup')){const g=(l,O)=>{const e=document.createElement('optgroup');e.label=l;e.append(...O);return e},c=[...s.options].slice(1);if(c.length)s.append(g('Dans mon carnet',c));s.append(g('Membres de l’église',L.map(x=>new Option(x.name,'u:'+x.uid))))}
   const d=m.querySelector('#mi_d');if(d)d.min=T()}}catch(e){console.warn('missions',e)}}}
 /* Dans l'agenda de qui la reçoit */
-{const f=calItems;calItems=function(a,b){const L=f(a,b);try{envL().filter(x=>x.k==='mis'&&x.v!=='non'&&x.d&&x.d>=a&&x.d<=b).forEach(x=>L.push({d:x.d,time:x.h||'',title:(x.v==='ok'?'✓ ':'')+'Mission : '+x.ti,kind:'mission',id:x.id,src:'en'}))}catch(e){}return L.sort((x,y)=>(x.d+(x.time||'')).localeCompare(y.d+(y.time||'')))}}
+{const f=calItems;calItems=function(a,b){const L=f(a,b);try{envL().filter(x=>x.k==='mis'&&x.v!=='non'&&(x.v||!cmDem(x))&&x.d&&x.d>=a&&x.d<=b).forEach(x=>L.push({d:x.d,time:x.h||'',title:(x.v==='ok'?'✓ ':'')+cmNom(x)+' : '+x.ti,kind:'mission',id:x.id,src:'en'}))}catch(e){}return L.sort((x,y)=>(x.d+(x.time||'')).localeCompare(y.d+(y.time||'')))}}
 {const f=dsAct;dsAct=function(x){return x&&x.src==='en'?`data-a="envO" data-id="${esc(x.id)}"`:f.apply(this,arguments)}}
 {const f=calRow;calRow=function(x){const h=f.apply(this,arguments);return x&&x.src==='en'?h.replace(/data-a="calEv" data-id="[^"]*" data-k="[^"]*"/,`data-a="envO" data-id="${esc(x.id)}"`):h}}
 /* L'assistant ou l'assistante répond aussi « Je m'en occupe » ou « Je ne peux pas » ; et qui a confié le lit au même endroit */
@@ -14604,17 +14604,17 @@ function msRange(L){const R=L.filter(x=>x.k==='rel');return L.filter(x=>x.k!=='r
 A.msImpK=el=>{A.misKeep();ui.modal.imp=el.dataset.k;const s=document.querySelector('#modal .sheet'),y=s?s.scrollTop:0;modal();const z=document.querySelector('#modal .sheet');if(z)z.scrollTop=y};
 /* Dire que c'est parti, avec la porte vers la liste */
 function msDit(m){toast(m);const t=[...document.querySelectorAll('.toast')].pop();if(t){t.classList.add('mstt');t.insertAdjacentHTML('beforeend','<button data-a="msVoir">Voir</button>')}}
-A.msVoir=()=>{document.querySelectorAll('.mstt').forEach(t=>t.remove());pushNav();ui.modal=null;if(gP()&&!isAsst())return A.eqGo({dataset:{k:'missions'}});ui.view={type:'fo'};render();scrollTo(0,0)};
-async function msEnvoie(x){for(const t of x.to){const u=msCpt(t);if(u&&!msDe(x,t))await envEnv('mis',[u],{ti:x.title,w:x.msg||'',d:x.date,h:x.time||'',ref:'m:'+x.id,pr:x.imp||''})}
+A.msVoir=()=>{document.querySelectorAll('.mstt').forEach(t=>t.remove());pushNav();ui.modal=null;if(gP()&&!isAsst())return A.eqGo({dataset:{k:'missions'}});if(cmDroit()===1)return A.en({dataset:{k:'s'}});ui.view={type:'fo'};render();scrollTo(0,0)};
+async function msEnvoie(x){for(const t of x.to){const u=msCpt(t);if(u&&!msDe(x,t))await envEnv('mis',[u],{ti:x.title,w:cmMsg(x,t),d:x.date,h:x.time||'',ref:'m:'+x.id,pr:x.imp||''})}
  if(msT(x).some(t=>!t.ok)){await new Promise(r=>setTimeout(r,500));await envPart()}if(msT(x).some(t=>t.ok===1))x.sent=T();save()}
 {const f=A.misOk;A.misOk=async function(){const n=new Set((S.missions||[]).map(x=>x.id)),t0=toast;let dit='';toast=m=>{dit=m};try{f.apply(this,arguments)}finally{toast=t0}
  const x=(S.missions||[]).find(y=>!n.has(y.id));if(!x){if(dit)toast(dit);return}const N=x.to.map(t=>t.name).join(' et ');
- if(!prReal()){x.sent=T();save();ui.modal=null;modal();render();msDit('Mission confiée à '+N+'.');return}
+ if(!prReal()){x.sent=T();save();ui.modal=null;modal();render();msDit(cmEnvoi(x)+(x.cm?' envoyée à ':' confiée à ')+N+'.');return}
  if(!x.to.some(msCpt)){modal();return}
  const M=ui.modal={type:'msGo',n:N};modal();await msEnvoie(x);if(ui.modal!==M)return;
  const Q=msT(x),ok=Q.filter(t=>t.ok===1).map(envQn),at=Q.filter(t=>!t.ok),no=Q.filter(t=>t.ok===-1);
- if(no.length||x.to.some(t=>!msCpt(t))){ui.modal={type:'misView',id:x.id};modal();render();if(ok.length)toast('Mission envoyée à '+ok.join(' et ')+'.');return}
- ui.modal=null;modal();render();msDit(at.length?'Mission gardée. Elle partira chez '+at.map(envQn).join(' et ')+' dès que le réseau revient.':'Mission envoyée à '+ok.join(' et ')+'.')}}
+ if(no.length||x.to.some(t=>!msCpt(t))){ui.modal={type:'misView',id:x.id};modal();render();if(ok.length)toast(cmEnvoi(x)+' envoyée à '+ok.join(' et ')+'.');return}
+ ui.modal=null;modal();render();msDit(at.length?cmEnvoi(x)+' gardée. Elle partira chez '+at.map(envQn).join(' et ')+' dès que le réseau revient.':cmEnvoi(x)+' envoyée à '+ok.join(' et ')+'.')}}
 /* WhatsApp, pour qui n'a pas de compte : toucher le bouton suffit, la mission est notée comme envoyée */
 const msParti=(x,t)=>{const e=msDe(x,t);return e?e.q.ok!==-1:!!(x.wa||{})[t.name]};
 A.misWa=el=>{const x=(S.missions||[]).find(y=>y.id===el.dataset.id);if(!x)return;(x.wa=x.wa||{})[el.dataset.n]=T();x.sent=T();save();setTimeout(()=>{if(x.to.every(t=>msParti(x,t))){ui.modal=null;modal();render();msDit('C’est noté dans vos missions confiées.')}else{modal();render()}},0)};
@@ -14628,10 +14628,10 @@ function msVue(x){const ab=x.about?person(x.about):null,fin=x.status==='faite',i
   const mot=q?q.bl&&q.bl.length&&q.rep==='pr'?'':q.m:ret,b=fin?'':r?(msRlJ(r.e.q)?'':`<button data-a="msRel" data-id="${esc(r.e.z.id)}" data-u="${esc(r.e.q.u)}">Relancer</button>`):real&&u&&!q?`<button data-a="envMis" data-id="${id}" data-k="${esc(u)}">Envoyer</button>`:real&&!u&&!q?waTo(t.name,'',x.msg,wa?'Renvoyer par WhatsApp':'WhatsApp').replace('<a ',`<a data-a="misWa" data-id="${id}" data-n="${esc(t.name)}" `):'';
   return `<div class="mspe"><div><b>${esc(t.name)}</b><span>${esc(agUp(et))}${mot?' · « '+esc(mot)+' »':''}</span>${r&&r.e.q.rl?`<span>${esc(msRlDit(r.e.q))}${msRlJ(r.e.q)?' Vous pourrez relancer demain.':''}</span>`:''}</div>${b}</div>${q&&q.bl&&q.bl.length?msSuiteH(e.z,q):''}`}).join('');
  const sans=!fin&&real&&x.to.some(t=>!msCpt(t)&&!msDe(x,t));
- return `<div class="hd"><b>Mission confiée</b><button class="btn3" data-a="close">Fermer</button></div><div class="msti">${fin?msImp(x.imp):''}<b>${esc(x.title)}</b><span>${esc([agUp(fmtL(x.date)),x.time?hm(x.time):'',ab?'pour prendre soin de '+ab.name:''].filter(Boolean).join(' · '))}</span></div>${fin?'':msChips('msImpX',x.imp||'',x.id)}${fin?`<p class="prs">Faite le ${fmtL(x.doneAt||T())}.${x.retour?' « '+esc(x.retour)+' »':''}</p>`:''}${x.note?`<div class="pn" style="margin-top:8px"><div class="small">Pour vous seul</div>${esc(x.note)}</div>`:''}
+ return `<div class="hd"><b>${x.cm?'Coup de main demandé':'Mission confiée'}</b><button class="btn3" data-a="close">Fermer</button></div><div class="msti">${fin?msImp(x.imp):''}<b>${esc(x.title)}</b><span>${esc([agUp(fmtL(x.date)),x.time?hm(x.time):'',ab?'pour prendre soin de '+ab.name:''].filter(Boolean).join(' · '))}</span></div>${fin?'':msChips('msImpX',x.imp||'',x.id)}${fin?`<p class="prs">Faite le ${fmtL(x.doneAt||T())}.${x.retour?' « '+esc(x.retour)+' »':''}</p>`:''}${x.note?`<div class="pn" style="margin-top:8px"><div class="small">Pour vous seul</div>${esc(x.note)}</div>`:''}
   ${P}${!fin&&msNon(x).length?`<div class="row2" style="margin-top:10px"><button data-a="msAutre" data-id="${id}">Confier à une autre personne</button></div>`:''}
   ${sans?`<label class="f">Le message pour WhatsApp</label><textarea data-f="mis:${id}:msg" rows="5">${esc(x.msg)}</textarea><div class="row2" style="margin-top:8px"><a class="btn btn2" data-a="misSent" data-id="${id}" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(x.msg)}">Envoyer dans un groupe WhatsApp</a></div>`:''}
-  ${fin?'':`<label class="f">Vous savez que c’est fait ? Leur retour (facultatif)</label><textarea id="mi_r" rows="2" placeholder="Ex. Grace l’a appelée : elle sort de l’hôpital samedi"></textarea><div class="row2" style="margin-top:10px"><button class="btn2" data-a="misDone" data-id="${id}">Mission faite</button><button class="btn3 danger" data-a="misDel" data-id="${id}">Retirer la mission</button></div>`}`}
+  ${fin?'':`<label class="f">Vous savez que c’est fait ? Leur retour (facultatif)</label><textarea id="mi_r" rows="2" placeholder="Ex. Grace l’a appelée : elle sort de l’hôpital samedi"></textarea><div class="row2" style="margin-top:10px"><button class="btn2" data-a="misDone" data-id="${id}">${x.cm?'C’est fait':'Mission faite'}</button><button class="btn3 danger" data-a="misDel" data-id="${id}">${x.cm?'Retirer la demande':'Retirer la mission'}</button></div>`}`}
 /* ---------- Recevoir : une seule ligne sur l'Accueil ---------- */
 const msSrv=id=>envL().find(x=>x.id===id&&x.k==='mis');
 const msTache=id=>(S.actions||[]).find(a=>a.srv===id&&!a.done&&!(a.fin&&a.fin<T()));
@@ -14658,7 +14658,7 @@ const msRegle=(id,v)=>{const a=msTache(id);if(!a)return 0;if(v==='non')S.actions
 
 /* ---------- Les deux petites fenêtres ---------- */
 {const f=modal0;modal0=function(){const M=ui.modal,ty=M&&M.type,box=(l,h)=>{document.getElementById('modal').innerHTML=`<div class="ov" data-a="ovClose"><div class="sheet n2sheet" role="dialog" aria-modal="true" aria-label="${l}"><span class="n2grip"></span><h2 class="n2t">${l}</h2>${h}</div></div>`};
- if(ty==='msGo'){box('Envoi en cours',`<p class="prs" role="status">Votre mission part chez ${esc(M.n)}.</p>`);return}
+ if(ty==='msGo'){box('Envoi en cours',`<p class="prs" role="status">Votre demande part chez ${esc(M.n)}.</p>`);return}
  return f.apply(this,arguments)}}
 {const i=REGLES.findIndex(x=>x[0]==='agenda');REGLES.splice(i<0?1:i+1,0,['missions','Confier une mission','On confie en un geste, on sait où ça en est, on relance si besoin.',[
  ['Confier','Écrivez la mission, choisissez la personne, puis « Confier ». Elle part aussitôt dans BIGGER et la fenêtre se ferme. L’importance est facultative, et se change ensuite : la personne le voit.','Un seul geste. WhatsApp ne sert que pour une personne sans compte.'],
@@ -14675,7 +14675,7 @@ function msFini(b){const id=b.dataset.id,M=(S.missions||[]).find(x=>x.id===id);i
  if(b.dataset.k!=='s'){const x=envL().find(y=>y.id===id);return !!x&&x.k==='mis'&&x.v==='ok'}const z=envOut().find(y=>y.id===id);return !!z&&z.k==='mis'&&z.to.length>0&&z.to.every(t=>t.rep==='ok')}
 function msBarre(){document.querySelectorAll('#main button[data-a=envO][data-id],#main button[data-a=misOpen][data-id]').forEach(b=>{if(b.closest('.msli')||!msFini(b))return;(b.querySelector(':scope>span,:scope>b')||b).classList.add('done')});
  /* Les vues de l'agenda ne portent que le titre */
- document.querySelectorAll('#main button>span,#main button>b,#main button u,#main .item .t').forEach(e=>{if(e.textContent.startsWith('✓ Mission : '))e.classList.add('done')})}
+ document.querySelectorAll('#main button>span,#main button>b,#main button u,#main .item .t').forEach(e=>{if(/^✓ (Mission|Coup de main|Demande) : /.test(e.textContent))e.classList.add('done')})}
 {const f=postRender;postRender=function(){const r=f.apply(this,arguments);try{msBarre()}catch(e){console.warn('barre',e)}return r}}
 /* ============ PAS PU CETTE FOIS ============ (2 janvier 2027)
    Une mission commencée n'est pas toujours faite ni refusée : il manquait un papier, le bureau était fermé. La personne raconte ce qui a bloqué
@@ -14683,14 +14683,14 @@ function msBarre(){document.querySelectorAll('#main button[data-a=envO][data-id]
    Tout tient dans la réponse déjà prévue (mot) : v reste 'pr', et bl garde les cinq derniers essais { at, m, d, h }. Aucune règle du serveur ne change.
    Qui a confié reçoit un avis (fiche en:'nou') et répond par la fiche de relance (en:'rel', rp : 'ok' ou 'vu' d'accord, 'date' autre date). */
 const msJ=d=>/^\d{4}-\d\d-\d\d$/.test(d||'')?d:'',msH=h=>/^\d\d:\d\d$/.test(h||'')?h:'';
-const msBlNet=L=>(Array.isArray(L)?L:[]).slice(-5).map(b=>({at:+(b||{}).at||0,m:envS((b||{}).m,400),d:msJ((b||{}).d),h:msH((b||{}).h)})).filter(b=>b.at);
+const msBlNet=L=>(Array.isArray(L)?L:[]).slice(-5).map(b=>({at:+(b||{}).at||0,m:envS((b||{}).m,400),d:msJ((b||{}).d),h:msH((b||{}).h),...((b||{}).p?{p:1}:{})})).filter(b=>b.at);
 const msBlD=t=>(t&&t.bl&&t.bl[t.bl.length-1])||null;
 const msQd=b=>b&&b.d?fmtL(b.d)+(b.h?' à '+hm(b.h):''):'';
 /* Le jour choisi par la personne (pd) : il suit aussi un simple changement de date, sans compte rendu */
 const msPdNet=p=>p&&typeof p==='object'?{d:msJ(p.d),h:msJ(p.d)?msH(p.h):''}:null,msPdA=(a,b)=>JSON.stringify(a||null)===JSON.stringify(b||null);
 const msPdMot=t=>t&&t.rep==='pr'&&t.pd&&t.pd.d?'s’en occupe, prévu le '+msQd(t.pd):'';
 /* En un mot, tant que ce n'est pas fini */
-const msBlMot=t=>{const b=t&&(!t.rep||t.rep==='pr')&&msBlD(t),d=b&&(t.pd?t.pd.d:b.d);return b?'pas pu cette fois'+(d?', reporté au '+fmtS(d):', pas encore de date'):msPdMot(t)};
+const msBlMot=t=>{const b=t&&(!t.rep||t.rep==='pr')&&msBlD(t),d=b&&(t.pd?t.pd.d:b.d);return b&&b.p?'oui, mais plutôt le '+(t.pd&&t.pd.d?msQd(t.pd):msQd(b)):b?'pas pu cette fois'+(d?', reporté au '+fmtS(d):', pas encore de date'):msPdMot(t)};
 /* La même mission, déjà montrée ce jour-là comme tâche faite : une seule ligne */
 const msDouble=(x,d)=>x.src==='en'&&tkOn(d).some(a=>a.srv===x.id);
 /* Qui a confié n'a pas encore réagi au dernier compte rendu */
@@ -14701,7 +14701,7 @@ const msPdSeul=(t,y)=>y.v===t.rep&&JSON.stringify(t.bl||[])===JSON.stringify(y.b
 /* Chez qui a confié : la nouvelle date rejoint la mission, s'il n'y a qu'une personne */
 function msBlPrend(x,t,y){const a=t.pd||null,b=y.pd||null;if(msPdSeul(t,y)&&a&&!t.dd)t.pn=1;t.bl=y.bl||[];t.pd=b;if(!b||!b.d||msPdA(a,b))return;const z=(S.missions||[]).find(q=>'m:'+q.id===x.ref);if(z&&z.to.length===1&&z.status!=='faite'){z.date=b.d;z.time=b.h}}
 /* L'histoire des essais, la même des deux côtés */
-function msHist(L){return L&&L.length?`<ul class="msbl">${L.map((b,i)=>`<li><small>${esc(agUp(fmtL(dsIso(b.at).slice(0,10))))}</small><span>« ${esc(b.m)} »</span><small>${b.d?(i===L.length-1?'Reporté au ':'Était reporté au ')+esc(msQd(b)):i===L.length-1?'Pas encore de date':'Sans date ce jour-là'}</small></li>`).join('')}</ul>`:''}
+function msHist(L){return L&&L.length?`<ul class="msbl">${L.map((b,i)=>`<li><small>${esc(agUp(fmtL(dsIso(b.at).slice(0,10))))}</small><span>« ${esc(b.m)} »</span><small>${b.p?'Date proposée : '+esc(msQd(b)):b.d?(i===L.length-1?'Reporté au ':'Était reporté au ')+esc(msQd(b)):i===L.length-1?'Pas encore de date':'Sans date ce jour-là'}</small></li>`).join('')}</ul>`:''}
 
 /* ---------- Lire et écrire ---------- */
 {const f=envRd;envRd=function(d){const x=f.apply(this,arguments);if(!x||x.k!=='mis'&&x.k!=='rel')return x;const o=gmU(d),J=s=>{try{return JSON.parse(s||'{}')||{}}catch(e){return {}}};
@@ -14737,7 +14737,7 @@ async function msPd(x,a){const p={d:a.d||'',h:a.d?a.h||'':''},av=x.pd;if(x.v!=='
 A.msDOk=async()=>{const M=ui.modal,x=M&&M.x,r=x&&x.rp;if(!r||r.v!=='date'||M.busy)return;M.busy=1;const L=msBlNet(x.bl),b=L[L.length-1];if(b)Object.assign(b,{d:r.d,h:r.h});const ok=await msReporte(x,'D’accord pour le '+msQd(r)+'.',L,r.d,r.h);M.busy=0;if(!ok)return;if(ui.modal===M)ui.modal=null;modal();render();toast('C’est noté pour le '+msQd(r)+'.')};
 {const f=envSh;envSh=function(M){const x=M.x;if(!x||x.k!=='mis')return f.apply(this,arguments);const dep=(h,L)=>L&&L.length&&envQd(x)?h.replace('<span>'+esc(agUp(envQd(x)))+'</span>',()=>'<span>Au départ : '+esc(envQd(x))+'</span>'):h;
  if(M.s)return M.dt?msDtForm(M):dep(f.apply(this,arguments),(x.to.find(t=>t.bl&&t.bl.length)||{}).bl);if(M.bl)return msBlForm(M);let h=dep(f.apply(this,arguments),x.bl);const r=x.rp,ouv=!x.cl&&(!x.v||x.v==='pr'||x.rl);
- if(r){const dit=r.v==='date'?`<p class="prs msrl">${esc(x.n)} propose une autre date\u00a0: <b>${esc(msQd(r))}</b>.${r.w?' « '+esc(r.w)+' »':''}</p><button class="n2btn nv" data-a="msDOk">D’accord pour cette date</button>`:`<p class="prs msrl">${esc(x.n)} a lu votre compte rendu : c’est d’accord.</p>`;h=/<p class="prs msrl">[^]*?<\/p>/.test(h)?h.replace(/<p class="prs msrl">[^]*?<\/p>/,()=>dit):h.replace('<p class="prs">Vous vous en occupez.',()=>dit+'<p class="prs">Vous vous en occupez.')}
+ if(r){const dit=r.v==='date'?`<p class="prs msrl">${esc(x.n)} propose une autre date\u00a0: <b>${esc(msQd(r))}</b>.${r.w?' « '+esc(r.w)+' »':''}</p><button class="n2btn nv" data-a="msDOk">D’accord pour cette date</button>`:`<p class="prs msrl">${esc(x.n)} ${(x.bl||[]).some(b=>b.p)&&x.bl[x.bl.length-1].p?'est d’accord pour cette date':'a lu votre compte rendu : c’est d’accord'}.</p>`;h=/<p class="prs msrl">[^]*?<\/p>/.test(h)?h.replace(/<p class="prs msrl">[^]*?<\/p>/,()=>dit):h.replace('<p class="prs">Vous vous en occupez.',()=>dit+'<p class="prs">Vous vous en occupez.')}
  if(r&&r.v==='date')h=h.replace(/<button class="n2btn nv" data-a="envOk" data-k="pr">[^<]*<\/button>/,'');
  if(x.bl&&x.bl.length)h=h.replace(/(<h3><label for="en_m">|$)/,z=>msHist(x.bl)+z);
  if(ouv)h=h.replace(/<button class="n2btn ol" data-a="(envOk|rfMis)" data-k="non">/,z=>'<button class="n2btn ol" data-a="msBl">Pas pu cette fois</button>'+z);return h}}
@@ -14754,7 +14754,7 @@ A.msDtOk=async()=>{const M=ui.modal,F=msBlGarde();if(!F||M.busy)return;formClr()
 const msPdLire=t=>!!t.pn&&t.rep==='pr'&&!!t.pd&&!msBlLire(t);
 {const f=A.envO;A.envO=function(el){const r=f.apply(this,arguments),M=ui.modal;if(M&&M.type==='en'&&M.s&&M.x.to.some(t=>t.pn)){M.x.to.forEach(t=>{delete t.pn});save()}return r}}
 /* Sur l'Accueil de qui a confié, jusqu'à ce qu'il réponde ; chez qui s'en occupe, l'autre date se dit */
-{const f=dsAtt;dsAtt=function(R){const L=[];try{if(prReal()){envOut().filter(x=>x.c===chCode()&&x.to.some(msBlLire)).slice(0,2).forEach(x=>L.push({t:envQn(x.to.find(msBlLire))+' n’a pas pu cette fois : '+x.ti,a:`data-a="envO" data-id="${esc(x.id)}" data-k="s"`,l:'Lire'}));envOut().filter(x=>x.c===chCode()&&x.to.some(msPdLire)).slice(0,1).forEach(x=>{const t=x.to.find(msPdLire);L.push({t:envQn(t)+(t.pd.d?' a choisi un autre jour, '+msQd(t.pd):' n’a plus de date')+' : '+x.ti,a:`data-a="envO" data-id="${esc(x.id)}" data-k="s"`,l:'Lire'})})}}catch(e){console.warn('suite',e)}
+{const f=dsAtt;dsAtt=function(R){const L=[];try{if(prReal()){envOut().filter(x=>x.c===chCode()&&x.to.some(msBlLire)).slice(0,2).forEach(x=>L.push({t:envQn(x.to.find(msBlLire))+(msBlD(x.to.find(msBlLire)).p?' peut, mais plutôt le '+msQd(msBlD(x.to.find(msBlLire)))+' : ':' n’a pas pu cette fois : ')+x.ti,a:`data-a="envO" data-id="${esc(x.id)}" data-k="s"`,l:'Lire'}));envOut().filter(x=>x.c===chCode()&&x.to.some(msPdLire)).slice(0,1).forEach(x=>{const t=x.to.find(msPdLire);L.push({t:envQn(t)+(t.pd.d?' a choisi un autre jour, '+msQd(t.pd):' n’a plus de date')+' : '+x.ti,a:`data-a="envO" data-id="${esc(x.id)}" data-k="s"`,l:'Lire'})})}}catch(e){console.warn('suite',e)}
  const r=f.apply(this,arguments);r.forEach(y=>{const x=y.a&&envL().find(x=>x.rl&&x.rp&&x.rp.v==='date'&&y.a.includes(`data-id="${esc(x.id)}"`));if(x)y.t=x.n+' propose une autre date : '+x.ti});return [...L,...r]}}
 /* Toucher l'avis ouvre le compte rendu lui-même */
 {const f=ntGo;ntGo=function(g){const m=/^envoi:(.*)$/.exec(String(g||''));if(!m||!dmOn())return f.apply(this,arguments);const me=++ntGoN;avAuj();const v=ui.view;(async()=>{await avLire(()=>prD,()=>prPull(true));if(me!==ntGoN||ui.modal||ui.view!==v)return;const x=envOut().find(y=>y.id===m[1])||envOut().find(y=>y.to.some(msBlLire));pushNav();A.en();if(x)A.envO({dataset:{id:x.id,k:'s'}})})()}}
@@ -15247,6 +15247,62 @@ A.rfLu=el=>{const y=envL().find(z=>z.id===el.dataset.id);if(!y)return;rpLu('o'+y
  ['Un mot déjà écrit','Il remercie et dit que l’on ne peut pas. Vous le lisez, vous le changez si vous voulez, puis vous l’envoyez. Il ne donne jamais de raison à votre place.','Un « non » seul peut blesser, même sans le vouloir.'],
  ['Vous ou Tu','« Vous » au départ. Touchez « Tu » à côté du mot : BIGGER le retient pour cette personne, seulement chez vous.','Chacun parle à l’autre comme dans la vie.'],
  ['Un autre dimanche','Pour conduire le culte, touchez un dimanche encore libre. La personne qui choisit répond « C’est d’accord » ou vous écrit.','Le culte trouve quelqu’un plus vite, sans longs échanges.']]])}
+/* ============ QUI CONFIE À QUI ============ (2 janvier 2027)
+   Un ministre et un assistant confient à toute l'église ; un responsable, à son équipe seulement ; un fidèle demande, il ne confie pas.
+   À un ministre, on ne confie pas une mission : on lui demande un coup de main. Il dit oui, propose une autre date, ou dit qu'il ne peut pas.
+   La demande porte cm:1. Une autre date est un essai de plus dans bl, marqué p:1 (98-zzzzz-missions-suite.js) : même réponse, même suite.
+   Une mission fabriquée par quelqu'un qui n'en confie pas s'affiche comme une simple demande, avec son nom : ni mission, ni coup de main.
+   Une seule porte dans Planning : on choisit la personne, et les mots se règlent seuls.
+   Les charges viennent du serveur (qui, acl, places), jamais d'un nom écrit. Des fonctions, pas des const : d'autres fichiers s'en servent. */
+function cmAcl(k,u){return (((S.acl||{})[k])||[]).includes(u)}
+function cmMin(u){return !!u&&(quA(u,'mp','ps')||cmAcl('min',u)||cmAcl('mp',u))}
+/* Les services que cette personne conduit, et ceux où elle a sa place */
+function cmPl(u,resp){return Object.values(S.places||{}).filter(p=>p.u===u&&p.st==='active'&&(!resp||p.l==='resp')).map(p=>p.k)}
+function cmEq(){if(!prReal()||dvSus())return [];const me=myUid(),K=cmPl(me,1);return [...new Set(Object.values(S.places||{}).filter(p=>p.st==='active'&&p.u!==me&&K.includes(p.k)).map(p=>p.u))]}
+/* 2 : toute l'église ; 1 : mon équipe ; 0 : je demande, je ne confie pas */
+function cmDroit(){const R=[ui.role,...(ME&&ME.real?ME.roles||[ME.role]:[])];return R.includes('pasteur')||R.includes('assistant')?2:prReal()&&!dvSus()&&cmPl(myUid(),1).length?1:0}
+/* Chez qui reçoit : cette personne peut-elle me confier quelque chose ? Tant que les charges ne sont pas lues, on ne change rien */
+function cmDem(x){if(x.k!=='mis'||!prReal()||!S.acl||!S.places||!quT0||!x.uid||quT(x.uid)||cmMin(x.uid))return false;const K=cmPl(x.uid,1);return !(K.length&&cmPl(myUid()).some(k=>K.includes(k)))}
+function cmNom(x){return cmDem(x)?'Demande':x.cm?'Coup de main':'Mission'}
+/* Le bouton, le même partout */
+function cmBt(){return cmDroit()===1?'Confier à mon équipe':prReal()?'Confier ou demander':'Confier une mission'}
+function cmVerbe(x){return cmDem(x)?' vous demande : ':x.cm?' vous demande un coup de main : ':' vous confie : '}
+function cmEnvoi(x){return x.cm?'Demande':'Mission'}
+const cmTous=L=>prReal()&&L.length>0&&L.every(t=>cmMin(envQui(t)));
+/* Le message suit : on demande, on n'annonce pas */
+{const f=misMsg;misMsg=function(m){const h=f.apply(this,arguments);if(cmTous(m.to||[]))m.cm=1;else delete m.cm;return m.cm?h.replace('je vous confie une mission pour ','j’aurais besoin d’un coup de main pour ').replace('Merci de me faire un retour.','Dites-moi simplement si cela vous est possible.'):h}}
+/* Ministres et fidèles dans la même demande : chacun lit les mots qui lui vont */
+function cmMsg(x,t){return x.to.length>1&&cmMin(envQui(t))!==!!x.cm?misMsg({...x,to:[t]}):x.msg||''}
+
+/* ---------- La fenêtre où l'on confie ---------- */
+{const f=A.misNew;A.misNew=function(){if(prReal()&&!cmDroit()){toast('Pour demander quelque chose à un ministre, touchez « Demander la prière » sur votre Accueil.');return}return f.apply(this,arguments)}}
+const cmUid=v=>/^u:/.test(v)?v.slice(2):v?envQui({pid:v,name:(person(v)||{}).name||''}):'';
+function cmForme(){const M=ui.modal,m=document.getElementById('modal');if(!M||M.type!=='misNew'||!m||!prReal())return;const s=m.querySelector('#mi_p');if(!s)return;
+ const u=cmUid(s.value),L=[...(M.to||[]).map(t=>envQui(t)),...(s.value?[u]:[])],tous=L.length>0&&L.every(cmMin),un=L.some(cmMin),T1=tous?'Demander un coup de main':L.length||cmDroit()===1?'Confier une mission':cmBt();
+ const h=m.querySelector('.hd b'),b=m.querySelector('[data-a=misOk]'),l=m.querySelector('#mi_t').previousElementSibling;h.textContent=T1;b.textContent=tous?'Envoyer ma demande':'Confier';if(l&&l.matches('label'))l.textContent=tous?'De quoi avez-vous besoin ?':'La mission';
+ let n=m.querySelector('#cm_n');if(!n){n=document.createElement('p');n.id='cm_n';n.className='prs';n.setAttribute('role','status');s.closest('.row2').after(n)}
+ n.textContent=tous?'À un ministre, on demande. Il répond oui, propose une autre date, ou dit qu’il ne peut pas.':!L.length&&cmDroit()===2?'Choisissez d’abord la personne. À un ministre, on demande un coup de main ; aux autres, on confie une mission.':un?'Le ministre choisi reçoit une demande de coup de main ; les autres, une mission.':cmDroit()===1?'Vous confiez à votre équipe. Pour un ministre, passez par « Demander la prière » sur l’Accueil.':'';n.hidden=!n.textContent}
+{const f=modal0;modal0=function(){f.apply(this,arguments);try{const M=ui.modal,s=M&&M.type==='misNew'&&prReal()&&document.querySelector('#modal #mi_p');if(!s||s.dataset.cm)return;s.dataset.cm=1;
+  /* La personne d'abord : les mots en dépendent */const r=s.closest('.row2'),q=r.previousElementSibling,lb=q.previousElementSibling,gr=document.querySelector('#modal .grid2');if(gr&&lb&&lb.matches('label'))gr.before(lb,q,r);
+  const O=[...s.options].slice(1),v=s.value,g=(l,L)=>{if(!L.length)return;const e=document.createElement('optgroup');e.label=l;e.append(...L);s.append(e)};
+  if(cmDroit()===1){const E=cmEq(),L=O.filter(o=>E.includes(cmUid(o.value)));s.querySelectorAll('optgroup').forEach(e=>e.remove());O.forEach(o=>o.remove());s.append(...L);s.options[0].textContent=L.length?'Choisir dans mon équipe…':'Personne d’autre dans votre équipe'}
+  else{g('Ministres : demander un coup de main',O.filter(o=>cmMin(cmUid(o.value))));s.querySelectorAll('optgroup').forEach(e=>{if(!e.children.length)e.remove()})}
+  s.value=v;cmForme()}catch(e){console.warn('coup de main',e)}}}
+document.addEventListener('change',e=>{if(e.target.id==='mi_p')try{cmForme()}catch(x){console.warn('coup de main',x)}});
+{const f=A.misOk;A.misOk=function(){const M=ui.modal;if(prReal()&&M&&M.type==='misNew'&&cmDroit()<2){const E=cmEq(),v=val('mi_p'),L=[...(M.to||[]).map(t=>envQui(t)),...(v?[cmUid(v)]:[])];if(!cmDroit()||L.some(u=>!E.includes(u))){toast('Vous pouvez confier une mission à votre équipe.');return}}return f.apply(this,arguments)}}
+
+/* ---------- Chez le ministre : oui, une autre date, ou non ---------- */
+{const f=envRd;envRd=function(d){const x=f.apply(this,arguments);if(x&&x.k==='mis')try{if(JSON.parse(gmU(d).json||'{}').cm)x.cm=1}catch(e){}return x}}
+{const f=echTitre;echTitre=function(x){return x.k!=='mis'?f.apply(this,arguments):cmDem(x)?'Demande':x.cm?'Coup de main demandé':f.apply(this,arguments)}}
+function cmDtForm(M){const F=M.dt,x=M.x;return `<div class="svt"><b>${esc(x.ti)}</b><span>${esc(x.n+(envQd(x)?' a demandé le '+envQd(x):''))}</span></div><h3>Quand pourriez-vous ?</h3>${msDateH(F)}<h3><label for="ms_m">Un mot, si vous le souhaitez</label></h3><textarea id="ms_m" rows="2" maxlength="300">${esc(F.m)}</textarea><div class="svc"><button class="n2btn nv" data-a="cmDtOk">Proposer à ${esc(x.n)}</button><button class="n2btn ol" data-a="msBlNon">Retour</button></div>`}
+{const f=envSh;envSh=function(M){const x=M.x;if(!x||x.k!=='mis'||!x.cm&&!cmDem(x)||M.s||M.rf||M.bl)return f.apply(this,arguments);if(M.dt)return cmDtForm(M);const h=f.apply(this,arguments);if(x.v||x.cl)return h;
+ return h.replace(/(data-a="envOk" data-k="pr">)[^<]*/,(z,a)=>a+'Oui, je peux').replace(/<button class="n2btn ol" data-a="envOk" data-k="ok">[^<]*<\/button>/,()=>'<button class="n2btn ol" data-a="cmDt">Proposer une autre date</button>').replace(/<button class="n2btn ol" data-a="msBl">[^<]*<\/button>/,'').replace('Ce qui s’est passé, ce qu’il faut savoir','Ex. Avec joie. Je peux arriver dès 18 h.')}}
+A.cmDt=()=>{const M=ui.modal;if(!M||M.type!=='en'||!M.x)return;M.dt={m:val('en_m').trim().slice(0,300),d:'',h:''};modal()};
+A.cmDtOk=async()=>{const M=ui.modal,F=msBlGarde();if(!F||M.busy)return;formClr();if(!msDateOk(F))return;const x=M.x,d=F.d,h=msH(F.h),m=F.m.trim()||'Je peux vous aider, plutôt ce jour-là.';M.busy=1;const ok=await msReporte(x,m,[...msBlNet(x.bl),{at:Date.now(),m,d,h,p:1}],d,h,0);M.busy=0;if(!ok)return;msNou(x,1,'dt');if(ui.modal===M)ui.modal=null;modal();render();toast(x.n+' reçoit votre proposition : '+msQd({d,h})+'.')};
+
+/* ---------- Ce que j'ai envoyé se retire aussi depuis « À faire », « Envoyé » ---------- */
+{const f=envSh;envSh=function(M){const h=f.apply(this,arguments),x=M.x;if(!M.s||M.dt||!x||x.k!=='mis')return h;const z=(S.missions||[]).find(q=>'m:'+q.id===x.ref);return z&&z.status!=='faite'?h+`<button class="dslk n2all danger" data-a="misDel" data-id="${esc(z.id)}">${z.cm?'Retirer la demande':'Retirer la mission'}</button>`:h}}
+{const r=REGLES.find(x=>x[0]==='missions');if(r&&Array.isArray(r[4]))r[4].push(['Qui confie à qui','Un ministre et un assistant confient à toute l’église. Un responsable confie à son équipe. Un fidèle demande : la prière, un moment, un besoin concret.','Chacun sait ce qu’il peut attendre de l’autre.'],['Demander un coup de main','Choisissez la personne : vers un ministre, le même bouton envoie une demande. Il répond oui, propose une autre date, ou dit qu’il ne peut pas.','Entre ministres on s’entraide, on ne se donne pas d’ordres.'])}
 /* Fin de l'application : premier affichage, puis fermeture du bloc ouvert dans 01-socle.js. Toujours en dernier. */
 setTimeout(()=>{try{render()}catch(e){}},0);
 }

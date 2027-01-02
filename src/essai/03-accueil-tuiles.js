@@ -147,7 +147,7 @@ function calItems(a,b){const out=[],r=ui.role,inR=d=>d>=a&&d<=b,pastorish=r==='p
    p.moments.forEach(m=>{if(!m.date)return;if(['Mariage','Conversion','Baptême'].includes(m.type)){const n=y-+m.date.slice(0,4);const d=y+m.date.slice(4);if(n>=1&&inR(d))out.push({d,time:'',title:(m.type==='Mariage'?'Anniversaire de mariage':m.type==='Conversion'?'Anniversaire de conversion':'Anniversaire de baptême')+' de '+p.name+' ('+n+' an'+(n>1?'s':'')+')',kind:'date',id:p.id,src:'p'})}
     if(m.type==='Deuil'&&y===+a.slice(0,4)){const j=addD(m.date,40);if(inR(j))out.push({d:j,time:'',title:'40e jour après le deuil — '+p.name,kind:'date',id:p.id,src:'p'})}})})}
  if(pastorish)(slotsGet()||[]).forEach(x=>{if(x.taken&&inR(x.date))out.push({d:x.date,time:x.time,title:'Rendez-vous : '+x.taken.name+(x.taken.motif?' ('+x.taken.motif+')':''),kind:'rdv',id:x.id,src:'slot'})});
- if(pastorish)(S.missions||[]).forEach(x=>{if(inR(x.date))out.push({d:x.date,time:x.time||'',title:(x.status==='faite'?'✓ ':'')+'Mission : '+x.title+' ('+x.to.map(t=>first(t.name)).join(', ')+')',kind:'mission',id:x.id,src:'mis'})});
+ if(pastorish)(S.missions||[]).forEach(x=>{if(inR(x.date))out.push({d:x.date,time:x.time||'',title:(x.status==='faite'?'✓ ':'')+(x.cm?'Coup de main : ':'Mission : ')+x.title+' ('+x.to.map(t=>first(t.name)).join(', ')+')',kind:'mission',id:x.id,src:'mis'})});
  if(r==='membre')S.myPrayers.forEach(()=>{});
  return out.sort((x,y)=>(x.d+(x.time||'')).localeCompare(y.d+(y.time||'')))}
 const canAddKinds=()=>{const r=ui.role;return GEN.includes(r)||r==='ecodim'||r==='accueil'||r==='comm'?['evt','perso']:r==='pasteur'?['rdv','culte','reunion','evt','perso']:r==='assistant'?['culte','reunion','evt','perso']:r==='chant'?['repet','perso']:['perso']};
