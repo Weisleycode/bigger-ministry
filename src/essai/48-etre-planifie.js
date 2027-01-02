@@ -13,7 +13,7 @@ const svQd=x=>x.d==='tous'?(x.dow>=0?'chaque '+svJ[x.dow]+(x.de&&x.de>T()?', à 
 const svHr=x=>[x.h1,x.h2].filter(Boolean).map(hm).join(' à ');
 
 /* Une demande telle que le serveur la rend : rien n'est cru sur parole */
-const svRd=d=>{const o=gmU(d);let j={};try{j=JSON.parse(o.json||'{}')}catch(e){}const D=v=>/^\d{4}-\d\d-\d\d$/.test(v||'')?v:'',H=v=>/^\d\d:\d\d$/.test(v||'')?v:'',r=svRep(o.mot);if(j.d!=='tous'&&!D(j.d))return null;return {id:decodeURIComponent(d.name.split('/').pop()),uid:o.uid,n:gmNm(o.uid,svS(j.n,120)),pl:svS(j.pl,60),pn:svS(j.pn,120),po:svS(j.po,120),d:j.d,dow:Number.isInteger(j.dow)&&j.dow>=0&&j.dow<7?j.dow:-1,de:D(j.de),h1:H(j.h1),h2:H(j.h2),wn:svS(j.wn,120),v:r.v,m:r.m}};
+const svRd=d=>{const o=gmU(d);let j={};try{j=JSON.parse(o.json||'{}')}catch(e){}const D=v=>/^\d{4}-\d\d-\d\d$/.test(v||'')?v:'',H=v=>/^\d\d:\d\d$/.test(v||'')?v:'',r=svRep(o.mot);if(j.d!=='tous'&&!D(j.d))return null;return {id:decodeURIComponent(d.name.split('/').pop()),uid:o.uid,at:+o.at||0,n:gmNm(o.uid,svS(j.n,120)),pl:svS(j.pl,60),pn:svS(j.pn,120),po:svS(j.po,120),d:j.d,dow:Number.isInteger(j.dow)&&j.dow>=0&&j.dow<7?j.dow:-1,de:D(j.de),h1:H(j.h1),h2:H(j.h2),wn:svS(j.wn,120),v:r.v,m:r.m}};
 
 /* ---------- Celui ou celle qui demande ---------- */
 /* Le compte de la personne, seulement si un seul membre porte ce nom */
@@ -89,7 +89,6 @@ OU.unshift([/^ou je sers/,'hand','green','Servir de bon cœur, et librement']);
 {const f=calRow;calRow=function(x){const h=f(x);return x.src==='sv'?h.replace(/data-a="calEv" data-id="[^"]*" data-k="[^"]*"/,`data-a="svO" data-id="${esc(x.id)}"`):h}}
 /* Sur l'Accueil : la demande, le rappel, puis la réponse chez celui ou celle qui a demandé */
 {const f=dsAtt;dsAtt=function(R){const L=[];try{svAtt().slice(0,2).forEach(x=>L.push({t:x.v==='ref'?'Avez-vous réfléchi ? '+(x.po||x.pn):x.n+' vous demande : '+(x.po||x.pn),a:`data-a="svO" data-id="${esc(x.id)}"`,l:'Répondre'}));if(svReal()){const o=Object.values(svOut()).find(y=>y.nv&&y.v==='non');if(o)L.push({t:o.w+' ne peut pas servir',a:`data-a="plOpen" data-id="${esc(o.pl)}"`,l:'Voir'})}}catch(e){}return [...L,...f(R)]}}
-{const f=ntGo;ntGo=function(g){if(String(g)!=='demandes'||!dmOn())return f(g);const vers=()=>svAtt().length&&!prWait().length?(A.sv(),1):0;if(vers())return;f(g);prPull(true).then(()=>{if(ui.view&&ui.view.type==='pri')vers()})}}
 serveCard=function(){const L=svL();return L.length?`<section class="card"><h2>Où je sers</h2>${L.slice(0,4).map(x=>csLn(`data-a="svO" data-id="${esc(x.id)}"`,svLis(x),agUp(svQd(x))+(x.v==='ok'?', accepté':x.v==='non'?', refusé':x.v==='ref'?', je réfléchis':', à répondre'))).join('')}</section>`:''};
 {const f=srchMods;srchMods=function(){return [...f(),['Où je sers','demande service planning accepter refuser reflechir','sv','',1]]}}
 

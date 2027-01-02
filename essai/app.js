@@ -2492,7 +2492,7 @@ A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le mot
 
 // ===== Mise à jour automatique : la page compare sa version à celle du site (version.json), toutes les 20 s et à chaque retour. =====
 // Le numéro vient de essai/sw.js ; outils/assembler.js le recopie ici et dans essai/version.json. Ne pas le changer à la main.
-const APPV='v251';
+const APPV='v253';
 /* Jamais pendant un vocal, ni si quelque chose est commencé dans un champ : la barre propose alors la mise à jour */
 function updPris(){try{if(voR)return true}catch(e){}return [...document.querySelectorAll('main textarea,main input:not([type]),main input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)}
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto;font-size:16px';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}
@@ -6376,7 +6376,7 @@ function ntGo(g){g=String(g||'');ntGoN++;const me=ntGoN,fin=Date.now()+15000;con
  /* La conversation peut être toute neuve : on la laisse arriver, sauf si la personne est partie ailleurs */
  const t=setInterval(()=>{if(!(ui.view&&/^dm0?$/.test(ui.view.type))||ui.modal||Date.now()>fin||essai())clearInterval(t)},700)}
 try{if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const m=e.data||{};if(m.nt==='go')ntGo(m.g);else if(m.nt==='new'&&dmOn()){dmPull(true);gmPull(true);if(ui.view&&ui.view.type==='dmc')dmLoad(ui.view.cid)}})}catch(e){}
-{const u=new URL(location.href),g=u.searchParams.get('nt');if(g!==null){u.searchParams.delete('nt');history.replaceState(history.state,'',u.pathname+u.search+u.hash);setTimeout(()=>{if(dmOn())ntGo(g)},300)}}
+{const u=new URL(location.href),g=u.searchParams.get('nt');if(g!==null){u.searchParams.delete('nt');history.replaceState(history.state,'',u.pathname+u.search+u.hash);/* L'application fermée : le compte peut mettre un moment à revenir */const fin=Date.now()+15000,va=()=>{if(dmOn())ntGo(g);else if(Date.now()<fin&&!ui.view&&!ui.modal)setTimeout(va,300)};setTimeout(va,300)}}
 
 /* ==========================================================================
    Demander la prière, demander de l'aide (26 déc. 2026).
@@ -6505,7 +6505,6 @@ const prBt=()=>`<button class="pracc" data-a="pri" data-k="new"><i>${N2(ERI.pray
 {const f=postRender;postRender=function(){f.apply(this,arguments);try{const m=document.getElementById('main');if(!m||ui.view||ui.tab!=='jour'||ui.inEsp||m.querySelector('.pracc'))return;const c=m.querySelector('[data-cs=prier]');if(c)c.insertAdjacentHTML('beforeend',prBt());else{const t=m.querySelector('#dsJr .n2a');if(t)t.insertAdjacentHTML('beforeend',prBt())}}catch(e){console.warn('pr',e)}}}
 {const f=srchMods;srchMods=function(){const L=f();L.push(['Demander la prière','priere sujet aide besoin parler pasteur ecoute rendez-vous confier intercession','pri','new',1],['Mes demandes','priere aide envoyee reponse exaucee','pri','mes',1]);if(prInEq())L.push(['Équipe de prière','sujets intercession prier','pri','eq',1]);if(prGot().length)L.push(['On me confie','demandes recues confidences','pri','recu',1]);return L}}
 {const f=vMyDept;vMyDept=function(){const h=f();const v=ui.view;return v&&v.k==='intercession'&&!v.tab&&prInEq()?h.replace(/(<div class="n2full n2in1">)/,`$1<div class="ertop er1">${erHero('dawn','Équipe de prière',prEq().length?'Des sujets à porter':'Aucun sujet confié',prEq().slice(0,2).map(x=>x.sj).join(' · ')||'ils arriveront ici','data-a="pri" data-k="eq"',prEq().length>0)}</div>`):h}}
-{const f=ntGo;ntGo=function(g){if(String(g)!=='demandes'||!dmOn())return f(g);A.pri({dataset:{k:'recu'}})}}
 {const f=render0;render0=function(){if(ui.view&&ui.view.type==='pri'){tabs();document.getElementById('main').innerHTML=vPri();modal();return}return f.apply(this,arguments)}}
 
 /* ==========================================================================
@@ -7062,7 +7061,7 @@ const quResp=u=>quT(u)||(placeOn()?Object.values(S.places||{}).some(p=>p.u===u&&
 /* Le nom : celui de l'inscription, et jamais celui d'un ministre à la place d'un autre */
 const QUTI=/^((mon |notre )?(pasteure?|apôtre|proph[eè]te|proph[eé]tesse|[ée]vang[ée]liste|docteur|ministre|p[eè]re|mgr|[ée]v[eê]que|r[ée]v[ée]rend)\.? )+/i;
 function quNu(n){return norm(String(n||'').replace(QUTI,'')).trim()}
-function quNom(u,dit){if(quT(u))return String((S.qui[u]||{}).n||dit||'');const m=((S.memList||[]).find(x=>x.uid===u)||{}).name,n=String(m||dit||'').replace(QUTI,'').trim(),nn=quNu(n);
+function quNom(u,dit){if(quT(u))return String(((S.qui||{})[u]||{}).n||dit||'');const m=((S.memList||[]).find(x=>x.uid===u)||{}).name,n=String(m||dit||'').replace(QUTI,'').trim(),nn=quNu(n);
  const pris=nn&&Object.entries(S.qui||{}).some(([v,x])=>{const w=quNu(x.n);return v!==u&&w&&(w===nn||quNu(String(x.n).replace(QUTI,'').trim().split(/\s+/)[0])===nn)});return pris||!n?'Un membre (nom à vérifier)':n}
 /* Chaque élément du fil, vu avec ce que le serveur sait de son auteur */
 function quFiltre(L){if(!(ME&&ME.real))return L;const me=myUid(),okEv=new Set(),okCe=new Set();
@@ -7647,7 +7646,7 @@ const svQd=x=>x.d==='tous'?(x.dow>=0?'chaque '+svJ[x.dow]+(x.de&&x.de>T()?', à 
 const svHr=x=>[x.h1,x.h2].filter(Boolean).map(hm).join(' à ');
 
 /* Une demande telle que le serveur la rend : rien n'est cru sur parole */
-const svRd=d=>{const o=gmU(d);let j={};try{j=JSON.parse(o.json||'{}')}catch(e){}const D=v=>/^\d{4}-\d\d-\d\d$/.test(v||'')?v:'',H=v=>/^\d\d:\d\d$/.test(v||'')?v:'',r=svRep(o.mot);if(j.d!=='tous'&&!D(j.d))return null;return {id:decodeURIComponent(d.name.split('/').pop()),uid:o.uid,n:gmNm(o.uid,svS(j.n,120)),pl:svS(j.pl,60),pn:svS(j.pn,120),po:svS(j.po,120),d:j.d,dow:Number.isInteger(j.dow)&&j.dow>=0&&j.dow<7?j.dow:-1,de:D(j.de),h1:H(j.h1),h2:H(j.h2),wn:svS(j.wn,120),v:r.v,m:r.m}};
+const svRd=d=>{const o=gmU(d);let j={};try{j=JSON.parse(o.json||'{}')}catch(e){}const D=v=>/^\d{4}-\d\d-\d\d$/.test(v||'')?v:'',H=v=>/^\d\d:\d\d$/.test(v||'')?v:'',r=svRep(o.mot);if(j.d!=='tous'&&!D(j.d))return null;return {id:decodeURIComponent(d.name.split('/').pop()),uid:o.uid,at:+o.at||0,n:gmNm(o.uid,svS(j.n,120)),pl:svS(j.pl,60),pn:svS(j.pn,120),po:svS(j.po,120),d:j.d,dow:Number.isInteger(j.dow)&&j.dow>=0&&j.dow<7?j.dow:-1,de:D(j.de),h1:H(j.h1),h2:H(j.h2),wn:svS(j.wn,120),v:r.v,m:r.m}};
 
 /* ---------- Celui ou celle qui demande ---------- */
 /* Le compte de la personne, seulement si un seul membre porte ce nom */
@@ -7723,7 +7722,6 @@ OU.unshift([/^ou je sers/,'hand','green','Servir de bon cœur, et librement']);
 {const f=calRow;calRow=function(x){const h=f(x);return x.src==='sv'?h.replace(/data-a="calEv" data-id="[^"]*" data-k="[^"]*"/,`data-a="svO" data-id="${esc(x.id)}"`):h}}
 /* Sur l'Accueil : la demande, le rappel, puis la réponse chez celui ou celle qui a demandé */
 {const f=dsAtt;dsAtt=function(R){const L=[];try{svAtt().slice(0,2).forEach(x=>L.push({t:x.v==='ref'?'Avez-vous réfléchi ? '+(x.po||x.pn):x.n+' vous demande : '+(x.po||x.pn),a:`data-a="svO" data-id="${esc(x.id)}"`,l:'Répondre'}));if(svReal()){const o=Object.values(svOut()).find(y=>y.nv&&y.v==='non');if(o)L.push({t:o.w+' ne peut pas servir',a:`data-a="plOpen" data-id="${esc(o.pl)}"`,l:'Voir'})}}catch(e){}return [...L,...f(R)]}}
-{const f=ntGo;ntGo=function(g){if(String(g)!=='demandes'||!dmOn())return f(g);const vers=()=>svAtt().length&&!prWait().length?(A.sv(),1):0;if(vers())return;f(g);prPull(true).then(()=>{if(ui.view&&ui.view.type==='pri')vers()})}}
 serveCard=function(){const L=svL();return L.length?`<section class="card"><h2>Où je sers</h2>${L.slice(0,4).map(x=>csLn(`data-a="svO" data-id="${esc(x.id)}"`,svLis(x),agUp(svQd(x))+(x.v==='ok'?', accepté':x.v==='non'?', refusé':x.v==='ref'?', je réfléchis':', à répondre'))).join('')}</section>`:''};
 {const f=srchMods;srchMods=function(){return [...f(),['Où je sers','demande service planning accepter refuser reflechir','sv','',1]]}}
 
@@ -8806,7 +8804,6 @@ A.envAll=()=>{ui.envAll=1;const y=scrollY;render();scrollTo(0,y)};
 OU.unshift([/^ce que l'on me confie/,'hand','dawn','Porter ensemble, sans rien oublier']);
 /* Sur l'Accueil : l'incident d'abord */
 {const f=dsAtt;dsAtt=function(R){const L=[];try{const W=envAtt().slice().sort((a,b)=>(b.k==='inc')-(a.k==='inc')||(b.pr==='Urgent')-(a.pr==='Urgent')||b.at-a.at);W.slice(0,2).forEach(x=>L.push({u:x.k==='inc'||x.pr==='Urgent'?1:0,t:x.rl?x.n+' demande des nouvelles : '+x.ti:x.pr==='Urgent'&&x.k==='mis'?'Urgent, '+x.n+' vous confie : '+x.ti:x.k==='inc'?'Incident signalé par '+x.n:x.k==='mis'?x.n+' vous confie : '+x.ti:x.pp?x.n+' vous propose un moment : '+envQd(x):ENK[x.k][0]+' : '+x.ti,a:`data-a="envO" data-id="${esc(x.id)}"`,l:'Lire'}));if(W.length>2)L.push({t:'D’autres choses vous sont confiées',a:'data-a="en"',l:'Voir'});const o=prReal()&&envOut().find(x=>x.nv&&!x.pp);if(o)L.push({t:envQn(o.to.find(t=>t.rep)||o.to[0])+' '+(o.k==='mis'&&o.to.some(t=>t.rep==='non')?'ne peut pas : ':o.k==='mis'&&o.to.some(t=>t.rep==='pr')?'s’en occupe : ':o.k==='mis'&&o.to.some(t=>t.rep==='ok')?'l’a fait : ':'vous a répondu : ')+o.ti,a:'data-a="en"',l:'Lire'})}catch(e){}return [...L,...f(R)]}}
-{const f=ntGo;ntGo=function(g){if(String(g)!=='demandes'||!dmOn())return f(g);const vers=()=>envAtt().length&&!prWait().length&&!svAtt().length?(A.en(),1):0;if(vers())return;f(g);prPull(true).then(()=>{if(ui.view&&(ui.view.type==='pri'||ui.view.type==='sv'))vers()})}}
 {const f=srchMods;srchMods=function(){return [...f(),['Ce que l’on me confie','rapport incident mission depense valider retour reponse envoye','en','',1]]}}
 
 /* ---------- Le nom de l'église et son verset : pour tous ---------- */
@@ -14162,7 +14159,6 @@ A.moMoi=el=>{const d=el.dataset.k,x=envL().find(x=>x.k==='mod'&&!x.v&&moLg(x.w).
 {const f=dsAct;dsAct=function(x){return x&&x.src==='mod'?`data-a="moMoi" data-k="${esc(x.id)}"`:f.apply(this,arguments)}}
 {const f=calRow;calRow=function(x){const h=f.apply(this,arguments);return x&&x.src==='mod'?h.replace(/data-a="calEv" data-id="[^"]*" data-k="[^"]*"/,`data-a="moMoi" data-k="${esc(x.id)}"`):h}}
 /* L'avis « accepté automatiquement » ouvre son culte, dans le Conducteur */
-{const f=ntGo;ntGo=function(g){/* une réponse est arrivée, ou n'est pas venue */if(String(g)==='moderep'){const N=canMod()?moNeufs():[];A.modPlan({dataset:{k:N.length?N[0][0].slice(0,7):''}});return}if(String(g)!=='moderation')return f.apply(this,arguments);const va=()=>{const d=moMiens()[0];if(d){ui.modal=null;A.condGo2({dataset:{k:d}})}return !!d};if(va())return;ui.modal=null;ui.view=null;ui.tab='jour';render();scrollTo(0,0);if(ppIn()&&dmOn())mdPull(1).then(()=>{if(!ui.view&&!ui.modal)va()})}}
 /* Chez qui choisit : à moins de 24 h, sans réponse, on appelle */
 {const f=dsAtt;dsAtt=function(){const L=f.apply(this,arguments);try{if(canMod())Object.keys(S.condDay||{}).filter(d=>d>=T()&&diff(T(),d)<=1&&!moPas(d)&&!siNon(d)).forEach(d=>{const c=S.condDay[d],U=moUs(c);if(c.n&&!U.includes(myUid())&&(U.length===1?moSt(d,U[0])==='appel':!U.length&&c.pv&&!c.rp))L.unshift({t:c.n+' n’a pas encore répondu pour le culte '+(d===T()?'d’aujourd’hui':'de demain')+' : appelez',a:`data-a="modPlan" data-k="${d.slice(0,7)}"`,l:'Voir'})})}catch(e){}return L}}
 
@@ -14992,6 +14988,33 @@ A.jlH=el=>{const h=el.dataset.k,c=jlC();if(!c)return;if(c.su==='mot'&&ui.modal.x
  ['Décaler','Il vous conseille de décaler et montre une heure libre. Rien ne bouge sans vous.','C’est vous qui décidez.'],
  ['Pour vous seul(e)','La personne qui demande ne voit ni cette ligne, ni ce que vous avez à cette heure.','Un rendez-vous chez le médecin ne regarde que vous.'],
  ['Ce que BIGGER ne sait pas','Il lit seulement votre agenda BIGGER. Sans heure de fin ni route notées, il dit que c’est proche, sans inventer de durée.','Mieux vaut le dire que de se tromper.']]])}
+/* ============ TOUCHER UN AVIS OUVRE LA CHOSE ELLE-MÊME ============ (2 janvier 2027)
+   L'avis ne porte ni nom ni texte : il dit seulement de quelle famille il s'agit. L'application lit donc d'abord le serveur, puis ouvre
+   la demande la plus récente qui attend une réponse, sinon la plus récente. Jamais une page vide.
+   Avant : la page « On me confie » s'ouvrait tout de suite, et la lecture déjà en route empêchait d'aller plus loin. */
+/* Attendre la lecture en route, puis en faire une neuve */
+async function avLire(D,f){const fin=Date.now()+12000;while(D().busy&&Date.now()<fin)await new Promise(r=>setTimeout(r,120));await f().catch(()=>{})}
+const avAuj=()=>{if(ui.view||ui.tab!=='jour'||ui.stack.length)pushNav();ui.modal=null;ui.view=null;ui.tab='jour';render();scrollTo(0,0)};
+const avModAtt=x=>x.k==='mod'&&!x.v&&moVif(x).some(l=>!l.moins&&moAttend(l.d));
+/* Tout ce qui m'a été confié, d'où que cela vienne : at = quand, att = ma réponse est attendue, o = l'ouvrir */
+function avTout(){const L=[],E=f=>{try{f()}catch(e){console.warn('avis',e)}},env=x=>()=>{A.en();A.envO({dataset:{id:x.id,k:''}})};
+ E(()=>envL().forEach(x=>{if(x.k==='mod'&&!avModAtt(x)&&!moVif(x).some(l=>l.moins))return;L.push({at:Math.max(x.at,x.rl||0),att:x.k==='mod'?avModAtt(x):!x.v||!!x.rl,o:env(x)})}));
+ E(()=>svL().forEach(x=>L.push({at:+x.at||0,att:!x.v,o:()=>{A.sv();A.svO({dataset:{id:x.id}})}})));
+ E(()=>prGot().forEach(x=>L.push({at:+x.at||0,att:echOu(x)==='att',o:()=>{A.pri({dataset:{k:'recu'}});const b=document.querySelector(`#main .prc [data-id="${CSS.escape(x.id)}"]`),c=b&&b.closest('.prc');if(c)c.scrollIntoView({block:'center'})}})));
+ /* Un culte déjà accepté n'est plus une demande : on ouvre ce culte */
+ E(()=>moMiens().forEach(d=>L.push({at:+((S.condDay||{})[d]||{}).at||0,att:false,o:()=>A.condGo2({dataset:{k:d}})})));
+ return L.sort((a,b)=>b.att-a.att||b.at-a.at)}
+/* La dernière réponse reçue par qui a choisi, oui ou non ; sinon la date restée sans réponse */
+function avRep(){const R=[];Object.entries(S.moR||{}).forEach(([d,o])=>{if(d>=T())Object.entries(o||{}).forEach(([u,r])=>{if(r&&r.v!=='vu'&&u!==myUid())R.push([d,+r.at||0])})});R.sort((a,b)=>b[1]-a[1]);const N=moNeufs(),v=N.filter(x=>!x[1].startsWith('oui_'))[0],o=N.some(x=>x[1].startsWith('oui_'))||R[0]&&siNon(R[0][0]);return o&&R[0]?R[0][0]:v?v[0]:R[0]?R[0][0]:''}
+{const f=ntGo;ntGo=function(g){g=String(g||'');if(!/^(demandes|moderation|moderep)$/.test(g)||!dmOn())return f.apply(this,arguments);
+ const me=++ntGoN;avAuj();const v=ui.view,parti=()=>me!==ntGoN||ui.modal||ui.view!==v||ui.tab!=='jour',lent=setTimeout(()=>{if(!parti())toast('Un instant…')},700);
+ (async()=>{if(g!=='moderep')await avLire(()=>prD,()=>prPull(true));if(ppIn()&&(g!=='demandes'||envL().some(x=>x.k==='mod')||moMiens().length))await avLire(()=>mdS,()=>mdPull(1));clearTimeout(lent);if(parti())return;
+  if(g==='moderep'){if(!canMod())return;const d=avRep();if(ui.view||ui.tab!=='jour'||ui.stack.length)pushNav();A.modPlan({dataset:{k:d.slice(0,7)}});if(d&&ui.view){ui.view.nv=d;avVu(1)}return}
+  const M=g==='moderation'&&envL().filter(avModAtt)[0],a=moMiens(),x=M?{o:()=>{A.en();A.envO({dataset:{id:M.id,k:''}})}}:g==='moderation'&&a.length?{o:()=>A.condGo2({dataset:{k:a.find(d=>moSt(d,myUid())==='auto')||a[0]}})}:avTout()[0];
+  if(!x){toast(navigator.onLine===false?'Pas de réseau : réessayez dans un instant.':'Rien n’attend votre réponse.');return}pushNav();x.o()})()}}
+/* La ligne dont parle l'avis est montrée, le temps qu'on reste sur la page */
+function avVu(s){const v=ui.view,b=v&&v.nv&&document.querySelector(`#main [data-a=moJd][data-k="${v.nv}"]`),l=b&&b.closest('.molg');if(!l)return;l.classList.add('monv');if(s)l.scrollIntoView({block:'center'})}
+{const f=postRender;postRender=function(){const r=f.apply(this,arguments);avVu();return r}}
 /* Fin de l'application : premier affichage, puis fermeture du bloc ouvert dans 01-socle.js. Toujours en dernier. */
 setTimeout(()=>{try{render()}catch(e){}},0);
 }

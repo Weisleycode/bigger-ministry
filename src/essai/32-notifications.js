@@ -126,4 +126,4 @@ function ntGo(g){g=String(g||'');ntGoN++;const me=ntGoN,fin=Date.now()+15000;con
  /* La conversation peut être toute neuve : on la laisse arriver, sauf si la personne est partie ailleurs */
  const t=setInterval(()=>{if(!(ui.view&&/^dm0?$/.test(ui.view.type))||ui.modal||Date.now()>fin||essai())clearInterval(t)},700)}
 try{if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const m=e.data||{};if(m.nt==='go')ntGo(m.g);else if(m.nt==='new'&&dmOn()){dmPull(true);gmPull(true);if(ui.view&&ui.view.type==='dmc')dmLoad(ui.view.cid)}})}catch(e){}
-{const u=new URL(location.href),g=u.searchParams.get('nt');if(g!==null){u.searchParams.delete('nt');history.replaceState(history.state,'',u.pathname+u.search+u.hash);setTimeout(()=>{if(dmOn())ntGo(g)},300)}}
+{const u=new URL(location.href),g=u.searchParams.get('nt');if(g!==null){u.searchParams.delete('nt');history.replaceState(history.state,'',u.pathname+u.search+u.hash);/* L'application fermée : le compte peut mettre un moment à revenir */const fin=Date.now()+15000,va=()=>{if(dmOn())ntGo(g);else if(Date.now()<fin&&!ui.view&&!ui.modal)setTimeout(va,300)};setTimeout(va,300)}}
