@@ -2135,3 +2135,5 @@ html[data-ds] .jlb{margin:10px 0 0}html[data-ds][data-ds][data-ds][data-ds] .jlb
 html[data-ds] .jll{display:block;color:var(--mute)}html[data-ds] .jll:is(.non,.juste){color:#A1452F;font-weight:600}html[data-ds][data-theme=dark] .jll:is(.non,.juste){color:#F0A08C}
 /* « C'est fait » à côté d'« Enregistrer », l'un sous l'autre quand les mots sont longs */
 html[data-ds] .tkb:has(.tkfa){display:flex;flex-wrap:wrap;gap:8px}html[data-ds][data-ds] .tkb:has(.tkfa) .n2btn{flex:1 1 140px;width:auto;white-space:nowrap;padding:0 16px}html[data-ds] .tkb:has(.tkfa) .tkfa{order:-1}html[data-ds] .tkb:has(.tkfa) .dslk{flex:1 1 100%}
+/* Une mission faite, dans la semaine à l'ordinateur : barrée, comme ailleurs */
+html[data-ds][data-ds] button.csun.done,html[data-ds][data-ds] .csev b.done{text-decoration:line-through;color:var(--mute)}
