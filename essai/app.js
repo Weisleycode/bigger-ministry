@@ -2492,7 +2492,7 @@ A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le mot
 
 // ===== Mise à jour automatique : la page compare sa version à celle du site (version.json), toutes les 20 s et à chaque retour. =====
 // Le numéro vient de essai/sw.js ; outils/assembler.js le recopie ici et dans essai/version.json. Ne pas le changer à la main.
-const APPV='v252';
+const APPV='v256';
 /* Jamais pendant un vocal, ni si quelque chose est commencé dans un champ : la barre propose alors la mise à jour */
 function updPris(){try{if(voR)return true}catch(e){}return [...document.querySelectorAll('main textarea,main input:not([type]),main input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)}
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto;font-size:16px';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}
@@ -5633,9 +5633,9 @@ function tkRow(a){const t=T();const im=a.prio&&a.prio!=='Normal'&&!a.done?`<span
 /* ---------- Rappels : l'application étant ouverte ; les notifications viendront avec le serveur ---------- */
 const tkAt=(a,m)=>{const d=pd(a.d);const [h,n]=(a.h||'09:00').split(':');d.setHours(+h,+n,0,0);return d.getTime()-m*60000};
 {const f=A.togAct;A.togAct=function(el){const a=(S.actions||[]).find(x=>x.id===el.dataset.id);if(!a||!a.rp)return f.apply(this,arguments);const o=el.dataset.d||tkCur(a,T());if(!o)return;const K=a.ok||(a.ok={});if(K[o])delete K[o];else K[o]=T();Object.keys(K).sort().slice(0,-120).forEach(k=>delete K[k]);jlog('Action',(K[o]?'Faite : ':'Rouverte : ')+a.title);save();render()}}
-function tkDue(){const now=Date.now(),t=T();return (S.actions||[]).flatMap(a=>a.rp?tkOcc(a,t,addD(t,1)).map(o=>tkLe(a,o)):[a]).filter(a=>!a.done&&a.d&&(a.rem||[]).length&&now<tkAt(a,0)+(a.h?2:14)*3600000&&a.rem.some(m=>{const x=tkAt(a,m);return now>=x&&x>(a.vu||0)}))}
-let tkSeen={};
-setInterval(()=>{try{if(document.visibilityState!=='visible')return;const L=tkDue().filter(a=>!tkSeen[a.id+a.d+a.h+a.rem.filter(m=>Date.now()>=tkAt(a,m)).length]);if(!L.length)return;L.forEach(a=>{tkSeen[a.id+a.d+a.h+a.rem.filter(m=>Date.now()>=tkAt(a,m)).length]=1});toast('Rappel : '+L[0].title+(L[0].h?', '+hm(L[0].h):''));const e=document.activeElement;if(ui.tab==='jour'&&!ui.view&&!ui.modal&&!(e&&/INPUT|TEXTAREA/.test(e.tagName)))render()}catch(e){}},20000);
+/* « Plus tard » pose un seul nouveau rappel (sn), sans toucher au jour ni à l'heure de la tâche */
+function tkDue(){const now=Date.now(),t=T();const L=(S.actions||[]).flatMap(a=>a.rp?tkOcc(a,t,addD(t,1)).map(o=>tkLe(a,o)):[a]).filter(a=>!a.done&&a.d&&(a.rem||[]).length&&now<tkAt(a,0)+(a.h?2:14)*3600000&&a.rem.some(m=>{const x=tkAt(a,m);return now>=x&&x>(a.vu||0)}));
+ for(const a of (S.actions||[])){if(!a.sn||a.done||now<a.sn||now>a.sn+2*3600000||a.sn<=(a.vu||0)||L.some(x=>x.id===a.id))continue;const o=a.rp?tkCur(a,t):a.d;if(a.rp&&(!o||(a.ok||{})[o]))continue;L.push(a.rp?tkLe(a,o):a)}return L}
 /* ---------- L'écran qui coulisse ---------- */
 function tkM(x,o){ui.modal={type:'tk',mo:(o.d||T()).slice(0,8)+'01',...o};modal()}
 A.tkOpen=el=>{const a=(S.actions||[]).find(x=>x.id===el.dataset.id);if(!a)return;if((a.rem||[]).length){a.vu=Date.now();save()}const n0=a.rp&&(tkOcc(a,T(),addD(T(),40))[0]||T());tkM(a,{id:a.id,t:a.title,rp:a.rp||'',fin:a.fin||'',d:n0||(a.d&&a.d>=T()?a.d:T()),d0:n0||a.d||T(),h:a.h||'',rem:[...(a.rem||[])],who:[...(a.who||[])],prio:a.prio||'Normal',done:a.done})};
@@ -5660,7 +5660,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tk_w'
 /* Plus tôt : seulement quand il reste assez de jours, et jamais pour ce qui revient */
 const TKR=(h,d,rp)=>[...(h?[[0,'À l’heure'],[15,'15 min avant'],[60,'1 h avant'],[1440,'La veille']]:[[0,'Le matin même'],[1440,'La veille']]),...(rp||!d?[]:[[3,'3 jours avant'],[7,'1 semaine avant'],[14,'2 semaines avant'],[30,'1 mois avant']].filter(x=>diff(T(),d)>=x[0]).map(([n,l])=>[n*1440,l]))];
 A.tkOk=()=>{const M=ui.modal,t=val('tk_t').trim();if(!M.d){toast('Choisissez d’abord le jour');return}if(M.srv&&M.srv.srv&&!M.id&&msTache(M.srv.srv)){ui.modal=null;render();return}if(!t){toast('Écrivez ce qu’il y a à faire');return}const w=val('tk_w').trim();if(w&&!M.who.includes(w))M.who.push(w.slice(0,60));const h=val('tk_h');const ok=TKR(h,M.d,M.rp).map(x=>x[0]);const fin=M.rp?val('tk_f'):'';if(fin&&fin<M.d){toast('Choisissez un dernier jour après le premier');return}
- const o={title:t.slice(0,200),d:M.id&&M.rp&&M.d===M.d0?((S.actions||[]).find(x=>x.id===M.id)||{}).d||M.d:M.d,rp:M.rp||'',fin,h,rem:M.rem.filter(x=>ok.includes(x)),who:M.who,prio:M.prio,vu:Date.now()};let a=(S.actions||[]).find(x=>x.id===M.id);const mv=a&&M.d!==M.d0;if(a)Object.assign(a,o);else{a={id:uid(),done:false,...o,...(M.srv||{})};(S.actions=S.actions||[]).push(a)}
+ const o={title:t.slice(0,200),d:M.id&&M.rp&&M.d===M.d0?((S.actions||[]).find(x=>x.id===M.id)||{}).d||M.d:M.d,rp:M.rp||'',fin,h,rem:M.rem.filter(x=>ok.includes(x)),who:M.who,prio:M.prio,vu:Date.now(),sn:0};let a=(S.actions||[]).find(x=>x.id===M.id);const mv=a&&M.d!==M.d0;if(a)Object.assign(a,o);else{a={id:uid(),done:false,...o,...(M.srv||{})};(S.actions=S.actions||[]).push(a)}
  jlog('Action',(mv?'Reportée : ':M.id?'Modifiée : ':'Ajoutée : ')+a.title);ui.modal=null;save();const y=scrollY;render();scrollTo(0,y);toast((mv?'Reportée : ':'Noté : ')+(M.d===T()?'aujourd’hui':fmtL(M.d))+(h?', '+hm(h):''))};
 let tkDl='';
 A.tkDel=()=>{const id=ui.modal.id;if(tkDl!==id){tkDl=id;toast('Touchez encore une fois pour supprimer la tâche');setTimeout(()=>{tkDl=''},5000);return}tkDl='';ui.modal=null;const y=scrollY;A.delAct({dataset:{id}});scrollTo(0,y)};
@@ -5690,7 +5690,11 @@ function tkSheet(M){const t=T(),s6=(6-pd(t).getDay()+7)%7||7,l1=(1-pd(t).getDay(
  ${RAP}
  <div class="gmt">Qui est concerné</div>${M.who.length?`<div class="gmrx tkw">${M.who.map(x=>`<button class="on" data-a="tkWx" data-n="${esc(x)}" aria-label="Retirer ${esc(x)}">${esc(x)} ×</button>`).join('')}</div>`:''}<div class="tkl"><input id="tk_w" list="tk_l" maxlength="60" placeholder="Un prénom…" aria-label="Ajouter une personne concernée" autocomplete="off"><button class="dslk" data-a="tkW">Ajouter</button><datalist id="tk_l">${ppl.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>${M.who.length?'<p class="tkn">C’est noté pour vous. Ces personnes ne sont pas prévenues.</p>':''}
  ${IMP}
- <div class="tkb"><button class="n2btn nv" data-a="tkOk">${mv&&!M.rp?'Reporter à '+esc(M.d===addD(t,1)?'demain':M.d===t?'aujourd’hui':fmtL(M.d)):'Enregistrer'}</button>${M.id?'<button class="dslk" data-a="tkDel">Supprimer</button>':''}</div>`}
+ <div class="tkb"><button class="n2btn nv" data-a="tkOk">${mv&&!M.rp?'Reporter à '+esc(M.d===addD(t,1)?'demain':M.d===t?'aujourd’hui':fmtL(M.d)):'Enregistrer'}</button>${tkFaitB(M)}${M.id?'<button class="dslk" data-a="tkDel">Supprimer</button>':''}</div>`}
+/* Dire que c'est fait là où l'on est : agenda, liste ou rappel, sans revenir à l'Accueil. Une tâche répétée : seulement la fois en cours */
+function tkFaitO(M){const a=M.id&&(S.actions||[]).find(x=>x.id===M.id);if(!a)return null;const o=a.rp?tkCur(a,T()):a.d||'';return a.rp&&!o?null:{a,o,f:a.rp?!!(a.ok||{})[o]:!!a.done}}
+function tkFaitB(M){const x=tkFaitO(M);return x?`<button class="n2btn ol tkfa" data-a="tkFait">${x.f?'Remettre à faire':x.a.rp?x.o===T()?'C’est fait pour aujourd’hui':'C’est fait pour '+esc(fmtL(x.o)):'C’est fait'}</button>`:''}
+A.tkFait=()=>{const M=ui.modal,x=M&&M.type==='tk'&&tkFaitO(M);if(!x)return;const y=scrollY;ui.modal=null;modal();A.togAct({dataset:{id:x.a.id,...(x.a.rp?{d:x.o}:{})}});scrollTo(0,y);if(!ui.modal)toast(x.f?'Remise à faire':'C’est noté : fait')};
 const fmtJ=d=>pd(d).toLocaleDateString('fr-FR',{weekday:'long'}).replace(/^./,c=>c.toUpperCase());
 
 /* ==========================================================================
@@ -6376,7 +6380,7 @@ function ntGo(g){g=String(g||'');ntGoN++;const me=ntGoN,fin=Date.now()+15000;con
  /* La conversation peut être toute neuve : on la laisse arriver, sauf si la personne est partie ailleurs */
  const t=setInterval(()=>{if(!(ui.view&&/^dm0?$/.test(ui.view.type))||ui.modal||Date.now()>fin||essai())clearInterval(t)},700)}
 try{if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const m=e.data||{};if(m.nt==='go')ntGo(m.g);else if(m.nt==='new'&&dmOn()){dmPull(true);gmPull(true);if(ui.view&&ui.view.type==='dmc')dmLoad(ui.view.cid)}})}catch(e){}
-{const u=new URL(location.href),g=u.searchParams.get('nt');if(g!==null){u.searchParams.delete('nt');history.replaceState(history.state,'',u.pathname+u.search+u.hash);setTimeout(()=>{if(dmOn())ntGo(g)},300)}}
+{const u=new URL(location.href),g=u.searchParams.get('nt');if(g!==null){u.searchParams.delete('nt');history.replaceState(history.state,'',u.pathname+u.search+u.hash);/* L'application fermée : le compte peut mettre un moment à revenir */const fin=Date.now()+15000,va=()=>{if(dmOn())ntGo(g);else if(Date.now()<fin&&!ui.view&&!ui.modal)setTimeout(va,300)};setTimeout(va,300)}}
 
 /* ==========================================================================
    Demander la prière, demander de l'aide (26 déc. 2026).
@@ -6505,7 +6509,6 @@ const prBt=()=>`<button class="pracc" data-a="pri" data-k="new"><i>${N2(ERI.pray
 {const f=postRender;postRender=function(){f.apply(this,arguments);try{const m=document.getElementById('main');if(!m||ui.view||ui.tab!=='jour'||ui.inEsp||m.querySelector('.pracc'))return;const c=m.querySelector('[data-cs=prier]');if(c)c.insertAdjacentHTML('beforeend',prBt());else{const t=m.querySelector('#dsJr .n2a');if(t)t.insertAdjacentHTML('beforeend',prBt())}}catch(e){console.warn('pr',e)}}}
 {const f=srchMods;srchMods=function(){const L=f();L.push(['Demander la prière','priere sujet aide besoin parler pasteur ecoute rendez-vous confier intercession','pri','new',1],['Mes demandes','priere aide envoyee reponse exaucee','pri','mes',1]);if(prInEq())L.push(['Équipe de prière','sujets intercession prier','pri','eq',1]);if(prGot().length)L.push(['On me confie','demandes recues confidences','pri','recu',1]);return L}}
 {const f=vMyDept;vMyDept=function(){const h=f();const v=ui.view;return v&&v.k==='intercession'&&!v.tab&&prInEq()?h.replace(/(<div class="n2full n2in1">)/,`$1<div class="ertop er1">${erHero('dawn','Équipe de prière',prEq().length?'Des sujets à porter':'Aucun sujet confié',prEq().slice(0,2).map(x=>x.sj).join(' · ')||'ils arriveront ici','data-a="pri" data-k="eq"',prEq().length>0)}</div>`):h}}
-{const f=ntGo;ntGo=function(g){if(String(g)!=='demandes'||!dmOn())return f(g);A.pri({dataset:{k:'recu'}})}}
 {const f=render0;render0=function(){if(ui.view&&ui.view.type==='pri'){tabs();document.getElementById('main').innerHTML=vPri();modal();return}return f.apply(this,arguments)}}
 
 /* ==========================================================================
@@ -7062,7 +7065,7 @@ const quResp=u=>quT(u)||(placeOn()?Object.values(S.places||{}).some(p=>p.u===u&&
 /* Le nom : celui de l'inscription, et jamais celui d'un ministre à la place d'un autre */
 const QUTI=/^((mon |notre )?(pasteure?|apôtre|proph[eè]te|proph[eé]tesse|[ée]vang[ée]liste|docteur|ministre|p[eè]re|mgr|[ée]v[eê]que|r[ée]v[ée]rend)\.? )+/i;
 function quNu(n){return norm(String(n||'').replace(QUTI,'')).trim()}
-function quNom(u,dit){if(quT(u))return String((S.qui[u]||{}).n||dit||'');const m=((S.memList||[]).find(x=>x.uid===u)||{}).name,n=String(m||dit||'').replace(QUTI,'').trim(),nn=quNu(n);
+function quNom(u,dit){if(quT(u))return String(((S.qui||{})[u]||{}).n||dit||'');const m=((S.memList||[]).find(x=>x.uid===u)||{}).name,n=String(m||dit||'').replace(QUTI,'').trim(),nn=quNu(n);
  const pris=nn&&Object.entries(S.qui||{}).some(([v,x])=>{const w=quNu(x.n);return v!==u&&w&&(w===nn||quNu(String(x.n).replace(QUTI,'').trim().split(/\s+/)[0])===nn)});return pris||!n?'Un membre (nom à vérifier)':n}
 /* Chaque élément du fil, vu avec ce que le serveur sait de son auteur */
 function quFiltre(L){if(!(ME&&ME.real))return L;const me=myUid(),okEv=new Set(),okCe=new Set();
@@ -7647,7 +7650,7 @@ const svQd=x=>x.d==='tous'?(x.dow>=0?'chaque '+svJ[x.dow]+(x.de&&x.de>T()?', à 
 const svHr=x=>[x.h1,x.h2].filter(Boolean).map(hm).join(' à ');
 
 /* Une demande telle que le serveur la rend : rien n'est cru sur parole */
-const svRd=d=>{const o=gmU(d);let j={};try{j=JSON.parse(o.json||'{}')}catch(e){}const D=v=>/^\d{4}-\d\d-\d\d$/.test(v||'')?v:'',H=v=>/^\d\d:\d\d$/.test(v||'')?v:'',r=svRep(o.mot);if(j.d!=='tous'&&!D(j.d))return null;return {id:decodeURIComponent(d.name.split('/').pop()),uid:o.uid,n:gmNm(o.uid,svS(j.n,120)),pl:svS(j.pl,60),pn:svS(j.pn,120),po:svS(j.po,120),d:j.d,dow:Number.isInteger(j.dow)&&j.dow>=0&&j.dow<7?j.dow:-1,de:D(j.de),h1:H(j.h1),h2:H(j.h2),wn:svS(j.wn,120),v:r.v,m:r.m}};
+const svRd=d=>{const o=gmU(d);let j={};try{j=JSON.parse(o.json||'{}')}catch(e){}const D=v=>/^\d{4}-\d\d-\d\d$/.test(v||'')?v:'',H=v=>/^\d\d:\d\d$/.test(v||'')?v:'',r=svRep(o.mot);if(j.d!=='tous'&&!D(j.d))return null;return {id:decodeURIComponent(d.name.split('/').pop()),uid:o.uid,at:+o.at||0,n:gmNm(o.uid,svS(j.n,120)),pl:svS(j.pl,60),pn:svS(j.pn,120),po:svS(j.po,120),d:j.d,dow:Number.isInteger(j.dow)&&j.dow>=0&&j.dow<7?j.dow:-1,de:D(j.de),h1:H(j.h1),h2:H(j.h2),wn:svS(j.wn,120),v:r.v,m:r.m}};
 
 /* ---------- Celui ou celle qui demande ---------- */
 /* Le compte de la personne, seulement si un seul membre porte ce nom */
@@ -7723,7 +7726,6 @@ OU.unshift([/^ou je sers/,'hand','green','Servir de bon cœur, et librement']);
 {const f=calRow;calRow=function(x){const h=f(x);return x.src==='sv'?h.replace(/data-a="calEv" data-id="[^"]*" data-k="[^"]*"/,`data-a="svO" data-id="${esc(x.id)}"`):h}}
 /* Sur l'Accueil : la demande, le rappel, puis la réponse chez celui ou celle qui a demandé */
 {const f=dsAtt;dsAtt=function(R){const L=[];try{svAtt().slice(0,2).forEach(x=>L.push({t:x.v==='ref'?'Avez-vous réfléchi ? '+(x.po||x.pn):x.n+' vous demande : '+(x.po||x.pn),a:`data-a="svO" data-id="${esc(x.id)}"`,l:'Répondre'}));if(svReal()){const o=Object.values(svOut()).find(y=>y.nv&&y.v==='non');if(o)L.push({t:o.w+' ne peut pas servir',a:`data-a="plOpen" data-id="${esc(o.pl)}"`,l:'Voir'})}}catch(e){}return [...L,...f(R)]}}
-{const f=ntGo;ntGo=function(g){if(String(g)!=='demandes'||!dmOn())return f(g);const vers=()=>svAtt().length&&!prWait().length?(A.sv(),1):0;if(vers())return;f(g);prPull(true).then(()=>{if(ui.view&&ui.view.type==='pri')vers()})}}
 serveCard=function(){const L=svL();return L.length?`<section class="card"><h2>Où je sers</h2>${L.slice(0,4).map(x=>csLn(`data-a="svO" data-id="${esc(x.id)}"`,svLis(x),agUp(svQd(x))+(x.v==='ok'?', accepté':x.v==='non'?', refusé':x.v==='ref'?', je réfléchis':', à répondre'))).join('')}</section>`:''};
 {const f=srchMods;srchMods=function(){return [...f(),['Où je sers','demande service planning accepter refuser reflechir','sv','',1]]}}
 
@@ -8807,7 +8809,6 @@ A.envAll=()=>{ui.envAll=1;const y=scrollY;render();scrollTo(0,y)};
 OU.unshift([/^ce que l'on me confie/,'hand','dawn','Porter ensemble, sans rien oublier']);
 /* Sur l'Accueil : l'incident d'abord */
 {const f=dsAtt;dsAtt=function(R){const L=[];try{const W=envAtt().slice().sort((a,b)=>(b.k==='inc')-(a.k==='inc')||(b.pr==='Urgent')-(a.pr==='Urgent')||b.at-a.at);W.slice(0,2).forEach(x=>L.push({u:x.k==='inc'||x.pr==='Urgent'?1:0,t:x.rl?x.n+' demande des nouvelles : '+x.ti:x.pr==='Urgent'&&x.k==='mis'?'Urgent, '+x.n+' vous confie : '+x.ti:x.k==='inc'?'Incident signalé par '+x.n:x.k==='mis'?x.n+' vous confie : '+x.ti:x.pp?x.n+' vous propose un moment : '+envQd(x):ENK[x.k][0]+' : '+x.ti,a:`data-a="envO" data-id="${esc(x.id)}"`,l:'Lire'}));if(W.length>2)L.push({t:'D’autres choses vous sont confiées',a:'data-a="en"',l:'Voir'});const o=prReal()&&envOut().find(x=>x.nv&&!x.pp);if(o)L.push({t:envQn(o.to.find(t=>t.rep)||o.to[0])+' '+(o.k==='mis'&&o.to.some(t=>t.rep==='non')?'ne peut pas : ':o.k==='mis'&&o.to.some(t=>t.rep==='pr')?'s’en occupe : ':o.k==='mis'&&o.to.some(t=>t.rep==='ok')?'l’a fait : ':'vous a répondu : ')+o.ti,a:'data-a="en"',l:'Lire'})}catch(e){}return [...L,...f(R)]}}
-{const f=ntGo;ntGo=function(g){if(String(g)!=='demandes'||!dmOn())return f(g);const vers=()=>envAtt().length&&!prWait().length&&!svAtt().length?(A.en(),1):0;if(vers())return;f(g);prPull(true).then(()=>{if(ui.view&&(ui.view.type==='pri'||ui.view.type==='sv'))vers()})}}
 {const f=srchMods;srchMods=function(){return [...f(),['Ce que l’on me confie','rapport incident mission depense valider retour reponse envoye','en','',1]]}}
 
 /* ---------- Le nom de l'église et son verset : pour tous ---------- */
@@ -14165,7 +14166,6 @@ A.moMoi=el=>{const d=el.dataset.k,x=envL().find(x=>x.k==='mod'&&!x.v&&moLg(x.w).
 {const f=dsAct;dsAct=function(x){return x&&x.src==='mod'?`data-a="moMoi" data-k="${esc(x.id)}"`:f.apply(this,arguments)}}
 {const f=calRow;calRow=function(x){const h=f.apply(this,arguments);return x&&x.src==='mod'?h.replace(/data-a="calEv" data-id="[^"]*" data-k="[^"]*"/,`data-a="moMoi" data-k="${esc(x.id)}"`):h}}
 /* L'avis « accepté automatiquement » ouvre son culte, dans le Conducteur */
-{const f=ntGo;ntGo=function(g){/* une réponse est arrivée, ou n'est pas venue */if(String(g)==='moderep'){const N=canMod()?moNeufs():[];A.modPlan({dataset:{k:N.length?N[0][0].slice(0,7):''}});return}if(String(g)!=='moderation')return f.apply(this,arguments);const va=()=>{const d=moMiens()[0];if(d){ui.modal=null;A.condGo2({dataset:{k:d}})}return !!d};if(va())return;ui.modal=null;ui.view=null;ui.tab='jour';render();scrollTo(0,0);if(ppIn()&&dmOn())mdPull(1).then(()=>{if(!ui.view&&!ui.modal)va()})}}
 /* Chez qui choisit : à moins de 24 h, sans réponse, on appelle */
 {const f=dsAtt;dsAtt=function(){const L=f.apply(this,arguments);try{if(canMod())Object.keys(S.condDay||{}).filter(d=>d>=T()&&diff(T(),d)<=1&&!moPas(d)&&!siNon(d)).forEach(d=>{const c=S.condDay[d],U=moUs(c);if(c.n&&!U.includes(myUid())&&(U.length===1?moSt(d,U[0])==='appel':!U.length&&c.pv&&!c.rp))L.unshift({t:c.n+' n’a pas encore répondu pour le culte '+(d===T()?'d’aujourd’hui':'de demain')+' : appelez',a:`data-a="modPlan" data-k="${d.slice(0,7)}"`,l:'Voir'})})}catch(e){}return L}}
 
@@ -14669,13 +14669,40 @@ const msRegle=(id,v)=>{const a=msTache(id);if(!a)return 0;if(v==='non')S.actions
  ['« Je m’en occupe »','BIGGER propose de l’ajouter à vos tâches, avec le jour, l’heure, le rappel et l’importance que vous choisissez. Tout se change ensuite : touchez la tâche. Une fois cochée, la personne qui vous l’a confiée le sait.','Rien à recopier, rien à redire.']]])}
 /* L'application ouverte, sans que personne n'y touche : ce qu'on me confie arrive quand même (au plus une lecture toutes les 90 secondes, comme le reste), et dès que l'on revient dessus */
 {const g=()=>{if(document.visibilityState==='visible'&&prReal())try{prPull()}catch(e){}};setInterval(g,20000);document.addEventListener('visibilitychange',g)}
+/* ============ LE RAPPEL D'UNE TÂCHE, QUAND L'APPLICATION EST OUVERTE ============ (2 janvier 2027)
+   Un bandeau en haut, lisible, qui ne cache ni le bas de l'écran ni ce qu'on écrit. Il s'en va seul : la tâche, elle, reste dans « Ma journée ».
+   Chaque rappel ne se montre qu'une fois sur un appareil, même si l'on ferme puis rouvre l'application. */
+let rbT0=0,rbIl=[],rbY=null;
+const rbCle=a=>a.id+'|'+Math.max(a.sn&&a.sn<=Date.now()?a.sn:0,...(a.rem||[]).map(m=>tkAt(a,m)).filter(x=>x<=Date.now())),rbVusL=()=>{const L=ntJ('bm-rb');return Array.isArray(L)?L:[]};
+const rbVuOk=L=>{try{localStorage.setItem('bm-rb',JSON.stringify([...rbVusL(),...L].slice(-80)))}catch(e){}};
+function rbQd(a){const d=a.d===T()?'Aujourd’hui':a.d===addD(T(),1)?'Demain':a.d===addD(T(),-1)?'Hier':agUp(fmtL(a.d));return d+(a.h?' à '+hm(a.h):'')}
+function rbFerme(){clearTimeout(rbT0);const e=document.getElementById('rapb');if(e)e.remove();rbIl=[]}
+const rbTemps=ms=>{clearTimeout(rbT0);rbT0=setTimeout(()=>{const e=document.getElementById('rapb');if(e&&e.matches(':focus-within,:hover')&&!tkDoigt())return rbTemps(8000);rbFerme()},ms)};
+function rbMontre(L,suite){const a=L[0];if(!a)return rbFerme();const mis=a.srv&&a.de,occ=!!ui.modal,n=L.length-1;let e=document.getElementById('rapb');if(!e){e=document.createElement('section');e.id='rapb';e.setAttribute('aria-label','Rappel');e.setAttribute('aria-live','polite');document.body.appendChild(e)}rbIl=L;
+ /* Une fenêtre est ouverte : on n'offre rien qui effacerait ce qu'on y écrit */
+ const corps=`<span class="rbk">Rappel</span><b>${esc(a.title)}</b><small>${esc([rbQd(a),mis?'confiée par '+a.de:'',n?'et '+n+(n>1?' autres':' autre'):''].filter(Boolean).join(' · '))}</small>`,S3=[['10','Dans 10 min'],['60','Dans 1 heure'],...(new Date().getHours()<17?[['soir','Ce soir, 19 h']]:[]),['demain','Demain, 9 h']];
+ e.innerHTML=`<div class="rbh">${occ?`<div class="rbc">${corps}</div>`:`<button class="rbc" data-a="rbOuvre" aria-label="Ouvrir la tâche : ${esc(a.title)}">${corps}</button>`}<button class="rbx" data-a="rbNon" aria-label="Fermer le rappel">${N2('<path d="M6 6l12 12M18 6L6 18"/>',20)}</button></div>${suite?`<div class="rbs" role="group" aria-label="Me le redire">${S3.map(([k,l])=>`<button data-a="rbDans" data-k="${k}">${l}</button>`).join('')}</div>`:`<div class="rbb">${occ&&mis?'':'<button class="rbo" data-a="rbFait">C’est fait</button>'}<button data-a="rbTard">Plus tard</button></div>`}`;rbTemps(suite?30000:20000)}
+const rbA=()=>rbIl[0]&&(S.actions||[]).find(x=>x.id===rbIl[0].id);
+const rbSuit=()=>{const R=rbIl.slice(1);if(R.length)rbMontre(R);else rbFerme()};
+A.rbNon=()=>rbFerme();
+A.rbOuvre=()=>{const a=rbA();rbFerme();if(a)A.tkOpen({dataset:{id:a.id}})};
+A.rbFait=()=>{const o=rbIl[0],a=rbA();rbSuit();if(!a||a.done)return;const y=scrollY,F=!!ui.modal;if(a.rp&&(a.ok||{})[o.d])return;if(F){/* on écrit : la tâche est cochée, la fenêtre reste comme elle est */if(a.rp)(a.ok||(a.ok={}))[o.d]=T();else{a.done=true;a.doneAt=T()}jlog('Action','Faite : '+a.title);save();raVoit();toast('C’est noté');return}
+ A.togAct({dataset:{id:a.id,...(a.rp?{d:o.d}:{})}});scrollTo(0,y);if(!ui.modal)toast('C’est noté')};
+A.rbTard=()=>{if(rbIl.length)rbMontre(rbIl,1)};
+A.rbDans=el=>{const a=rbA(),k=el.dataset.k;rbSuit();if(!a)return;const d=new Date();let dit;if(k==='soir'){d.setHours(19,0,0,0);dit='ce soir à 19 h'}else if(k==='demain'){d.setDate(d.getDate()+1);d.setHours(9,0,0,0);dit='demain à 9 h'}else{d.setTime(Date.now()+ +k*60000);dit=k==='60'?'dans 1 heure':'dans 10 minutes'}a.vu=Date.now();a.sn=d.getTime();save();if(!ui.modal){const y=scrollY;render();scrollTo(0,y)}toast('Je vous le redis '+dit)};
+/* Toutes les 20 secondes, et dès que l'on revient dans l'application */
+function rbVoit(){try{if(document.visibilityState!=='visible'||document.getElementById('rapb'))return;const v=rbVusL(),L=tkDue().filter(a=>!v.includes(rbCle(a)));if(!L.length)return;rbVuOk(L.map(rbCle));rbMontre(L)}catch(e){}}
+setInterval(rbVoit,20000);document.addEventListener('visibilitychange',()=>setTimeout(rbVoit,600));setTimeout(rbVoit,2500);
+/* Le pousser vers le haut le ferme, comme un avis du téléphone */
+document.addEventListener('touchstart',e=>{rbY=e.target.closest&&e.target.closest('#rapb')?e.touches[0].clientY:null},{passive:true});
+document.addEventListener('touchend',e=>{if(rbY!==null&&rbY-e.changedTouches[0].clientY>36)rbFerme();rbY=null},{passive:true});
 /* ============ LE RAPPEL D'UNE TÂCHE FAIT SONNER LE TÉLÉPHONE ============ (2 janvier 2027)
    L'application range les heures des prochains rappels dans users/{moi}/rapt/n, que la personne seule peut lire : des heures, jamais le nom d'une tâche.
    Le serveur (firebase/fonctions, rappels) sonne à l'heure dite. Tant qu'il n'a pas dit « je sais le faire » (r:1, à côté de la clé publique), rien ne change ici. */
 const raSrv=()=>ntReal()&&localStorage.getItem('bm-nt-r')==='1';
 const raTel=()=>raSrv()&&!!ntDev()&&'Notification' in window&&Notification.permission==='granted'&&ntS().c.tache!=='jamais';
 /* Les 60 prochains rappels, dans les 60 jours, et ceux des douze dernières heures, peut-être gardés par le serveur jusqu'au matin ; une tâche faite n'en a plus */
-function raL(){const n=Date.now(),t=T(),b=addD(t,60);return [...new Set((S.actions||[]).flatMap(a=>(a.rem||[]).length?(a.rp?tkOcc(a,t,b).map(o=>tkLe(a,o)):[a]):[]).filter(a=>!a.done&&a.d).flatMap(a=>a.rem.map(m=>tkAt(a,m))).filter(x=>x>n-432e5&&x<n+60*864e5))].sort((a,b)=>a-b).slice(0,60)}
+function raL(){const n=Date.now(),t=T(),b=addD(t,60);return [...new Set((S.actions||[]).flatMap(a=>(a.rem||[]).length?(a.rp?tkOcc(a,t,b).map(o=>tkLe(a,o)):[a]):[]).filter(a=>!a.done&&a.d).flatMap(a=>a.rem.map(m=>tkAt(a,m))).concat((S.actions||[]).filter(a=>a.sn&&!a.done).map(a=>a.sn)).filter(x=>x>n-432e5&&x<n+60*864e5))].sort((a,b)=>a-b).slice(0,60)}
 let raT=0,raB=0;const raHrs=f=>[f.at,...['L','g'].flatMap(k=>((f[k]||{}).arrayValue||{}).values||[])].map(v=>+((v||{}).integerValue||0)).filter(Boolean);
 /* On n'écrit que si la suite a vraiment changé : un rappel qui passe ne change rien, le serveur s'en occupe */
 async function raPousse(){if(raB||!raSrv()||!(S.nt&&S.nt.on))return;const n=Date.now(),K='bm-ra',o=ntJ(K),av=o&&o.u===myUid()?o.L:null,tt=raL(),lu=av||[],ap=x=>x.filter(t=>t>n||lu.includes(t)&&t>n-432e5).join();if(ap(lu)===ap(tt)&&(av||!tt.length))return;raB=1;
@@ -14683,7 +14710,7 @@ async function raPousse(){if(raB||!raSrv()||!(S.nt&&S.nt.on))return;const n=Date
   const f={L:{arrayValue:{values:L.slice(1).map(x=>({integerValue:String(x)}))}}};if(L.length)f.at={integerValue:String(L[0])};await fsReq('PATCH','users/'+myUid()+'/rapt/n?updateMask.fieldPaths=at&updateMask.fieldPaths=L&updateMask.fieldPaths=g&updateMask.fieldPaths=p',{fields:f});localStorage.setItem(K,JSON.stringify({u:myUid(),L}))}catch(e){}finally{raB=0}}
 /* Regardé toutes les 20 secondes, et en quittant l'application */
 const raVoit=()=>{try{raPousse()}catch(e){}};setInterval(raVoit,20000);document.addEventListener('visibilitychange',raVoit);
-['tkOk','togAct','delAct'].forEach(k=>{const f=A[k];if(f)A[k]=function(){const r=f.apply(this,arguments);clearTimeout(raT);raT=setTimeout(raVoit,900);return r}});
+['tkOk','togAct','delAct','tkFait','rbDans'].forEach(k=>{const f=A[k];if(f)A[k]=function(){const r=f.apply(this,arguments);clearTimeout(raT);raT=setTimeout(raVoit,900);return r}});
 /* Les mots disent ce qui est vrai sur cet appareil */
 const raPerm=()=>'Notification' in window&&'PushManager' in window?Notification.permission:'non';
 const raMot=()=>ntS().c.tache==='jamais'?'Le rappel s’affiche seulement dans l’application : c’est votre choix dans « Quand me déranger ? ».':raTel()?'Votre téléphone sonnera, sauf la nuit et pendant le culte : là, le rappel attend la fin.':raPerm()==='denied'?'Les avis sont bloqués sur cet appareil. Ouvrez ses réglages, puis Notifications, pour que le téléphone sonne.':raPerm()==='non'?'Ici, le rappel s’affiche seulement dans l’application. Sur iPhone, ouvrez BIGGER depuis l’icône de votre écran d’accueil pour que le téléphone sonne.':'Pour que le téléphone sonne, il faut votre accord. <button class="dslk" data-a="raOui">Donner mon accord</button>';
@@ -14995,6 +15022,33 @@ A.jlH=el=>{const h=el.dataset.k,c=jlC();if(!c)return;if(c.su==='mot'&&ui.modal.x
  ['Décaler','Il vous conseille de décaler et montre une heure libre. Rien ne bouge sans vous.','C’est vous qui décidez.'],
  ['Pour vous seul(e)','La personne qui demande ne voit ni cette ligne, ni ce que vous avez à cette heure.','Un rendez-vous chez le médecin ne regarde que vous.'],
  ['Ce que BIGGER ne sait pas','Il lit seulement votre agenda BIGGER. Sans heure de fin ni route notées, il dit que c’est proche, sans inventer de durée.','Mieux vaut le dire que de se tromper.']]])}
+/* ============ TOUCHER UN AVIS OUVRE LA CHOSE ELLE-MÊME ============ (2 janvier 2027)
+   L'avis ne porte ni nom ni texte : il dit seulement de quelle famille il s'agit. L'application lit donc d'abord le serveur, puis ouvre
+   la demande la plus récente qui attend une réponse, sinon la plus récente. Jamais une page vide.
+   Avant : la page « On me confie » s'ouvrait tout de suite, et la lecture déjà en route empêchait d'aller plus loin. */
+/* Attendre la lecture en route, puis en faire une neuve */
+async function avLire(D,f){const fin=Date.now()+12000;while(D().busy&&Date.now()<fin)await new Promise(r=>setTimeout(r,120));await f().catch(()=>{})}
+const avAuj=()=>{if(ui.view||ui.tab!=='jour'||ui.stack.length)pushNav();ui.modal=null;ui.view=null;ui.tab='jour';render();scrollTo(0,0)};
+const avModAtt=x=>x.k==='mod'&&!x.v&&moVif(x).some(l=>!l.moins&&moAttend(l.d));
+/* Tout ce qui m'a été confié, d'où que cela vienne : at = quand, att = ma réponse est attendue, o = l'ouvrir */
+function avTout(){const L=[],E=f=>{try{f()}catch(e){console.warn('avis',e)}},env=x=>()=>{A.en();A.envO({dataset:{id:x.id,k:''}})};
+ E(()=>envL().forEach(x=>{if(x.k==='mod'&&!avModAtt(x)&&!moVif(x).some(l=>l.moins))return;L.push({at:Math.max(x.at,x.rl||0),att:x.k==='mod'?avModAtt(x):!x.v||!!x.rl,o:env(x)})}));
+ E(()=>svL().forEach(x=>L.push({at:+x.at||0,att:!x.v,o:()=>{A.sv();A.svO({dataset:{id:x.id}})}})));
+ E(()=>prGot().forEach(x=>L.push({at:+x.at||0,att:echOu(x)==='att',o:()=>{A.pri({dataset:{k:'recu'}});const b=document.querySelector(`#main .prc [data-id="${CSS.escape(x.id)}"]`),c=b&&b.closest('.prc');if(c)c.scrollIntoView({block:'center'})}})));
+ /* Un culte déjà accepté n'est plus une demande : on ouvre ce culte */
+ E(()=>moMiens().forEach(d=>L.push({at:+((S.condDay||{})[d]||{}).at||0,att:false,o:()=>A.condGo2({dataset:{k:d}})})));
+ return L.sort((a,b)=>b.att-a.att||b.at-a.at)}
+/* La dernière réponse reçue par qui a choisi, oui ou non ; sinon la date restée sans réponse */
+function avRep(){const R=[];Object.entries(S.moR||{}).forEach(([d,o])=>{if(d>=T())Object.entries(o||{}).forEach(([u,r])=>{if(r&&r.v!=='vu'&&u!==myUid())R.push([d,+r.at||0])})});R.sort((a,b)=>b[1]-a[1]);const N=moNeufs(),v=N.filter(x=>!x[1].startsWith('oui_'))[0],o=N.some(x=>x[1].startsWith('oui_'))||R[0]&&siNon(R[0][0]);return o&&R[0]?R[0][0]:v?v[0]:R[0]?R[0][0]:''}
+{const f=ntGo;ntGo=function(g){g=String(g||'');if(!/^(demandes|moderation|moderep)$/.test(g)||!dmOn())return f.apply(this,arguments);
+ const me=++ntGoN;avAuj();const v=ui.view,parti=()=>me!==ntGoN||ui.modal||ui.view!==v||ui.tab!=='jour',lent=setTimeout(()=>{if(!parti())toast('Un instant…')},700);
+ (async()=>{if(g!=='moderep')await avLire(()=>prD,()=>prPull(true));if(ppIn()&&(g!=='demandes'||envL().some(x=>x.k==='mod')||moMiens().length))await avLire(()=>mdS,()=>mdPull(1));clearTimeout(lent);if(parti())return;
+  if(g==='moderep'){if(!canMod())return;const d=avRep();if(ui.view||ui.tab!=='jour'||ui.stack.length)pushNav();A.modPlan({dataset:{k:d.slice(0,7)}});if(d&&ui.view){ui.view.nv=d;avVu(1)}return}
+  const M=g==='moderation'&&envL().filter(avModAtt)[0],a=moMiens(),x=M?{o:()=>{A.en();A.envO({dataset:{id:M.id,k:''}})}}:g==='moderation'&&a.length?{o:()=>A.condGo2({dataset:{k:a.find(d=>moSt(d,myUid())==='auto')||a[0]}})}:avTout()[0];
+  if(!x){toast(navigator.onLine===false?'Pas de réseau : réessayez dans un instant.':'Rien n’attend votre réponse.');return}pushNav();x.o()})()}}
+/* La ligne dont parle l'avis est montrée, le temps qu'on reste sur la page */
+function avVu(s){const v=ui.view,b=v&&v.nv&&document.querySelector(`#main [data-a=moJd][data-k="${v.nv}"]`),l=b&&b.closest('.molg');if(!l)return;l.classList.add('monv');if(s)l.scrollIntoView({block:'center'})}
+{const f=postRender;postRender=function(){const r=f.apply(this,arguments);avVu();return r}}
 /* Fin de l'application : premier affichage, puis fermeture du bloc ouvert dans 01-socle.js. Toujours en dernier. */
 setTimeout(()=>{try{render()}catch(e){}},0);
 }
