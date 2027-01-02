@@ -59,5 +59,12 @@ Avec l'émulateur : `firebase/tests-culte-prive.js` (règles) et `firebase/tests
 - L’heure du culte : `firebase/tests-heure-culte.js` (quatre appareils : un seul « Enregistrer », ce qui manque se voit, la fenêtre se referme, les autres le lisent aussitôt, le programme de bout en bout).
 - Le Conducteur, « Ce dimanche » et « Le mois » : `firebase/tests-moderation.js` (six comptes : un nom par dimanche, un seul envoi, répondre pour une date sur deux, remplacer, retirer, le message pour WhatsApp, et qui ne doit pas lire la liste).
 - « Vous voulez y aller ? » : `outils/essai-y-aller.js` (toutes les adresses, et les transports de chaque ville : Lille, Île-de-France, Lyon, Marseille ; sans serveur) et, avec l’émulateur, `firebase/tests-y-aller.js` (trois comptes : carte, copie, envoi, trajet, avis touché application fermée, culte spécial ou annulé). L’avis de départ lui-même : `firebase/tests-notifications.js`.
+- « Vous voulez y aller ? » : `outils/essai-y-aller.js` (toutes les adresses, sans serveur) et, avec l’émulateur, `firebase/tests-y-aller.js` (trois comptes : carte, copie, envoi, trajet, avis touché application fermée, culte spécial ou annulé). L’avis de départ lui-même : `firebase/tests-notifications.js`.
+- `essai-point-dore.js` : le point doré mène jusqu'à ce qui attend une réponse, puis s'en va (`src/essai/98-zzzzzz-point-dore.js`, une seule liste : `gdAtt`) ; l'heure ou la date en doré pour ce que la personne dit important (`aqIm`). Avec l'émulateur : `firebase/tests-point-dore.js`.
 - `essai-agenda-accueil.js` : l'agenda garde tout, l'Accueil montre ce qui compte maintenant (`src/essai/98-zzzzz-agenda-accueil.js`, une seule règle : `aqPh`). Le calendrier avance : cinq mois, un mois, une semaine, la veille, le jour. Avec l'émulateur : `firebase/tests-agenda-accueil.js` (quatre comptes, rechargement entre chaque geste et sa lecture).
+<<<<<<< HEAD
 - Un mot que l'on tape reste dans sa case quand la page se redessine toute seule, montants compris, et la case se vide une fois enregistrée : `firebase/tests-mot-tape.js [390|1440]`. Un espace se dessine en deux temps : `98-zzzz-cases.js` rend les mots à la fin du second.
+=======
+
+- `essai-missions.js` : confier en un geste, suivre, relancer une fois par jour, l’importance, et la mission reçue qui devient une tâche (`src/essai/98-zzzzz-missions-claires.js`). Entre vrais comptes : `firebase/tests-missions.js`.
+>>>>>>> origin/main

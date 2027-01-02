@@ -5,7 +5,6 @@ const msEnv=x=>envOut().filter(z=>z.ref==='m:'+x.id&&z.c===chCode()),msT=x=>msEn
 const msMem=()=>prReal()?(S.memList||[]).filter(m=>m.uid&&m.uid!==myUid()&&m.name&&!S.people.some(p=>p.uid===m.uid||nmN(p.name)===nmN(m.name))).sort((a,b)=>a.name.localeCompare(b.name,'fr')):[];
 /* Où elle en est, en trois mots */
 const msEt=x=>{if(x.status==='faite')return 'faite';const T1=msT(x);if((x.to||[]).length===1&&T1.length){const r=T1[0].rep;if(r)return r==='non'?'ne peut pas':r==='pr'?'s’en occupe':'c’est fait'}const n=T1.filter(t=>t.rep==='non'),f=T1.filter(t=>t.rep==='ok'),p=T1.filter(t=>t.rep==='pr');return n.length?n.map(t=>t.n).join(', ')+' ne peut pas':p.length?p.map(t=>t.n).join(', ')+(p.length>1?' s’en occupent':' s’en occupe'):f.length?'faite par '+f.map(t=>t.n).join(', '):T1.some(t=>t.ok===1)?'envoyée, pas encore de réponse':T1.some(t=>!t.ok)?'partira dès que le réseau revient':x.sent?'envoyée':'à envoyer'};
-{const f=misCard;misCard=function(){let i=0;const L=(S.missions||[]).slice().sort((a,b)=>b.date.localeCompare(a.date));return f().replace(/ · (faite|envoyée|à envoyer)<\/div>/g,()=>' · '+esc(msEt(L[i++]||{}))+'</div>')}}
 /* Choisir une personne : mon carnet, puis les membres qui ont un compte */
 const msAj=()=>{const v=val('mi_p');if(!/^u:/.test(v))return 0;const m=msMem().find(x=>'u:'+x.uid===v),M=ui.modal;if(!m)return 0;if(!M.to.some(t=>t.uid===m.uid))M.to.push({pid:'',uid:m.uid,name:m.name});return 1};
 {const f=A.misAddTo;A.misAddTo=function(){A.misKeep();if(msAj())return modal();return f.apply(this,arguments)}}
@@ -27,10 +26,7 @@ async function msFerme(x,geste){let ko=0;for(const z of msEnv(x)){for(const t of
 /* La fenêtre où l'on choisit, et celle d'une mission */
 {const f=modal0;modal0=function(){f.apply(this,arguments);try{const M=ui.modal,m=document.getElementById('modal');if(!M||!m)return;
  if(M.type==='misNew'){const s=m.querySelector('#mi_p'),L=msMem().filter(x=>!(M.to||[]).some(t=>t.uid===x.uid));if(s&&L.length&&!s.querySelector('optgroup')){const g=(l,O)=>{const e=document.createElement('optgroup');e.label=l;e.append(...O);return e},c=[...s.options].slice(1);if(c.length)s.append(g('Dans mon carnet',c));s.append(g('Membres de l’église',L.map(x=>new Option(x.name,'u:'+x.uid))))}
-  const d=m.querySelector('#mi_d');if(d)d.min=T()}
- if(M.type==='misView'){const x=(S.missions||[]).find(y=>y.id===M.id);if(!x)return;const s=m.querySelector('.hd~.small');if(s&&x.status!=='faite')s.textContent=s.textContent.replace(/(pas encore envoyée|envoyée)$/,msEt(x));
-  const t=m.querySelector('textarea[data-f$=":msg"]');if(t&&msT(x).some(q=>q.ok===1))t.insertAdjacentHTML('afterend','<p class="prs">Ce qui est déjà parti dans BIGGER ne change plus. Pour corriger, retirez la mission et confiez-la de nouveau.</p>');
-  if(msNon(x).length&&x.status!=='faite'){const h=m.querySelector('.hd');if(h&&!m.querySelector('[data-a=msAutre]'))(s||h).insertAdjacentHTML('afterend',`<div class="row2" style="margin-top:10px"><button data-a="msAutre" data-id="${esc(x.id)}">Confier à une autre personne</button></div>`)}}}catch(e){console.warn('missions',e)}}}
+  const d=m.querySelector('#mi_d');if(d)d.min=T()}}catch(e){console.warn('missions',e)}}}
 /* Dans l'agenda de qui la reçoit */
 {const f=calItems;calItems=function(a,b){const L=f(a,b);try{envL().filter(x=>x.k==='mis'&&x.v!=='non'&&x.d&&x.d>=a&&x.d<=b).forEach(x=>L.push({d:x.d,time:x.h||'',title:(x.v==='ok'?'✓ ':'')+'Mission : '+x.ti,kind:'mission',id:x.id,src:'en'}))}catch(e){}return L.sort((x,y)=>(x.d+(x.time||'')).localeCompare(y.d+(y.time||'')))}}
 {const f=dsAct;dsAct=function(x){return x&&x.src==='en'?`data-a="envO" data-id="${esc(x.id)}"`:f.apply(this,arguments)}}

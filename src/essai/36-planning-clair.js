@@ -40,8 +40,8 @@ function agDesk(m){const c=agC(),t=T(),d=c.d;const h=document.querySelector('#to
  csHead(agSeg()+`<button class="n2btn gd" data-a="calAdd" data-k="${d<t?t:d}">+ Ajouter</button>`);
  if(c.mode==='ma')return csPlan(m);
  if(c.mode==='annee'){m.innerHTML=agNav()+agAn();return}
- const L=dsAgenda(d,d);m.innerHTML=agNav()+`<div class="csg csplan"><section class="cs agcm">${agMois(1)}${agLeg()}</section><div class="csside">${csC({i:'cal',t:d===t?'Aujourd’hui':agUp(fmtL(d)),b:L.map(x=>csLn(dsAct(x),x.title,csKd(x),x.time?hm(x.time):'jour')).join('')||csNo('Rien de prévu. Un temps libre est aussi un don.'),f:aqLien(d)})}${agMis(d)}</div></div>`}
-dsSlotRow=function(x){return `<button class="dsslot ${{b:'n',y:'g',v:'f',g:'r'}[csCol(x)]}" ${dsAct(x)}><b>${esc(x.title)}</b><small>${x.time?hm(x.time)+' · ':''}${esc(agUp(csKd(x)))}</small></button>`};
+ const L=dsAgenda(d,d);m.innerHTML=agNav()+`<div class="csg csplan"><section class="cs agcm">${agMois(1)}${agLeg()}</section><div class="csside">${csC({i:'cal',t:d===t?'Aujourd’hui':agUp(fmtL(d)),b:L.map(x=>csLn(dsAct(x),x.title,csKi(x),x.time?hm(x.time):'jour')).join('')||csNo('Rien de prévu. Un temps libre est aussi un don.'),f:aqLien(d)})}${agMis(d)}</div></div>`}
+dsSlotRow=function(x){return `<button class="dsslot ${{b:'n',y:'g',v:'f',g:'r'}[csCol(x)]}" ${dsAct(x)}><b>${esc(x.title)}</b><small>${x.time?`<time>${hm(x.time)}</time> · `:''}${esc(agUp(csKd(x)))}${aqIm(x)?' · '+aqImW(x):''}</small></button>`};
 /* On revient toujours sur aujourd'hui quand la période d'aujourd'hui repasse à l'écran */
 {const f=A.calStep;A.calStep=function(el){const c=agC();const r=render;f.call(this,el);if(agNow()&&c.d!==T()){c.d=T();render()}}}
 A.calGo=el=>{ui.cal={mode:el.dataset.m||'ma',d:el.dataset.k};agC();ui.view={type:'cal'};render();scrollTo(0,0)};

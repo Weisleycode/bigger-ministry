@@ -30,7 +30,7 @@ const mdNon=d=>mdRep(d,'non');
 const mdProuve=d=>{const u=[...mdV].filter(x=>x.startsWith(d+'_')).map(x=>x.slice(11)),n=u.map(envNm).filter(Boolean);return n.length?{n:n.join(' et '),L:n,U:u,uid:''}:null};
 
 /* ---------- Lire ---------- */
-async function mdPull(force){if(!ppIn()||!dmOn()||mdS.busy||cpageParam()||!force&&Date.now()-mdS.at<(moVoit()?60000:240000))return;mdS.busy=1;mdS.at=Date.now();const me=myUid(),lead=mdLead(),n0=ecN,img=()=>JSON.stringify([S.condDay,S.condNon,S.moR,S.moder,[...mdV]]),was=img();
+async function mdPull(force){if(!ppIn()||!dmOn()||mdS.busy||cpageParam()||!force&&Date.now()-mdS.at<((ui.view||{}).type==='cond'?15000:moVoit()?60000:120000))return;mdS.busy=1;mdS.at=Date.now();const me=myUid(),lead=mdLead(),n0=ecN,img=()=>JSON.stringify([S.condDay,S.condNon,S.moR,S.moder,[...mdV]]),was=img();
  try{const tout=lead||cuSv().some(x=>x.k==='conduite'),moi={fieldFilter:{field:{fieldPath:'us'},op:'ARRAY_CONTAINS',value:{stringValue:me}}};let R;
   /* Un droit changé entre-temps : on redemande seulement ce qui me concerne */
   try{R=await mdQ('moder',tout?null:moi)}catch(e){if(!tout||!dmDenied(e))throw e;R=await mdQ('moder',moi)}
@@ -39,7 +39,7 @@ async function mdPull(force){if(!ppIn()||!dmOn()||mdS.busy||cpageParam()||!force
   /* Mes propres réponses, données peut-être sur un autre appareil */
   else await Promise.all(R.map(mdLu).flatMap(x=>Object.entries(x.j.D||{}).filter(([d,c])=>mdD(d)&&d>=T()&&moUs(c).includes(me)).map(([d])=>fsReq('GET',mdP(x.id)+'/r/'+d+'_'+me).then(o=>{if(o)pose(gmU(o))}).catch(()=>{}))));
   if(ecPasse(n0,/\/moder(\/|$)/)){mdS.at=0;return}
-  const M=R.map(mdLu),C=S.condDay=S.condDay||{},a=T().slice(0,7),vu=new Set();
+  mdS.lus=tout?null:new Set(R.map(x=>x.name.split('/').pop()));const M=R.map(mdLu),C=S.condDay=S.condDay||{},a=T().slice(0,7),vu=new Set();
   M.filter(x=>x.id!=='tour').forEach(x=>Object.entries(x.j.D||{}).forEach(([d,c])=>{if(!mdD(d)||d.slice(0,7)!==x.id)return;const y=mdCd(c);if(!y)return;vu.add(d);if(!C[d]||C[d].sv||y.at>=(+C[d].at||0))C[d]=y}));
   /* Ce que le serveur ne me donne plus s'en va de cet appareil ; ce qui venait de l'ancien fil ne reste que chez ceux qui choisissent */
   Object.keys(C).forEach(d=>{if(!vu.has(d)&&(C[d].sv?d.slice(0,7)>=a||!tout:!lead))delete C[d]});
