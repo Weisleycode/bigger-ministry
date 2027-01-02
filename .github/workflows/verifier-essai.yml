@@ -36,6 +36,8 @@ jobs:
         run: node outils/essai-missions.js
       - name: Le rappel d'une tâche, application ouverte
         run: node outils/essai-rappel-bandeau.js
+      - name: Suis-je libre, trop juste, décaler
+        run: node outils/essai-pris.js
       - name: Chacun ne voit que ce qui lui est confié
         run: node outils/essai-roles.js
       - name: Mon ministère, chaque chose à sa place

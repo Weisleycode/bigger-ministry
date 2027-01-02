@@ -57,8 +57,8 @@ function svDemo(){if(!S.svDx){const d=addD(nextSunday(),7),p=ui.role==='pasteur'
 const svL=()=>(svReal()?(prD.sv||[]):svDemo()).filter(x=>(x.d==='tous'?x.dow>=0||!x.de||x.de>=T():x.d>=T())).map(x=>({...x,rap:(S.svR||{})[x.id]||''}));
 const svAtt=()=>svL().filter(x=>!x.v||x.v==='ref'&&x.rap&&x.rap<=T());
 const svLis=x=>[x.po,x.pn].filter((v,i,a)=>v&&a.indexOf(v)===i).join(', ');
-/* Ce que j'ai déjà ce jour-là : visible de moi seul(e) */
-const svPris=x=>{const d=x.d==='tous'?x.de:x.d;if(!d||x.v)return '';const y=(S.rdv||[]).find(r=>r.date===d&&r.status==='prévu'&&(!x.h1||r.time>=x.h1&&r.time<(x.h2||'24')));return y?'Ce jour-là, vous avez déjà : '+y.title+(y.time?', à '+hm(y.time):'')+'. Vous seul(e) le voyez ici.':svAussi(x)};
+/* Un autre service, encore sans réponse : ce que j'ai déjà accepté se lit dans la ligne « Suis-je libre ? » (98-zzzzzz-zz-pris) */
+const svPris=x=>{const s=x.v||!(x.d==='tous'?x.de:x.d)?'':svAussi(x);return /déjà accepté/.test(s)&&x.h1?'':s};
 /* Un autre service, à la même heure : on le voit avant de répondre */
 const svAussi=x=>{const j=y=>y.d==='tous'?y.de:y.d,w=y=>y.dow>=0?y.dow:j(y)?pd(j(y)).getDay():-1,y=svL().find(y=>y.id!==x.id&&y.v!=='non'&&(j(y)===j(x)||(x.dow>=0||y.dow>=0)&&w(y)===w(x)&&w(x)>=0)&&(!x.h1||!y.h1||x.h1<(y.h2||'24')&&y.h1<(x.h2||'24')));return y?(y.v==='ok'?'À ce moment-là, vous avez déjà accepté : ':'À ce moment-là, on vous demande aussi : ')+svLis(y)+(y.h1?', '+svHr(y):'')+'.':''};
 A.sv=()=>{ui.modal=null;ui.view={type:'sv'};render();scrollTo(0,0);prPull(true)};NAV.push('sv');
