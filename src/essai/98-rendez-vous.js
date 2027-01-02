@@ -33,7 +33,7 @@ A.rvFin=async el=>{const x=envOut().find(y=>y.id===el.dataset.id);if(!x||el.disa
 A.rvAn=el=>{ui.modal={type:'rvAn',id:el.dataset.id};modal()};
 A.rvAnOk=async()=>{const M=ui.modal,s=(rvLoc()||[]).find(y=>y.id===(M||{}).id),m=val('rv_m').trim();if(!s||!s.taken||M.busy)return;if(!m){formErr('Écrivez en quelques mots pourquoi.','rv_m');return}M.busy=1;if(ppIn()&&s.taken.srv){const ok=await envRep(s.taken.srv,'non',m);M.busy=0;if(!ok)return}else slotsSet((slotsGet()||[]).map(y=>y.id===s.id?{...y,taken:null}:y));ui.modal=null;render();toast(ppIn()?s.taken.name+' le lira.':'Le rendez-vous est annulé.')};
 /* À chaque lecture : une réponse a pu changer, une personne a pu se retirer */
-async function rvSuivi(){if(Date.now()-rvT<20000)return;rvT=Date.now();let ch=0;for(const x of rvMes().slice(0,12)){const t=x.to[0];if(!t||t.ok!==1)continue;try{const y=envRd(await fsReq('GET',svPath(t.u,x.id)));if(y&&y.v&&y.v!==t.rep){t.rep=y.v;t.m=y.m;x.nv=1;ch=1}}catch(e){}}
+async function rvSuivi(){if(Date.now()-rvT<20000)return;rvT=Date.now();let ch=0;for(const x of rvMes().slice(0,12)){const t=x.to[0];if(!t||t.ok!==1)continue;try{const y=envRd(await fsReq('GET',svPath(t.u,x.id)));if(y&&y.v&&y.v!==t.rep){t.rep=y.v;t.m=y.m;t.ct=y.ct||null;x.nv=1;ch=1}}catch(e){}}
  const L=(rvLoc()||[]).slice();for(const s of L.filter(s=>s.taken&&s.taken.srv&&s.date>=T()).slice(0,20))try{if(!await fsReq('GET',svPath(myUid(),s.taken.srv))){const n=s.taken.name;L[L.indexOf(s)]={...s,taken:null};slotsSet(L);(S.rvLib=S.rvLib||[]).push({id:s.id,n,d:s.date,h:s.time});ch=1}}catch(e){}
  if(ch){save();envRe()}}
 {const f=prPull;prPull=async function(){const r=await f.apply(this,arguments);if(prReal())try{await rvSuivi()}catch(e){console.warn('rendez-vous',e)}return r}}
