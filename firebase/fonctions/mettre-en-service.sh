@@ -2,6 +2,7 @@
 # Met en service l'envoi des notifications, depuis Cloud Shell (compte propriétaire du projet).
 #   bash mettre-en-service.sh            → dit seulement ce qui serait fait
 #   bash mettre-en-service.sh --oui      → le fait
+#   bash mettre-en-service.sh --rappels  → refait seulement les rappels de tâches
 #   bash mettre-en-service.sh --arreter  → retire tout (les messages de l'app ne sont pas touchés)
 # Ne modifie ni les règles, ni les données des églises. Relancer ne crée rien en double.
 set -euo pipefail
@@ -17,6 +18,22 @@ case "$LIEU" in
   *) REGION="$LIEU" ;;
 esac
 echo "Base de données : $LIEU. Fonctions : $REGION."
+
+# Les rappels de tâches : un index, puis un passage toutes les 5 minutes. gcloud ne sait pas indexer un champ
+# pour tout un groupe de collections : on passe par l'adresse de Google, avec le compte de la personne.
+rappels() {
+  local URL FAIRE=create
+  echo "    Les rappels de tâches : un index, puis un passage toutes les 5 minutes"
+  curl -sS --fail-with-body -o /dev/null -X PATCH -H "Authorization: Bearer $(g auth print-access-token)" -H 'Content-Type: application/json' \
+    "https://firestore.googleapis.com/v1/projects/$P/databases/(default)/collectionGroups/rapt/fields/at?updateMask.fieldPaths=indexConfig" \
+    -d '{"indexConfig":{"indexes":[{"queryScope":"COLLECTION","fields":[{"fieldPath":"at","order":"ASCENDING"}]},{"queryScope":"COLLECTION_GROUP","fields":[{"fieldPath":"at","order":"ASCENDING"}]}]}}'
+  URL="$(g functions describe resume --gen2 --region="$REGION" --format='value(serviceConfig.uri)')"
+  g scheduler jobs describe bm-rappels --location="$REGION" >/dev/null 2>&1 && FAIRE=update
+  g scheduler jobs "$FAIRE" http bm-rappels --location="$REGION" --schedule='*/5 * * * *' --time-zone=Europe/Paris \
+    --uri="$URL/?rappels=1" --http-method=GET --oidc-service-account-email="$SA" --oidc-token-audience="$URL"
+  g scheduler jobs run bm-rappels --location="$REGION"
+}
+if [ "${1:-}" = "--rappels" ]; then rappels; exit 0; fi
 
 if [ "${1:-}" = "--arreter" ]; then
   g scheduler jobs delete bm-resume --location="$REGION" || true
@@ -82,12 +99,5 @@ g scheduler jobs "$FAIRE" http bm-resume --location="$REGION" --schedule='*/15 *
   --uri="$URL" --http-method=GET --oidc-service-account-email="$SA" --oidc-token-audience="$URL"
 g scheduler jobs run bm-resume --location="$REGION"
 
-echo "    Les rappels de tâches : un index, puis un passage toutes les 5 minutes"
-g firestore indexes fields update at --collection-group=rapt --database='(default)' \
-  --index=order=ascending,query-scope=collection --index=order=ascending,query-scope=collection-group
-FAIRE=create
-g scheduler jobs describe bm-rappels --location="$REGION" >/dev/null 2>&1 && FAIRE=update
-g scheduler jobs "$FAIRE" http bm-rappels --location="$REGION" --schedule='*/5 * * * *' --time-zone=Europe/Paris \
-  --uri="$URL/?rappels=1" --http-method=GET --oidc-service-account-email="$SA" --oidc-token-audience="$URL"
-g scheduler jobs run bm-rappels --location="$REGION"
+rappels
 echo "En service. Le premier passage crée la clé : l'invitation paraît alors dans Messages."
