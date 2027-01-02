@@ -24,8 +24,12 @@ function caRend(){if(caEnDessin)return;const G0=caG&&Date.now()-caG.t<4000?caG:n
  for(const k of ['P','F']){const m=caM[k],d=m.d,K=Object.keys(d);if(!K.length)continue;if(caLieu(k)!==m.l){m.d={};continue}
   for(const id of K){const G=G0&&m.q[id]<=G0.t?G0:null;if(G&&G.non&&G.k===k){delete m.d[id];continue}const e=document.querySelector((k==='F'?'#modal':'#main')+' #'+CSS.escape(id)),v=d[id];if(!e||!e.matches(caS)||e.value===v)continue;if(G&&G.ex&&G.ex.has(id)){delete d[id];continue}
    if(G&&v){ap=ap===null?caTout():ap;if(caN(ap,v)>caN(G.av,v)){delete d[id];continue}}if(!v&&!G)continue;e.value=v}}}
-{const f=render;render=function(){let r;caEnDessin++;try{r=f.apply(this,arguments)}finally{caEnDessin--}try{caRend()}catch(e){}return r}}
-{const f=modal;modal=function(){const r=f.apply(this,arguments);try{caRend()}catch(e){}return r}}
+/* On était en train d'écrire : le curseur retourne dans la même case, au même endroit, sinon la fin du mot se perd. Pas après un bouton : là, la personne a fini. */
+let caFo=0;['focusin','input'].forEach(n=>document.addEventListener(n,()=>{caFo=Date.now()},true));
+const caIci=()=>{const a=document.activeElement;if(!a||!a.id||!a.matches(caS)||caNon(a)||caG&&caG.t>caFo)return null;const k=a.closest('#modal')?'F':a.closest('#main')?'P':'';if(!k)return null;let x=null;try{x=[a.selectionStart,a.selectionEnd]}catch(e){}return {a,id:a.id,k,l:caLieu(k),v:a.value,x}};
+const caRevient=o=>{if(!o||o.a.isConnected||caLieu(o.k)!==o.l)return;const b=document.activeElement;if(b&&b!==document.body)return;const e=document.querySelector((o.k==='F'?'#modal':'#main')+' #'+CSS.escape(o.id));if(!e)return;e.focus({preventScroll:true});if(o.x&&o.x[0]!=null&&e.value===o.v)try{e.setSelectionRange(o.x[0],o.x[1])}catch(x){}};
+{const f=render;render=function(){let r,o=null;if(!caEnDessin)try{o=caIci()}catch(e){}caEnDessin++;try{r=f.apply(this,arguments)}finally{caEnDessin--}try{caRend();caRevient(o)}catch(e){}return r}}
+{const f=modal;modal=function(){let o=null;try{o=caIci()}catch(e){}const r=f.apply(this,arguments);try{caRend();if(o&&o.k==='F')caRevient(o)}catch(e){}return r}}
 /* La case oubliée */
 const caVu=e=>{const r=e.getBoundingClientRect();return r.width>3&&r.height>3},caNom=e=>((e.labels&&e.labels[0]&&e.labels[0].innerText)||(e.previousElementSibling&&/^(LABEL|B)$/.test(e.previousElementSibling.tagName)&&e.previousElementSibling.innerText)||e.getAttribute('aria-label')||e.placeholder||'').replace(/\s+/g,' ').trim(),caMo=t=>nz(t).split(/[^a-z0-9]+/).filter(x=>x.length>2),nz=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const caVides=z=>[...z.querySelectorAll(caS)].filter(e=>caVu(e)&&!e.disabled&&!e.readOnly&&!String(e.value||'').trim()&&!caNon(e));
