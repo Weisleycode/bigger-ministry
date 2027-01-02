@@ -18,6 +18,7 @@ const Z=Date.now().toString(36),C='AVI-'+Math.floor(Math.random()*9000+1000),MP=
  await essai('conduire le culte : la demande, prête à répondre',fi,FI,'demandes',/~[^~]*conduire[^~]*~\n[^~]*Elie Vasseur[\s\S]*(Oui|J’accepte)/i,'1-culte');
  await dem(FI,'mi1',{en:'mis',ti:'Acheter le pain',w:'Pour samedi',n:'Elie',d:'',h:''});await essai('une mission : sa fenêtre',fi,FI,'demandes',/~\n[^~]*Acheter le pain[^~]*Je m’en occupe[^~]*$/,'2-mission');
  await dem(FI,'sv1',{sv:1,n:'Elie',pl:'p1',pn:'Accueil',po:'À la porte',d:await D(mp,'addD(nextSunday(),7)'),h1:'10:00',h2:'12:00',wn:'Nina Costa'});await essai('un service : sa fenêtre',fi,FI,'demandes',/~\n[^~]*À la porte[^~]*Accepter[^~]*$/,'3-service');
+  await essai('le rappel d’une demande précise, même plus ancienne',fi,FI,'demandes:mi1',/~\n[^~]*Acheter le pain[^~]*Je m’en occupe[^~]*$/,'3-rappel');
  await dem(FI,'pr1',{t:'parler',w:'Puis-je vous parler de mon travail ?',n:'Elie',ct:'message'});await essai('une demande privée : la demande',fi,FI,'demandes',/mon travail[\s\S]*Lui écrire/,'4-privee');
  /* Un téléphone tout neuf : la demande arrive avant la liste des ministres, et ne se perd pas */
  t('la liste des ministres pas encore lue : les demandes arrivent quand même',await D(fi,'(async()=>{const q=S.qui;delete S.qui;prD.en=[];await avLire(()=>prD,()=>prPull(true));const n=envL().length;S.qui=q;return n})()')>=2);
