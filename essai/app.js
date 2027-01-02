@@ -2490,7 +2490,7 @@ A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le mot
 
 // ===== Mise à jour automatique : la page compare sa version à celle du site (version.json), toutes les 20 s et à chaque retour. =====
 // Le numéro vient de essai/sw.js ; outils/assembler.js le recopie ici et dans essai/version.json. Ne pas le changer à la main.
-const APPV='v240';
+const APPV='v241';
 /* Jamais pendant un vocal, ni si quelque chose est commencé dans un champ : la barre propose alors la mise à jour */
 function updPris(){try{if(voR)return true}catch(e){}return [...document.querySelectorAll('main textarea,main input:not([type]),main input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)}
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto;font-size:16px';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}
@@ -14005,14 +14005,15 @@ const caBloc=b=>{let p=b.parentElement;while(p&&p.id!=='main'&&p.id!=='modal'){i
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.id||!t.matches||!t.matches(caS)||caNon(t)||!t.closest('#main,#modal'))return;const k=t.closest('#modal')?'F':'P',m=caM[k],l=caLieu(k);if(l!==m.l){m.d={};m.q={};m.l=l}m.d[t.id]=t.value;m.q[t.id]=Date.now()},true);
 const caGeste=(e,b)=>{const n=Object.keys(caM.P.d).length+Object.keys(caM.F.d).length;caG={t:Date.now(),b,k:b&&b.closest('#modal')?'F':'P',av:n?caTout():'',bl:null,ex:0,non:0};if(b){const x=(b.innerText||b.getAttribute('aria-label')||'').trim();caG.non=CAN.test(x)||/^(close|back|ovClose)$/.test(b.dataset.a||'');if(CAI.test(x)&&!CAO.test(b.dataset.a||'')){const p=caBloc(b);caG.ex=new Set(p?[...p.querySelectorAll(caS)].map(i=>i.id).filter(Boolean):[])}}};
 /* Retirer de l'écran une case en cours de frappe annonce un changement : ce n'est pas un geste de la personne */
-document.addEventListener('change',e=>{if(!caEnDessin)caGeste(e,null)},true);
+/* Changer une case ne prend que cette case : choisir « Offrandes » dans la liste n'efface pas le mot « Offrande » écrit à côté */
+document.addEventListener('change',e=>{if(!caEnDessin){caGeste(e,null);caG.de=(e.target||{}).id||'-'}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter')caGeste(e,null)},true);
 /* Un geste ne prend que ce qui était écrit avant lui. Un mot tapé après, même s'il existe déjà ailleurs (« Café », « Offrande »), reste dans sa case.
    Un espace (Trésorerie, Mon ministère…) se dessine en deux temps : pendant le premier, l'adresse de la page n'est pas encore la bonne. On rend les mots à la fin, une seule fois. */
 function caRend(){if(caEnDessin)return;const G0=caG&&Date.now()-caG.t<4000?caG:null;let ap=null;
  for(const k of ['P','F']){const m=caM[k],d=m.d,K=Object.keys(d);if(!K.length)continue;if(caLieu(k)!==m.l){m.d={};continue}
   for(const id of K){const G=G0&&m.q[id]<=G0.t?G0:null;if(G&&G.non&&G.k===k){delete m.d[id];continue}const e=document.querySelector((k==='F'?'#modal':'#main')+' #'+CSS.escape(id)),v=d[id];if(!e||!e.matches(caS)||e.value===v)continue;if(G&&G.ex&&G.ex.has(id)){delete d[id];continue}
-   if(G&&v){ap=ap===null?caTout():ap;if(caN(ap,v)>caN(G.av,v)){delete d[id];continue}}if(!v&&!G)continue;e.value=v}}}
+   if(G&&v&&(!G.de||G.de===id)){ap=ap===null?caTout():ap;if(caN(ap,v)>caN(G.av,v)){delete d[id];continue}}if(!v&&!G)continue;e.value=v}}}
 /* On était en train d'écrire : le curseur retourne dans la même case, au même endroit, sinon la fin du mot se perd. Pas après un bouton : là, la personne a fini. */
 let caFo=0;['focusin','input'].forEach(n=>document.addEventListener(n,()=>{caFo=Date.now()},true));
 const caIci=()=>{const a=document.activeElement;if(!a||!a.id||!a.matches(caS)||caNon(a)||caG&&caG.t>caFo)return null;const k=a.closest('#modal')?'F':a.closest('#main')?'P':'';if(!k)return null;let x=null;try{x=[a.selectionStart,a.selectionEnd]}catch(e){}return {a,id:a.id,k,l:caLieu(k),v:a.value,x}};
