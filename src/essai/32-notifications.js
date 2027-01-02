@@ -53,7 +53,7 @@ async function ntStop(){const d=ntJ('bm-nt'),a=authGet();ntSet(null);localStorag
  try{await ntWait(Promise.allSettled(P),4000)}catch(e){}}
 /* À chaque ouverture : la clé du serveur, puis l'inscription, qui peut avoir expiré */
 async function ntCheck(){if(!dmOn()||ntBusy)return;ntBusy=1;try{const o=ntJ('bm-nt');if(o&&o.uid!==myUid())await ntStop();
-  const r=fsRead(await fsReq('GET','pub/_app/events/cle',null,true));let k='';try{k=JSON.parse(r.json).k}catch(e){}if(!/^[\w-]{80,100}$/.test(k))k='';
+  const r=fsRead(await fsReq('GET','pub/_app/events/cle',null,true));let k='';try{k=JSON.parse(r.json).k}catch(e){}if(!/^[\w-]{80,100}$/.test(k))k='';try{const o=k&&JSON.parse(r.json).r?1:0;if(o!==+(localStorage.getItem('bm-nt-r')||0))localStorage.setItem('bm-nt-r',o)}catch(e){}
   if(k!==ntKey){ntKey=k;if(k)localStorage.setItem('bm-nt-key',JSON.stringify(k));else localStorage.removeItem('bm-nt-key');if(!ui.modal&&ui.view&&/^(dm|dm0|n2quiet)$/.test(ui.view.type))gmDraw()}
   if(ntKey&&(ntDev()||ntVeut())&&ntOk()&&Notification.permission==='granted'){ntVeut(1);await ntInscrire()}}catch(e){}finally{ntBusy=0}}
 /* Je viens de tout lire : le résumé du soir n'a plus rien à dire */

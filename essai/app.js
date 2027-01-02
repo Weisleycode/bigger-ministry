@@ -2490,7 +2490,7 @@ A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le mot
 
 // ===== Mise à jour automatique : la page compare sa version à celle du site (version.json), toutes les 20 s et à chaque retour. =====
 // Le numéro vient de essai/sw.js ; outils/assembler.js le recopie ici et dans essai/version.json. Ne pas le changer à la main.
-const APPV='v237';
+const APPV='v238';
 /* Jamais pendant un vocal, ni si quelque chose est commencé dans un champ : la barre propose alors la mise à jour */
 function updPris(){try{if(voR)return true}catch(e){}return [...document.querySelectorAll('main textarea,main input:not([type]),main input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)}
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto;font-size:16px';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}
@@ -6278,7 +6278,7 @@ async function ntStop(){const d=ntJ('bm-nt'),a=authGet();ntSet(null);localStorag
  try{await ntWait(Promise.allSettled(P),4000)}catch(e){}}
 /* À chaque ouverture : la clé du serveur, puis l'inscription, qui peut avoir expiré */
 async function ntCheck(){if(!dmOn()||ntBusy)return;ntBusy=1;try{const o=ntJ('bm-nt');if(o&&o.uid!==myUid())await ntStop();
-  const r=fsRead(await fsReq('GET','pub/_app/events/cle',null,true));let k='';try{k=JSON.parse(r.json).k}catch(e){}if(!/^[\w-]{80,100}$/.test(k))k='';
+  const r=fsRead(await fsReq('GET','pub/_app/events/cle',null,true));let k='';try{k=JSON.parse(r.json).k}catch(e){}if(!/^[\w-]{80,100}$/.test(k))k='';try{const o=k&&JSON.parse(r.json).r?1:0;if(o!==+(localStorage.getItem('bm-nt-r')||0))localStorage.setItem('bm-nt-r',o)}catch(e){}
   if(k!==ntKey){ntKey=k;if(k)localStorage.setItem('bm-nt-key',JSON.stringify(k));else localStorage.removeItem('bm-nt-key');if(!ui.modal&&ui.view&&/^(dm|dm0|n2quiet)$/.test(ui.view.type))gmDraw()}
   if(ntKey&&(ntDev()||ntVeut())&&ntOk()&&Notification.permission==='granted'){ntVeut(1);await ntInscrire()}}catch(e){}finally{ntBusy=0}}
 /* Je viens de tout lire : le résumé du soir n'a plus rien à dire */
@@ -14619,6 +14619,33 @@ const msRegle=(id,v)=>{const a=msTache(id);if(!a)return 0;if(v==='non')S.actions
  ['« Je m’en occupe »','BIGGER propose de l’ajouter à vos tâches, avec le jour, un rappel et l’importance que vous lui donnez. Une fois cochée, la personne qui vous l’a confiée le sait.','Rien à recopier, rien à redire.']]])}
 /* L'application ouverte, sans que personne n'y touche : ce qu'on me confie arrive quand même (au plus une lecture toutes les 90 secondes, comme le reste), et dès que l'on revient dessus */
 {const g=()=>{if(document.visibilityState==='visible'&&prReal())try{prPull()}catch(e){}};setInterval(g,20000);document.addEventListener('visibilitychange',g)}
+/* ============ LE RAPPEL D'UNE TÂCHE FAIT SONNER LE TÉLÉPHONE ============ (2 janvier 2027)
+   L'application range les heures des prochains rappels dans users/{moi}/rapt/n, que la personne seule peut lire : des heures, jamais le nom d'une tâche.
+   Le serveur (firebase/fonctions, rappels) sonne à l'heure dite. Tant qu'il n'a pas dit « je sais le faire » (r:1, à côté de la clé publique), rien ne change ici. */
+const raSrv=()=>ntReal()&&localStorage.getItem('bm-nt-r')==='1';
+const raTel=()=>raSrv()&&!!ntDev()&&'Notification' in window&&Notification.permission==='granted'&&ntS().c.tache!=='jamais';
+/* Les 60 prochains rappels, dans les 60 jours, et ceux des douze dernières heures, peut-être gardés par le serveur jusqu'au matin ; une tâche faite n'en a plus */
+function raL(){const n=Date.now(),t=T(),b=addD(t,60);return [...new Set((S.actions||[]).flatMap(a=>(a.rem||[]).length?(a.rp?tkOcc(a,t,b).map(o=>tkLe(a,o)):[a]):[]).filter(a=>!a.done&&a.d).flatMap(a=>a.rem.map(m=>tkAt(a,m))).filter(x=>x>n-432e5&&x<n+60*864e5))].sort((a,b)=>a-b).slice(0,60)}
+let raT=0,raB=0;const raHrs=f=>[f.at,...['L','g'].flatMap(k=>((f[k]||{}).arrayValue||{}).values||[])].map(v=>+((v||{}).integerValue||0)).filter(Boolean);
+/* On n'écrit que si la suite a vraiment changé : un rappel qui passe ne change rien, le serveur s'en occupe */
+async function raPousse(){if(raB||!raSrv()||!(S.nt&&S.nt.on))return;const n=Date.now(),K='bm-ra',o=ntJ(K),av=o&&o.u===myUid()?o.L:null,tt=raL(),lu=av||[],ap=x=>x.filter(t=>t>n||lu.includes(t)&&t>n-432e5).join();if(ap(lu)===ap(tt)&&(av||!tt.length))return;raB=1;
+ try{const r=await fsReq('GET','users/'+myUid()+'/rapt/n').catch(()=>null),su=[...lu,...raHrs((r&&r.fields)||{})],L=tt.filter(t=>t>n||su.includes(t)); /* une heure déjà passée quand on la choisit ne sonne pas */
+  const f={L:{arrayValue:{values:L.slice(1).map(x=>({integerValue:String(x)}))}}};if(L.length)f.at={integerValue:String(L[0])};await fsReq('PATCH','users/'+myUid()+'/rapt/n?updateMask.fieldPaths=at&updateMask.fieldPaths=L&updateMask.fieldPaths=g&updateMask.fieldPaths=p',{fields:f});localStorage.setItem(K,JSON.stringify({u:myUid(),L}))}catch(e){}finally{raB=0}}
+/* Regardé toutes les 20 secondes, et en quittant l'application */
+const raVoit=()=>{try{raPousse()}catch(e){}};setInterval(raVoit,20000);document.addEventListener('visibilitychange',raVoit);
+['tkOk','togAct','delAct','msTkOk'].forEach(k=>{const f=A[k];if(f)A[k]=function(){const r=f.apply(this,arguments);clearTimeout(raT);raT=setTimeout(raVoit,900);return r}});
+/* Les mots disent ce qui est vrai sur cet appareil */
+const raPerm=()=>'Notification' in window&&'PushManager' in window?Notification.permission:'non';
+const raMot=()=>ntS().c.tache==='jamais'?'Le rappel s’affiche seulement dans l’application : c’est votre choix dans « Quand me déranger ? ».':raTel()?'Votre téléphone sonnera, sauf la nuit et pendant le culte : là, le rappel attend la fin.':raPerm()==='denied'?'Les avis sont bloqués sur cet appareil. Ouvrez ses réglages, puis Notifications, pour que le téléphone sonne.':raPerm()==='non'?'Ici, le rappel s’affiche seulement dans l’application. Sur iPhone, ouvrez BIGGER depuis l’icône de votre écran d’accueil pour que le téléphone sonne.':'Pour que le téléphone sonne, il faut votre accord. <button class="dslk" data-a="raOui">Donner mon accord</button>';
+/* L'accord se donne sur place : la tâche en cours d'écriture reste là */
+A.raOui=()=>{tkKeep(()=>{});return A.ntOui()};
+{const f=modal0;modal0=function(){const r=f.apply(this,arguments),ty=(ui.modal||{}).type;if((ty==='tk'||ty==='msTk')&&raSrv()){const p=[...document.querySelectorAll('#modal .tkn')].find(x=>/ne sonne pas encore/.test(x.textContent));if(p)p.innerHTML=raMot()}return r}}
+/* « Quand me déranger ? » : mes tâches, avec les mêmes choix que le reste */
+{const f=ntConvs;ntConvs=function(){const L=f.apply(this,arguments);if(raSrv())L.push({id:'tache',ti:'Les rappels de mes tâches',f:'cul',g:'✓',c:'bl',d:'toujours',tk:1});return L}}
+/* Toucher l'avis ouvre l'Accueil, là où sont les tâches du jour */
+{const f=ntGo;ntGo=function(g){if(String(g)!=='taches')return f.apply(this,arguments);ui.modal=null;ui.view=null;ui.tab='jour';render();scrollTo(0,0)}}
+/* Un rappel ne s'annonce pas le soir venu */
+{const f=modal0;modal0=function(){const r=f.apply(this,arguments),M=ui.modal;if(M&&M.type==='ntCh'&&M.k==='tache'){const b=document.querySelector('#modal [data-a=ntPut][data-k=soir]');if(b)b.remove();const d=document.querySelector('#modal [data-a=ntPut][data-k=toujours] small');if(d)d.textContent='Le téléphone sonne à l’heure choisie.';const j=document.querySelector('#modal [data-a=ntPut][data-k=jamais] small');if(j)j.textContent='Le rappel s’affiche seulement dans l’application.'}return r}}
 /* ============ LE POINT DORÉ : LE CHEMIN JUSQU'À CE QUI ATTEND MA RÉPONSE (2 janvier 2027) ============
    Il ne veut dire qu'une chose : « votre réponse est attendue ici ». Jamais une simple information.
    Une seule liste, gdAtt() : conduire un culte, une mission, un service, un rendez-vous demandé ou proposé.
