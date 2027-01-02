@@ -85,12 +85,15 @@ A.moEnv=()=>dpCall(async()=>{const m=moMc();if(ui.moB||!canMod()||!moOk(m))retur
  let att=0,ref=[],ok=0;if(ppIn())for(const u of Object.keys(P)){const W=P[u].sort((a,b)=>a.replace('-','').localeCompare(b.replace('-',''))),G=W.filter(x=>x[0]!=='-'),r=await envEnv('mod',[u],{ti:G.length?moTi(G):'Un changement de date',w:W.join('\n'),d:(G[0]||W[0]).replace(/^-/,''),ref:'mo:'+m});if(r===1)ok++;else if(r===0)att++;else ref.push(envNm(u))}
  toast(rate?mdS.ref?'Rien n’est enregistré : le serveur n’accepte pas ce compte pour choisir qui conduit.':'Rien n’est encore enregistré : vérifiez Internet, puis recommencez.':!ppIn()?'C’est enregistré. Dans une vraie église, chaque personne reçoit sa date.':'C’est enregistré.'+(ok?ok>1?` ${ok} personnes sont prévenues.`:' Une personne est prévenue.':'')+(att?' Le reste partira dès que le réseau revient.':'')+(ref.length?' À prévenir de vive voix : '+ref.join(', ')+'.':'')+(sans.length?` Sans compte ici : ${[...new Set(sans)].join(', ')}. Touchez « Écrire ».`:''))}
  finally{ui.moB=0;if(ui.view&&ui.view.type==='cond'){const y=scrollY;render();scrollTo(0,y)}}});
+const moDu=G=>G.length===1?'du '+fmtL(G[0]):'des '+G.slice(0,-1).map(d=>+d.slice(8)).join(', ')+' et '+fmtL(G[G.length-1]).replace(/^\S+ /,'');
 const moTi=G=>agUp(G.length===1?fmtL(G[0]):'les '+G.slice(0,-1).map(d=>+d.slice(8)).join(', ')+' et '+fmtL(G[G.length-1]).replace(/^\S+ /,''));
 /* Une réponse « c'est noté » se lit sur la page du mois : elle n'encombre pas l'Accueil */
 const moRang=()=>{envOut().forEach(x=>{if(x.k==='mod')x.nv=0});if(prD.en)prD.en=prD.en.filter(x=>x.k!=='mod'||x.v||moVif(x).some(l=>l.moins||moAttend(l.d)))};
 /* Une demande ne garde que les dates encore vraies : à venir, et toujours confiées à cette personne */
 const moVif=x=>moLg(x.w).filter(l=>{if(l.d<T())return false;const c=(S.condDay||{})[l.d];return l.moins?!condDayMe(l.d):!(c&&+c.at>x.at&&!condDayMe(l.d))});
-{const f=dsAtt;dsAtt=function(){try{moRang()}catch(e){}const L=f.apply(this,arguments);try{/* Chaque mois revient : si l'église prépare ainsi, le mois suivant se rappelle dans la dernière semaine */
+{const f=dsAtt;dsAtt=function(){try{moRang()}catch(e){}/* On attend ma réponse pour conduire : une seule ligne, la première, jamais repliée sous « Et aussi » */
+ const en=prD.en,D=ppIn()&&en?en.filter(x=>x.k==='mod'&&!x.v):[];let L;if(D.length)prD.en=en.filter(x=>!D.includes(x));try{L=f.apply(this,arguments)}finally{if(D.length)prD.en=en}
+ L.unshift(...D.map(x=>{const G=moVif(x).filter(l=>!l.moins&&moAttend(l.d)).map(l=>l.d);return {t:G.length?x.n+' vous demande de conduire le culte '+moDu(G):'Vous n’êtes plus attendu(e) pour conduire le culte',a:`data-a="envO" data-id="${esc(x.id)}"`,l:G.length?'Répondre':'Lire'}}));try{/* Chaque mois revient : si l'église prépare ainsi, le mois suivant se rappelle dans la dernière semaine */
  const n=moAdd(T().slice(0,7),1);if(S.moEnvM&&S.moEnvM<n&&canDesig()&&addD(T(),7).slice(0,7)===n&&!moDates(n).some(d=>moCh(d)))L.push({t:'Personne n’est encore choisi pour conduire les cultes '+moDe(n),a:`data-a="modPlan" data-k="${n}"`,l:'Choisir'})}catch(e){}return L}}
 
 /* ---------- Celui ou celle qui conduit ---------- */
