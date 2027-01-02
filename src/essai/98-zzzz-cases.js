@@ -6,22 +6,25 @@
 const CAI=/enregistr|envoy|ajout|valid|confirm|garder|publi|partag|cr[ée]er|demand|confier|continuer|termin|invit|program|propos|noter|accueill|transmettre|répondre|modifier|appliquer|^ok$/i,CAN=/effacer|vider|retirer|annuler|supprimer|^sans |remettre|×|✕/i,CAO=/^(fold|n2sec|tab|help|regles|close|back|ovClose|menuGo|riverGo)$/;
 const CAF=/facultati|optionnel|(^|\s)si |vide =|sans limite|pas obligatoire/i,caS='input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=password]):not([type=range]):not([type=search]):not([type=color]),textarea,select';
 /* Les cases où l'on écrit à quelqu'un, et celles où l'on cherche, ont leur propre façon de faire */
-const caNon=e=>/^(n2_t|dm_t|reu_e|loupe|bu_q)$/.test(e.id)||e.closest('#biBox,#cxBox,.cxw')||/cherch|trouver/i.test(e.placeholder||'');
-const caM={P:{l:'',d:{}},F:{l:'',d:{}}};let caG=null,caEnv=0,caCorps='';
+const caNon=e=>/^(n2_t|dm_t|reu_e|loupe|bu_q)$/.test(e.id)||e.closest('#biBox,#cxBox,.cxp')||/cherch|trouver/i.test(e.placeholder||'');
+const caM={P:{l:'',d:{},q:{}},F:{l:'',d:{},q:{}}};let caEnDessin=0,caG=null,caEnv=0,caCorps='';
 const caLieu=k=>{const M=ui.modal,v=ui.view;return k==='F'?M?'F|'+M.type+'|'+(M.id||''):'':'P|'+(ui.tab||'')+'|'+(v?[v.type,v.id,v.r,v.k,v.sec,v.t].join(','):'')};
 const caTout=()=>{try{return JSON.stringify(S)+JSON.stringify(ui,(k,x)=>x instanceof Node||typeof x==='function'?undefined:x)+caCorps}catch(e){return ''}},caN=(t,v)=>v?t.split(JSON.stringify(v).slice(1,-1)).length-1:0;
 /* Le bloc du bouton : la plus petite boîte qui contient aussi une case */
 const caBloc=b=>{let p=b.parentElement;while(p&&p.id!=='main'&&p.id!=='modal'){if(p.querySelector(caS))return p;p=p.parentElement}return p};
 {const f=window.fetch;window.fetch=function(u,o){if(o&&o.method&&o.method!=='GET'&&!/:runQuery/.test(u)){caEnv++;if(typeof o.body==='string'&&o.body.length<2e5)caCorps=(caCorps+o.body).slice(-3e5)}return f.apply(this,arguments)}}
-document.addEventListener('input',e=>{const t=e.target;if(!t||!t.id||!t.matches||!t.matches(caS)||caNon(t)||!t.closest('#main,#modal'))return;const k=t.closest('#modal')?'F':'P',m=caM[k],l=caLieu(k);if(l!==m.l){m.d={};m.l=l}m.d[t.id]=t.value},true);
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.id||!t.matches||!t.matches(caS)||caNon(t)||!t.closest('#main,#modal'))return;const k=t.closest('#modal')?'F':'P',m=caM[k],l=caLieu(k);if(l!==m.l){m.d={};m.q={};m.l=l}m.d[t.id]=t.value;m.q[t.id]=Date.now()},true);
 const caGeste=(e,b)=>{const n=Object.keys(caM.P.d).length+Object.keys(caM.F.d).length;caG={t:Date.now(),b,k:b&&b.closest('#modal')?'F':'P',av:n?caTout():'',bl:null,ex:0,non:0};if(b){const x=(b.innerText||b.getAttribute('aria-label')||'').trim();caG.non=CAN.test(x)||/^(close|back|ovClose)$/.test(b.dataset.a||'');if(CAI.test(x)&&!CAO.test(b.dataset.a||'')){const p=caBloc(b);caG.ex=new Set(p?[...p.querySelectorAll(caS)].map(i=>i.id).filter(Boolean):[])}}};
-document.addEventListener('change',e=>caGeste(e,null),true);
+/* Retirer de l'écran une case en cours de frappe annonce un changement : ce n'est pas un geste de la personne */
+document.addEventListener('change',e=>{if(!caEnDessin)caGeste(e,null)},true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter')caGeste(e,null)},true);
-function caRend(){const G=caG&&Date.now()-caG.t<4000?caG:null;let ap=null;
- for(const k of ['P','F']){const m=caM[k],d=m.d,K=Object.keys(d);if(!K.length)continue;if(caLieu(k)!==m.l||G&&G.non&&G.k===k){m.d={};continue}
-  for(const id of K){const e=document.querySelector((k==='F'?'#modal':'#main')+' #'+CSS.escape(id)),v=d[id];if(!e||!e.matches(caS)||e.value===v)continue;if(G&&G.ex&&G.ex.has(id)){delete d[id];continue}
+/* Un geste ne prend que ce qui était écrit avant lui. Un mot tapé après, même s'il existe déjà ailleurs (« Café », « Offrande »), reste dans sa case.
+   Un espace (Trésorerie, Mon ministère…) se dessine en deux temps : pendant le premier, l'adresse de la page n'est pas encore la bonne. On rend les mots à la fin, une seule fois. */
+function caRend(){if(caEnDessin)return;const G0=caG&&Date.now()-caG.t<4000?caG:null;let ap=null;
+ for(const k of ['P','F']){const m=caM[k],d=m.d,K=Object.keys(d);if(!K.length)continue;if(caLieu(k)!==m.l){m.d={};continue}
+  for(const id of K){const G=G0&&m.q[id]<=G0.t?G0:null;if(G&&G.non&&G.k===k){delete m.d[id];continue}const e=document.querySelector((k==='F'?'#modal':'#main')+' #'+CSS.escape(id)),v=d[id];if(!e||!e.matches(caS)||e.value===v)continue;if(G&&G.ex&&G.ex.has(id)){delete d[id];continue}
    if(G&&v){ap=ap===null?caTout():ap;if(caN(ap,v)>caN(G.av,v)){delete d[id];continue}}if(!v&&!G)continue;e.value=v}}}
-{const f=render;render=function(){const r=f.apply(this,arguments);try{caRend()}catch(e){}return r}}
+{const f=render;render=function(){let r;caEnDessin++;try{r=f.apply(this,arguments)}finally{caEnDessin--}try{caRend()}catch(e){}return r}}
 {const f=modal;modal=function(){const r=f.apply(this,arguments);try{caRend()}catch(e){}return r}}
 /* La case oubliée */
 const caVu=e=>{const r=e.getBoundingClientRect();return r.width>3&&r.height>3},caNom=e=>((e.labels&&e.labels[0]&&e.labels[0].innerText)||(e.previousElementSibling&&/^(LABEL|B)$/.test(e.previousElementSibling.tagName)&&e.previousElementSibling.innerText)||e.getAttribute('aria-label')||e.placeholder||'').replace(/\s+/g,' ').trim(),caMo=t=>nz(t).split(/[^a-z0-9]+/).filter(x=>x.length>2),nz=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
