@@ -2148,3 +2148,5 @@ html[data-ds] .msbd+.gmrx{margin-top:12px}
 /* « C'est fait » et « Pas pu cette fois », en haut et côte à côte */
 html[data-ds] .bvdx{margin:14px 0 18px}html[data-ds][data-ds] .bvdx .prs{margin:0 0 10px;padding:0}html[data-ds] .bvdx .prs span{white-space:nowrap}html[data-ds][data-ds] .bvdx .n2two{margin:0}html[data-ds][data-ds] .bvdx .n2btn{width:100%;margin:0;padding-inline:8px}
 html[data-ds] #rapb .rbb:has(>:nth-child(3))>:last-child{grid-column:1/-1}
+/* « Envoyé » : la ligne, et « Relancer » à côté */
+html[data-ds] .cfre{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}html[data-ds] .cfre:last-child{border-bottom:0}html[data-ds] .cfre .csln{flex:1;min-width:0;border-bottom:0}html[data-ds] .cfre .csln u{display:none}html[data-ds][data-ds] #main .cfre .mini{flex:none;min-height:44px!important;margin:0}

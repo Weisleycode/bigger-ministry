@@ -1,5 +1,5 @@
 /* ============ UNE MISSION CONFIÉE, SANS DÉTOUR ============ (2 janvier 2027)
-   Qui confie : « Confier » envoie tout de suite dans BIGGER, la fenêtre se ferme, la mission est dans « Missions confiées ». WhatsApp ne sert plus que pour qui n'a pas de compte.
+   Qui confie : « Confier » envoie tout de suite dans BIGGER, la fenêtre se ferme, la mission se suit dans « À faire », « Envoyé ». WhatsApp ne sert plus que pour qui n'a pas de compte.
    Pas de nouvelles : « Relancer », une fois par jour. La relance est une petite fiche à côté de la mission (en:'rel'), que le serveur accepte comme les autres ; l'heure comparée est celle du serveur.
    Qui reçoit : une seule ligne sur l'Accueil. Sans réponse, elle est dans « Pour vous aujourd'hui » ; prise en charge, dans « Ma journée ».
    « Je m'en occupe » propose d'en faire une tâche (S.actions.srv = la mission). Cocher la tâche, c'est répondre ; finir ou rendre la mission règle aussi la tâche. */
@@ -37,7 +37,7 @@ function msRange(L){const R=L.filter(x=>x.k==='rel');return L.filter(x=>x.k!=='r
 A.msImpK=el=>{A.misKeep();ui.modal.imp=el.dataset.k;const s=document.querySelector('#modal .sheet'),y=s?s.scrollTop:0;modal();const z=document.querySelector('#modal .sheet');if(z)z.scrollTop=y};
 /* Dire que c'est parti, avec la porte vers la liste */
 function msDit(m){toast(m);const t=[...document.querySelectorAll('.toast')].pop();if(t){t.classList.add('mstt');t.insertAdjacentHTML('beforeend','<button data-a="msVoir">Voir</button>')}}
-A.msVoir=()=>{document.querySelectorAll('.mstt').forEach(t=>t.remove());pushNav();ui.modal=null;if(gP()&&!isAsst())return A.eqGo({dataset:{k:'missions'}});if(cmDroit()===1)return A.en({dataset:{k:'s'}});ui.view={type:'fo'};render();scrollTo(0,0)};
+A.msVoir=()=>{document.querySelectorAll('.mstt').forEach(t=>t.remove());pushNav();ui.modal=null;A.en({dataset:{k:'s'}})};
 async function msEnvoie(x){for(const t of x.to){const u=msCpt(t);if(u&&!msDe(x,t))await envEnv('mis',[u],{ti:x.title,w:cmMsg(x,t),d:x.date,h:x.time||'',ref:'m:'+x.id,pr:x.imp||''})}
  if(msT(x).some(t=>!t.ok)){await new Promise(r=>setTimeout(r,500));await envPart()}if(msT(x).some(t=>t.ok===1))x.sent=T();save()}
 {const f=A.misOk;A.misOk=async function(){const n=new Set((S.missions||[]).map(x=>x.id)),t0=toast;let dit='';toast=m=>{dit=m};try{f.apply(this,arguments)}finally{toast=t0}
@@ -50,8 +50,8 @@ async function msEnvoie(x){for(const t of x.to){const u=msCpt(t);if(u&&!msDe(x,t
  ui.modal=null;modal();render();msDit(at.length?cmEnvoi(x)+' gardée. Elle partira chez '+at.map(envQn).join(' et ')+' dès que le réseau revient.':cmEnvoi(x)+' envoyée à '+ok.join(' et ')+'.')}}
 /* WhatsApp, pour qui n'a pas de compte : toucher le bouton suffit, la mission est notée comme envoyée */
 const msParti=(x,t)=>{const e=msDe(x,t);return e?e.q.ok!==-1:!!(x.wa||{})[t.name]};
-A.misWa=el=>{const x=(S.missions||[]).find(y=>y.id===el.dataset.id);if(!x)return;(x.wa=x.wa||{})[el.dataset.n]=T();x.sent=T();save();setTimeout(()=>{if(x.to.every(t=>msParti(x,t))){ui.modal=null;modal();render();msDit('C’est noté dans vos missions confiées.')}else{modal();render()}},0)};
-A.misSent=el=>{const x=(S.missions||[]).find(y=>y.id===el.dataset.id);if(!x)return;x.wa=x.wa||{};x.to.forEach(t=>{if(!msDe(x,t))x.wa[t.name]=T()});x.sent=T();save();setTimeout(()=>{ui.modal=null;modal();render();msDit('C’est noté dans vos missions confiées.')},0)};
+A.misWa=el=>{const x=(S.missions||[]).find(y=>y.id===el.dataset.id);if(!x)return;(x.wa=x.wa||{})[el.dataset.n]=T();x.sent=T();save();setTimeout(()=>{if(x.to.every(t=>msParti(x,t))){ui.modal=null;modal();render();msDit('C’est noté dans « Envoyé ».')}else{modal();render()}},0)};
+A.misSent=el=>{const x=(S.missions||[]).find(y=>y.id===el.dataset.id);if(!x)return;x.wa=x.wa||{};x.to.forEach(t=>{if(!msDe(x,t))x.wa[t.name]=T()});x.sent=T();save();setTimeout(()=>{ui.modal=null;modal();render();msDit('C’est noté dans « Envoyé ».')},0)};
 {const f=A.msAutre;A.msAutre=function(el){const x=(S.missions||[]).find(y=>y.id===el.dataset.id),r=f.apply(this,arguments);if(x&&ui.modal){ui.modal.imp=x.imp||'';ui.modal.mot=x.mot||'';modal()}return r}}
 
 /* La fenêtre d'une mission : où elle en est, puis ce qu'on peut faire */
@@ -95,7 +95,7 @@ const msRegle=(id,v)=>{const a=msTache(id);if(!a)return 0;if(v==='non')S.actions
  return f.apply(this,arguments)}}
 {const i=REGLES.findIndex(x=>x[0]==='agenda');REGLES.splice(i<0?1:i+1,0,['missions','Confier une mission','On confie en un geste, on sait où ça en est, on relance si besoin.',[
  ['Confier','Écrivez la mission, choisissez la personne, puis « Confier ». Elle part aussitôt dans BIGGER et la fenêtre se ferme. L’importance est facultative, et se change ensuite : la personne le voit.','Un seul geste. WhatsApp ne sert que pour une personne sans compte.'],
- ['Suivre','« Missions confiées » dit où en est chacune : pas encore de réponse, s’en occupe, ne peut pas, faite.','On n’a pas à demander pour savoir.'],
+ ['Suivre','Planning, « À faire », « Envoyé » : la page dit où en est chacune : pas encore de réponse, s’en occupe, ne peut pas, faite.','On n’a pas à demander pour savoir.'],
  ['Relancer','Sans nouvelles, touchez « Relancer ». C’est possible une fois par jour, même si la personne a déjà dit « Je m’en occupe ».','Une relance aide. Dix relances fatiguent.'],
  ['Recevoir','La mission est une seule fois sur l’Accueil : en haut tant qu’elle attend votre réponse, puis dans votre journée.','Une chose, une ligne.'],
  ['« Je m’en occupe »','BIGGER propose de l’ajouter à vos tâches, avec le jour, l’heure, le rappel et l’importance que vous choisissez. Tout se change ensuite : touchez la tâche. Une fois cochée, la personne qui vous l’a confiée le sait.','Rien à recopier, rien à redire.']]])}
