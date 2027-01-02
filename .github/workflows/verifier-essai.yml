@@ -26,6 +26,8 @@ jobs:
         run: node outils/essai-touchable.js 390,1440 apotre-gabriel,pasteur-matthias,membre
       - name: Le code des notes confidentielles
         run: node outils/essai-notes.js
+      - name: Un direct sur un seul écran
+        run: node outils/essai-un-ecran.js
       - name: L'agenda garde tout, l'Accueil montre ce qui compte maintenant
         run: node outils/essai-agenda-accueil.js
       - name: Le point doré et ce qui est important
