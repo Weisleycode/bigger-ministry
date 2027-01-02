@@ -214,6 +214,8 @@ const AVIS_CEL = { b: 'Quelqu’un voudrait venir dans votre cellule.', g: 'cell
 /* rg/{id}/m/{mid} se lit comme les autres chemins, sans église : chaque personne a la sienne */
 const groupeReseau = chemin => { const m = /^rg\/([^/]+)\/m\/([^/]+)$/.exec(chemin); return m && [chemin, '', 'rg', m[1], m[2]]; };
 
+/* L'identifiant d'une mission, écrit par l'application de quelqu'un : rien d'autre qu'un identifiant */
+const idDe = x => /^[\w-]{1,60}$/.test(x || '') ? x : '';
 async function message(chemin, maintenant = Date.now()) {
   const q = /^pub\/([^/]+)\/cel\/([^/]+)\/p\/([^/]+)$/.exec(chemin); if (q) { await cle(); return cellule(q[1], q[2], q[3], chemin, maintenant); }
   const m = /^pub\/([^/]+)\/(dm|gm|grp|dem|cula|crv|dir|reu)\/([^/]+)\/m\/([^/]+)$/.exec(chemin) || groupeReseau(chemin); if (!m) return 0;
@@ -244,7 +246,7 @@ async function message(chemin, maintenant = Date.now()) {
     if (cite.includes(p.u) || (chef && (cite.includes('*') || o.pin))) v = 'toujours';
     if (vif) { if (v === 'soir' || R.c.direct === 'jamais' || calme({ ...R, culte: [] }, maintenant)) return; n += await envoyer(p.u, b.ap, { b: 'Un de vos cours commence.', g: 'cours', k: 'crv', c, s: v === 'muet' || R.c.direct === 'muet' || calme(R, maintenant) ? 1 : 0 }, 1800); return; }
     if (v === 'soir' || calme(R, maintenant)) { await garder(p.u, apres(R, maintenant, v === 'soir'), d.createTime.toMillis(), v === 'muet', cu, 0, co); return; }
-    n += await envoyer(p.u, b.ap, { b: cu ? 'Une information du culte a changé.' : co ? (o.t === 'info' ? 'Une info pour un de vos cours.' : AVIS_COURS) : genre === 'dem' ? (o.en === 'mor' ? 'Une réponse est arrivée pour conduire le culte.' : o.en === 'rel' ? 'On attend de vos nouvelles.' : 'Quelqu’un vous confie une demande.') : genre === 'dm' ? 'Un nouveau message vous attend.' : 'Du nouveau dans une de vos conversations.', g: genre === 'dem' ? (o.en === 'mor' ? 'moderep' : 'demandes') : nom, k: genre, c: p.c || c, s: v === 'muet' ? 1 : 0 });
+    n += await envoyer(p.u, b.ap, { b: cu ? 'Une information du culte a changé.' : co ? (o.t === 'info' ? 'Une info pour un de vos cours.' : AVIS_COURS) : genre === 'dem' ? (o.en === 'mor' ? 'Une réponse est arrivée pour conduire le culte.' : o.en === 'nou' ? (o.r === 'bl' ? 'Une mission confiée n’a pas pu se faire cette fois. On vous explique pourquoi.' : 'Des nouvelles d’une mission confiée.') : o.en === 'rel' ? (o.rp === 'ok' ? 'Votre nouvelle date est acceptée.' : o.rp === 'vu' ? 'Votre message a été lu. C’est d’accord.' : o.rp === 'date' ? 'Une autre date vous est proposée pour une mission.' : 'On attend de vos nouvelles.') : 'Quelqu’un vous confie une demande.') : genre === 'dm' ? 'Un nouveau message vous attend.' : 'Du nouveau dans une de vos conversations.', g: genre === 'dem' ? (o.en === 'mor' ? 'moderep' : o.en === 'nou' ? 'envoi:' + idDe(o.re) : o.en === 'rel' && o.rp ? 'demandes:' + idDe(o.re) : 'demandes') : nom, k: genre, c: p.c || c, s: v === 'muet' ? 1 : 0 });
   }));
   return n;
 }
