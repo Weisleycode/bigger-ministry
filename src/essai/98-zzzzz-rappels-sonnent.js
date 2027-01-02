@@ -4,7 +4,7 @@
 const raSrv=()=>ntReal()&&localStorage.getItem('bm-nt-r')==='1';
 const raTel=()=>raSrv()&&!!ntDev()&&'Notification' in window&&Notification.permission==='granted'&&ntS().c.tache!=='jamais';
 /* Les 60 prochains rappels, dans les 60 jours, et ceux des douze dernières heures, peut-être gardés par le serveur jusqu'au matin ; une tâche faite n'en a plus */
-function raL(){const n=Date.now(),t=T(),b=addD(t,60);return [...new Set((S.actions||[]).flatMap(a=>(a.rem||[]).length?(a.rp?tkOcc(a,t,b).map(o=>tkLe(a,o)):[a]):[]).filter(a=>!a.done&&a.d).flatMap(a=>a.rem.map(m=>tkAt(a,m))).filter(x=>x>n-432e5&&x<n+60*864e5))].sort((a,b)=>a-b).slice(0,60)}
+function raL(){const n=Date.now(),t=T(),b=addD(t,60);return [...new Set((S.actions||[]).flatMap(a=>(a.rem||[]).length?(a.rp?tkOcc(a,t,b).map(o=>tkLe(a,o)):[a]):[]).filter(a=>!a.done&&a.d).flatMap(a=>a.rem.map(m=>tkAt(a,m))).concat((S.actions||[]).filter(a=>a.sn&&!a.done).map(a=>a.sn)).filter(x=>x>n-432e5&&x<n+60*864e5))].sort((a,b)=>a-b).slice(0,60)}
 let raT=0,raB=0;const raHrs=f=>[f.at,...['L','g'].flatMap(k=>((f[k]||{}).arrayValue||{}).values||[])].map(v=>+((v||{}).integerValue||0)).filter(Boolean);
 /* On n'écrit que si la suite a vraiment changé : un rappel qui passe ne change rien, le serveur s'en occupe */
 async function raPousse(){if(raB||!raSrv()||!(S.nt&&S.nt.on))return;const n=Date.now(),K='bm-ra',o=ntJ(K),av=o&&o.u===myUid()?o.L:null,tt=raL(),lu=av||[],ap=x=>x.filter(t=>t>n||lu.includes(t)&&t>n-432e5).join();if(ap(lu)===ap(tt)&&(av||!tt.length))return;raB=1;
@@ -12,7 +12,7 @@ async function raPousse(){if(raB||!raSrv()||!(S.nt&&S.nt.on))return;const n=Date
   const f={L:{arrayValue:{values:L.slice(1).map(x=>({integerValue:String(x)}))}}};if(L.length)f.at={integerValue:String(L[0])};await fsReq('PATCH','users/'+myUid()+'/rapt/n?updateMask.fieldPaths=at&updateMask.fieldPaths=L&updateMask.fieldPaths=g&updateMask.fieldPaths=p',{fields:f});localStorage.setItem(K,JSON.stringify({u:myUid(),L}))}catch(e){}finally{raB=0}}
 /* Regardé toutes les 20 secondes, et en quittant l'application */
 const raVoit=()=>{try{raPousse()}catch(e){}};setInterval(raVoit,20000);document.addEventListener('visibilitychange',raVoit);
-['tkOk','togAct','delAct'].forEach(k=>{const f=A[k];if(f)A[k]=function(){const r=f.apply(this,arguments);clearTimeout(raT);raT=setTimeout(raVoit,900);return r}});
+['tkOk','togAct','delAct','rbDans'].forEach(k=>{const f=A[k];if(f)A[k]=function(){const r=f.apply(this,arguments);clearTimeout(raT);raT=setTimeout(raVoit,900);return r}});
 /* Les mots disent ce qui est vrai sur cet appareil */
 const raPerm=()=>'Notification' in window&&'PushManager' in window?Notification.permission:'non';
 const raMot=()=>ntS().c.tache==='jamais'?'Le rappel s’affiche seulement dans l’application : c’est votre choix dans « Quand me déranger ? ».':raTel()?'Votre téléphone sonnera, sauf la nuit et pendant le culte : là, le rappel attend la fin.':raPerm()==='denied'?'Les avis sont bloqués sur cet appareil. Ouvrez ses réglages, puis Notifications, pour que le téléphone sonne.':raPerm()==='non'?'Ici, le rappel s’affiche seulement dans l’application. Sur iPhone, ouvrez BIGGER depuis l’icône de votre écran d’accueil pour que le téléphone sonne.':'Pour que le téléphone sonne, il faut votre accord. <button class="dslk" data-a="raOui">Donner mon accord</button>';

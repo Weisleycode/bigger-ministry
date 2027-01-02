@@ -71,3 +71,4 @@ Avec l'émulateur : `firebase/tests-culte-prive.js` (règles) et `firebase/tests
 
 - À chaque demande ses réponses (`src/essai/98-zzzzzz-z-echange.js`) : `firebase/tests-reponses-demande.js [390|1440]` (deux comptes : proposer un moment, refuser, accepter, annuler, un besoin, une prière, relancer, demande retirée, les deux agendas).
 `node outils/essai-retour-messages.js` : le retour depuis une conversation mène à l'écran d'avant (flèche, geste, geste compté deux fois par l'iPhone, avis touché), et de même pour quelques pages ouvertes depuis une liste (`src/essai/98-le-retour.js`).
+- `essai-rappel-bandeau.js` : le rappel d’une tâche quand l’application est ouverte (bandeau en haut, « C’est fait », « Plus tard », une seule fois, jamais par-dessus ce qu’on écrit). Code : `src/essai/98-zzzzz-rappels-bandeau.js`.
