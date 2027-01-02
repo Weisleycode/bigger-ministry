@@ -71,3 +71,4 @@ Avec l'émulateur : `firebase/tests-culte-prive.js` (règles) et `firebase/tests
 
 - À chaque demande ses réponses (`src/essai/98-zzzzzz-z-echange.js`) : `firebase/tests-reponses-demande.js [390|1440]` (deux comptes : proposer un moment, refuser, accepter, annuler, un besoin, une prière, relancer, demande retirée, les deux agendas).
 - `essai-pris.js` : « Suis-je libre ? » (`src/essai/98-zzzzzz-zz-pris.js`) sous chaque demande et en écrivant dans son agenda : rien en conflit, déjà pris, trop juste (route, préparation), proche ; proposer une autre heure, décaler, revenir. Une nouvelle fenêtre où l’on s’engage s’ajoute dans `jlCx`. Que rien ne parte vers les autres : `firebase/tests-reponses-demande.js`.
+`node outils/essai-retour-messages.js` : le retour depuis une conversation mène à l'écran d'avant (flèche, geste, geste compté deux fois par l'iPhone, avis touché), et de même pour quelques pages ouvertes depuis une liste (`src/essai/98-le-retour.js`).
