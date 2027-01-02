@@ -86,10 +86,10 @@ function envSh(M){const x=M.x,K=ENK[x.k];if(M.plus&&x.pp&&!M.s)return echAutre(M
 const envNms2=x=>'à '+x.to.map(t=>t.n).join(' et ');
 A.envAll=()=>{ui.envAll=1;const y=scrollY;render();scrollTo(0,y)};
 {const f=render0;render0=function(){if(ui.view&&ui.view.type==='en'&&!cpageParam()){tabs();document.getElementById('main').innerHTML=vEn();modal();return}return f.apply(this,arguments)}}
-OU.unshift([/^on me confie/,'hand','dawn','Porter ensemble, sans rien oublier']);
+OU.unshift([/^à faire$/,'hand','dawn','Porter ensemble, sans rien oublier']);
 /* Sur l'Accueil : l'incident d'abord */
 {const f=dsAtt;dsAtt=function(R){const L=[];try{const W=envAtt().slice().sort((a,b)=>(b.k==='inc')-(a.k==='inc')||(b.pr==='Urgent')-(a.pr==='Urgent')||b.at-a.at);W.slice(0,2).forEach(x=>L.push({u:x.k==='inc'||x.pr==='Urgent'?1:0,t:x.rl?x.n+' demande des nouvelles : '+x.ti:x.pr==='Urgent'&&x.k==='mis'?'Urgent, '+x.n+' vous confie : '+x.ti:x.k==='inc'?'Incident signalé par '+x.n:x.k==='mis'?x.n+' vous confie : '+x.ti:x.pp?x.n+' vous propose un moment : '+envQd(x):ENK[x.k][0]+' : '+x.ti,a:`data-a="envO" data-id="${esc(x.id)}"`,l:'Lire'}));if(W.length>2)L.push({t:'D’autres choses vous sont confiées',a:'data-a="en"',l:'Voir'});const o=prReal()&&envOut().find(x=>x.nv&&!x.pp);if(o)L.push({t:envQn(o.to.find(t=>t.rep)||o.to[0])+' '+(o.k==='mis'&&o.to.some(t=>t.rep==='non')?'ne peut pas : ':o.k==='mis'&&o.to.some(t=>t.rep==='pr')?'s’en occupe : ':o.k==='mis'&&o.to.some(t=>t.rep==='ok')?'l’a fait : ':'vous a répondu : ')+o.ti,a:'data-a="en" data-k="s"',l:'Lire'})}catch(e){}return [...L,...f(R)]}}
-{const f=srchMods;srchMods=function(){return [...f(),['On me confie','demande recue confidence priere service culte rapport incident mission depense valider retour reponse envoye','en','',1]]}}
+{const f=srchMods;srchMods=function(){return [...f(),['À faire','on me confie tache liste action demande recue confidence priere service culte rapport incident mission depense valider retour reponse envoye','en','',1]]}}
 
 /* ---------- Le nom de l'église et son verset : pour tous ---------- */
 /* Le nom vient de la fiche de l'église, que chaque appareil relit */
