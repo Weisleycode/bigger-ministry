@@ -177,6 +177,8 @@ Object.assign(A,{
  finfoVu:el=>{const id=el.dataset.k;if(id==='demo-i1'){S.finfoDemoVu=1}else{const x=(S.finfoIn||[]).find(y=>y.id===id);if(x)x.vu=1}save();render()},
  propNew:el=>{const d=(el&&el.dataset)||{};ui.modal={type:'propForm',u:d.u||'',k:d.k||(ui.view&&ui.view.k)||'',l:d.l||'equipe'};modal()},
  propSend:async()=>{formClr();const u=val('pp_u'),k=val('pp_k'),l=val('pp_l')||'equipe';if(!u){formErr('Choisissez une personne.','#pp_u');return}if(!DEPTS[k])return;
+  /* Sans responsable, personne ne pourrait donner l'accord : la proposition attendrait pour toujours */
+  if(placeOn()&&l!=='resp'&&!Object.values(S.places||{}).some(p=>p.k===k&&p.st==='active'&&p.l==='resp')){const e=document.getElementById('pp_l');if(e)e.value='resp';formErr(DEPTS[k]+' n’a pas encore de responsable pour donner son accord. Proposez d’abord la place de responsable : elle est choisie ci-dessus.','#pp_l');return}
   const real=ME&&ME.real;const n=((real?(S.memList||[]):[{uid:'demo-ruth',name:'Sœur Ruth'},{uid:'demo-paul',name:'Frère Paul'},{uid:'demo-lea',name:'Sœur Léa'}]).find(x=>x.uid===u)||{}).name||'';
   const mot=val('pp_m').trim()||(n+', je pense à vous pour servir dans l’équipe '+DEPTS[k]+' comme '+fnLc(LVLN[l])+'. Prenez le temps d’y réfléchir.');
   const o={u,n,k,l,mot,by:meFull()||mpName(),at:Date.now()};if(l!=='resp'&&iRespOf(k))o.ok={by:myUid()||'moi',st:'oui',at:Date.now()};
