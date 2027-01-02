@@ -145,11 +145,11 @@ const A={
  firstFreq:el=>{S.profile.firstFreq=el.dataset.k;if(el.dataset.k!=='jamais')S.firstSeen='';save();render();toast('C’est noté')},
  dashPray:()=>{S.actions.unshift({id:uid(),title:'Prier pour l’église à partir de la vue d’ensemble',prio:'Important',done:false});save();toast('Ajouté à vos actions de la journée')},
  misNew:el=>{const pr=ui.modal&&ui.modal.type==='teamMsg'?ui.modal:null;ui.modal={type:'misNew',d:el.dataset.k||T(),to:el.dataset.id?[{pid:el.dataset.id,name:(person(el.dataset.id)||{}).name}]:[],about:el.dataset.about||''};modal()},
- misKeep:()=>{const m=ui.modal;m.d=val('mi_d')||m.d;m.h=val('mi_h');m.about=val('mi_a');m.t=val('mi_t');m.n=val('mi_n')},
+ misKeep:()=>{const m=ui.modal;m.d=val('mi_d')||m.d;m.h=val('mi_h');m.about=val('mi_a');m.t=val('mi_t');m.n=val('mi_n');m.mot=val('mi_w')},
  misAddTo:()=>{A.misKeep();const p=person(val('mi_p'));if(!p){toast('Choisissez une personne');return}ui.modal.to.push({pid:p.id,name:p.name});modal()},
  misRm:el=>{A.misKeep();ui.modal.to.splice(+el.dataset.k,1);modal()},
  misOk:()=>{A.misKeep();const m=ui.modal;const p=person(val('mi_p'));if(p&&!m.to.some(t=>t.pid===p.id))m.to.push({pid:p.id,name:p.name});if(!m.to.length){toast('À qui confiez-vous la mission ?');return}const ab=m.about?person(m.about):null;
-  const x={id:'m'+uid(),date:m.d,time:m.h||'',to:m.to,about:m.about||'',title:m.t||(ab?'Prendre des nouvelles de '+ab.name:'Mission'),note:m.n||'',status:'prévue',created:T(),ret:{}};x.msg=misMsg(x);(S.missions=S.missions||[]).push(x);
+  const x={id:'m'+uid(),date:m.d,time:m.h||'',to:m.to,about:m.about||'',title:m.t||(ab?'Prendre des nouvelles de '+ab.name:'Mission'),note:m.n||'',mot:m.mot||'',imp:m.imp||'',status:'prévue',created:T(),ret:{}};x.msg=misMsg(x);(S.missions=S.missions||[]).push(x);
   jlog('Mission','Confiée à '+x.to.map(t=>t.name).join(', ')+' : '+x.title+' ('+fmtS(x.date)+')');save();ui.modal={type:'misView',id:x.id};render();toast('Mission ajoutée au calendrier du '+fmtS(x.date))},
  misOpen:el=>{ui.modal={type:'misView',id:el.dataset.id};modal()},
  misSent:el=>{const x=S.missions.find(y=>y.id===el.dataset.id);x.sent=T();save();setTimeout(()=>{modal();render()},0)},
