@@ -101,3 +101,12 @@ const msRegle=(id,v)=>{const a=msTache(id);if(!a)return 0;if(v==='non')S.actions
  ['« Je m’en occupe »','BIGGER propose de l’ajouter à vos tâches, avec le jour, l’heure, le rappel et l’importance que vous choisissez. Tout se change ensuite : touchez la tâche. Une fois cochée, la personne qui vous l’a confiée le sait.','Rien à recopier, rien à redire.']]])}
 /* L'application ouverte, sans que personne n'y touche : ce qu'on me confie arrive quand même (au plus une lecture toutes les 90 secondes, comme le reste), et dès que l'on revient dessus */
 {const g=()=>{if(document.visibilityState==='visible'&&prReal())try{prPull()}catch(e){}};setInterval(g,20000);document.addEventListener('visibilitychange',g)}
+
+/* ---------- Une mission faite est barrée partout, comme une tâche ----------
+   Accueil, agenda, « Ce que l'on me confie », missions envoyées, Mon ministère : une seule règle, posée après chaque affichage. */
+function msFini(b){const id=b.dataset.id,M=(S.missions||[]).find(x=>x.id===id);if(b.dataset.a==='misOpen')return !!M&&M.status==='faite';
+ if(b.dataset.k!=='s'){const x=envL().find(y=>y.id===id);return !!x&&x.k==='mis'&&x.v==='ok'}const z=envOut().find(y=>y.id===id);return !!z&&z.k==='mis'&&z.to.length>0&&z.to.every(t=>t.rep==='ok')}
+function msBarre(){document.querySelectorAll('#main button[data-a=envO][data-id],#main button[data-a=misOpen][data-id]').forEach(b=>{if(b.closest('.msli')||!msFini(b))return;(b.querySelector(':scope>span,:scope>b')||b).classList.add('done')});
+ /* Les vues de l'agenda ne portent que le titre */
+ document.querySelectorAll('#main button>span,#main button>b,#main button u,#main .item .t').forEach(e=>{if(e.textContent.startsWith('✓ Mission : '))e.classList.add('done')})}
+{const f=postRender;postRender=function(){const r=f.apply(this,arguments);try{msBarre()}catch(e){console.warn('barre',e)}return r}}
