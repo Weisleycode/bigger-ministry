@@ -37,17 +37,17 @@ function msRange(L){const R=L.filter(x=>x.k==='rel');return L.filter(x=>x.k!=='r
 A.msImpK=el=>{A.misKeep();ui.modal.imp=el.dataset.k;const s=document.querySelector('#modal .sheet'),y=s?s.scrollTop:0;modal();const z=document.querySelector('#modal .sheet');if(z)z.scrollTop=y};
 /* Dire que c'est parti, avec la porte vers la liste */
 function msDit(m){toast(m);const t=[...document.querySelectorAll('.toast')].pop();if(t){t.classList.add('mstt');t.insertAdjacentHTML('beforeend','<button data-a="msVoir">Voir</button>')}}
-A.msVoir=()=>{document.querySelectorAll('.mstt').forEach(t=>t.remove());pushNav();ui.modal=null;if(gP()&&!isAsst())return A.eqGo({dataset:{k:'missions'}});ui.view={type:'fo'};render();scrollTo(0,0)};
-async function msEnvoie(x){for(const t of x.to){const u=msCpt(t);if(u&&!msDe(x,t))await envEnv('mis',[u],{ti:x.title,w:x.msg||'',d:x.date,h:x.time||'',ref:'m:'+x.id,pr:x.imp||''})}
+A.msVoir=()=>{document.querySelectorAll('.mstt').forEach(t=>t.remove());pushNav();ui.modal=null;if(gP()&&!isAsst())return A.eqGo({dataset:{k:'missions'}});if(cmDroit()===1)return A.en({dataset:{k:'s'}});ui.view={type:'fo'};render();scrollTo(0,0)};
+async function msEnvoie(x){for(const t of x.to){const u=msCpt(t);if(u&&!msDe(x,t))await envEnv('mis',[u],{ti:x.title,w:cmMsg(x,t),d:x.date,h:x.time||'',ref:'m:'+x.id,pr:x.imp||''})}
  if(msT(x).some(t=>!t.ok)){await new Promise(r=>setTimeout(r,500));await envPart()}if(msT(x).some(t=>t.ok===1))x.sent=T();save()}
 {const f=A.misOk;A.misOk=async function(){const n=new Set((S.missions||[]).map(x=>x.id)),t0=toast;let dit='';toast=m=>{dit=m};try{f.apply(this,arguments)}finally{toast=t0}
  const x=(S.missions||[]).find(y=>!n.has(y.id));if(!x){if(dit)toast(dit);return}const N=x.to.map(t=>t.name).join(' et ');
- if(!prReal()){x.sent=T();save();ui.modal=null;modal();render();msDit('Mission confiée à '+N+'.');return}
+ if(!prReal()){x.sent=T();save();ui.modal=null;modal();render();msDit(cmEnvoi(x)+(x.cm?' envoyée à ':' confiée à ')+N+'.');return}
  if(!x.to.some(msCpt)){modal();return}
  const M=ui.modal={type:'msGo',n:N};modal();await msEnvoie(x);if(ui.modal!==M)return;
  const Q=msT(x),ok=Q.filter(t=>t.ok===1).map(envQn),at=Q.filter(t=>!t.ok),no=Q.filter(t=>t.ok===-1);
- if(no.length||x.to.some(t=>!msCpt(t))){ui.modal={type:'misView',id:x.id};modal();render();if(ok.length)toast('Mission envoyée à '+ok.join(' et ')+'.');return}
- ui.modal=null;modal();render();msDit(at.length?'Mission gardée. Elle partira chez '+at.map(envQn).join(' et ')+' dès que le réseau revient.':'Mission envoyée à '+ok.join(' et ')+'.')}}
+ if(no.length||x.to.some(t=>!msCpt(t))){ui.modal={type:'misView',id:x.id};modal();render();if(ok.length)toast(cmEnvoi(x)+' envoyée à '+ok.join(' et ')+'.');return}
+ ui.modal=null;modal();render();msDit(at.length?cmEnvoi(x)+' gardée. Elle partira chez '+at.map(envQn).join(' et ')+' dès que le réseau revient.':cmEnvoi(x)+' envoyée à '+ok.join(' et ')+'.')}}
 /* WhatsApp, pour qui n'a pas de compte : toucher le bouton suffit, la mission est notée comme envoyée */
 const msParti=(x,t)=>{const e=msDe(x,t);return e?e.q.ok!==-1:!!(x.wa||{})[t.name]};
 A.misWa=el=>{const x=(S.missions||[]).find(y=>y.id===el.dataset.id);if(!x)return;(x.wa=x.wa||{})[el.dataset.n]=T();x.sent=T();save();setTimeout(()=>{if(x.to.every(t=>msParti(x,t))){ui.modal=null;modal();render();msDit('C’est noté dans vos missions confiées.')}else{modal();render()}},0)};
@@ -61,10 +61,10 @@ function msVue(x){const ab=x.about?person(x.about):null,fin=x.status==='faite',i
   const mot=q?q.bl&&q.bl.length&&q.rep==='pr'?'':q.m:ret,b=fin?'':r?(msRlJ(r.e.q)?'':`<button data-a="msRel" data-id="${esc(r.e.z.id)}" data-u="${esc(r.e.q.u)}">Relancer</button>`):real&&u&&!q?`<button data-a="envMis" data-id="${id}" data-k="${esc(u)}">Envoyer</button>`:real&&!u&&!q?waTo(t.name,'',x.msg,wa?'Renvoyer par WhatsApp':'WhatsApp').replace('<a ',`<a data-a="misWa" data-id="${id}" data-n="${esc(t.name)}" `):'';
   return `<div class="mspe"><div><b>${esc(t.name)}</b><span>${esc(agUp(et))}${mot?' · « '+esc(mot)+' »':''}</span>${r&&r.e.q.rl?`<span>${esc(msRlDit(r.e.q))}${msRlJ(r.e.q)?' Vous pourrez relancer demain.':''}</span>`:''}</div>${b}</div>${q&&q.bl&&q.bl.length?msSuiteH(e.z,q):''}`}).join('');
  const sans=!fin&&real&&x.to.some(t=>!msCpt(t)&&!msDe(x,t));
- return `<div class="hd"><b>Mission confiée</b><button class="btn3" data-a="close">Fermer</button></div><div class="msti">${fin?msImp(x.imp):''}<b>${esc(x.title)}</b><span>${esc([agUp(fmtL(x.date)),x.time?hm(x.time):'',ab?'pour prendre soin de '+ab.name:''].filter(Boolean).join(' · '))}</span></div>${fin?'':msChips('msImpX',x.imp||'',x.id)}${fin?`<p class="prs">Faite le ${fmtL(x.doneAt||T())}.${x.retour?' « '+esc(x.retour)+' »':''}</p>`:''}${x.note?`<div class="pn" style="margin-top:8px"><div class="small">Pour vous seul</div>${esc(x.note)}</div>`:''}
+ return `<div class="hd"><b>${x.cm?'Coup de main demandé':'Mission confiée'}</b><button class="btn3" data-a="close">Fermer</button></div><div class="msti">${fin?msImp(x.imp):''}<b>${esc(x.title)}</b><span>${esc([agUp(fmtL(x.date)),x.time?hm(x.time):'',ab?'pour prendre soin de '+ab.name:''].filter(Boolean).join(' · '))}</span></div>${fin?'':msChips('msImpX',x.imp||'',x.id)}${fin?`<p class="prs">Faite le ${fmtL(x.doneAt||T())}.${x.retour?' « '+esc(x.retour)+' »':''}</p>`:''}${x.note?`<div class="pn" style="margin-top:8px"><div class="small">Pour vous seul</div>${esc(x.note)}</div>`:''}
   ${P}${!fin&&msNon(x).length?`<div class="row2" style="margin-top:10px"><button data-a="msAutre" data-id="${id}">Confier à une autre personne</button></div>`:''}
   ${sans?`<label class="f">Le message pour WhatsApp</label><textarea data-f="mis:${id}:msg" rows="5">${esc(x.msg)}</textarea><div class="row2" style="margin-top:8px"><a class="btn btn2" data-a="misSent" data-id="${id}" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(x.msg)}">Envoyer dans un groupe WhatsApp</a></div>`:''}
-  ${fin?'':`<label class="f">Vous savez que c’est fait ? Leur retour (facultatif)</label><textarea id="mi_r" rows="2" placeholder="Ex. Grace l’a appelée : elle sort de l’hôpital samedi"></textarea><div class="row2" style="margin-top:10px"><button class="btn2" data-a="misDone" data-id="${id}">Mission faite</button><button class="btn3 danger" data-a="misDel" data-id="${id}">Retirer la mission</button></div>`}`}
+  ${fin?'':`<label class="f">Vous savez que c’est fait ? Leur retour (facultatif)</label><textarea id="mi_r" rows="2" placeholder="Ex. Grace l’a appelée : elle sort de l’hôpital samedi"></textarea><div class="row2" style="margin-top:10px"><button class="btn2" data-a="misDone" data-id="${id}">${x.cm?'C’est fait':'Mission faite'}</button><button class="btn3 danger" data-a="misDel" data-id="${id}">${x.cm?'Retirer la demande':'Retirer la mission'}</button></div>`}`}
 /* ---------- Recevoir : une seule ligne sur l'Accueil ---------- */
 const msSrv=id=>envL().find(x=>x.id===id&&x.k==='mis');
 const msTache=id=>(S.actions||[]).find(a=>a.srv===id&&!a.done&&!(a.fin&&a.fin<T()));
@@ -91,7 +91,7 @@ const msRegle=(id,v)=>{const a=msTache(id);if(!a)return 0;if(v==='non')S.actions
 
 /* ---------- Les deux petites fenêtres ---------- */
 {const f=modal0;modal0=function(){const M=ui.modal,ty=M&&M.type,box=(l,h)=>{document.getElementById('modal').innerHTML=`<div class="ov" data-a="ovClose"><div class="sheet n2sheet" role="dialog" aria-modal="true" aria-label="${l}"><span class="n2grip"></span><h2 class="n2t">${l}</h2>${h}</div></div>`};
- if(ty==='msGo'){box('Envoi en cours',`<p class="prs" role="status">Votre mission part chez ${esc(M.n)}.</p>`);return}
+ if(ty==='msGo'){box('Envoi en cours',`<p class="prs" role="status">Votre demande part chez ${esc(M.n)}.</p>`);return}
  return f.apply(this,arguments)}}
 {const i=REGLES.findIndex(x=>x[0]==='agenda');REGLES.splice(i<0?1:i+1,0,['missions','Confier une mission','On confie en un geste, on sait où ça en est, on relance si besoin.',[
  ['Confier','Écrivez la mission, choisissez la personne, puis « Confier ». Elle part aussitôt dans BIGGER et la fenêtre se ferme. L’importance est facultative, et se change ensuite : la personne le voit.','Un seul geste. WhatsApp ne sert que pour une personne sans compte.'],
@@ -108,5 +108,5 @@ function msFini(b){const id=b.dataset.id,M=(S.missions||[]).find(x=>x.id===id);i
  if(b.dataset.k!=='s'){const x=envL().find(y=>y.id===id);return !!x&&x.k==='mis'&&x.v==='ok'}const z=envOut().find(y=>y.id===id);return !!z&&z.k==='mis'&&z.to.length>0&&z.to.every(t=>t.rep==='ok')}
 function msBarre(){document.querySelectorAll('#main button[data-a=envO][data-id],#main button[data-a=misOpen][data-id]').forEach(b=>{if(b.closest('.msli')||!msFini(b))return;(b.querySelector(':scope>span,:scope>b')||b).classList.add('done')});
  /* Les vues de l'agenda ne portent que le titre */
- document.querySelectorAll('#main button>span,#main button>b,#main button u,#main .item .t').forEach(e=>{if(e.textContent.startsWith('✓ Mission : '))e.classList.add('done')})}
+ document.querySelectorAll('#main button>span,#main button>b,#main button u,#main .item .t').forEach(e=>{if(/^✓ (Mission|Coup de main|Demande) : /.test(e.textContent))e.classList.add('done')})}
 {const f=postRender;postRender=function(){const r=f.apply(this,arguments);try{msBarre()}catch(e){console.warn('barre',e)}return r}}

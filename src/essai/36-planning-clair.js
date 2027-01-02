@@ -19,7 +19,7 @@ function agNav(){const c=agC(),w={ma:['Semaine d’avant','Semaine d’après'],
  return `<div class="agn"><button class="agb" data-a="calStep" data-k="-1" aria-label="${w[0]}">${N2('<path d="M15 5l-7 7 7 7"/>',20)}</button><b aria-live="polite">${esc(agLbl())}</b><button class="agb" data-a="calStep" data-k="1" aria-label="${w[1]}">${N2('<path d="M9 5l7 7-7 7"/>',20)}</button><button class="agt" data-a="calToday" ${n?'disabled aria-hidden="true"':''}>Aujourd’hui</button></div>`}
 const agDot=x=>`<i class="agd ${csCol(x)}"></i>`;
 const agLeg=()=>`<div class="agl">${[['b','L’église et mes rendez-vous'],['y','Quand je sers'],['v','En famille'],['g','Pour moi']].map(([k,l])=>`<span><i class="agd ${k}"></i>${l}</span>`).join('')}</div>`;
-const agMis=d=>['pasteur','assistant'].includes(ui.role)?`<button class="n2btn ol agmi" data-a="misNew" data-k="${d}">Confier une mission</button>`:'';
+const agMis=d=>cmDroit()?`<button class="n2btn ol agmi" data-a="misNew" data-k="${d}">${cmBt()}</button>`:'';
 
 /* Le mois : des points au téléphone, les titres à l'ordinateur */
 function agMois(big){const c=agC(),d=c.d,t=T(),f=agMF(d);const n=pd(f);n.setMonth(n.getMonth()+1);const a=wkStart(f),b=addD(wkStart(addD(ds(n),-1)),6);const L=dsAgenda(a,b);const D=[];for(let x=a;x<=b;x=addD(x,1))D.push(x);
@@ -37,10 +37,10 @@ function vCal(){const c=agC();header('Mon agenda',S.profile.eglise);const add=`<
  return bar+dsMaSemaine().replace(/<button class="dsfab"[\s\S]*$/,'')+agMis(c.d)+add}
 /* À l'ordinateur : même titre, mêmes boutons, même ligne de dates ; seule la grande case change */
 function agDesk(m){const c=agC(),t=T(),d=c.d;const h=document.querySelector('#top h1'),s=document.querySelector('#top .sub');if(s)s.textContent='';if(h&&!document.querySelector('#top .dsvz'))h.insertAdjacentHTML('afterend','<div class="dsvz">Ma semaine, mon mois, mon année.</div>');
- csHead(agSeg()+`<button class="n2btn gd" data-a="calAdd" data-k="${d<t?t:d}">+ Ajouter</button>`);
+ csHead(agSeg()+`<button class="n2btn gd" data-a="calAdd" data-k="${d<t?t:d}">+ Ajouter</button>`+(cmDroit()?`<button class="n2btn ol" data-a="misNew" data-k="${d<t?t:d}">${cmBt()}</button>`:''));
  if(c.mode==='ma')return csPlan(m);
  if(c.mode==='annee'){m.innerHTML=agNav()+agAn();return}
- const L=dsAgenda(d,d);m.innerHTML=agNav()+`<div class="csg csplan"><section class="cs agcm">${agMois(1)}${agLeg()}</section><div class="csside">${csC({i:'cal',t:d===t?'Aujourd’hui':agUp(fmtL(d)),b:L.map(x=>csLn(dsAct(x),x.title,csKi(x),x.time?hm(x.time):'jour')).join('')||csNo('Rien de prévu. Un temps libre est aussi un don.'),f:aqLien(d)})}${agMis(d)}</div></div>`}
+ const L=dsAgenda(d,d);m.innerHTML=agNav()+`<div class="csg csplan"><section class="cs agcm">${agMois(1)}${agLeg()}</section><div class="csside">${csC({i:'cal',t:d===t?'Aujourd’hui':agUp(fmtL(d)),b:L.map(x=>csLn(dsAct(x),x.title,csKi(x),x.time?hm(x.time):'jour')).join('')||csNo('Rien de prévu. Un temps libre est aussi un don.'),f:aqLien(d)})}</div></div>`}
 dsSlotRow=function(x){return `<button class="dsslot ${{b:'n',y:'g',v:'f',g:'r'}[csCol(x)]}" ${dsAct(x)}><b>${esc(x.title)}</b><small>${x.time?`<time>${hm(x.time)}</time> · `:''}${esc(agUp(csKd(x)))}${aqIm(x)?' · '+aqImW(x):''}</small></button>`};
 /* On revient toujours sur aujourd'hui quand la période d'aujourd'hui repasse à l'écran */
 {const f=A.calStep;A.calStep=function(el){const c=agC();const r=render;f.call(this,el);if(agNow()&&c.d!==T()){c.d=T();render()}}}

@@ -28,7 +28,7 @@ async function msFerme(x,geste){let ko=0;for(const z of msEnv(x)){for(const t of
  if(M.type==='misNew'){const s=m.querySelector('#mi_p'),L=msMem().filter(x=>!(M.to||[]).some(t=>t.uid===x.uid));if(s&&L.length&&!s.querySelector('optgroup')){const g=(l,O)=>{const e=document.createElement('optgroup');e.label=l;e.append(...O);return e},c=[...s.options].slice(1);if(c.length)s.append(g('Dans mon carnet',c));s.append(g('Membres de l’église',L.map(x=>new Option(x.name,'u:'+x.uid))))}
   const d=m.querySelector('#mi_d');if(d)d.min=T()}}catch(e){console.warn('missions',e)}}}
 /* Dans l'agenda de qui la reçoit */
-{const f=calItems;calItems=function(a,b){const L=f(a,b);try{envL().filter(x=>x.k==='mis'&&x.v!=='non'&&x.d&&x.d>=a&&x.d<=b).forEach(x=>L.push({d:x.d,time:x.h||'',title:(x.v==='ok'?'✓ ':'')+'Mission : '+x.ti,kind:'mission',id:x.id,src:'en'}))}catch(e){}return L.sort((x,y)=>(x.d+(x.time||'')).localeCompare(y.d+(y.time||'')))}}
+{const f=calItems;calItems=function(a,b){const L=f(a,b);try{envL().filter(x=>x.k==='mis'&&x.v!=='non'&&(x.v||!cmDem(x))&&x.d&&x.d>=a&&x.d<=b).forEach(x=>L.push({d:x.d,time:x.h||'',title:(x.v==='ok'?'✓ ':'')+cmNom(x)+' : '+x.ti,kind:'mission',id:x.id,src:'en'}))}catch(e){}return L.sort((x,y)=>(x.d+(x.time||'')).localeCompare(y.d+(y.time||'')))}}
 {const f=dsAct;dsAct=function(x){return x&&x.src==='en'?`data-a="envO" data-id="${esc(x.id)}"`:f.apply(this,arguments)}}
 {const f=calRow;calRow=function(x){const h=f.apply(this,arguments);return x&&x.src==='en'?h.replace(/data-a="calEv" data-id="[^"]*" data-k="[^"]*"/,`data-a="envO" data-id="${esc(x.id)}"`):h}}
 /* L'assistant ou l'assistante répond aussi « Je m'en occupe » ou « Je ne peux pas » ; et qui a confié le lit au même endroit */
