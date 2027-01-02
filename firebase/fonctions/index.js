@@ -391,7 +391,7 @@ async function moderations(maintenant = Date.now()) {
       continue;
     }
     if (fin.length) n += await envoyer(u, b.ap, { b: `Votre réponse est acceptée automatiquement. Vous conduisez ${cultesDe(fin)}. Soyez à l’heure, car notre Dieu est un Dieu d’ordre.`, g: 'moderation', k: 'mod', c, s: 0 });
-    if (rap.length) n += await envoyer(u, b.ap, { b: `Votre réponse est attendue : pouvez-vous conduire ${cultesDe(rap)} ?`, g: 'demandes', k: 'dem', c, s: 0 });
+    if (rap.length) n += await envoyer(u, b.ap, { b: `Votre réponse est attendue : pouvez-vous conduire ${cultesDe(rap)} ?`, g: 'moderation', k: 'dem', c, s: 0 });
   }
   return n;
 }
