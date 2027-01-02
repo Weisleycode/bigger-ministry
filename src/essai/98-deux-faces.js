@@ -6,7 +6,7 @@
 const afA=()=>((ME&&ME.roles)||[ui.homeR?ui.homeR[0]:ui.role]).includes('admin');
 const AFT=6e5;let afN=0,afBusy=0,afSuite=null;
 const afOn=()=>afN>0&&Date.now()-afN<AFT&&afA();
-const afV=v=>!!v&&v.type==='dsEsp'&&v.r==='admin'&&v.k!=='moi';
+const afV=v=>!!v&&(v.type==='dsEsp'&&v.r==='admin'&&v.k!=='moi'||v.type==='eq'&&v.k==='admin'&&!!v.adm);
 /* Du côté « Je sers », l'administration n'est ni dans Mes espaces, ni sur l'Accueil, ni dans la barre de gauche */
 {const f=dsEspaces;dsEspaces=function(){return f.apply(this,arguments).filter(x=>x.id!=='r:admin')}}
 {const f=hats;hats=function(){return f.apply(this,arguments).filter(h=>h.r!=='admin')}}
@@ -34,7 +34,7 @@ let afH=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)a
 /* Ce qui appartient à un service ou au ministre principal se traite de l'autre côté */
 {const f=n2Inside;n2Inside=function(v){if(afV(v))document.querySelectorAll('#main>section.card').forEach(c=>{const h=c.querySelector('h2');if(c.id==='fnReqs'||c.id==='fnDue'||h&&/^Demandes de place/.test(h.textContent.trim()))c.remove()});return f.apply(this,arguments)}}
 function afPeint(){const on=afOn()&&afV(ui.view),h=document.documentElement;if(on)h.dataset.face='adm';else delete h.dataset.face;const n=document.querySelector('nav.tabs');if(!n)return;let b=n.querySelector('.afb');if(!on){if(b)b.remove()}else if(!b){b=document.createElement('div');b.className='afb';b.innerHTML=`<span><i aria-hidden="true">${N2(N2I.lock,18)}</i><b>Côté Administration</b><small>se referme tout seul</small></span><button data-a="afBack">Revenir servir</button>`;n.append(b)}
- if(on){const s=document.querySelector('#top .sub,#top .kick'),r=document.querySelector('#top .hb');if(s&&!ui.view.sec)s.textContent=S.profile.eglise||'Mon église';if(r&&!ui.view.sec)r.remove()}
+ if(on){const s=document.querySelector('#top .sub,#top .kick'),r=document.querySelector('#top .hb');if(s&&!ui.view.sec)s.textContent=S.profile.eglise||'Mon église';if(r&&!ui.view.sec&&ui.view.type!=='eq')r.remove()}
  const a=document.querySelectorAll('.dsav');a.forEach(x=>{const y=x.querySelector('.ptd');if(!on&&afA()&&ppQ('admin')){if(!y)x.insertAdjacentHTML('beforeend','<em class="ptd" aria-hidden="true"></em>')}else if(y)y.remove()})}
 /* La fenêtre de la photo porte la seule porte */
 {const f=modal0;modal0=function(){f.apply(this,arguments);const M=ui.modal,s=document.querySelector('#modal .n2sheet');if(M&&M.type==='dsAvm'&&s&&afA()){const g=s.querySelector('.moig'),o=afOn();if(g)g.insertAdjacentHTML('beforebegin',`<button class="moico afp" data-a="${o?'afBack':'af'}"><i>${N2(N2I.lock,20)}</i><span><b>${o?'Revenir servir':'Passer côté Administration'}</b><small>${o?'retrouver mes espaces':ppQ('admin')?'on vous y attend':'accès, réglages, départements'}</small></span>${!o&&ppQ('admin')?'<em class="ptd" aria-hidden="true"></em>':'<u aria-hidden="true">→</u>'}</button>`)}
