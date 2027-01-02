@@ -23,9 +23,9 @@ function tkRow(a){const t=T();const im=a.prio&&a.prio!=='Normal'&&!a.done?`<span
 /* ---------- Rappels : l'application étant ouverte ; les notifications viendront avec le serveur ---------- */
 const tkAt=(a,m)=>{const d=pd(a.d);const [h,n]=(a.h||'09:00').split(':');d.setHours(+h,+n,0,0);return d.getTime()-m*60000};
 {const f=A.togAct;A.togAct=function(el){const a=(S.actions||[]).find(x=>x.id===el.dataset.id);if(!a||!a.rp)return f.apply(this,arguments);const o=el.dataset.d||tkCur(a,T());if(!o)return;const K=a.ok||(a.ok={});if(K[o])delete K[o];else K[o]=T();Object.keys(K).sort().slice(0,-120).forEach(k=>delete K[k]);jlog('Action',(K[o]?'Faite : ':'Rouverte : ')+a.title);save();render()}}
-function tkDue(){const now=Date.now(),t=T();return (S.actions||[]).flatMap(a=>a.rp?tkOcc(a,t,addD(t,1)).map(o=>tkLe(a,o)):[a]).filter(a=>!a.done&&a.d&&(a.rem||[]).length&&now<tkAt(a,0)+(a.h?2:14)*3600000&&a.rem.some(m=>{const x=tkAt(a,m);return now>=x&&x>(a.vu||0)}))}
-let tkSeen={};
-setInterval(()=>{try{if(document.visibilityState!=='visible')return;const L=tkDue().filter(a=>!tkSeen[a.id+a.d+a.h+a.rem.filter(m=>Date.now()>=tkAt(a,m)).length]);if(!L.length)return;L.forEach(a=>{tkSeen[a.id+a.d+a.h+a.rem.filter(m=>Date.now()>=tkAt(a,m)).length]=1});toast('Rappel : '+L[0].title+(L[0].h?', '+hm(L[0].h):''));const e=document.activeElement;if(ui.tab==='jour'&&!ui.view&&!ui.modal&&!(e&&/INPUT|TEXTAREA/.test(e.tagName)))render()}catch(e){}},20000);
+/* « Plus tard » pose un seul nouveau rappel (sn), sans toucher au jour ni à l'heure de la tâche */
+function tkDue(){const now=Date.now(),t=T();const L=(S.actions||[]).flatMap(a=>a.rp?tkOcc(a,t,addD(t,1)).map(o=>tkLe(a,o)):[a]).filter(a=>!a.done&&a.d&&(a.rem||[]).length&&now<tkAt(a,0)+(a.h?2:14)*3600000&&a.rem.some(m=>{const x=tkAt(a,m);return now>=x&&x>(a.vu||0)}));
+ for(const a of (S.actions||[])){if(!a.sn||a.done||now<a.sn||now>a.sn+2*3600000||a.sn<=(a.vu||0)||L.some(x=>x.id===a.id))continue;const o=a.rp?tkCur(a,t):a.d;if(a.rp&&(!o||(a.ok||{})[o]))continue;L.push(a.rp?tkLe(a,o):a)}return L}
 /* ---------- L'écran qui coulisse ---------- */
 function tkM(x,o){ui.modal={type:'tk',mo:(o.d||T()).slice(0,8)+'01',...o};modal()}
 A.tkOpen=el=>{const a=(S.actions||[]).find(x=>x.id===el.dataset.id);if(!a)return;if((a.rem||[]).length){a.vu=Date.now();save()}const n0=a.rp&&(tkOcc(a,T(),addD(T(),40))[0]||T());tkM(a,{id:a.id,t:a.title,rp:a.rp||'',fin:a.fin||'',d:n0||(a.d&&a.d>=T()?a.d:T()),d0:n0||a.d||T(),h:a.h||'',rem:[...(a.rem||[])],who:[...(a.who||[])],prio:a.prio||'Normal',done:a.done})};
@@ -50,7 +50,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tk_w'
 /* Plus tôt : seulement quand il reste assez de jours, et jamais pour ce qui revient */
 const TKR=(h,d,rp)=>[...(h?[[0,'À l’heure'],[15,'15 min avant'],[60,'1 h avant'],[1440,'La veille']]:[[0,'Le matin même'],[1440,'La veille']]),...(rp||!d?[]:[[3,'3 jours avant'],[7,'1 semaine avant'],[14,'2 semaines avant'],[30,'1 mois avant']].filter(x=>diff(T(),d)>=x[0]).map(([n,l])=>[n*1440,l]))];
 A.tkOk=()=>{const M=ui.modal,t=val('tk_t').trim();if(!M.d){toast('Choisissez d’abord le jour');return}if(M.srv&&M.srv.srv&&!M.id&&msTache(M.srv.srv)){ui.modal=null;render();return}if(!t){toast('Écrivez ce qu’il y a à faire');return}const w=val('tk_w').trim();if(w&&!M.who.includes(w))M.who.push(w.slice(0,60));const h=val('tk_h');const ok=TKR(h,M.d,M.rp).map(x=>x[0]);const fin=M.rp?val('tk_f'):'';if(fin&&fin<M.d){toast('Choisissez un dernier jour après le premier');return}
- const o={title:t.slice(0,200),d:M.id&&M.rp&&M.d===M.d0?((S.actions||[]).find(x=>x.id===M.id)||{}).d||M.d:M.d,rp:M.rp||'',fin,h,rem:M.rem.filter(x=>ok.includes(x)),who:M.who,prio:M.prio,vu:Date.now()};let a=(S.actions||[]).find(x=>x.id===M.id);const mv=a&&M.d!==M.d0;if(a)Object.assign(a,o);else{a={id:uid(),done:false,...o,...(M.srv||{})};(S.actions=S.actions||[]).push(a)}
+ const o={title:t.slice(0,200),d:M.id&&M.rp&&M.d===M.d0?((S.actions||[]).find(x=>x.id===M.id)||{}).d||M.d:M.d,rp:M.rp||'',fin,h,rem:M.rem.filter(x=>ok.includes(x)),who:M.who,prio:M.prio,vu:Date.now(),sn:0};let a=(S.actions||[]).find(x=>x.id===M.id);const mv=a&&M.d!==M.d0;if(a)Object.assign(a,o);else{a={id:uid(),done:false,...o,...(M.srv||{})};(S.actions=S.actions||[]).push(a)}
  jlog('Action',(mv?'Reportée : ':M.id?'Modifiée : ':'Ajoutée : ')+a.title);ui.modal=null;save();const y=scrollY;render();scrollTo(0,y);toast((mv?'Reportée : ':'Noté : ')+(M.d===T()?'aujourd’hui':fmtL(M.d))+(h?', '+hm(h):''))};
 let tkDl='';
 A.tkDel=()=>{const id=ui.modal.id;if(tkDl!==id){tkDl=id;toast('Touchez encore une fois pour supprimer la tâche');setTimeout(()=>{tkDl=''},5000);return}tkDl='';ui.modal=null;const y=scrollY;A.delAct({dataset:{id}});scrollTo(0,y)};
@@ -80,7 +80,11 @@ function tkSheet(M){const t=T(),s6=(6-pd(t).getDay()+7)%7||7,l1=(1-pd(t).getDay(
  ${RAP}
  <div class="gmt">Qui est concerné</div>${M.who.length?`<div class="gmrx tkw">${M.who.map(x=>`<button class="on" data-a="tkWx" data-n="${esc(x)}" aria-label="Retirer ${esc(x)}">${esc(x)} ×</button>`).join('')}</div>`:''}<div class="tkl"><input id="tk_w" list="tk_l" maxlength="60" placeholder="Un prénom…" aria-label="Ajouter une personne concernée" autocomplete="off"><button class="dslk" data-a="tkW">Ajouter</button><datalist id="tk_l">${ppl.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>${M.who.length?'<p class="tkn">C’est noté pour vous. Ces personnes ne sont pas prévenues.</p>':''}
  ${IMP}
- <div class="tkb"><button class="n2btn nv" data-a="tkOk">${mv&&!M.rp?'Reporter à '+esc(M.d===addD(t,1)?'demain':M.d===t?'aujourd’hui':fmtL(M.d)):'Enregistrer'}</button>${M.id?'<button class="dslk" data-a="tkDel">Supprimer</button>':''}</div>`}
+ <div class="tkb"><button class="n2btn nv" data-a="tkOk">${mv&&!M.rp?'Reporter à '+esc(M.d===addD(t,1)?'demain':M.d===t?'aujourd’hui':fmtL(M.d)):'Enregistrer'}</button>${tkFaitB(M)}${M.id?'<button class="dslk" data-a="tkDel">Supprimer</button>':''}</div>`}
+/* Dire que c'est fait là où l'on est : agenda, liste ou rappel, sans revenir à l'Accueil. Une tâche répétée : seulement la fois en cours */
+function tkFaitO(M){const a=M.id&&(S.actions||[]).find(x=>x.id===M.id);if(!a)return null;const o=a.rp?tkCur(a,T()):a.d||'';return a.rp&&!o?null:{a,o,f:a.rp?!!(a.ok||{})[o]:!!a.done}}
+function tkFaitB(M){const x=tkFaitO(M);return x?`<button class="n2btn ol tkfa" data-a="tkFait">${x.f?'Remettre à faire':x.a.rp?x.o===T()?'C’est fait pour aujourd’hui':'C’est fait pour '+esc(fmtL(x.o)):'C’est fait'}</button>`:''}
+A.tkFait=()=>{const M=ui.modal,x=M&&M.type==='tk'&&tkFaitO(M);if(!x)return;const y=scrollY;ui.modal=null;modal();A.togAct({dataset:{id:x.a.id,...(x.a.rp?{d:x.o}:{})}});scrollTo(0,y);if(!ui.modal)toast(x.f?'Remise à faire':'C’est noté : fait')};
 const fmtJ=d=>pd(d).toLocaleDateString('fr-FR',{weekday:'long'}).replace(/^./,c=>c.toUpperCase());
 
 /* ==========================================================================

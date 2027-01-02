@@ -2492,7 +2492,7 @@ A.cnOutOk=()=>{const {k,i}=ui.modal;const why=val('co_w');if(!why){toast('Le mot
 
 // ===== Mise à jour automatique : la page compare sa version à celle du site (version.json), toutes les 20 s et à chaque retour. =====
 // Le numéro vient de essai/sw.js ; outils/assembler.js le recopie ici et dans essai/version.json. Ne pas le changer à la main.
-const APPV='v253';
+const APPV='v255';
 /* Jamais pendant un vocal, ni si quelque chose est commencé dans un champ : la barre propose alors la mise à jour */
 function updPris(){try{if(voR)return true}catch(e){}return [...document.querySelectorAll('main textarea,main input:not([type]),main input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)}
 function updBar(nv){const o=document.getElementById('updbar');if(o)o.remove();const d=document.createElement('div');d.id='updbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:60;background:var(--btn);color:var(--btnfg,#fff);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:596px;margin:0 auto;font-size:16px';d.innerHTML='<span style="flex:1">Nouvelle version disponible ('+nv+').</span><button style="background:var(--card);color:var(--ink);min-height:40px">Mettre à jour</button>';d.querySelector('button').onclick=()=>updGo(nv);document.body.appendChild(d)}
@@ -5633,9 +5633,9 @@ function tkRow(a){const t=T();const im=a.prio&&a.prio!=='Normal'&&!a.done?`<span
 /* ---------- Rappels : l'application étant ouverte ; les notifications viendront avec le serveur ---------- */
 const tkAt=(a,m)=>{const d=pd(a.d);const [h,n]=(a.h||'09:00').split(':');d.setHours(+h,+n,0,0);return d.getTime()-m*60000};
 {const f=A.togAct;A.togAct=function(el){const a=(S.actions||[]).find(x=>x.id===el.dataset.id);if(!a||!a.rp)return f.apply(this,arguments);const o=el.dataset.d||tkCur(a,T());if(!o)return;const K=a.ok||(a.ok={});if(K[o])delete K[o];else K[o]=T();Object.keys(K).sort().slice(0,-120).forEach(k=>delete K[k]);jlog('Action',(K[o]?'Faite : ':'Rouverte : ')+a.title);save();render()}}
-function tkDue(){const now=Date.now(),t=T();return (S.actions||[]).flatMap(a=>a.rp?tkOcc(a,t,addD(t,1)).map(o=>tkLe(a,o)):[a]).filter(a=>!a.done&&a.d&&(a.rem||[]).length&&now<tkAt(a,0)+(a.h?2:14)*3600000&&a.rem.some(m=>{const x=tkAt(a,m);return now>=x&&x>(a.vu||0)}))}
-let tkSeen={};
-setInterval(()=>{try{if(document.visibilityState!=='visible')return;const L=tkDue().filter(a=>!tkSeen[a.id+a.d+a.h+a.rem.filter(m=>Date.now()>=tkAt(a,m)).length]);if(!L.length)return;L.forEach(a=>{tkSeen[a.id+a.d+a.h+a.rem.filter(m=>Date.now()>=tkAt(a,m)).length]=1});toast('Rappel : '+L[0].title+(L[0].h?', '+hm(L[0].h):''));const e=document.activeElement;if(ui.tab==='jour'&&!ui.view&&!ui.modal&&!(e&&/INPUT|TEXTAREA/.test(e.tagName)))render()}catch(e){}},20000);
+/* « Plus tard » pose un seul nouveau rappel (sn), sans toucher au jour ni à l'heure de la tâche */
+function tkDue(){const now=Date.now(),t=T();const L=(S.actions||[]).flatMap(a=>a.rp?tkOcc(a,t,addD(t,1)).map(o=>tkLe(a,o)):[a]).filter(a=>!a.done&&a.d&&(a.rem||[]).length&&now<tkAt(a,0)+(a.h?2:14)*3600000&&a.rem.some(m=>{const x=tkAt(a,m);return now>=x&&x>(a.vu||0)}));
+ for(const a of (S.actions||[])){if(!a.sn||a.done||now<a.sn||now>a.sn+2*3600000||a.sn<=(a.vu||0)||L.some(x=>x.id===a.id))continue;const o=a.rp?tkCur(a,t):a.d;if(a.rp&&(!o||(a.ok||{})[o]))continue;L.push(a.rp?tkLe(a,o):a)}return L}
 /* ---------- L'écran qui coulisse ---------- */
 function tkM(x,o){ui.modal={type:'tk',mo:(o.d||T()).slice(0,8)+'01',...o};modal()}
 A.tkOpen=el=>{const a=(S.actions||[]).find(x=>x.id===el.dataset.id);if(!a)return;if((a.rem||[]).length){a.vu=Date.now();save()}const n0=a.rp&&(tkOcc(a,T(),addD(T(),40))[0]||T());tkM(a,{id:a.id,t:a.title,rp:a.rp||'',fin:a.fin||'',d:n0||(a.d&&a.d>=T()?a.d:T()),d0:n0||a.d||T(),h:a.h||'',rem:[...(a.rem||[])],who:[...(a.who||[])],prio:a.prio||'Normal',done:a.done})};
@@ -5660,7 +5660,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tk_w'
 /* Plus tôt : seulement quand il reste assez de jours, et jamais pour ce qui revient */
 const TKR=(h,d,rp)=>[...(h?[[0,'À l’heure'],[15,'15 min avant'],[60,'1 h avant'],[1440,'La veille']]:[[0,'Le matin même'],[1440,'La veille']]),...(rp||!d?[]:[[3,'3 jours avant'],[7,'1 semaine avant'],[14,'2 semaines avant'],[30,'1 mois avant']].filter(x=>diff(T(),d)>=x[0]).map(([n,l])=>[n*1440,l]))];
 A.tkOk=()=>{const M=ui.modal,t=val('tk_t').trim();if(!M.d){toast('Choisissez d’abord le jour');return}if(M.srv&&M.srv.srv&&!M.id&&msTache(M.srv.srv)){ui.modal=null;render();return}if(!t){toast('Écrivez ce qu’il y a à faire');return}const w=val('tk_w').trim();if(w&&!M.who.includes(w))M.who.push(w.slice(0,60));const h=val('tk_h');const ok=TKR(h,M.d,M.rp).map(x=>x[0]);const fin=M.rp?val('tk_f'):'';if(fin&&fin<M.d){toast('Choisissez un dernier jour après le premier');return}
- const o={title:t.slice(0,200),d:M.id&&M.rp&&M.d===M.d0?((S.actions||[]).find(x=>x.id===M.id)||{}).d||M.d:M.d,rp:M.rp||'',fin,h,rem:M.rem.filter(x=>ok.includes(x)),who:M.who,prio:M.prio,vu:Date.now()};let a=(S.actions||[]).find(x=>x.id===M.id);const mv=a&&M.d!==M.d0;if(a)Object.assign(a,o);else{a={id:uid(),done:false,...o,...(M.srv||{})};(S.actions=S.actions||[]).push(a)}
+ const o={title:t.slice(0,200),d:M.id&&M.rp&&M.d===M.d0?((S.actions||[]).find(x=>x.id===M.id)||{}).d||M.d:M.d,rp:M.rp||'',fin,h,rem:M.rem.filter(x=>ok.includes(x)),who:M.who,prio:M.prio,vu:Date.now(),sn:0};let a=(S.actions||[]).find(x=>x.id===M.id);const mv=a&&M.d!==M.d0;if(a)Object.assign(a,o);else{a={id:uid(),done:false,...o,...(M.srv||{})};(S.actions=S.actions||[]).push(a)}
  jlog('Action',(mv?'Reportée : ':M.id?'Modifiée : ':'Ajoutée : ')+a.title);ui.modal=null;save();const y=scrollY;render();scrollTo(0,y);toast((mv?'Reportée : ':'Noté : ')+(M.d===T()?'aujourd’hui':fmtL(M.d))+(h?', '+hm(h):''))};
 let tkDl='';
 A.tkDel=()=>{const id=ui.modal.id;if(tkDl!==id){tkDl=id;toast('Touchez encore une fois pour supprimer la tâche');setTimeout(()=>{tkDl=''},5000);return}tkDl='';ui.modal=null;const y=scrollY;A.delAct({dataset:{id}});scrollTo(0,y)};
@@ -5690,7 +5690,11 @@ function tkSheet(M){const t=T(),s6=(6-pd(t).getDay()+7)%7||7,l1=(1-pd(t).getDay(
  ${RAP}
  <div class="gmt">Qui est concerné</div>${M.who.length?`<div class="gmrx tkw">${M.who.map(x=>`<button class="on" data-a="tkWx" data-n="${esc(x)}" aria-label="Retirer ${esc(x)}">${esc(x)} ×</button>`).join('')}</div>`:''}<div class="tkl"><input id="tk_w" list="tk_l" maxlength="60" placeholder="Un prénom…" aria-label="Ajouter une personne concernée" autocomplete="off"><button class="dslk" data-a="tkW">Ajouter</button><datalist id="tk_l">${ppl.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>${M.who.length?'<p class="tkn">C’est noté pour vous. Ces personnes ne sont pas prévenues.</p>':''}
  ${IMP}
- <div class="tkb"><button class="n2btn nv" data-a="tkOk">${mv&&!M.rp?'Reporter à '+esc(M.d===addD(t,1)?'demain':M.d===t?'aujourd’hui':fmtL(M.d)):'Enregistrer'}</button>${M.id?'<button class="dslk" data-a="tkDel">Supprimer</button>':''}</div>`}
+ <div class="tkb"><button class="n2btn nv" data-a="tkOk">${mv&&!M.rp?'Reporter à '+esc(M.d===addD(t,1)?'demain':M.d===t?'aujourd’hui':fmtL(M.d)):'Enregistrer'}</button>${tkFaitB(M)}${M.id?'<button class="dslk" data-a="tkDel">Supprimer</button>':''}</div>`}
+/* Dire que c'est fait là où l'on est : agenda, liste ou rappel, sans revenir à l'Accueil. Une tâche répétée : seulement la fois en cours */
+function tkFaitO(M){const a=M.id&&(S.actions||[]).find(x=>x.id===M.id);if(!a)return null;const o=a.rp?tkCur(a,T()):a.d||'';return a.rp&&!o?null:{a,o,f:a.rp?!!(a.ok||{})[o]:!!a.done}}
+function tkFaitB(M){const x=tkFaitO(M);return x?`<button class="n2btn ol tkfa" data-a="tkFait">${x.f?'Remettre à faire':x.a.rp?x.o===T()?'C’est fait pour aujourd’hui':'C’est fait pour '+esc(fmtL(x.o)):'C’est fait'}</button>`:''}
+A.tkFait=()=>{const M=ui.modal,x=M&&M.type==='tk'&&tkFaitO(M);if(!x)return;const y=scrollY;ui.modal=null;modal();A.togAct({dataset:{id:x.a.id,...(x.a.rp?{d:x.o}:{})}});scrollTo(0,y);if(!ui.modal)toast(x.f?'Remise à faire':'C’est noté : fait')};
 const fmtJ=d=>pd(d).toLocaleDateString('fr-FR',{weekday:'long'}).replace(/^./,c=>c.toUpperCase());
 
 /* ==========================================================================
@@ -14661,13 +14665,40 @@ const msRegle=(id,v)=>{const a=msTache(id);if(!a)return 0;if(v==='non')S.actions
  ['« Je m’en occupe »','BIGGER propose de l’ajouter à vos tâches, avec le jour, l’heure, le rappel et l’importance que vous choisissez. Tout se change ensuite : touchez la tâche. Une fois cochée, la personne qui vous l’a confiée le sait.','Rien à recopier, rien à redire.']]])}
 /* L'application ouverte, sans que personne n'y touche : ce qu'on me confie arrive quand même (au plus une lecture toutes les 90 secondes, comme le reste), et dès que l'on revient dessus */
 {const g=()=>{if(document.visibilityState==='visible'&&prReal())try{prPull()}catch(e){}};setInterval(g,20000);document.addEventListener('visibilitychange',g)}
+/* ============ LE RAPPEL D'UNE TÂCHE, QUAND L'APPLICATION EST OUVERTE ============ (2 janvier 2027)
+   Un bandeau en haut, lisible, qui ne cache ni le bas de l'écran ni ce qu'on écrit. Il s'en va seul : la tâche, elle, reste dans « Ma journée ».
+   Chaque rappel ne se montre qu'une fois sur un appareil, même si l'on ferme puis rouvre l'application. */
+let rbT0=0,rbIl=[],rbY=null;
+const rbCle=a=>a.id+'|'+Math.max(a.sn&&a.sn<=Date.now()?a.sn:0,...(a.rem||[]).map(m=>tkAt(a,m)).filter(x=>x<=Date.now())),rbVusL=()=>{const L=ntJ('bm-rb');return Array.isArray(L)?L:[]};
+const rbVuOk=L=>{try{localStorage.setItem('bm-rb',JSON.stringify([...rbVusL(),...L].slice(-80)))}catch(e){}};
+function rbQd(a){const d=a.d===T()?'Aujourd’hui':a.d===addD(T(),1)?'Demain':a.d===addD(T(),-1)?'Hier':agUp(fmtL(a.d));return d+(a.h?' à '+hm(a.h):'')}
+function rbFerme(){clearTimeout(rbT0);const e=document.getElementById('rapb');if(e)e.remove();rbIl=[]}
+const rbTemps=ms=>{clearTimeout(rbT0);rbT0=setTimeout(()=>{const e=document.getElementById('rapb');if(e&&e.matches(':focus-within,:hover')&&!tkDoigt())return rbTemps(8000);rbFerme()},ms)};
+function rbMontre(L,suite){const a=L[0];if(!a)return rbFerme();const mis=a.srv&&a.de,occ=!!ui.modal,n=L.length-1;let e=document.getElementById('rapb');if(!e){e=document.createElement('section');e.id='rapb';e.setAttribute('aria-label','Rappel');e.setAttribute('aria-live','polite');document.body.appendChild(e)}rbIl=L;
+ /* Une fenêtre est ouverte : on n'offre rien qui effacerait ce qu'on y écrit */
+ const corps=`<span class="rbk">Rappel</span><b>${esc(a.title)}</b><small>${esc([rbQd(a),mis?'confiée par '+a.de:'',n?'et '+n+(n>1?' autres':' autre'):''].filter(Boolean).join(' · '))}</small>`,S3=[['10','Dans 10 min'],['60','Dans 1 heure'],...(new Date().getHours()<17?[['soir','Ce soir, 19 h']]:[]),['demain','Demain, 9 h']];
+ e.innerHTML=`<div class="rbh">${occ?`<div class="rbc">${corps}</div>`:`<button class="rbc" data-a="rbOuvre" aria-label="Ouvrir la tâche : ${esc(a.title)}">${corps}</button>`}<button class="rbx" data-a="rbNon" aria-label="Fermer le rappel">${N2('<path d="M6 6l12 12M18 6L6 18"/>',20)}</button></div>${suite?`<div class="rbs" role="group" aria-label="Me le redire">${S3.map(([k,l])=>`<button data-a="rbDans" data-k="${k}">${l}</button>`).join('')}</div>`:`<div class="rbb">${occ&&mis?'':'<button class="rbo" data-a="rbFait">C’est fait</button>'}<button data-a="rbTard">Plus tard</button></div>`}`;rbTemps(suite?30000:20000)}
+const rbA=()=>rbIl[0]&&(S.actions||[]).find(x=>x.id===rbIl[0].id);
+const rbSuit=()=>{const R=rbIl.slice(1);if(R.length)rbMontre(R);else rbFerme()};
+A.rbNon=()=>rbFerme();
+A.rbOuvre=()=>{const a=rbA();rbFerme();if(a)A.tkOpen({dataset:{id:a.id}})};
+A.rbFait=()=>{const o=rbIl[0],a=rbA();rbSuit();if(!a||a.done)return;const y=scrollY,F=!!ui.modal;if(a.rp&&(a.ok||{})[o.d])return;if(F){/* on écrit : la tâche est cochée, la fenêtre reste comme elle est */if(a.rp)(a.ok||(a.ok={}))[o.d]=T();else{a.done=true;a.doneAt=T()}jlog('Action','Faite : '+a.title);save();raVoit();toast('C’est noté');return}
+ A.togAct({dataset:{id:a.id,...(a.rp?{d:o.d}:{})}});scrollTo(0,y);if(!ui.modal)toast('C’est noté')};
+A.rbTard=()=>{if(rbIl.length)rbMontre(rbIl,1)};
+A.rbDans=el=>{const a=rbA(),k=el.dataset.k;rbSuit();if(!a)return;const d=new Date();let dit;if(k==='soir'){d.setHours(19,0,0,0);dit='ce soir à 19 h'}else if(k==='demain'){d.setDate(d.getDate()+1);d.setHours(9,0,0,0);dit='demain à 9 h'}else{d.setTime(Date.now()+ +k*60000);dit=k==='60'?'dans 1 heure':'dans 10 minutes'}a.vu=Date.now();a.sn=d.getTime();save();if(!ui.modal){const y=scrollY;render();scrollTo(0,y)}toast('Je vous le redis '+dit)};
+/* Toutes les 20 secondes, et dès que l'on revient dans l'application */
+function rbVoit(){try{if(document.visibilityState!=='visible'||document.getElementById('rapb'))return;const v=rbVusL(),L=tkDue().filter(a=>!v.includes(rbCle(a)));if(!L.length)return;rbVuOk(L.map(rbCle));rbMontre(L)}catch(e){}}
+setInterval(rbVoit,20000);document.addEventListener('visibilitychange',()=>setTimeout(rbVoit,600));setTimeout(rbVoit,2500);
+/* Le pousser vers le haut le ferme, comme un avis du téléphone */
+document.addEventListener('touchstart',e=>{rbY=e.target.closest&&e.target.closest('#rapb')?e.touches[0].clientY:null},{passive:true});
+document.addEventListener('touchend',e=>{if(rbY!==null&&rbY-e.changedTouches[0].clientY>36)rbFerme();rbY=null},{passive:true});
 /* ============ LE RAPPEL D'UNE TÂCHE FAIT SONNER LE TÉLÉPHONE ============ (2 janvier 2027)
    L'application range les heures des prochains rappels dans users/{moi}/rapt/n, que la personne seule peut lire : des heures, jamais le nom d'une tâche.
    Le serveur (firebase/fonctions, rappels) sonne à l'heure dite. Tant qu'il n'a pas dit « je sais le faire » (r:1, à côté de la clé publique), rien ne change ici. */
 const raSrv=()=>ntReal()&&localStorage.getItem('bm-nt-r')==='1';
 const raTel=()=>raSrv()&&!!ntDev()&&'Notification' in window&&Notification.permission==='granted'&&ntS().c.tache!=='jamais';
 /* Les 60 prochains rappels, dans les 60 jours, et ceux des douze dernières heures, peut-être gardés par le serveur jusqu'au matin ; une tâche faite n'en a plus */
-function raL(){const n=Date.now(),t=T(),b=addD(t,60);return [...new Set((S.actions||[]).flatMap(a=>(a.rem||[]).length?(a.rp?tkOcc(a,t,b).map(o=>tkLe(a,o)):[a]):[]).filter(a=>!a.done&&a.d).flatMap(a=>a.rem.map(m=>tkAt(a,m))).filter(x=>x>n-432e5&&x<n+60*864e5))].sort((a,b)=>a-b).slice(0,60)}
+function raL(){const n=Date.now(),t=T(),b=addD(t,60);return [...new Set((S.actions||[]).flatMap(a=>(a.rem||[]).length?(a.rp?tkOcc(a,t,b).map(o=>tkLe(a,o)):[a]):[]).filter(a=>!a.done&&a.d).flatMap(a=>a.rem.map(m=>tkAt(a,m))).concat((S.actions||[]).filter(a=>a.sn&&!a.done).map(a=>a.sn)).filter(x=>x>n-432e5&&x<n+60*864e5))].sort((a,b)=>a-b).slice(0,60)}
 let raT=0,raB=0;const raHrs=f=>[f.at,...['L','g'].flatMap(k=>((f[k]||{}).arrayValue||{}).values||[])].map(v=>+((v||{}).integerValue||0)).filter(Boolean);
 /* On n'écrit que si la suite a vraiment changé : un rappel qui passe ne change rien, le serveur s'en occupe */
 async function raPousse(){if(raB||!raSrv()||!(S.nt&&S.nt.on))return;const n=Date.now(),K='bm-ra',o=ntJ(K),av=o&&o.u===myUid()?o.L:null,tt=raL(),lu=av||[],ap=x=>x.filter(t=>t>n||lu.includes(t)&&t>n-432e5).join();if(ap(lu)===ap(tt)&&(av||!tt.length))return;raB=1;
@@ -14675,7 +14706,7 @@ async function raPousse(){if(raB||!raSrv()||!(S.nt&&S.nt.on))return;const n=Date
   const f={L:{arrayValue:{values:L.slice(1).map(x=>({integerValue:String(x)}))}}};if(L.length)f.at={integerValue:String(L[0])};await fsReq('PATCH','users/'+myUid()+'/rapt/n?updateMask.fieldPaths=at&updateMask.fieldPaths=L&updateMask.fieldPaths=g&updateMask.fieldPaths=p',{fields:f});localStorage.setItem(K,JSON.stringify({u:myUid(),L}))}catch(e){}finally{raB=0}}
 /* Regardé toutes les 20 secondes, et en quittant l'application */
 const raVoit=()=>{try{raPousse()}catch(e){}};setInterval(raVoit,20000);document.addEventListener('visibilitychange',raVoit);
-['tkOk','togAct','delAct'].forEach(k=>{const f=A[k];if(f)A[k]=function(){const r=f.apply(this,arguments);clearTimeout(raT);raT=setTimeout(raVoit,900);return r}});
+['tkOk','togAct','delAct','tkFait','rbDans'].forEach(k=>{const f=A[k];if(f)A[k]=function(){const r=f.apply(this,arguments);clearTimeout(raT);raT=setTimeout(raVoit,900);return r}});
 /* Les mots disent ce qui est vrai sur cet appareil */
 const raPerm=()=>'Notification' in window&&'PushManager' in window?Notification.permission:'non';
 const raMot=()=>ntS().c.tache==='jamais'?'Le rappel s’affiche seulement dans l’application : c’est votre choix dans « Quand me déranger ? ».':raTel()?'Votre téléphone sonnera, sauf la nuit et pendant le culte : là, le rappel attend la fin.':raPerm()==='denied'?'Les avis sont bloqués sur cet appareil. Ouvrez ses réglages, puis Notifications, pour que le téléphone sonne.':raPerm()==='non'?'Ici, le rappel s’affiche seulement dans l’application. Sur iPhone, ouvrez BIGGER depuis l’icône de votre écran d’accueil pour que le téléphone sonne.':'Pour que le téléphone sonne, il faut votre accord. <button class="dslk" data-a="raOui">Donner mon accord</button>';
