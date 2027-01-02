@@ -3,7 +3,7 @@
    Assistance et Maison tiennent sur un écran : elles restent d'un seul tenant.
    Un outil qui n'est nommé nulle part reste dans le premier lieu : on ne perd rien quand on en ajoute un. */
 function rgPlan(q){return {
- tresorier:{n:'Trésorerie',o:[['jour','Aujourd’hui',/^(nouvelle operation|collecte|dernieres operations)/],['dons','Les dons',/^(tableau des dons|cotisations|recus)/],['bud','Budgets',/^(budget|ou est l.argent|tresorerie des evenements)/],['cpt','Comptes',/^(solde et|cloturer|rapport de|qui voit|les trois niveaux)/]]},
+ tresorier:{n:'Trésorerie',o:[['jour','Aujourd’hui',/^(nouvelle operation|collecte|dernieres operations)/],['dons','Les dons',/^(tableau des dons|cotisations|recus|dons en ligne)/],['bud','Budgets',/^(budget|ou est l.argent|tresorerie des evenements)/],['cpt','Comptes',/^(solde et|cloturer|rapport de|qui voit|les trois niveaux)/]]},
  admin:{n:'Administration',o:[['jour','Aujourd’hui',/^(veille|journal)/],['pers','Personnes',/^(acces|accompagner)/],['egl','Église',/^(notre eglise|departements|donnees)/],['cad','Cadre',/^(un service, pas|ce que l.administrateur)/]]},
  gere:{n:'Gérer l’église',o:[['jour','Cette semaine'],['dec','Décider'],['arg','L’argent'],['egl','L’église']]}}[q]}
 /* La trésorerie s'ouvre aussi depuis Gérer l'église : c'est la même page */

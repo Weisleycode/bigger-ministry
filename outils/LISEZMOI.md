@@ -39,7 +39,8 @@ Avec l'émulateur : `firebase/tests-culte-prive.js` (règles) et `firebase/tests
 - `essai-notes-a-cle.js` : fermer une note ou une révélation à clé, une par une ; rien ne reste en clair, rien ne se perd.
 - `essai-parcours.js` : Mon parcours en trois lieux, le même pour chacun ; rendre grâce chaque jour, relire ses mercis.
 - `essai-service.js` : l'espace d'un service (équipier, adjoint, responsable) : quatre lieux, qui voit quoi, décisions, sondage, budget de ce service seulement, qui publie pour toute l'église.
-- `essai-espaces.js` : Trésorerie, Administration, Gérer l'église : quatre lieux, aucun outil perdu, chaque retour au même lieu.
+- `essai-espaces.js` : Trésorerie et Administration : quatre lieux, aucun outil perdu, chaque retour au même lieu.
+- `essai-gerer.js` : « Gérer l'église » en trois onglets (`src/essai/98-zzzzzzz-gerer.js`) : ce qui attend, une page par chose, une seule liste de ministres, les droits côté Administration. Sur le serveur : `firebase/tests-gerer.js`.
 - `essai-repertoire.js` : le répertoire, mon numéro et la note lue avec deux accords, pour six profils. Sur le serveur : `firebase/tests-repertoire.js` (règles) et `firebase/tests-repertoire-app.js` (plusieurs comptes).
 - `essai-boites.js` : chaque outil garde ses notes et rien d'une autre boîte ; « Toutes mes notes » les réunit ; « Mes mots et mon suivi » des services. Sur le serveur : `firebase/tests-mes-mots-app.js`.
 - `essai-ministere-complet.js` : le budget d'un ministère, les déplacements, le jour de repos, ceux que je forme, et le répertoire dans Communauté, pour six profils. Sur le serveur : `firebase/tests-budget-ministere.js` (règles) et `firebase/tests-budget-ministere-app.js` (plusieurs comptes).
